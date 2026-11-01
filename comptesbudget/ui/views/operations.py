@@ -37,6 +37,7 @@ from ..models import (
 )
 from ..dialogs import (
     LIBELLE_MANQUANT, MONTANT_MANQUANT, CategorieEnMasseDialog, TxDialog,
+    VirementDialog, signaler_cote_protege,
 )
 from ..widgets import confirmer
 
@@ -64,6 +65,15 @@ class OperationsView(QWidget):
         self.btn_new = QPushButton("➕ Nouvelle")
         self.btn_new.clicked.connect(self.add_tx)
         toolbar.addWidget(self.btn_new)
+
+        # Sans objet avec un seul compte : masqué par reload_from_db.
+        self.btn_virement = QPushButton("🔁 Virement")
+        self.btn_virement.setToolTip(
+            "Enregistre un virement entre deux de vos comptes : la sortie et "
+            "l'entrée sont créées d'un coup, puis corrigées et supprimées "
+            "ensemble.")
+        self.btn_virement.clicked.connect(self.ajouter_virement)
+        toolbar.addWidget(self.btn_virement)
 
         self.btn_export = QPushButton("📤 Exporter")
         self.btn_export.setToolTip(
@@ -205,6 +215,7 @@ class OperationsView(QWidget):
         # compte que celui affiché, le bandeau n'a plus de sens.
         if self._supprimees and self.db.compte_id != self._compte_suppression:
             self._oublier_suppression()
+        self.btn_virement.setVisible(len(self.db.list_comptes()) > 1)
         self.transactions = [dict(r) for r in self.db.list_tx()]
         # Catégories disponibles
         cats = sorted(set(t.get("categorie") for t in self.transactions if t.get("categorie")))
@@ -678,6 +689,24 @@ class OperationsView(QWidget):
         self.tx_changed.emit()
         return bool(getattr(dlg, "enchainer", False))
 
+    def ajouter_virement(self):
+        """Virement de compte à compte : les deux opérations d'un seul geste."""
+        dlg = VirementDialog(self, self.db.list_comptes(), self.db.compte_id)
+        if dlg.exec() != QDialog.Accepted:
+            return
+        v = dlg.values()
+        self.db.creer_virement(v["de"], v["vers"], v["date"], v["montant"],
+                               v["note"])
+        self.reload_from_db()
+        self.tx_changed.emit()
+        # Entre deux autres comptes, rien ne change dans la liste affichée.
+        if self.db.compte_id not in (v["de"], v["vers"]):
+            QMessageBox.information(
+                self, "Virement enregistré",
+                f"Le virement de « {self.db.nom_compte(v['de'])} » vers "
+                f"« {self.db.nom_compte(v['vers'])} » est enregistré sur ces "
+                "deux comptes.")
+
     def edit_selected(self):
         tx_id = self.selected_tx_id()
         if not tx_id:
@@ -693,7 +722,8 @@ class OperationsView(QWidget):
         rule_request = v.get("_create_rule")
         rule_info = v.get("_rule")
         v_db = {k: v[k] for k in v if not k.startswith("_")}
-        self.db.update_tx(tx_id, v_db)
+        etat = self.db.modifier_avec_liee(tx_id, v_db)
+        signaler_cote_protege(self, etat)
         self._maybe_create_rule({"_create_rule": rule_request, "_rule": rule_info,
                                  "categorie": v_db.get("categorie"),
                                  "sous_cat": v_db.get("sous_cat"),
@@ -712,6 +742,19 @@ class OperationsView(QWidget):
             return
         question = ("Supprimer cette opération ?" if len(ids) == 1
                     else f"Supprimer ces {len(ids)} opérations ?")
+        # Virements : l'autre côté part aussi, sauf s'il est déjà pointé, car
+        # il correspond alors au relevé de son compte.
+        liees = [l for l in map(self.db.operation_liee, ids)
+                 if l and l["id"] not in ids]
+        a_retirer = [l for l in liees if not l["pointee"]]
+        if a_retirer:
+            noms = ", ".join(f"« {self.db.nom_compte(l['compte_id'])} »"
+                             for l in a_retirer)
+            question += (f"\n\nC'est un virement : l'opération liée sur {noms} "
+                         "sera supprimée aussi.")
+        if len(a_retirer) < len(liees):
+            question += ("\n\nL'opération liée, déjà pointée, est conservée "
+                         "sur son compte.")
         # « Oui » par défaut, choisi exprès : cette suppression s'annule d'un
         # clic (bandeau « ↩ Annuler »), contrairement à celles qui passent
         # par confirmer().
@@ -730,8 +773,11 @@ class OperationsView(QWidget):
         with self.db.batch():
             for tx_id in ids:
                 self.db.delete_tx(tx_id)
+            for l in a_retirer:
+                self.db.delete_tx(l["id"])
         sautees = self._proposer_de_sauter(avant, copies)
         self.reload_from_db()
+        copies += a_retirer       # « Annuler » remet aussi l'autre côté
         self._supprimees = copies
         self._sautees_par_suppression = sautees
         self._compte_suppression = self.db.compte_id

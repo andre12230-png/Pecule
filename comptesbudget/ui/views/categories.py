@@ -25,7 +25,7 @@ from ..models import (
     SORT_ROLE, EtatVide, TxTableModel, cellule_categorie, charger_en_conservant_le_tri,
     colonnes_des_operations, colonnes_sans_coupure,
 )
-from ..dialogs import CategoriesMasqueesDialog, TxDialog
+from ..dialogs import CategoriesMasqueesDialog, TxDialog, signaler_cote_protege
 from ..widgets import confirmer
 
 class CategoriesView(QWidget):
@@ -238,7 +238,7 @@ class CategoriesView(QWidget):
             return
         v = dlg.values()
         v_db = {k: v[k] for k in v if not k.startswith("_")}
-        self.db.update_tx(tx_id, v_db)
+        signaler_cote_protege(self, self.db.modifier_avec_liee(tx_id, v_db))
         self.refresh()
         self.cat_changed.emit()
 

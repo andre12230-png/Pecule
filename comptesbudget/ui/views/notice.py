@@ -264,6 +264,14 @@ Tant que vous n'en avez qu'un, rien ne change à l'écran.</p>
       compte du haut est marqué « ouvert au lancement ».</li>
   <li><b>Importer un relevé</b> alimente le compte affiché : vérifiez-le avant
       d'importer.</li>
+  <li><b>🔁 Virement</b>, dans l'onglet Opérations, enregistre un virement entre
+      deux de vos comptes : la sortie et l'entrée sont créées d'un coup, classées
+      « Virements internes ». Elles restent ⏳ prévues jusqu'à l'import du relevé
+      de chaque compte, qui les complète sans doublon. Corriger la date ou le
+      montant d'un côté corrige l'autre, et supprimer l'un supprime l'autre, sauf
+      si cet autre côté est déjà pointé : il correspond alors au relevé, et Pécule
+      n'y touche pas. Le bouton n'apparaît qu'à partir de deux comptes. Pécule ne
+      passe aucun ordre à votre banque : le virement réel reste à faire chez elle.</li>
   <li><b>Supprimer un compte</b> efface aussi ses opérations, ses budgets et ses
       récurrences. L'application demande confirmation, et refuse de supprimer le
       dernier compte.</li>

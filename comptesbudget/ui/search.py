@@ -18,7 +18,7 @@ from ..database import Database
 from .models import (
     TxTableModel, charger_en_conservant_le_tri, colonnes_des_operations,
 )
-from .dialogs import TxDialog
+from .dialogs import TxDialog, signaler_cote_protege
 
 class GlobalSearchDialog(QDialog):
     """Recherche dans TOUT l'historique, sans tenir compte de la période
@@ -135,7 +135,8 @@ class GlobalSearchDialog(QDialog):
         if dlg.exec() != QDialog.Accepted:
             return
         vals = dlg.values()
-        self.db.update_tx(tx_id, {k: vals[k] for k in vals if not k.startswith("_")})
+        signaler_cote_protege(self, self.db.modifier_avec_liee(
+            tx_id, {k: vals[k] for k in vals if not k.startswith("_")}))
         self.changed = True
         self._reindex()
         self._search()

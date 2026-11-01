@@ -21,6 +21,12 @@ La date la plus récente est en haut.
 
 ---
 
+## 01-11-2026 — Virement de compte à compte
+
+**Fait.** Bouton « 🔁 Virement » dans Opérations, à partir de deux comptes : un formulaire crée la sortie et l'entrée, classées « Virements internes », marquées prévues et liées. Corriger la date ou le montant d'un côté corrige l'autre ; supprimer l'un supprime l'autre, et « Annuler » remet les deux. Un côté déjà pointé n'est jamais changé. Nouvelle colonne `virement_lie`, ajoutée seule à l'ouverture, reprise par l'export et la fusion. 976 tests sur 976, dont 18 nouveaux.
+**Pourquoi.** Demandé par deux utilisateurs. Le lien évite de refaire deux fois une correction. Les opérations restent prévues pour que le relevé les complète sans doublon, et il ne se propage pas à l'import : chaque compte a son relevé, et la banque peut dater les deux côtés différemment.
+**Reste.** Numéro de version, entrée du journal de version et exe. Essai à faire sur de vrais relevés. Prévenir les deux demandeurs à la sortie.
+
 ## 01-11-2026 — Corrections de l'audit du 30-10 reportées
 
 **Fait.** Les deux lots de l'audit sont dans le code : une opération corrigée ne bloque plus l'import, l'archivage prévient avant de changer le solde comptable, la sauvegarde du jour est refaite après une reprise de données, les erreurs imprévues se disent et se notent dans `pecule-erreurs.log`, un seul seuil de budget (85 %), taille du texte réglable (Normale, Grande, Très grande). Titre du bandeau carte revu : « 170,00 € prévus le…, dont 120,00 € déjà annoncés par la banque », avec son test. 958 tests sur 958 sous Windows.

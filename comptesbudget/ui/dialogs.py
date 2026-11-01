@@ -129,6 +129,91 @@ class SaisieProtegee:
         QDialog.reject(self)
 
 
+def signaler_cote_protege(parent, etat: str) -> None:
+    """Après modifier_avec_liee : dit que l'autre côté n'a pas suivi."""
+    if etat == "protegee":
+        QMessageBox.information(
+            parent, "Autre côté du virement inchangé",
+            "L'autre côté de ce virement est déjà pointé : il correspond au "
+            "relevé de son compte et n'a pas été changé. Si les deux doivent "
+            "s'accorder, corrigez-le sur ce compte-là.")
+
+
+class VirementDialog(SaisieProtegee, QDialog):
+    """Virement de compte à compte : un seul formulaire, deux opérations."""
+
+    def __init__(self, parent, comptes: list, compte_actuel: str):
+        super().__init__(parent)
+        self.setWindowTitle("Virement entre deux comptes")
+        self.setMinimumWidth(420)
+        layout = QFormLayout(self)
+
+        self.de = QComboBox()
+        self.vers = QComboBox()
+        for c in comptes:
+            self.de.addItem(c["nom"], c["id"])
+            self.vers.addItem(c["nom"], c["id"])
+        self.de.setCurrentIndex(max(0, self.de.findData(compte_actuel)))
+        self.vers.setCurrentIndex(
+            next((i for i in range(self.vers.count())
+                  if self.vers.itemData(i) != compte_actuel), 0))
+        layout.addRow("Depuis le compte :", self.de)
+        layout.addRow("Vers le compte :", self.vers)
+
+        self.date = QDateEdit()
+        self.date.setCalendarPopup(True)
+        calendrier_lisible(self.date)
+        self.date.setDisplayFormat("dd/MM/yyyy")
+        self.date.setDate(QDate.currentDate())
+        layout.addRow("Date :", self.date)
+
+        self.montant = MontantSpinBox()
+        self.montant.setRange(0.0, 1_000_000.0)
+        self.montant.setDecimals(2)
+        self.montant.setSuffix(" €")
+        self.montant.setSingleStep(1.0)
+        layout.addRow("Montant :", self.montant)
+
+        self.note = QLineEdit()
+        self.note.setMaxLength(200)
+        layout.addRow("Note :", self.note)
+
+        explication = QLabel(
+            "Pécule crée la sortie et l'entrée, classées « Virements "
+            "internes ». Elles restent ⏳ prévues jusqu'à l'import du relevé "
+            "de chaque compte, qui les complète sans doublon. Ce virement "
+            "s'enregistre dans Pécule seulement : il ne passe aucun ordre à "
+            "votre banque.")
+        explication.setWordWrap(True)
+        explication.setStyleSheet(f"color:{T['texte_discret']}; font-size:9pt")
+        layout.addRow(explication)
+
+        btns = boutons_enregistrer_annuler()
+        btns.accepted.connect(self.accept)
+        btns.rejected.connect(self.reject)
+        layout.addRow(btns)
+        self._photographier_saisie()
+
+    def values(self) -> dict:
+        return {"de": self.de.currentData(), "vers": self.vers.currentData(),
+                "date": self.date.date().toString("yyyy-MM-dd"),
+                "montant": self.montant.value(),
+                "note": self.note.text().strip()}
+
+    def accept(self):
+        if self.de.currentData() == self.vers.currentData():
+            QMessageBox.warning(self, "Comptes identiques",
+                                "Choisissez deux comptes différents : celui "
+                                "d'où part l'argent et celui où il arrive.")
+            return
+        if self.montant.value() < 0.005:
+            QMessageBox.warning(self, "Montant manquant",
+                                "Indiquez le montant du virement, supérieur "
+                                "à zéro.")
+            return
+        super().accept()
+
+
 class TxDialog(SaisieProtegee, QDialog):
     """Boîte de dialogue d'ajout / modification d'opération."""
 
@@ -274,6 +359,13 @@ class TxDialog(SaisieProtegee, QDialog):
             "virement annoncé…).\nÀ l'import du relevé, elle sera complétée "
             "avec la date et le montant réels au lieu d'être doublonnée.")
         layout.addRow("", self.prevue)
+        if tx and tx.get("virement_lie"):
+            lien = QLabel("🔁 Virement entre deux comptes : un changement de "
+                          "date ou de montant suit sur l'autre compte, sauf "
+                          "si l'opération y est déjà pointée.")
+            lien.setWordWrap(True)
+            lien.setStyleSheet(f"color:{T['texte_discret']}; font-size:9pt")
+            layout.addRow("", lien)
         # Une opération confirmée par la banque n'est plus une prévision.
         self.pointee.toggled.connect(
             lambda coche: (self.prevue.setChecked(False) if coche else None,

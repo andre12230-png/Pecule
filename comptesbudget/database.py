@@ -5,6 +5,7 @@ import sqlite3
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
+from typing import Optional
 
 from .constants import CATEGORIES_DEFAUT, CATEGORIES_NON_MASQUABLES, DB_PATH
 from .recurring import dates_sautees
@@ -209,6 +210,18 @@ class Database:
         self._migrate_comptes()
         self._migrate_archives()
         self._migrate_sautees()
+        self._migrate_virement()
+
+    def _migrate_virement(self):
+        """Ajoute la colonne « virement_lie » aux bases d'avant le virement de
+        compte à compte. Elle contient l'identifiant de l'autre côté du
+        virement, vide pour une opération ordinaire. ALTER TABLE ne touche pas
+        aux lignes existantes, et les versions d'avant ignorent la colonne."""
+        cols = [r[1] for r in self.conn.execute("PRAGMA table_info(transactions)")]
+        if "virement_lie" not in cols:
+            self.conn.execute("ALTER TABLE transactions "
+                              "ADD COLUMN virement_lie TEXT NOT NULL DEFAULT ''")
+            self.conn.commit()
 
     def _migrate_prevue(self):
         """Ajoute la colonne « prevue » aux bases antérieures à la v1.21.
@@ -725,14 +738,15 @@ class Database:
         # n'a pas à s'en préoccuper.
         tx = {**tx, "updated_at": tx.get("updated_at") or _now_iso(),
               "prevue": 1 if tx.get("prevue") else 0,
+              "virement_lie": tx.get("virement_lie") or "",
               "compte_id": tx.get("compte_id") or self.compte_id}
         self.conn.execute("""
             INSERT INTO transactions (id, compte_id, date, date_valeur, libelle,
                 libelle_op, reference, type, categorie, sous_cat, info, montant,
-                pointee, prevue, updated_at)
+                pointee, prevue, virement_lie, updated_at)
             VALUES (:id, :compte_id, :date, :date_valeur, :libelle,
                 :libelle_op, :reference, :type, :categorie, :sous_cat, :info,
-                :montant, :pointee, :prevue, :updated_at)
+                :montant, :pointee, :prevue, :virement_lie, :updated_at)
         """, tx)
         self._clear_deletion("transactions", tx["id"])
         self._commit()
@@ -748,6 +762,70 @@ class Database:
         self._record_deletion("transactions", tx_id)
         self.conn.execute("DELETE FROM transactions WHERE id = ?", (tx_id,))
         self._commit()
+
+    # ── Virement de compte à compte ─────────────────────────────────
+    def creer_virement(self, de: str, vers: str, date_iso: str, montant: float,
+                       note: str = "") -> tuple[str, str]:
+        """Crée d'un coup la sortie sur `de` et l'entrée sur `vers`, liées.
+
+        Les deux sont « prévues » : à l'import, la ligne du relevé vient les
+        compléter au lieu de faire doublon, comme pour une échéance saisie
+        d'avance (csv_import.trouver_echeance_prevue). Rend (sortie, entrée)."""
+        if de == vers:
+            raise ValueError("Choisissez deux comptes différents.")
+        sortie, entree = str(uuid.uuid4()), str(uuid.uuid4())
+        commun = {"date": date_iso, "date_valeur": date_iso, "reference": "",
+                  "categorie": "Virements internes", "sous_cat": "",
+                  "info": note, "pointee": 0, "prevue": 1}
+        vers_nom = f"Virement vers {self.nom_compte(vers)}"
+        depuis_nom = f"Virement depuis {self.nom_compte(de)}"
+        with self.batch():
+            self.insert_tx({**commun, "id": sortie, "compte_id": de,
+                            "libelle": vers_nom, "libelle_op": vers_nom,
+                            "type": "Virement", "montant": -abs(montant),
+                            "virement_lie": entree})
+            self.insert_tx({**commun, "id": entree, "compte_id": vers,
+                            "libelle": depuis_nom, "libelle_op": depuis_nom,
+                            "type": "Virement recu", "montant": abs(montant),
+                            "virement_lie": sortie})
+        return sortie, entree
+
+    def operation_liee(self, tx_id: str) -> Optional[dict]:
+        """L'autre côté du virement, ou None : opération ordinaire, ou autre
+        côté disparu (compte supprimé, doublon retiré)."""
+        r = self.conn.execute(
+            "SELECT l.* FROM transactions t "
+            "JOIN transactions l ON l.id = t.virement_lie "
+            "WHERE t.id = ?", (tx_id,)).fetchone()
+        return dict(r) if r else None
+
+    def modifier_avec_liee(self, tx_id: str, fields: dict) -> str:
+        """Modifie une opération saisie à la main, et l'autre côté du virement
+        si la date ou le montant changent.
+
+        Passe par ici ce que l'utilisateur corrige lui-même, et non l'import :
+        chaque compte a son relevé, la banque peut dater les deux côtés
+        différemment. Un côté déjà pointé correspond au relevé : il n'est pas
+        changé. Rend "repercutee", "protegee" ou "" si l'autre côté n'est pas
+        concerné."""
+        avant = self.conn.execute("SELECT date, date_valeur, montant "
+                                  "FROM transactions WHERE id = ?",
+                                  (tx_id,)).fetchone()
+        liee = self.operation_liee(tx_id)
+        with self.batch():
+            self.update_tx(tx_id, fields)
+            change = avant is not None and any(
+                c in fields and fields[c] != avant[c]
+                for c in ("date", "date_valeur", "montant"))
+            if liee is None or not change:
+                return ""
+            if liee["pointee"]:
+                return "protegee"
+            suite = {c: fields[c] for c in ("date", "date_valeur") if c in fields}
+            if "montant" in fields:
+                suite["montant"] = -fields["montant"]
+            self.update_tx(liee["id"], suite)
+        return "repercutee"
 
     def restaurer_tx(self, lignes: list[dict]):
         """Remet des opérations supprimées, telles qu'elles étaient (bouton
@@ -1107,7 +1185,8 @@ class Database:
             "transactions": ["id", "compte_id", "date", "date_valeur",
                              "libelle", "libelle_op", "reference", "type",
                              "categorie", "sous_cat", "info", "montant",
-                             "pointee", "prevue", "archivee", "updated_at"],
+                             "pointee", "prevue", "archivee", "virement_lie",
+                             "updated_at"],
             "rules": ["id", "pattern", "amount", "categorie", "sous_cat",
                       "no_overwrite", "created_at", "updated_at", "sens"],
             "recurring": ["id", "compte_id", "libelle", "montant", "categorie",
@@ -1126,6 +1205,7 @@ class Database:
             # dans une colonne déclarée NOT NULL.
             vals["prevue"] = 1 if vals.get("prevue") else 0
             vals["archivee"] = 1 if vals.get("archivee") else 0
+            vals["virement_lie"] = vals.get("virement_lie") or ""
         if entity == "recurring":
             # Même précaution : un export d'avant la 1.41.26 n'a pas « sautees ».
             vals["sautees"] = vals.get("sautees") or ""
