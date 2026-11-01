@@ -127,7 +127,14 @@ def sauvegarder(fichiers: list[Path | None], destination: Path,
 
     # Une copie n'est une sauvegarde que si elle est identique à l'original.
     for f in presents:
-        if _empreinte(f) != _empreinte(cible / f.name):
+        try:
+            identique = _empreinte(f) == _empreinte(cible / f.name)
+        except OSError as e:
+            raise SauvegardeImpossible(
+                f"La copie de {f.name} n'a pas pu être vérifiée "
+                f"({e.strerror or e}). La clé a-t-elle été retirée ? Ne "
+                "comptez pas sur cette sauvegarde, et réessayez.") from e
+        if not identique:
             raise SauvegardeImpossible(
                 f"La copie de {f.name} ne correspond pas à l'original : ne "
                 "comptez pas sur cette sauvegarde, et réessayez sur un autre "

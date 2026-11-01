@@ -23,7 +23,7 @@ from ..utils import (
 from ..accords import accorde, pluriel
 from ..erreurs import erreur_en_clair
 from ..labels import build_libelle_profiles
-from ..theme import T
+from ..theme import T, TAILLE_NORMALE, TAILLES
 from .widgets import (
     MontantSpinBox, boutons_enregistrer_annuler, confirmer, demander_montant,
 )
@@ -798,7 +798,9 @@ class CategorieEnMasseDialog(QDialog):
 class SettingsDialog(SaisieProtegee, QDialog):
     def __init__(self, parent=None, initial_date: str = "2025-01-01",
                  initial_balance: float = 0.0, nom_compte: str = "",
-                 avance: bool = False, theme_actuel: str = "clair"):
+                 avance: bool = False, theme_actuel: str = "clair",
+                 taille_actuelle: str = TAILLE_NORMALE,
+                 tailles_possibles: tuple = tuple(TAILLES)):
         super().__init__(parent)
         # Action demandée par un bouton de la partie « Avancé » (« exporter »
         # ou « restaurer »), lancée par la fenêtre principale une fois
@@ -857,8 +859,23 @@ class SettingsDialog(SaisieProtegee, QDialog):
         ligne_theme.addWidget(self.radio_sombre)
         ligne_theme.addStretch()
         layout.addRow("Thème :", ligne_theme)
+        self.radios_taille = {}
+        self._groupe_taille = QButtonGroup(self)
+        ligne_taille = QHBoxLayout()
+        for nom, (libelle, _facteur) in TAILLES.items():
+            radio = QRadioButton(libelle)
+            radio.setChecked(nom == taille_actuelle)
+            if nom not in tailles_possibles and nom != taille_actuelle:
+                radio.setEnabled(False)
+                radio.setToolTip("Trop grande pour cet écran : la fenêtre "
+                                 "de Pécule n'y tiendrait pas.")
+            self._groupe_taille.addButton(radio)
+            self.radios_taille[nom] = radio
+            ligne_taille.addWidget(radio)
+        ligne_taille.addStretch()
+        layout.addRow("Taille du texte :", ligne_taille)
         note_theme = QLabel(
-            "Pour tous les comptes. Le changement s'applique au prochain "
+            "Pour tous les comptes. Les changements s'appliquent au prochain "
             "démarrage de Pécule.")
         note_theme.setWordWrap(True)
         note_theme.setStyleSheet(f"color:{T['texte_secondaire']}")
@@ -918,11 +935,16 @@ class SettingsDialog(SaisieProtegee, QDialog):
         """« clair » ou « sombre », tel que coché."""
         return "sombre" if self.radio_sombre.isChecked() else "clair"
 
+    def taille_choisie(self) -> str:
+        """Le nom de la taille cochée (voir theme.TAILLES)."""
+        return next(nom for nom, radio in self.radios_taille.items()
+                    if radio.isChecked())
+
     def _etat_saisie(self):
-        # Le thème compte aussi : changé puis abandonné par Annuler, il ne
-        # doit pas se perdre sans un mot.
+        # Le thème et la taille comptent aussi : changés puis abandonnés par
+        # Annuler, ils ne doivent pas se perdre sans un mot.
         try:
-            return (self.values(), self.theme_choisi())
+            return (self.values(), self.theme_choisi(), self.taille_choisie())
         except Exception:
             return None
 
@@ -1197,13 +1219,28 @@ class ArchivesDialog(QDialog):
         self.total_a_archiver = total
         deja_total = sum(self.db.nb_archivees(c) for c in self.comptes_coches())
         n_ops = pluriel(total, "opération", "opérations")
+        alerte = self._alerte_non_pointees(jusqua)
         self.resume.setText(
             f"<b>{n_ops}</b> {accorde(total, 'serait', 'seraient')} "
             f"{accorde(total, 'mise', 'mises')} de côté. "
-            f"Le solde affiché ne changera pas : leur total rejoint le solde "
-            f"de départ.")
+            f"Le solde bancaire ne changera pas : leur total rejoint le solde "
+            f"de départ." + (f"<br><br>⚠ {alerte}" if alerte else ""))
         self.b_ok.setEnabled(total > 0)
         self.b_desarchiver.setEnabled(deja_total > 0)
+
+    def _alerte_non_pointees(self, jusqua: str) -> str:
+        """Ce que l'archivage retirerait du solde comptable, ou ""."""
+        comptes = self.comptes_coches()
+        chiffres = [self.db.non_pointees_a_archiver(jusqua, c) for c in comptes]
+        n = sum(c[0] for c in chiffres)
+        if not n:
+            return ""
+        total = sum(c[1] for c in chiffres)
+        return (f"{pluriel(n, 'opération', 'opérations')} "
+                f"{accorde(n, 'non pointée', 'non pointées')} "
+                f"({fmt_euro(total)}) "
+                f"{accorde(n, 'sortira', 'sortiront')} du solde comptable. "
+                "Pointez-les d'abord, ou choisissez une date plus ancienne.")
 
     # ── Actions ─────────────────────────────────────────────────────
     def archiver(self):
@@ -1215,14 +1252,17 @@ class ArchivesDialog(QDialog):
             f"  • {self.db.nom_compte(c)} : "
             f"{pluriel(self.db.a_archiver(jusqua, c), 'opération', 'opérations')}"
             for c in comptes)
-        # Rien n'est supprimé, tout se rétablit : l'action reste par défaut.
+        alerte = self._alerte_non_pointees(jusqua)
+        # Rien n'est supprimé, tout se rétablit : l'action reste par défaut,
+        # sauf si le solde comptable va changer.
         if not confirmer(
                 self, "Archiver",
                 f"Mettre de côté les opérations jusqu'au "
                 f"{fmt_date_fr(jusqua)} inclus ?\n\n{detail}\n\n"
                 f"Rien n'est supprimé : vous pourrez les revoir avec la case "
-                f"« Voir les archives », ou tout rétablir.",
-                action="Archiver", action_par_defaut=True):
+                f"« Voir les archives », ou tout rétablir."
+                + (f"\n\n⚠ {alerte}" if alerte else ""),
+                action="Archiver", action_par_defaut=not alerte):
             return
         n = 0
         with self.db.batch():

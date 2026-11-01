@@ -5,6 +5,7 @@ from datetime import date
 from html import escape as _esc   # « B&C » → « B&amp;C » : sinon le & casse le HTML
 
 from ..accords import pluriel
+from ..constants import SEUIL_BUDGET_PROCHE
 from ..utils import (
     cat_color, depense_nette_par_categorie, fmt_euro, fmt_date_fr,
     plus_grosses_depenses, revenus_et_depenses_nets,
@@ -116,7 +117,8 @@ def build_monthly_report_html(db: "Database", month: str) -> str:
         for ratio, cat, b in reversed(rows):
             dep = spent_budget.get(cat, 0)
             reste = b - dep
-            col = "#BC3729" if ratio >= 100 else ("#7E5109" if ratio >= 85 else "#18733A")
+            col = ("#BC3729" if ratio >= 100 else
+                   ("#7E5109" if ratio >= SEUIL_BUDGET_PROCHE else "#18733A"))
             bg = ' bgcolor="#FDEDEB"' if ratio >= 100 else ""
             if dep:
                 pct = f'<font color="{col}"><b>{ratio:.0f}&nbsp;%</b></font>'

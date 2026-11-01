@@ -23,10 +23,14 @@ from ..utils import (
     canonical_cat, fmt_euro, fmt_date_fr,
     suggest_category,
 )
+from ..utils import (BaseAbimee, backup_db,
+                     SauvegardeImpossible as SauvegardeDuJourImpossible)
 from ..database import Database
 from ..erreurs import erreur_en_clair
 from ..destinations import avec_extension, destination_refusee
-from ..theme import T, enregistrer_theme, lire_theme
+from ..theme import (T, TAILLES, enregistrer_taille, enregistrer_theme,
+                     facteur_en_cours, lire_taille, lire_theme,
+                     tailles_qui_tiennent)
 from ..labels import charger_alias, clean_libelle
 from ..csv_import import (
     INVITATION_FORMAT, _decode_csv, diagnostiquer_fichier, import_csv)
@@ -820,8 +824,14 @@ class MainWindow(QMainWindow):
         if jamais_renseigne and self.db.bornes_operations() is None:
             d = date.today().isoformat()
         theme_avant = lire_theme()
-        dlg = SettingsDialog(self, d, b, self.db.nom_compte(), avance=True,
-                             theme_actuel=theme_avant)
+        taille_avant = lire_taille()
+        dlg = SettingsDialog(
+            self, d, b, self.db.nom_compte(), avance=True,
+            theme_actuel=theme_avant, taille_actuelle=taille_avant,
+            tailles_possibles=tailles_qui_tiennent(
+                self.minimumSizeHint().width(),
+                self.screen().availableGeometry().width()
+                * facteur_en_cours()))
         if dlg.exec() != QDialog.Accepted:
             # Les boutons de la partie « Avancé » ferment la fenêtre AVANT
             # d'agir : une restauration JSON change le solde de départ, que
@@ -832,13 +842,17 @@ class MainWindow(QMainWindow):
                 self.action_import_json()
             return
         nd, nb = dlg.values()
-        # Le thème d'abord : il ne dépend pas du solde, et la question du
-        # solde à zéro ci-dessous peut interrompre la suite.
+        # L'apparence d'abord : elle ne dépend pas du solde, et la question
+        # du solde à zéro ci-dessous peut interrompre la suite.
         theme_choisi = dlg.theme_choisi()
         if theme_choisi != theme_avant:
             self._enregistrer_theme(theme_choisi)
-            if (nd, nb) == (d, b):
-                return              # seul le thème a changé
+        taille_choisie = dlg.taille_choisie()
+        if taille_choisie != taille_avant:
+            self._enregistrer_taille(taille_choisie)
+        if ((theme_choisi, taille_choisie) != (theme_avant, taille_avant)
+                and (nd, nb) == (d, b)):
+            return                  # seule l'apparence a changé
         # Valider le formulaire sans y toucher enregistrait 0,00 € — et
         # l'invite du premier lancement ne revenait plus jamais, laissant un
         # solde faux pour toujours. On demande confirmation, une seule fois.
@@ -871,6 +885,19 @@ class MainWindow(QMainWindow):
                 self, "Apparence non enregistrée",
                 "Le choix du thème n'a pas pu être enregistré dans les "
                 "préférences de Windows. Pécule garde son apparence "
+                "actuelle.")
+
+    def _enregistrer_taille(self, nom: str) -> None:
+        """Enregistre la taille du texte, comme _enregistrer_theme."""
+        if enregistrer_taille(nom):
+            QMessageBox.information(
+                self, "Taille du texte enregistrée",
+                f"Pécule s'affichera en taille « {TAILLES[nom][0]} » au "
+                "prochain démarrage.")
+        else:
+            QMessageBox.warning(
+                self, "Taille du texte non enregistrée",
+                "Le choix n'a pas pu être enregistré. Pécule garde sa taille "
                 "actuelle.")
 
     def _confirmer_solde_nul(self, phrase: str) -> bool:
@@ -1163,6 +1190,16 @@ class MainWindow(QMainWindow):
                 f"La copie a échoué :\n{erreur_en_clair(e)}\n\n"
                 "Rien n'a été modifié.")
             return False
+        # La sauvegarde du jour date d'avant la reprise : c'est celle d'une
+        # base vide. Elle est refaite tout de suite (audit du 30/10/2026).
+        try:
+            backup_db(self.db.path, dossier=os.path.dirname(self.db.path),
+                      remplacer=True)
+            suite = ("La sauvegarde du jour vient d'être refaite avec ces "
+                     "données.")
+        except (SauvegardeDuJourImpossible, BaseAbimee):
+            suite = ("⚠ La sauvegarde du jour n'a pas pu être refaite : "
+                     "faites une « 💾 Sauvegarde externe » dès maintenant.")
         charger_alias(self.db.get_alias_libelles())
         self._fill_comptes()
         self.refresh_all()
@@ -1172,8 +1209,7 @@ class MainWindow(QMainWindow):
             f"Vos données sont reprises : {pluriel(n, 'opération', 'opérations')} sur le compte "
             f"« {self.db.nom_compte()} ».\n\nL'ancien fichier n'a pas été "
             "touché — gardez-le de côté jusqu'à ce que tout vous paraisse "
-            "juste. Les sauvegardes automatiques recommencent ici, à côté de "
-            "la nouvelle base.")
+            f"juste.\n\n{suite}")
         return True
 
     @classmethod

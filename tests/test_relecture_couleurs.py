@@ -30,7 +30,7 @@ PALETTE = {
 # Exceptions justifiées, propres à Pécule — jamais du texte.
 EXCEPTIONS = {
     "#D6F0DC": "fond de la case P d'une opération pointée (le ✔ vert y tient 4,6)",
-    "#27AE60": "barre du Budget sous 80 % (le chiffre s'y écrit en noir : 7,3)",
+    "#27AE60": "barre du Budget sous 85 % (le chiffre s'y écrit en noir : 7,3)",
 }
 
 # Fond le plus sombre sur lequel un texte coloré se pose dans un tableau.

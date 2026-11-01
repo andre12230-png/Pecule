@@ -34,6 +34,7 @@ from ...recurring import echeances_du_mois
 from ...sauvegarde_externe import rappel_sauvegarde_externe
 from ..avis import CLE_PREMIERE_UTILISATION
 from ..models import EtatVide
+from ...constants import SEUIL_BUDGET_PROCHE
 from ...theme import T
 
 # Jour de la dernière sauvegarde externe réussie (AAAA-MM-JJ), pour le
@@ -442,7 +443,7 @@ class BilanView(QWidget):
         # Libellés courts, précisions au survol : à quatre blocs, un libellé
         # qui se replie sur trois lignes prend en hauteur ce que le graphique
         # d'en dessous perd.
-        self.cb_bloc1, self.cb_courant, _ = _mini("Prochain prélèvement")
+        self.cb_bloc1, self.cb_courant, _ = _mini("Déjà annoncé par la banque")
         self.cb_bloc1.setToolTip(
             "Achats que la banque a déjà rattachés au prélèvement à venir "
             "(vos opérations pointées) : le montant qu'elle annonce pour "
@@ -1182,7 +1183,21 @@ class BilanView(QWidget):
         self.cb_total_lbl.setText("Total des achats à débiter")
         titre = "💳 ENCOURS CARTE BANCAIRE"
         if prochaine:
-            titre += f" — prochain prélèvement le {fmt_date_fr(prochaine)}"
+            # Le vrai montant du lot, dans le titre : « Prochain prélèvement
+            # 0,00 € » sous un prélèvement annoncé se lisait comme une
+            # contradiction tant que la banque n'avait rien rattaché (audit
+            # de design du 30/10/2026). « Prévus » et non « à prélever » : les
+            # achats non pointés peuvent glisser au prélèvement suivant ;
+            # seul ce que la banque annonce est certain (relecture du
+            # 31/10/2026).
+            prevu = abs(sum(t["montant"] for t in lot if t["montant"] < 0))
+            annonce = abs(sum(t["montant"] for t in confirmes
+                              if t["montant"] < 0))
+            titre += (f" — {fmt_euro(prevu)} prévus le "
+                      f"{fmt_date_fr(prochaine)}")
+            if 0 < annonce < prevu:
+                titre += (f", dont {fmt_euro(annonce)} déjà annoncés "
+                          "par la banque")
         self.cb_title.setText(titre)
 
         detail = (f"{pluriel(len(confirmes), 'confirmée', 'confirmées')}  •  {len(en_cours)} en cours"
@@ -1467,7 +1482,7 @@ class BilanView(QWidget):
             ratio = dep / budget * 100
             if ratio >= 100:
                 depasses.append((ratio, cat, dep, budget))
-            elif ratio >= 85:
+            elif ratio >= SEUIL_BUDGET_PROCHE:
                 proches.append((ratio, cat, dep, budget))
 
         if not depasses and not proches:

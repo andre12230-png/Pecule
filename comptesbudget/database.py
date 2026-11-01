@@ -648,6 +648,21 @@ class Database:
             "AND archivee = 0 AND COALESCE(NULLIF(date_valeur, ''), date) <= ?",
             (compte_id or self.compte_id, jusqua)).fetchone()[0]
 
+    def non_pointees_a_archiver(self, jusqua: str,
+                                compte_id: str = None) -> tuple[int, float]:
+        """(nombre, total) des opérations NON pointées qu'une coupure à
+        cette date archiverait. Elles comptent dans le solde comptable tant
+        qu'elles sont visibles, mais total_archivees() ne reporte que les
+        pointées : archivées, elles en sortent, et il faut le dire avant
+        (audit du 30/10/2026). « Transaction exclue » ne compte jamais."""
+        n, total = self.conn.execute(
+            "SELECT COUNT(*), COALESCE(SUM(montant), 0) FROM transactions "
+            "WHERE compte_id = ? AND archivee = 0 AND pointee = 0 "
+            "AND categorie <> 'Transaction exclue' "
+            "AND COALESCE(NULLIF(date_valeur, ''), date) <= ?",
+            (compte_id or self.compte_id, jusqua)).fetchone()
+        return n, round(float(total), 2)
+
     def archiver(self, jusqua: str, compte_id: str = None) -> int:
         """Archive les opérations jusqu'à cette date incluse. Renvoie le
         nombre d'opérations concernées."""

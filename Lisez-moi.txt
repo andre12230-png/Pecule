@@ -147,7 +147,8 @@ FONCTIONS
   ouvertes en même temps se contrediraient.
 - Cartes à DÉBIT DIFFÉRÉ : les achats n'entrent dans le solde qu'au jour
   du prélèvement groupé. Un bandeau reprend les chiffres de votre espace
-  bancaire (prochain prélèvement, opérations en cours, achats à débiter).
+  bancaire (déjà annoncé par la banque, opérations en cours, achats à
+  débiter).
   La ligne récapitulative du relevé (« DEBIT DIFFERE… », ou
   « DEPENSES CARTE… » au Crédit Agricole) n'est jamais importée : elle
   ferait doublon avec les achats déjà détaillés. Ce sont ces achats-là qui

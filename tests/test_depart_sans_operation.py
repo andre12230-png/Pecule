@@ -46,11 +46,14 @@ class _FauxParametres:
     solde_saisi = 1234.56
 
     def __init__(self, parent, initial_date, initial_balance, nom_compte,
-                 avance=False, theme_actuel="clair"):
+                 avance=False, theme_actuel="clair", **_taille):
         self.action_avancee = None
         self._date = initial_date
         self._theme = theme_actuel
         _FauxParametres.propositions.append(initial_date)
+
+    def taille_choisie(self):
+        return "normale"
 
     def theme_choisi(self):
         return self._theme          # thème inchangé

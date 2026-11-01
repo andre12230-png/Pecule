@@ -225,6 +225,12 @@ partie « Apparence », choisissez <b>Sombre</b> puis <b>Enregistrer</b>. Le cha
 s'applique au <b>prochain démarrage</b> de Pécule, pour tous vos comptes. Le rapport
 mensuel, lui, reste toujours clair, comme le papier où il s'imprime.</p>
 
+<p><b>Le texte est trop petit ?</b> Dans <code>⚙️ Paramètres</code>, partie « Apparence », choisissez
+la <b>Taille du texte</b> : Normale, Grande ou Très grande. Toute la fenêtre grandit avec le texte,
+au <b>prochain démarrage</b> de Pécule. Une taille trop grande pour votre écran est grisée. Plus la
+taille est grande, plus la fenêtre a besoin de largeur : si vous partagez l'écran entre deux fenêtres
+et que Pécule déborde sur sa voisine, revenez à Normale.</p>
+
 <h2>2. Plusieurs comptes</h2>
 <p>Pécule peut suivre <b>plusieurs comptes bancaires</b> : un compte courant et
 un livret, deux comptes d'un même foyer, un compte dédié à une maison…
@@ -340,7 +346,7 @@ vide. La liste se met à jour au fur et à mesure.</p>
 
 <h3>🎯 Budget</h3>
 <p>Définissez un budget mensuel par catégorie. Les barres de progression
-deviennent vertes (&lt; 80 %), oranges (&lt; 100 %) ou rouges (dépassement)
+deviennent vertes (&lt; 85 %), oranges (&lt; 100 %) ou rouges (dépassement)
 selon votre consommation pour la période sélectionnée.</p>
 <p>Sur une année, le budget comparé est le budget mensuel multiplié par le
 nombre de mois <b>réellement couverts</b> par des opérations : en juillet,
@@ -576,7 +582,7 @@ Prévisionnel. Les achats que vous ferez d'ici là creuseront le trou d'autant.<
 <p>Le bandeau <b>« 💳 Encours carte bancaire »</b> du Bilan reprend les deux
 chiffres de votre espace bancaire, pour pouvoir les comparer directement :</p>
 <ul>
-  <li><b>Prochain prélèvement</b> — les achats que la banque a déjà rattachés
+  <li><b>Déjà annoncé par la banque</b> — les achats qu'elle a déjà rattachés
       au prélèvement à venir. Ce sont vos opérations <b>pointées</b> : c'est le
       montant que votre banque annonce pour le prochain prélèvement de la carte.</li>
   <li><b>Opérations en cours</b> — faites, mais pas encore passées chez la

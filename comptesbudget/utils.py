@@ -87,7 +87,8 @@ def sauvegardes_a_garder(noms: list[str], keep: int = 10,
     return garder
 
 
-def backup_db(path: str = DB_PATH, keep: int = 10) -> Optional[str]:
+def backup_db(path: str = DB_PATH, keep: int = 10, dossier: str = None,
+              remplacer: bool = False) -> Optional[str]:
     """Copie de sécurité QUOTIDIENNE de la base dans « sauvegardes/ ».
 
     Appelée au lancement, AVANT l'ouverture de la base : même une migration
@@ -95,7 +96,12 @@ def backup_db(path: str = DB_PATH, keep: int = 10) -> Optional[str]:
     relances du même jour ne réécrivent pas), rotation selon
     `sauvegardes_a_garder`. Retourne le chemin de la sauvegarde du jour, ou
     None s'il n'y a pas encore de base ; lève SauvegardeImpossible si la copie
-    échoue — l'échec était muet (audit du 23/09/2026)."""
+    échoue — l'échec était muet (audit du 23/09/2026).
+
+    `dossier` : celui qui reçoit « sauvegardes/ », par défaut _data_dir().
+    `remplacer` : refait la copie du jour même si elle existe. Sert après la
+    reprise d'un fichier : la copie du matin est celle d'une base vide, qui
+    restait sinon la seule jusqu'au lendemain (audit du 30/10/2026)."""
     if not os.path.exists(path):
         return None
     # Une base abîmée n'est pas copiée : elle remplacerait la bonne copie
@@ -105,12 +111,16 @@ def backup_db(path: str = DB_PATH, keep: int = 10) -> Optional[str]:
         raise BaseAbimee(path)
     # Les sauvegardes suivent la base : même dossier qu'elle, jamais celui du
     # programme, qui est remplacé à chaque mise à jour.
-    bdir = os.path.join(_data_dir(), "sauvegardes")
+    bdir = os.path.join(dossier or _data_dir(), "sauvegardes")
     try:
         os.makedirs(bdir, exist_ok=True)
         dest = os.path.join(bdir, f"comptes-{date.today().isoformat()}.db")
-        if not os.path.exists(dest):
-            shutil.copy2(path, dest)
+        if remplacer or not os.path.exists(dest):
+            # Copie à côté, puis remplacement d'un coup : une copie
+            # interrompue ne doit pas abîmer la précédente.
+            temporaire = dest + ".tmp"
+            shutil.copy2(path, temporaire)
+            os.replace(temporaire, dest)
         # Rotation : UNIQUEMENT les sauvegardes automatiques, reconnues à leur
         # nom daté (comptes-AAAA-MM-JJ.db), triables lexicalement.
         #

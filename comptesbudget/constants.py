@@ -1018,6 +1018,10 @@ APPIMAGE_URL = ("https://github.com/andre12230-png/Pecule/releases/latest/"
                 "download/Pecule-x86_64.AppImage")
 # Jours d'utilisation avant l'unique invitation à donner son avis.
 DELAI_INVITATION_AVIS = 14
+# À partir de ce pourcentage, un budget est « presque atteint » : orange dans
+# Budget, Bilan et Rapport. Deux valeurs coexistaient, 80 et 85 (audit du
+# 30/10/2026) ; 85 était celle du bandeau du Bilan et du Rapport.
+SEUIL_BUDGET_PROCHE = 85
 
 CATEGORIES_DEFAUT = [
     "Alimentation", "Transports", "Logement - maison", "Santé",

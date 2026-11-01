@@ -2,6 +2,8 @@
 import os
 import sqlite3
 import sys
+import traceback
+from datetime import datetime
 
 from PySide6.QtCore import (
     QLibraryInfo, QLocale, QLockFile, Qt, QTranslator, QUrl,
@@ -17,8 +19,9 @@ from .utils import (_app_dir, _data_dir, backup_db, BaseAbimee,
 from .database import Database
 from .labels import charger_alias
 from . import premier_theme
-from .constants import DB_PATH
-from .theme import CLAIR, SOMBRE, T, choisir_theme, lire_theme
+from .constants import APP_VERSION, DB_PATH
+from .theme import (CLAIR, SOMBRE, T, TAILLE_NORMALE, TAILLES, choisir_theme,
+                    enregistrer_taille, lire_taille, lire_theme)
 from .ui.main_window import MainWindow
 
 def installer_traduction_qt(app) -> bool:
@@ -61,6 +64,73 @@ def installer_traduction_qt(app) -> bool:
             app._traducteur_qt = tr          # garde une référence vivante
             return True
     return False
+
+
+# ──────────────── Erreurs imprévues : le clic ne reste pas muet ─────────────
+# Sans ce filet, une erreur qu'aucun écran n'attendait s'écrit dans une
+# console qui n'existe pas : le bouton semble ne rien faire, l'utilisateur
+# croit l'action faite (audit du 30/10/2026). Le détail va dans un fichier
+# du dossier des données, qui ne quitte jamais le PC.
+JOURNAL_ERREURS = "pecule-erreurs.log"
+TAILLE_MAX_JOURNAL = 1_000_000      # octets ; au-delà, il repart de zéro
+
+
+def consigner_erreur(dossier: str, type_, valeur, trace):
+    """Ajoute l'erreur au journal et rend son chemin, ou None si le fichier
+    ne peut pas s'écrire : le filet ne doit pas devenir une panne de plus."""
+    chemin = os.path.join(dossier, JOURNAL_ERREURS)
+    try:
+        trop_gros = (os.path.exists(chemin)
+                     and os.path.getsize(chemin) > TAILLE_MAX_JOURNAL)
+        with open(chemin, "w" if trop_gros else "a", encoding="utf-8") as f:
+            f.write(f"\n=== {datetime.now():%d/%m/%Y %H:%M:%S} — "
+                    f"Pécule {APP_VERSION} ===\n")
+            f.write("".join(traceback.format_exception(type_, valeur, trace)))
+    except OSError:
+        return None
+    return chemin
+
+
+def filet_erreurs(type_, valeur, trace) -> None:
+    """Note une erreur imprévue et la dit (voir sys.excepthook dans main)."""
+    if issubclass(type_, KeyboardInterrupt):
+        sys.__excepthook__(type_, valeur, trace)
+        return
+    chemin = consigner_erreur(_data_dir(), type_, valeur, trace)
+    if QApplication.instance() is None:
+        sys.__excepthook__(type_, valeur, trace)
+        return
+    message = ("Une erreur imprévue s'est produite : la dernière action n'a "
+               "peut-être pas abouti. Vérifiez-la avant de continuer.\n\n"
+               "Vos données déjà enregistrées restent en place.")
+    if chemin:
+        message += f"\n\nLe détail est noté dans :\n{chemin}"
+    QMessageBox.critical(None, "Erreur imprévue", message)
+
+
+def appliquer_taille(nom: str) -> None:
+    """Pose le zoom de la taille choisie, à appeler AVANT de créer
+    QApplication (voir theme.py). Un zoom déjà réglé sur la machine garde la
+    priorité."""
+    facteur = TAILLES[nom][1]
+    if facteur != 1.0:
+        os.environ.setdefault("QT_SCALE_FACTOR", str(facteur))
+
+
+def _verifier_taille_ecran(fenetre, nom: str) -> None:
+    """La taille choisie ne tient plus dans l'écran (PC relié à un écran
+    plus petit) : les boutons seraient hors d'atteinte. Le prochain démarrage
+    repart en taille normale, et on le dit."""
+    if nom == TAILLE_NORMALE:
+        return
+    if (fenetre.minimumSizeHint().width()
+            <= fenetre.screen().availableGeometry().width()):
+        return
+    enregistrer_taille(TAILLE_NORMALE)
+    QMessageBox.warning(
+        fenetre, "Taille du texte",
+        f"La taille « {TAILLES[nom][0]} » est trop grande pour cet écran. "
+        "Fermez Pécule et rouvrez-le : il repartira en taille normale.")
 
 
 class DossierDonneesInutilisable(OSError):
@@ -277,7 +347,10 @@ def main():
     # (verrou, sauvegarde) doit déjà avoir les bonnes couleurs.
     choisir_theme(lire_theme())
     imposer_format_francais()
+    taille = lire_taille()
+    appliquer_taille(taille)
     app = QApplication(sys.argv)
+    sys.excepthook = filet_erreurs
     appliquer_theme(app)
     installer_traduction_qt(app)
 
@@ -350,6 +423,7 @@ def main():
     # relevé » → « enseigne »), utilisées par tout le nettoyage de libellés.
     charger_alias(db.get_alias_libelles())
     w = MainWindow(db)
+    _verifier_taille_ecran(w, taille)
     if bak:
         w.statusBar().showMessage(
             f"Base : {db.path}   —   💾 Sauvegarde du jour : {bak}")

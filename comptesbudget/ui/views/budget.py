@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QProgressBar, QInputDialog,
 )
 
+from ...constants import SEUIL_BUDGET_PROCHE
 from ...theme import T
 from ...utils import (
     deaccent, depense_nette_par_categorie, fmt_euro, fmt_euro_signe, in_period,
@@ -178,7 +179,7 @@ class BudgetView(QWidget):
             bar.setValue(min(int(ratio), 100) if budget > 0 else 0)
             # « 89 % » avec son espace (insécable), comme partout ailleurs.
             bar.setFormat(f"{ratio:.0f}\xa0%" if budget else "—")
-            color = (T["budget_ok"] if ratio < 80 else
+            color = (T["budget_ok"] if ratio < SEUIL_BUDGET_PROCHE else
                      (T["budget_proche"] if ratio < 100 else T["budget_depasse"]))
             # Budget dépassé : la barre est pleine et rouge, le chiffre s'y
             # écrit en blanc en clair (5,44 pour 1 ; en noir, 3,86

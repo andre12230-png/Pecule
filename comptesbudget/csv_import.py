@@ -822,6 +822,7 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
     # la base. L'ignorer faisait échouer le relevé entier sur son identifiant,
     # nouvelles lignes comprises (audit du 14/10/2026, A03).
     existing_tx = [dict(r) for r in db.list_tx_avec_archives()]
+    par_id = {t["id"]: t for t in existing_tx}
     # Multiplicité des opérations déjà en base, sous DEUX clés d'identité :
     # par référence bancaire (quand la ligne en a une) ET par libellé nettoyé.
     # Correspondre à l'une OU l'autre suffit pour être un doublon — sinon une
@@ -1010,6 +1011,20 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
                     row.update(champs)   # ne pas retraiter la même ligne
                     if "pointee" in champs:
                         pointees += 1
+            continue
+
+        # Même identifiant, mais ni la date ni le montant ne correspondent
+        # plus : l'opération importée d'après cette ligne a été corrigée à
+        # la main. C'est bien elle : on ne la recrée pas, la correction
+        # reste. L'insertion échouait, et tout le fichier était refusé
+        # (audit du 30/10/2026).
+        corrigee = par_id.get(tx_id)
+        if corrigee is not None:
+            skipped += 1
+            if est_passee and not corrigee.get("pointee"):
+                db.update_tx(corrigee["id"], {"pointee": 1})
+                corrigee["pointee"] = 1
+                pointees += 1
             continue
 
         # Pas un doublon exact : cette ligne vient-elle confirmer une échéance

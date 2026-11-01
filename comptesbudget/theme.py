@@ -18,6 +18,8 @@ jamais dans comptes.db : le thème doit être connu avant d'ouvrir la base,
 et ce n'est pas une donnée des comptes.
 """
 
+import os
+
 # ─────────────────────────── Thème clair (référence) ───────────────────────
 CLAIR = {
     # Fonds
@@ -82,8 +84,8 @@ CLAIR = {
     "barre_depenses": "#BC3729",   # barres « Dépenses » du Bilan
     "barre_revenus_encre": "#000000",   # chiffre écrit sur une barre « Revenus »
     "barre_depenses_encre": "#FFFFFF",  # chiffre écrit sur une barre « Dépenses »
-    "budget_ok": "#27AE60",        # barre d'un budget sous 80 %
-    "budget_proche": "#E67E22",    # barre d'un budget entre 80 et 100 %
+    "budget_ok": "#27AE60",        # barre d'un budget sous SEUIL_BUDGET_PROCHE
+    "budget_proche": "#E67E22",    # barre d'un budget proche de sa limite
     "budget_depasse": "#BC3729",   # barre d'un budget dépassé
     "budget_piste": "#F5F5F0",     # fond d'une barre de budget
     "budget_encre": "#000000",     # chiffre d'une barre de budget
@@ -226,3 +228,58 @@ def enregistrer_theme(nom: str, reglages=None) -> bool:
     reglages.sync()
     return (reglages.status() == QSettings.NoError
             and reglages.value(CLE_THEME) == nom)
+
+
+# ─────────────────────────── La taille du texte ────────────────────────────
+# Le texte courant fait 9 points : trop petit pour bien des yeux (audit de
+# design du 30/10/2026). Le réglage agrandit TOUTE l'interface d'un même
+# facteur (QT_SCALE_FACTOR, posé avant la création de Qt) : texte, boutons,
+# tableaux et graphiques gardent leurs proportions, et aucune taille écrite
+# dans un écran ne peut être oubliée. Comme le thème, il s'applique au
+# prochain démarrage et se garde hors de comptes.db.
+CLE_TAILLE = "apparence/taille"
+TAILLE_NORMALE = "normale"
+# nom : (libellé, facteur), du plus petit au plus grand.
+TAILLES = {TAILLE_NORMALE: ("Normale", 1.0),
+           "grande": ("Grande", 1.15),
+           "tres_grande": ("Très grande", 1.3)}
+
+
+def lire_taille(reglages=None) -> str:
+    """La taille enregistrée. Absente, inconnue ou abîmée : la normale."""
+    reglages = reglages if reglages is not None else preferences()
+    valeur = reglages.value(CLE_TAILLE)
+    if not isinstance(valeur, str) or valeur not in TAILLES:
+        return TAILLE_NORMALE
+    return valeur
+
+
+def enregistrer_taille(nom: str, reglages=None) -> bool:
+    """Enregistre la taille choisie ; False si l'écriture a échoué, comme
+    enregistrer_theme."""
+    from PySide6.QtCore import QSettings
+    if nom not in TAILLES:
+        return False
+    reglages = reglages if reglages is not None else preferences()
+    reglages.setValue(CLE_TAILLE, nom)
+    reglages.sync()
+    return (reglages.status() == QSettings.NoError
+            and reglages.value(CLE_TAILLE) == nom)
+
+
+def facteur_en_cours() -> float:
+    """Le zoom de cette séance (1.0 sans zoom, ou s'il est illisible)."""
+    try:
+        return float(os.environ.get("QT_SCALE_FACTOR", "1"))
+    except ValueError:
+        return 1.0
+
+
+def tailles_qui_tiennent(largeur_fenetre: float,
+                         largeur_ecran: float) -> tuple[str, ...]:
+    """Les tailles pour lesquelles la fenêtre, à sa largeur minimale, entre
+    dans l'écran (largeur réelle, sans le zoom de la séance). La normale
+    reste toujours possible : c'est le chemin du retour."""
+    return tuple(nom for nom, (_libelle, facteur) in TAILLES.items()
+                 if nom == TAILLE_NORMALE
+                 or largeur_fenetre * facteur <= largeur_ecran)
