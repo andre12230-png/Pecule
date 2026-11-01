@@ -1,4 +1,4 @@
-PECULE - version 1.41.28
+PECULE - version 1.42.0
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
 - Choix du thème clair ou sombre au tout premier lancement, puis dans Paramètres.
@@ -143,6 +143,9 @@ FONCTIONS
 - Plusieurs comptes : le compte affiché se choisit au début de la rangée
   d'onglets ; le bouton « Tous les comptes », à côté, donne le solde de chacun,
   puis le total.
+- Virement entre deux comptes : le bouton « Virement » de l'onglet Opérations
+  crée d'un coup la sortie et l'entrée, liées. L'import des relevés les
+  complète sans doublon. Pécule ne passe aucun ordre à votre banque.
 - Une seule fenêtre à la fois sur les mêmes données : deux fenêtres
   ouvertes en même temps se contrediraient.
 - Cartes à DÉBIT DIFFÉRÉ : les achats n'entrent dans le solde qu'au jour

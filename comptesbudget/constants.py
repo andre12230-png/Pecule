@@ -998,7 +998,16 @@ SYNC_VERSION = 3
 # 1.41.28 : « Appliquer aux operations existantes » (Regles auto) ne range
 #           plus que les operations « Non classe » : une categorie deja
 #           choisie, par exemple corrigee a la main, n'est jamais remplacee.
-APP_VERSION = "1.41.28"
+# 1.42.0 : Virement de compte a compte : un bouton cree la sortie et l'entree,
+#          liees (nouvelle colonne « virement_lie », ajoutee a l'ouverture) ;
+#          une correction ou une suppression suit sur l'autre compte, sauf si
+#          l'operation y est deja pointee. Taille du texte reglable. Une
+#          operation corrigee ne bloque plus l'import. L'archivage previent
+#          avant de changer le solde comptable. La sauvegarde du jour est
+#          refaite apres une reprise de donnees. Les erreurs imprevues se
+#          disent. Seuil de budget unique a 85 %. Titre du bandeau carte :
+#          ce qui est prevu, et ce que la banque annonce deja.
+APP_VERSION = "1.42.0"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
