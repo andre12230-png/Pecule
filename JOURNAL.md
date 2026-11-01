@@ -21,6 +21,12 @@ La date la plus récente est en haut.
 
 ---
 
+## 01-11-2026 — Premier virement réel saisi
+
+**Fait.** Un virement saisi à l'usage dans la 1.42.1. La base a gagné exactement deux opérations, liées l'une à l'autre dans les deux sens, en échéances prévues non pointées, sur deux comptes différents. Intégrité de la base correcte, les autres opérations n'ont pas bougé en nombre.
+**Pourquoi.** C'était le contrôle resté ouvert : le virement n'avait été essayé que dans les tests et sur des copies.
+**Reste.** La suite du parcours n'est pas encore vue sur de vraies données : le rattachement des deux côtés à l'import du relevé.
+
 ## 01-11-2026 — Contour des cases en taille Grande (1.42.1)
 
 **Fait.** En Grande et Très grande, le bord gauche des cases à cocher disparaissait selon leur position, ce qui se voyait surtout en mode sombre. Le contour est maintenant tracé au milieu des pixels. Test à 100, 115 et 130 %, dans les deux thèmes. Version 1.42.1 déployée en local, non publiée.
