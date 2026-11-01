@@ -1007,7 +1007,10 @@ SYNC_VERSION = 3
 #          refaite apres une reprise de donnees. Les erreurs imprevues se
 #          disent. Seuil de budget unique a 85 %. Titre du bandeau carte :
 #          ce qui est prevu, et ce que la banque annonce deja.
-APP_VERSION = "1.42.0"
+# 1.42.1 : Tailles Grande et Tres grande : le contour des cases a cocher et
+#          des boutons radio reste entier (le bord gauche disparaissait,
+#          surtout en mode sombre).
+APP_VERSION = "1.42.1"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

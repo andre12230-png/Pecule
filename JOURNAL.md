@@ -21,6 +21,12 @@ La date la plus récente est en haut.
 
 ---
 
+## 01-11-2026 — Contour des cases en taille Grande (1.42.1)
+
+**Fait.** En Grande et Très grande, le bord gauche des cases à cocher disparaissait selon leur position, ce qui se voyait surtout en mode sombre. Le contour est maintenant tracé au milieu des pixels. Test à 100, 115 et 130 %, dans les deux thèmes. Version 1.42.1 déployée en local, non publiée.
+**Pourquoi.** Signalé à l'usage, sur « Voir les archives ». Avec un zoom non entier, le trait tombait à cheval sur deux pixels et Qt le coupait. Le test du 30-10 ne le voyait pas : il regardait la taille des fenêtres, pas le dessin des cases.
+**Reste.** Les autres écrans restent à regarder en Grande et Très grande, en mode sombre.
+
 ## 01-11-2026 — Virement de compte à compte
 
 **Fait.** Bouton « 🔁 Virement » dans Opérations, à partir de deux comptes : un formulaire crée la sortie et l'entrée, classées « Virements internes », marquées prévues et liées. Corriger la date ou le montant d'un côté corrige l'autre ; supprimer l'un supprime l'autre, et « Annuler » remet les deux. Un côté déjà pointé n'est jamais changé. Nouvelle colonne `virement_lie`, ajoutée seule à l'ouverture, reprise par l'export et la fusion. 976 tests sur 976, dont 18 nouveaux.

@@ -6,7 +6,7 @@ import traceback
 from datetime import datetime
 
 from PySide6.QtCore import (
-    QLibraryInfo, QLocale, QLockFile, Qt, QTranslator, QUrl,
+    QLibraryInfo, QLocale, QLockFile, QRectF, Qt, QTranslator, QUrl,
 )
 from PySide6.QtGui import QColor, QDesktopServices, QIcon, QPalette, QPen
 from PySide6.QtWidgets import (
@@ -259,9 +259,15 @@ class StyleClair(QProxyStyle):
             painter.save()
             painter.setRenderHint(painter.RenderHint.Antialiasing,
                                   element == QStyle.PE_IndicatorRadioButton)
-            painter.setPen(QPen(self.contour(), 1))
+            # Trait d'un pixel d'écran, posé au milieu de la case : en taille
+            # Grande ou Très grande, un trait sur le bord tombait à cheval sur
+            # deux pixels et Qt le coupait, le bord gauche disparaissait
+            # (signalé le 01/11/2026, tests/test_contour_des_cases.py).
+            stylo = QPen(self.contour(), 1)
+            stylo.setCosmetic(True)
+            painter.setPen(stylo)
             painter.setBrush(Qt.NoBrush)
-            cadre = option.rect.adjusted(0, 0, -1, -1)
+            cadre = QRectF(option.rect).adjusted(0.5, 0.5, -0.5, -0.5)
             if element == QStyle.PE_IndicatorRadioButton:
                 painter.drawEllipse(cadre)
             else:
