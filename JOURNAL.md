@@ -25,7 +25,7 @@ La date la plus récente est en haut.
 
 **Fait.** Les deux lots de l'audit sont dans le code : une opération corrigée ne bloque plus l'import, l'archivage prévient avant de changer le solde comptable, la sauvegarde du jour est refaite après une reprise de données, les erreurs imprévues se disent et se notent dans `pecule-erreurs.log`, un seul seuil de budget (85 %), taille du texte réglable (Normale, Grande, Très grande). Titre du bandeau carte revu : « 170,00 € prévus le…, dont 120,00 € déjà annoncés par la banque », avec son test. 958 tests sur 958 sous Windows.
 **Pourquoi.** Report décidé avant la sortie du 01-11. Le titre « à prélever » comptait aussi les achats non pointés, qui peuvent partir au prélèvement suivant.
-**Reste.** Numéro de version, entrée du journal de version et exe : pas encore faits. Taille du texte à essayer après un vrai redémarrage. En Grande, la fenêtre dépasse 1 280 px : la notice le signale. Seuil de 85 % et nom « Déjà annoncé par la banque » à valider.
+**Reste.** Numéro de version, entrée du journal de version et exe : pas encore faits. Taille du texte à essayer après un vrai redémarrage. En Grande, la fenêtre dépasse 1 280 px : la notice le signale. Seuil de 85 % et nom « Déjà annoncé par la banque » validés.
 
 ## 01-11-2026 — Vidéo de présentation refaite
 
