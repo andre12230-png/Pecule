@@ -21,6 +21,12 @@ La date la plus récente est en haut.
 
 ---
 
+## 02-11-2026 — Import : garde-fou contre le relevé qui double les saisies
+
+**Fait.** Nouveau module `garde_doublons.py`. Un fichier dont 5 opérations ou plus ressemblent à des saisies à la main (même montant, à quatre jours près) est annulé, puis le bouton Importer demande s'il faut l'importer quand même, Non par défaut. Sous ce seuil, le compte rendu signale les doublons possibles. 10 tests ajoutés, suite complète verte.
+**Pourquoi.** Un relevé très long, importé sur un compte déjà saisi à la main, a créé des dizaines de doublons pointés et faussé le solde : dates et libellés diffèrent de ceux de la banque, l'anti-doublon ne pouvait pas les reconnaître. La question reste possible, car un utilisateur peut avoir de bonnes raisons d'importer.
+**Reste.** Pas encore dans un exe : numéro de version et ligne de notice au prochain. Un doublon à plus de quatre jours d'écart n'est pas détecté.
+
 ## 02-11-2026 — Import : saisies prévues croisées entre elles (1.42.2)
 
 **Fait.** `reserver_echeances_exactes` dans `csv_import.py` : avant de lire le relevé, chaque saisie prévue dont le montant exact y figure lui est réservée, et une autre ligne de même libellé ne peut plus la prendre. Le relevé OFX et le QIF passent par le même chemin. Deux tests ajoutés, 984 sur 984. Relevé réel rejoué sur une copie : catégories justes, base réelle inchangée.

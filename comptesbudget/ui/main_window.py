@@ -34,6 +34,7 @@ from ..theme import (T, TAILLES, enregistrer_taille, enregistrer_theme,
 from ..labels import charger_alias, clean_libelle
 from ..csv_import import (
     INVITATION_FORMAT, _decode_csv, diagnostiquer_fichier, import_csv)
+from ..garde_doublons import ImportSuspect, importer_sous_garde
 from ..ofx_import import import_ofx
 from ..qif_import import import_qif, ordre_jour_mois_devine
 from ..sync import (
@@ -569,8 +570,25 @@ class MainWindow(QMainWindow):
             return
         self._import_files([path])
 
+    def _importer_quand_meme(self, p: str, alertes: list[str]) -> bool:
+        """Un relevé double des saisies à la main : la question est posée une
+        fois l'import annulé, jamais transaction ouverte. Non par défaut."""
+        exemples = "\n".join(f"  • {a}" for a in alertes[:3])
+        return confirmer(
+            self, "Importer ce relevé ?",
+            f"Dans « {os.path.basename(p)} », "
+            f"{pluriel(len(alertes), 'opération ressemble', 'opérations ressemblent')} "
+            "à des saisies déjà faites à la main (même montant, à quatre jours "
+            "près). Ce relevé recouvre sans doute une période déjà saisie : "
+            "l'importer compterait ces dépenses deux fois et fausserait le "
+            f"solde.\n\nPar exemple :\n{exemples}\n\nRien n'a été importé pour "
+            "l'instant. Le mieux est de télécharger une période plus courte.",
+            "Importer quand même", garder="Ne pas importer")
+
     def _import_files(self, paths: list[str]):
         """Importe une liste de relevés (CSV, OFX ou QIF) et résume le résultat."""
+        annules = []
+        alertes = []
         total_imp = 0
         total_skip = 0
         total_bad = 0
@@ -589,8 +607,17 @@ class MainWindow(QMainWindow):
                     lecteur = import_qif
                 elif p.lower().endswith((".ofx", ".qfx")):
                     lecteur = import_ofx
-                with self.db.batch():
-                    imp, skip, bad, pt, recap, rappr = lecteur(p, self.db)
+                try:
+                    with self.db.batch():
+                        res, doutes = importer_sous_garde(lecteur, p, self.db)
+                except ImportSuspect as suspect:
+                    if not self._importer_quand_meme(p, suspect.alertes):
+                        annules.append(os.path.basename(p))
+                        continue
+                    with self.db.batch():
+                        res, doutes = lecteur(p, self.db), []
+                alertes.extend(doutes)
+                imp, skip, bad, pt, recap, rappr = res
                 total_imp += imp
                 total_skip += skip
                 total_bad += bad
@@ -633,17 +660,22 @@ class MainWindow(QMainWindow):
             msg += (f"\n\n⚠ {pluriel(total_bad, 'ligne', 'lignes')} NON "
                     f"{accorde(total_bad, 'importée', 'importées')} : date ou montant illisible.\n"
                     "Vérifiez le fichier, ou saisissez ces opérations à la main.")
+        if alertes:
+            msg += "\n\n⚠ À vérifier :\n  • " + "\n  • ".join(alertes)
+        for nom in annules:
+            msg += f"\n\n⚠ « {nom} » n'a pas été importé : rien n'a changé."
         # Rien du tout n'a été lu : annoncer « 0 opération importée » sans un
         # mot laissait l'utilisateur devant une énigme. On cherche la cause
         # dans le fichier lui-même (séparateur, noms de colonnes, dates).
-        rien_lu = not any((total_imp, total_skip, total_bad,
-                           total_pt, total_recap, total_rappr))
+        # Un fichier annulé, lui, a été lu : ce n'est pas ce cas-là.
+        rien_lu = not annules and not any((total_imp, total_skip, total_bad,
+                                           total_pt, total_recap, total_rappr))
         # Aucune opération retenue, même si des lignes ont été comptées
         # illisibles : la cause est souvent la même pour toutes (dates
         # « année d'abord », séparateur virgule). On la cherche aussi dans ce
         # cas (audit du 08/10/2026 : seul « date ou montant illisible »).
-        rien_retenu = not any((total_imp, total_skip, total_pt,
-                               total_recap, total_rappr))
+        rien_retenu = not annules and not any((total_imp, total_skip, total_pt,
+                                               total_recap, total_rappr))
         if rien_retenu and not errors:
             for p in paths:
                 # Le diagnostic ne vaut que pour un CSV : appliqué à un OFX
@@ -676,7 +708,7 @@ class MainWindow(QMainWindow):
         if rien_retenu and any(p.lower().endswith((".csv", ".txt"))
                                for p in paths):
             msg += "\n\n" + INVITATION_FORMAT
-        if errors or total_bad or rien_lu:
+        if errors or total_bad or rien_lu or annules:
             QMessageBox.warning(self, "Import incomplet", msg)
         else:
             QMessageBox.information(self, "Import terminé", msg)
