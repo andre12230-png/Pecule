@@ -25,7 +25,8 @@ La date la plus récente est en haut.
 
 **Fait.** Nouveau module `garde_doublons.py`. Un fichier dont 5 opérations ou plus ressemblent à des saisies à la main (même montant, à quatre jours près) est annulé, puis le bouton Importer demande s'il faut l'importer quand même, Non par défaut. Sous ce seuil, le compte rendu signale les doublons possibles. 10 tests ajoutés, suite complète verte.
 **Pourquoi.** Un relevé très long, importé sur un compte déjà saisi à la main, a créé des dizaines de doublons pointés et faussé le solde : dates et libellés diffèrent de ceux de la banque, l'anti-doublon ne pouvait pas les reconnaître. La question reste possible, car un utilisateur peut avoir de bonnes raisons d'importer.
-**Reste.** Pas encore dans un exe : numéro de version et ligne de notice au prochain. Un doublon à plus de quatre jours d'écart n'est pas détecté.
+**Puis.** 1.42.3 déployée sur le poste de développement. La notice disait les doublons toujours ignorés face à une saisie à la main : elle dit maintenant cette limite et ce que fait Pécule. Contrôle de livraison vert, garde-fou retrouvé dans l'exe installé, titre « Pécule — v1.42.3 » lu sur une copie des données, base de données inchangée (empreinte).
+**Reste.** Rien de publié. Un doublon à plus de quatre jours d'écart n'est pas détecté.
 
 ## 02-11-2026 — Import : saisies prévues croisées entre elles (1.42.2)
 
