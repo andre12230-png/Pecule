@@ -1,4 +1,4 @@
-PECULE - version 1.42.2
+PECULE - version 1.42.3
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
 - Choix du thème clair ou sombre au tout premier lancement, puis dans Paramètres.
@@ -12,6 +12,7 @@ NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
 - Une échéance du Prévisionnel peut être sautée cette fois-ci (péage sans passage, abonnement suspendu) : elle n'est plus comptée dans les sorties à venir.
 - L'export CSV de la banque Qonto s'importe tel quel (les opérations en cours entrent non pointées).
 - « Appliquer aux opérations existantes » (Règles auto) ne range que les opérations non classées : une catégorie corrigée à la main n'est plus jamais remplacée.
+- Un relevé qui recouvre une période déjà saisie à la main n'est plus importé sans question : Pécule annule, puis vous demande quoi faire.
 
 Application Windows GRATUITE et open source (licence MIT) de gestion de
 comptes et de budget personnel. Aucune installation de Python requise.

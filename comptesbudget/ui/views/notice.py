@@ -149,7 +149,13 @@ Cette notice vous guide à travers les principales fonctionnalités.</p>
       automatiquement). Les doublons sont ignorés — même entre deux relevés qui se chevauchent,
       même face à une opération saisie à la main, et même si vous avez renommé ou harmonisé ses
       libellés entre-temps — et les lignes à la date ou au montant illisible sont
-      écartées et signalées, jamais enregistrées à 0&nbsp;€. Si le relevé contient une colonne
+      écartées et signalées, jamais enregistrées à 0&nbsp;€. Seule limite : une saisie à la
+      main dont la date et le libellé diffèrent de ceux de la banque n'est pas reconnue. Le
+      compte rendu signale alors les <b>doublons possibles</b> (même montant, à quatre jours
+      près) ; s'ils sont nombreux, le relevé recouvre sans doute une période déjà saisie :
+      l'import est annulé et Pécule vous demande quoi faire, <b>Ne pas importer</b> étant le
+      choix par défaut. Le mieux est alors de télécharger une période plus courte.
+      Si le relevé contient une colonne
       <b>Pointage</b> (« x » = passée en banque), les opérations concernées sont <b>pointées
       automatiquement</b> ; s'il n'en contient pas — le cas de la plupart des banques —
       <b>toutes</b> les opérations importées sont pointées, un relevé ne portant que des
