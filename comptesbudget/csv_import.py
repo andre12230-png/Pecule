@@ -190,7 +190,8 @@ def trouver_echeance_prevue(prevues: list[dict], d_iso: str, montant: float,
          « PRLV SEPA PRETIS 1234567 ») ;
       2. **libellé compatible** et même sens, à quelques jours près — pour les
          échéances dont le montant varie d'un mois à l'autre (électricité,
-         téléphone).
+         téléphone). Une échéance réservée à une ligne de son montant exact
+         (voir reserver_echeances_exactes) n'est pas prise ainsi.
 
     À égalité, la plus proche en date l'emporte. Retourne None si rien ne
     correspond : mieux vaut un doublon visible qu'une dépense avalée."""
@@ -205,7 +206,8 @@ def trouver_echeance_prevue(prevues: list[dict], d_iso: str, montant: float,
         m_prev = float(p.get("montant", 0) or 0)
         if abs(m_prev - float(montant or 0)) < 0.005:
             rang = 0
-        elif ((m_prev >= 0) == (float(montant or 0) >= 0) and cle_csv
+        elif (not p.get("_reservee")
+              and (m_prev >= 0) == (float(montant or 0) >= 0) and cle_csv
               and _meme_operation(_recurring_norm_label(p.get("libelle", "")),
                                   cle_csv)):
             rang = 1
@@ -216,6 +218,28 @@ def trouver_echeance_prevue(prevues: list[dict], d_iso: str, montant: float,
         return None
     candidates.sort(key=lambda c: (c[0], c[1]))
     return candidates[0][2]
+
+
+def reserver_echeances_exactes(prevues: list[dict], lignes: list[tuple],
+                               tolerance: int = JOURS_TOLERANCE_ECHEANCE) -> None:
+    """Réserve chaque échéance dont le montant exact figure au relevé.
+
+    `lignes` donne la date et le montant de chaque ligne du relevé. Sans cette
+    réserve, une ligne du même émetteur mais d'un autre montant, placée avant
+    dans le fichier, prenait l'échéance au libellé : la ligne au montant exact
+    en prenait alors une autre, et les catégories se croisaient sans un mot
+    (cas réel du 02/11/2026, trois virements du même émetteur)."""
+    for d_iso, montant in lignes:
+        libres = []
+        for p in prevues:
+            ecart = _ecart_jours(d_iso, p.get("date", ""))
+            if (not p.get("_reservee") and ecart is not None
+                    and ecart <= tolerance
+                    and abs(float(p.get("montant", 0) or 0)
+                            - float(montant or 0)) < 0.005):
+                libres.append((ecart, id(p), p))
+        if libres:
+            min(libres)[2]["_reservee"] = True
 
 
 # Libellés des lignes RÉCAPITULATIVES du débit différé de la carte. Le jour du
@@ -810,12 +834,14 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
     # désamorcer le filet « saisie manuelle » plus bas quand il y a ambiguïté.
     # Les récapitulatifs de débit différé, jamais importés, en sont exclus.
     csv_par_dm: Counter = Counter()
+    lignes_du_releve: list[tuple] = []
     for cols in rows[1:]:
         if est_recap_debit_differe(_libelle(cols)):
             continue
         d_iso, montant, lisible = _date_et_montant(cols)
         if d_iso and lisible:
             csv_par_dm[f"{d_iso}|{montant:.2f}"] += 1
+            lignes_du_releve.append((d_iso, montant))
 
     rules = [dict(r) for r in db.list_rules()]
     # Archives comprises : masquée ou non, une opération archivée est dans
@@ -871,6 +897,7 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
     # Échéances saisies d'avance et encore en attente : elles seront
     # rattachées à leur ligne du relevé au lieu d'être doublonnées.
     prevues = [t for t in existing_tx if t.get("prevue") and not t.get("pointee")]
+    reserver_echeances_exactes(prevues, lignes_du_releve)
     # Profils habituels par libellé (indexés sur la forme nettoyée), pour
     # hériter de la catégorie/sous-catégorie d'un libellé déjà connu.
     profiles = build_libelle_profiles(existing_tx, key_fn=clean_libelle)

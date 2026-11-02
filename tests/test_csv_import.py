@@ -502,6 +502,49 @@ def test_echeance_prevue_non_pointee_si_le_releve_ne_confirme_pas(tmp_path):
     assert t["pointee"] == 0 and t["prevue"] == 0 and t["date"] == "2026-08-12"
 
 
+def test_echeances_de_meme_libelle_gardees_pour_leur_montant_exact(tmp_path):
+    """Deux rentrées prévues du même émetteur, et une troisième inattendue, en
+    tête du relevé : au libellé, elle prenait la première prévue, la suivante
+    prenait l'autre, et les catégories se retrouvaient croisées sans un mot."""
+    db = Database(str(tmp_path / "t.db"))
+    _echeance(db, id="prev-300", libelle="ACME CONSEIL", montant=300.00,
+              categorie="Remboursements", type="Virement recu")
+    _echeance(db, id="prev-500", libelle="ACME CONSEIL", montant=500.00,
+              categorie="Salaire", type="Virement recu")
+    p = _releve(tmp_path,
+                "12/08/2026;ACME CONSEIL;50,00;x\n"
+                "12/08/2026;ACME CONSEIL;300,00;x\n"
+                "12/08/2026;ACME CONSEIL;500,00;x\n")
+
+    res = import_csv(p, db)
+    assert (res.importees, res.rapprochees) == (1, 2)
+    par_montant = {dict(t)["montant"]: dict(t) for t in db.list_tx()}
+    assert par_montant[300.00]["id"] == "prev-300"
+    assert par_montant[300.00]["categorie"] == "Remboursements"
+    assert par_montant[500.00]["id"] == "prev-500"
+    assert par_montant[500.00]["categorie"] == "Salaire"
+    assert par_montant[50.00]["id"] not in ("prev-300", "prev-500")
+
+
+def test_echeance_sans_ligne_exacte_reste_ouverte_au_libelle(tmp_path):
+    """La réserve ne vaut que pour une prévue dont le montant exact figure au
+    relevé : l'autre, à montant variable, se rattache toujours au libellé."""
+    db = Database(str(tmp_path / "t.db"))
+    _echeance(db, id="prev-300", libelle="ACME CONSEIL", montant=300.00,
+              categorie="Remboursements", type="Virement recu")
+    _echeance(db, id="prev-500", libelle="ACME CONSEIL", montant=500.00,
+              categorie="Salaire", type="Virement recu")
+    p = _releve(tmp_path,
+                "12/08/2026;ACME CONSEIL;520,00;x\n"
+                "12/08/2026;ACME CONSEIL;300,00;x\n")
+
+    res = import_csv(p, db)
+    assert (res.importees, res.rapprochees) == (0, 2)
+    par_montant = {dict(t)["montant"]: dict(t) for t in db.list_tx()}
+    assert par_montant[300.00]["id"] == "prev-300"
+    assert par_montant[520.00]["id"] == "prev-500"
+
+
 def test_import_csv_sans_colonne_pointage_tout_est_pointe(tmp_path):
     """Relevé d'une banque qui ne fournit pas de colonne « Pointage » :
     un relevé ne porte que des opérations déjà passées en banque, elles

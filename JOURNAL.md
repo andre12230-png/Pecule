@@ -21,6 +21,12 @@ La date la plus récente est en haut.
 
 ---
 
+## 02-11-2026 — Import : saisies prévues croisées entre elles
+
+**Fait.** `reserver_echeances_exactes` dans `csv_import.py` : avant de lire le relevé, chaque saisie prévue dont le montant exact y figure lui est réservée, et une autre ligne de même libellé ne peut plus la prendre. Le relevé OFX et le QIF passent par le même chemin. Deux tests ajoutés, 984 sur 984. Relevé réel rejoué sur une copie : catégories justes, base réelle inchangée.
+**Pourquoi.** Trois virements du même émetteur, dont deux prévus : le relevé est lu ligne par ligne, et une ligne inattendue placée en tête a pris une prévue à son libellé. Les montants restaient justes, les catégories se sont croisées, sans alerte. Trouvé en alignant un classeur sur Pécule.
+**Reste.** Pas de nouveau numéro, pas dans un exe, rien poussé : la correction joue dans la routine d'import, qui lit le code source, mais pas encore dans le bouton d'import de l'appli. Le virement de compte à compte s'est bien rattaché des deux côtés sur un vrai relevé.
+
 ## 01-11-2026 — Premier virement réel saisi
 
 **Fait.** Un virement saisi à l'usage dans la 1.42.1. La base a gagné exactement deux opérations, liées l'une à l'autre dans les deux sens, en échéances prévues non pointées, sur deux comptes différents. Intégrité de la base correcte, les autres opérations n'ont pas bougé en nombre.
