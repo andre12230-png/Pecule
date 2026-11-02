@@ -1010,7 +1010,9 @@ SYNC_VERSION = 3
 # 1.42.1 : Tailles Grande et Tres grande : le contour des cases a cocher et
 #          des boutons radio reste entier (le bord gauche disparaissait,
 #          surtout en mode sombre).
-APP_VERSION = "1.42.1"
+# 1.42.2 : Import : une saisie prevue reste a la ligne du releve qui porte son
+#          montant exact ; une autre ligne de meme libelle ne la prend plus.
+APP_VERSION = "1.42.2"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
