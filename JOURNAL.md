@@ -21,6 +21,12 @@ La date la plus récente est en haut.
 
 ---
 
+## 03-11-2026 — Adresse de l'auteur des commits
+
+**Fait.** Les commits pas encore publiés portent maintenant l'adresse anonyme que GitHub fournit à chaque compte, à la place d'une adresse personnelle. Réécriture limitée à ces commits et à l'adresse : contenu des fichiers, messages et dates inchangés (vérifié). Le contrôle de livraison vérifie désormais l'auteur des commits avant chaque sortie.
+**Pourquoi.** Un audit a montré que l'adresse personnelle de l'auteur était lisible dans les commits publiés.
+**Reste.** L'historique déjà publié n'est pas réécrit, pour ne pas casser les copies existantes et les versions publiées.
+
 ## 02-11-2026 — Import : garde-fou contre le relevé qui double les saisies
 
 **Fait.** Nouveau module `garde_doublons.py`. Un fichier dont 5 opérations ou plus ressemblent à des saisies à la main (même montant, à quatre jours près) est annulé, puis le bouton Importer demande s'il faut l'importer quand même, Non par défaut. Sous ce seuil, le compte rendu signale les doublons possibles. 10 tests ajoutés, suite complète verte.
