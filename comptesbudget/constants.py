@@ -1016,7 +1016,10 @@ SYNC_VERSION = 3
 #          annule avant d'etre enregistre, puis Pecule demande quoi faire
 #          (Non par defaut) ; sous le seuil, les doublons possibles sont
 #          signales dans le compte rendu.
-APP_VERSION = "1.42.3"
+# 1.42.4 : A la premiere ouverture du mois, Pecule annonce les echeances du
+#          Previsionnel pas encore enregistrees ; « Voir et creer... » ouvre
+#          l'assistant habituel. Une fois par mois et par compte.
+APP_VERSION = "1.42.4"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
