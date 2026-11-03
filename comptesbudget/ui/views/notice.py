@@ -449,6 +449,13 @@ d'avance ce qui doit sortir, on coche au fur et à mesure.</p>
 auxquelles une opération correspond déjà — elles ne sont jamais recréées. Une
 échéance dont la date est déjà passée est affichée sans être pré-cochée :
 vérifiez qu'elle n'est pas simplement en attente d'import avant de la créer.</p>
+<p><b>Rappel à l'ouverture.</b> À la première ouverture de chaque mois, s'il
+manque des échéances, Pécule le dit : « Vous avez 3 échéances pour novembre
+qui ne sont pas encore enregistrées », avec leur liste. <b>Voir et créer…</b>
+ouvre cet assistant, où vous cochez celles à créer ; <b>Plus tard</b> ne crée
+rien. Rien n'est jamais enregistré tout seul, et la question n'est posée
+qu'une fois par mois et par compte. Sans Prévisionnel, elle n'apparaît
+jamais.</p>
 <p>Dans la liste des opérations, ces échéances portent le symbole <b>⏳</b> dans
 la colonne « P » ; le filtre <b>Pointage → Échéances prévues</b> les isole.</p>
 

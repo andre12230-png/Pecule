@@ -21,6 +21,12 @@ La date la plus récente est en haut.
 
 ---
 
+## 03-11-2026 — Échéances du mois rappelées à l'ouverture
+
+**Fait.** À la première ouverture du mois, s'il manque des échéances du Prévisionnel, Pécule le dit : « Vous avez 4 échéances pour novembre 2026 qui ne sont pas encore enregistrées », avec la liste. « Voir et créer… » affiche le Prévisionnel et ouvre l'assistant habituel ; « Plus tard » ne crée rien. Une seule fois par mois et par compte, jamais sans Prévisionnel, jamais en même temps que l'invitation « Votre avis ». Nouveau module `ui/echeances_ouverture.py`, réglage local `_meta_echeances_proposees_<compte>` (hors fusion). Notice complétée. 13 tests nouveaux ; 1 008 tests sur 1 008.
+**Pourquoi.** Demande d'un utilisateur : ne plus avoir à penser au bouton « 📅 Générer les échéances du mois ». Il proposait un enregistrement automatique ; choix retenu : annoncer et faire créer d'un clic, car une échéance peut ne pas passer ce mois-ci ou arriver par l'import d'un relevé.
+**Reste.** Pas encore dans un exe ni dans le journal de version (`constants.py`) : à faire avec le prochain numéro. Boîte vue sur une base d'essai en thème clair seulement.
+
 ## 03-11-2026 — Adresse de l'auteur des commits
 
 **Fait.** Les commits pas encore publiés portent maintenant l'adresse anonyme que GitHub fournit à chaque compte, à la place d'une adresse personnelle. Réécriture limitée à ces commits et à l'adresse : contenu des fichiers, messages et dates inchangés (vérifié). Le contrôle de livraison vérifie désormais l'auteur des commits avant chaque sortie.

@@ -56,6 +56,7 @@ from .views.previsionnel import PrevisionnelView
 from .views.rules_view import RulesView
 from .views.notice import NoticeView
 from .avis import AvisDialog, noter_premiere_utilisation, doit_inviter, inviter
+from .echeances_ouverture import doit_proposer, proposer_echeances
 from .recapitulatif import RecapComptesDialog
 from .mise_a_jour import MiseAJourDialog
 
@@ -1078,6 +1079,10 @@ class MainWindow(QMainWindow):
         if self._maybe_prompt_reprise_donnees():
             return
         if self._maybe_prompt_initial_setup():
+            return
+        # Les échéances du mois pas encore enregistrées (une fois par mois).
+        if doit_proposer(self.db, date.today()):
+            proposer_echeances(self, self.db, date.today())
             return
         # Une seule boîte par ouverture : l'invitation à donner son avis
         # attend un lancement où rien d'autre n'a été demandé.
