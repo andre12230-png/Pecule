@@ -31,6 +31,7 @@ La date la plus récente est en haut.
 
 **Fait.** Corrections du contrôle des textes (commit `e763296`) mises dans la 1.42.5 (numéro, journal de version, Lisez-moi : commit `7607f4c`). Contrôle avant livraison : 1 026 tests sur 1 026, traduction de Qt présente, confidentialité et Ruff sans remarque ; le pilote à l'écran a ouvert 10 pages et 42 fenêtres, en clair et en sombre, et n'a vu que la boîte « Échéances du mois » attendue au démarrage depuis la 1.42.4. Corrections retrouvées dans les modules de l'exe ; titre « Pécule — v1.42.5 » lu sur une copie des données ; base de données inchangée (même empreinte avant et après).
 **Pourquoi.** Profiter des corrections sans attendre la prochaine publication.
+**Puis.** L'avant-dernière réserve d'exe (1.42.3) mise à la Corbeille ; la 1.42.4 reste seule.
 **Reste.** Rien de publié.
 
 ## 04-11-2026 — Contrôle des textes affichés et de la traduction des boîtes
