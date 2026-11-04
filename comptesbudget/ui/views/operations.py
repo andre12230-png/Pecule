@@ -1,7 +1,6 @@
 """Vue Opérations."""
 
 import os
-import sqlite3
 import uuid
 from datetime import date
 from typing import Optional
@@ -17,7 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from ...constants import (
-    FREQUENCIES, type_affiche,
+    type_affiche,
 )
 from ...accords import accorde, pluriel
 from ...destinations import avec_extension, destination_refusee
@@ -30,9 +29,9 @@ from ...erreurs import erreur_en_clair
 from ...export_csv import ecrire_csv_operations
 from ...recurring import echeances_decouvertes
 from ...recherche import correspond, mots_cherches, remplir_menu_champs
-from ...rules import apply_rules_to_tx
 
 from ..flow_layout import FlowLayout
+from ..suites_saisie import appliquer_suites
 from ..models import (
     EtatVide, TxTableModel, charger_en_conservant_le_tri,
     colonnes_des_operations,
@@ -530,122 +529,6 @@ class OperationsView(QWidget):
         self.refresh()
         self.tx_changed.emit()
 
-    def _maybe_create_recurring(self, v: dict, tx_data: dict):
-        """Crée une opération récurrente si la case correspondante a été cochée."""
-        if not v.get("_create_recurring"):
-            return
-        r = v.get("_recurring") or {}
-        rec = {
-            "id":           str(uuid.uuid4()),
-            "libelle":      tx_data.get("libelle", ""),
-            "montant":      tx_data.get("montant", 0),
-            "categorie":    tx_data.get("categorie", "Non classé"),
-            "sous_cat":     tx_data.get("sous_cat", ""),
-            "type":         tx_data.get("type", ""),
-            "frequency":    r.get("frequency", "monthly"),
-            "day_of_month": r.get("day_of_month", 1),
-            "start_date":   r.get("start_date") or tx_data.get("date"),
-            "end_date":     r.get("end_date"),
-            "actif":        r.get("actif", 1),
-        }
-        self.db.insert_recurring(rec)
-        freq_lbl = dict(FREQUENCIES).get(rec["frequency"], rec["frequency"])
-        QMessageBox.information(self, "Opération récurrente",
-            f"Récurrence créée : « {rec['libelle']} » — {freq_lbl}.\n"
-            f"Visible dans l'onglet 🔮 Prévisionnel.")
-
-    def _maybe_create_rule(self, v: dict):
-        """Crée une règle si la case « Mémoriser » a été cochée."""
-        if not v.get("_create_rule"):
-            return
-        r = v.get("_rule") or {}
-        pattern = (r.get("pattern") or "").strip()
-        if len(pattern) < 2:
-            QMessageBox.warning(self, "Motif trop court",
-                "La règle n'a pas été créée : son motif doit faire au moins "
-                "2 caractères. L'opération, elle, est bien enregistrée.")
-            return
-        # La case Catégorie de la saisie s'ouvre vide depuis le 01/10/2026 :
-        # une règle qui classerait en « Non classé » ne servirait à rien.
-        if v.get("categorie", "") in ("", "Non classé"):
-            QMessageBox.warning(self, "Catégorie manquante",
-                "La règle n'a pas été créée : choisissez la catégorie qu'elle "
-                "doit donner. L'opération, elle, est bien enregistrée.")
-            return
-        # Si une règle au même motif (et même filtre montant) existe : on met à jour
-        amt = r.get("amount")
-        existing = None
-        for rr in self.db.list_rules():
-            if (rr["pattern"].lower() == pattern.lower()
-                    and ((rr["amount"] is None and amt is None)
-                         or (rr["amount"] is not None and amt is not None
-                             and abs(rr["amount"] - amt) < 0.005))):
-                existing = dict(rr); break
-        # La règle hérite du sens de l'opération d'origine : une dépense crée
-        # une règle « débit seulement » (un futur remboursement du même
-        # commerçant ne sera donc pas reclassé en dépense), et inversement.
-        m = v.get("montant")
-        rule_data = {
-            "pattern":      pattern,
-            "amount":       amt,
-            "sens":         "" if m is None else ("credit" if m > 0 else "debit"),
-            "categorie":    v.get("categorie", ""),
-            "sous_cat":     v.get("sous_cat", ""),
-            "no_overwrite": r.get("no_overwrite", 0),
-        }
-        if existing:
-            self.db.update_rule(existing["id"], rule_data)
-            QMessageBox.information(self, "Règle mise à jour",
-                f"La règle « {pattern} » classe désormais en « {v.get('categorie')} ».")
-        else:
-            rule_data["id"] = str(uuid.uuid4())
-            rule_data["created_at"] = date.today().isoformat()
-            self.db.insert_rule(rule_data)
-            QMessageBox.information(self, "Règle créée",
-                f"Nouvelle règle : les libellés qui contiennent « {pattern} » "
-                f"seront classés en « {v.get('categorie')} ».")
-        # Appliquer SEULEMENT cette règle aux opérations de l'historique qui
-        # lui correspondent (avant : toutes les règles étaient rejouées sur
-        # toute la base, ce qui pouvait défaire des catégories corrigées à la
-        # main sans rapport avec la règle qu'on vient de créer).
-        cible = [dict(r) for r in self.db.list_rules()
-                 if r["pattern"].lower() == pattern.lower()]
-        txs = [dict(r) for r in self.db.list_tx()]
-        a_changer = []
-        for tx in txs:
-            ok, fields = apply_rules_to_tx(tx, cible)
-            if ok and (fields.get("categorie") != tx.get("categorie")
-                       or fields.get("sous_cat") != tx.get("sous_cat")):
-                a_changer.append((tx, fields))
-        if not a_changer:
-            return
-
-        # Rien n'est modifié sans accord : ces changements ne sont pas annulables.
-        deja_classees = sorted({t.get("categorie") for t, _f in a_changer
-                                if t.get("categorie") not in ("", "Non classé")})
-        n = len(a_changer)
-        msg = (f"{pluriel(n, 'opération', 'opérations')} de l'historique "
-               f"{accorde(n, 'correspond', 'correspondent')} à "
-               f"cette règle et {accorde(n, 'passerait', 'passeraient')} "
-               f"en « {v.get('categorie')} ».")
-        if deja_classees:
-            msg += ("\n\n⚠ Dont des opérations déjà classées : "
-                    + ", ".join(f"« {c} »" for c in deja_classees[:6])
-                    + ("…" if len(deja_classees) > 6 else "")
-                    + "\nLeur catégorie actuelle sera remplacée.")
-        msg += "\n\nAppliquer la règle à l'historique ?"
-        if not confirmer(self, "Appliquer la règle", msg,
-                         action="Appliquer la règle", garder="Ne pas appliquer"):
-            return
-
-        with self.db.batch():
-            for tx, fields in a_changer:
-                self.db.update_tx(tx["id"], fields)
-        n = len(a_changer)
-        self.lbl_count.setText(
-            f"{pluriel(n, 'opération', 'opérations')} "
-            f"{accorde(n, 'recatégorisée', 'recatégorisées')} par la règle.")
-
     def add_tx(self):
         """Saisie d'une opération. Le bouton « Enregistrer et nouvelle » de la
         fenêtre relance le tour de boucle : on rouvre une fenêtre vide, avec
@@ -685,31 +568,13 @@ class OperationsView(QWidget):
         return bool(getattr(dlg, "enchainer", False))
 
     def _suites_de_saisie(self, v: dict, v_db: dict):
-        """Règle et récurrence demandées dans la fenêtre, une fois
-        l'opération enregistrée. Si l'une échoue, on le dit : l'opération est
-        enregistrée, mais ce n'est pas un succès complet (audit T05)."""
-        suites = (
-            ("Règle non créée", "la règle de catégorisation",
-             lambda: self._maybe_create_rule(
-                 {"_create_rule": v.get("_create_rule"),
-                  "_rule": v.get("_rule"),
-                  "categorie": v_db.get("categorie"),
-                  "sous_cat": v_db.get("sous_cat"),
-                  "montant": v_db.get("montant")})),
-            ("Récurrence non créée", "l'opération récurrente",
-             lambda: self._maybe_create_recurring(
-                 {"_create_recurring": v.get("_create_recurring"),
-                  "_recurring": v.get("_recurring")}, v_db)),
-        )
-        for titre, quoi, creer in suites:
-            try:
-                creer()
-            except (sqlite3.Error, OSError) as e:
-                QMessageBox.warning(
-                    self, titre,
-                    f"L'opération est bien enregistrée, mais {quoi} n'a pas "
-                    f"pu être créée.\n\n{erreur_en_clair(e)}\n\nVous pouvez "
-                    "la créer de nouveau en modifiant l'opération.")
+        """Règle et récurrence demandées dans la fenêtre : traitement commun
+        aux trois écrans qui l'ouvrent (suites_saisie.py, audit U01)."""
+        n = appliquer_suites(self, self.db, v, v_db)
+        if n:
+            self.lbl_count.setText(
+                f"{pluriel(n, 'opération', 'opérations')} "
+                f"{accorde(n, 'recatégorisée', 'recatégorisées')} par la règle.")
 
     def ajouter_virement(self):
         """Virement de compte à compte : les deux opérations d'un seul geste."""

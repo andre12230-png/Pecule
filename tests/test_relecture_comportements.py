@@ -572,6 +572,7 @@ def test_memoriser_sans_categorie_ne_cree_pas_de_regle(qapp, db, monkeypatch):
     """La case Catégorie de la saisie s'ouvre vide : « Mémoriser » cochée sans
     catégorie aurait créé une règle qui classe en « Non classé »."""
     from PySide6.QtWidgets import QMessageBox
+    from comptesbudget.ui.suites_saisie import creer_regle
     from comptesbudget.ui.views.operations import OperationsView
     titres = []
     monkeypatch.setattr(QMessageBox, "warning",
@@ -579,10 +580,11 @@ def test_memoriser_sans_categorie_ne_cree_pas_de_regle(qapp, db, monkeypatch):
     # La boîte « Règle créée » attendrait un clic : on la neutralise aussi.
     monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: None)
     vue = OperationsView(db)
-    vue._maybe_create_rule({"_create_rule": True,
-                            "_rule": {"pattern": "sncf", "amount": None},
-                            "montant": -30.0, "categorie": "Non classé",
-                            "sous_cat": ""})
+    # Traitement commun aux trois écrans depuis l'audit U01 du 04-11-2026.
+    creer_regle(vue, db, {"_create_rule": True,
+                          "_rule": {"pattern": "sncf", "amount": None},
+                          "montant": -30.0, "categorie": "Non classé",
+                          "sous_cat": ""})
     assert not db.list_rules()
     assert titres and "bien enregistrée" in titres[0]
 

@@ -356,3 +356,64 @@ def test_ancien_export_sans_compte_reste_accepte(tmp_path):
     assert verifier_export(data, {c["id"] for c in db.list_comptes()}) is None
     merge_remote_into_db(db, data)
     assert len(db.list_tx()) == 1
+
+
+# ── U01 : « Mémoriser » et « Opération récurrente » partout pareils ──
+#
+# Depuis Opérations, ces deux cases créaient une règle et une récurrence.
+# Depuis Catégories ou la Recherche globale, l'opération était modifiée mais
+# les deux demandes étaient ignorées, sans un mot.
+
+from PySide6.QtCore import Qt  # noqa: E402
+
+
+def _base_une_operation(tmp_path):
+    db = Database(str(tmp_path / "t.db"))
+    db.insert_tx({"id": "t1", "date": "2026-06-01", "date_valeur": "2026-06-01",
+                  "libelle": "BOULANGERIE", "libelle_op": "BOULANGERIE",
+                  "reference": "", "type": "", "categorie": "Divers",
+                  "sous_cat": "", "info": "", "montant": -12.0, "pointee": 0})
+    return db
+
+
+def _modifier_depuis(ecran, db, monkeypatch):
+    """Ouvre la modification de l'opération depuis l'écran demandé."""
+    if ecran == "Opérations":
+        vue = operations.OperationsView(db)
+        vue.reload_from_db()
+        monkeypatch.setattr(vue, "selected_tx_id", lambda: "t1")
+        vue.edit_selected()
+    elif ecran == "Catégories":
+        from comptesbudget.ui.views.categories import CategoriesView
+        vue = CategoriesView(db)
+        vue.refresh()
+        ligne = next(r for r in range(vue.cats_model.rowCount())
+                     if vue.cats_model.item(r, 0).data(Qt.UserRole) == "Divers")
+        vue._on_cat_clicked(vue.cats_model.index(ligne, 0))
+        vue._edit_tx(vue.tx_model.index(0, 0))
+    else:
+        from comptesbudget.ui.search import GlobalSearchDialog
+        recherche = GlobalSearchDialog(None, db)
+        recherche._search()
+        recherche._edit_tx(recherche.model.index(0, 0))
+
+
+@pytest.mark.parametrize("ecran", ["Opérations", "Catégories", "Recherche"])
+def test_regle_et_recurrence_creees_depuis_chaque_ecran(
+        tmp_path, qapp, monkeypatch, avis, ecran):
+    db = _base_une_operation(tmp_path)
+
+    def cocher_et_enregistrer(dlg):
+        dlg.cat.setCurrentText("Alimentation")
+        dlg.create_rule.setChecked(True)
+        dlg.create_recurring.setChecked(True)
+        dlg._validate_and_accept()
+        return dlg.result()
+
+    monkeypatch.setattr(dialogs.TxDialog, "exec", cocher_et_enregistrer)
+    _modifier_depuis(ecran, db, monkeypatch)
+
+    assert db.list_tx_all()[0]["categorie"] == "Alimentation"
+    assert [(r["pattern"], r["categorie"]) for r in db.list_rules()] == [
+        ("BOULANGERIE", "Alimentation")]
+    assert [r["libelle"] for r in db.list_recurring_all()] == ["BOULANGERIE"]

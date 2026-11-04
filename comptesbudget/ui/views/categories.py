@@ -25,6 +25,7 @@ from ..models import (
     colonnes_des_operations, colonnes_sans_coupure,
 )
 from ..dialogs import CategoriesMasqueesDialog, TxDialog, signaler_cote_protege
+from ..suites_saisie import appliquer_suites
 from ..widgets import confirmer, demander_choix
 
 class CategoriesView(QWidget):
@@ -239,12 +240,16 @@ class CategoriesView(QWidget):
             # Avant la fermeture de la fenêtre (audit du 04-11-2026, T05) :
             # si l'écriture échoue, la saisie reste à l'écran.
             v_db = {k: v[k] for k in v if not k.startswith("_")}
-            etat["v"] = self.db.modifier_avec_liee(tx_id, v_db)
+            etat.update(lien=self.db.modifier_avec_liee(tx_id, v_db),
+                        v=v, v_db=v_db)
 
         dlg.enregistreur = enregistrer
         if dlg.exec() != QDialog.Accepted or not etat:
             return
-        signaler_cote_protege(self, etat["v"])
+        signaler_cote_protege(self, etat["lien"])
+        # « Mémoriser » et « Opération récurrente » : comme depuis
+        # Opérations (audit U01 ; avant, ignorées ici sans un mot).
+        appliquer_suites(self, self.db, etat["v"], etat["v_db"])
         self.refresh()
         self.cat_changed.emit()
 

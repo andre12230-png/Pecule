@@ -22,6 +22,7 @@ from .models import (
 )
 from .dialogs import TxDialog, signaler_cote_protege
 from .impression import FenetreApercu, html_operations
+from .suites_saisie import appliquer_suites
 
 class GlobalSearchDialog(QDialog):
     """Recherche dans TOUT l'historique, sans tenir compte de la période
@@ -148,13 +149,17 @@ class GlobalSearchDialog(QDialog):
         def enregistrer(vals):
             # Avant la fermeture de la fenêtre (audit du 04-11-2026, T05) :
             # si l'écriture échoue, la saisie reste à l'écran.
-            etat["v"] = self.db.modifier_avec_liee(
-                tx_id, {k: vals[k] for k in vals if not k.startswith("_")})
+            v_db = {k: vals[k] for k in vals if not k.startswith("_")}
+            etat.update(lien=self.db.modifier_avec_liee(tx_id, v_db),
+                        v=vals, v_db=v_db)
 
         dlg.enregistreur = enregistrer
         if dlg.exec() != QDialog.Accepted or not etat:
             return
-        signaler_cote_protege(self, etat["v"])
+        signaler_cote_protege(self, etat["lien"])
+        # « Mémoriser » et « Opération récurrente » : comme depuis
+        # Opérations (audit U01 ; avant, ignorées ici sans un mot).
+        appliquer_suites(self, self.db, etat["v"], etat["v_db"])
         self.changed = True
         self._reindex()
         self._search()
