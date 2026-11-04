@@ -1,3 +1,9 @@
+## 04-11-2026 — Audit indépendant : U01 corrigé
+
+**Fait.** Depuis Catégories et la Recherche globale, modifier une opération en cochant « 🧠 Mémoriser » ou « Opération récurrente » enregistrait l'opération mais ignorait ces deux demandes, sans un mot ; seul l'écran Opérations les traitait. La création de la règle et de la récurrence est déplacée dans un fichier commun (`comptesbudget/ui/suites_saisie.py`), appelé par les trois écrans : mêmes messages, même question avant d'appliquer la règle à l'historique, même avertissement si l'une échoue. Test d'abord, un par écran (Catégories et Recherche échouaient) ; un ancien test pointé vers le fichier commun ; 1 066 tests sur 1 066, Ruff F sans remarque. Commit local `c145ad1`, pas d'exe.
+**Pourquoi.** Suite de l'ordre du rapport ; un seul endroit pour ce traitement, comme le recommandait l'audit.
+**Reste.** Pas encore dans un exe ; pas vu à l'écran (seulement les tests, avec la vraie fenêtre de saisie). Restent T03, T06 à T08, U02 à U07.
+
 ## 04-11-2026 — Audit indépendant : T02 et T04 corrigés
 
 **Fait.** T02 : avant une fusion, chaque opération, récurrence ou budget du fichier doit appartenir à un compte présent dans le fichier ou dans la base ; sinon le fichier entier est refusé, sans rien modifier (« … rattaché à un compte inconnu »). Les anciens exports sans compte restent acceptés. T04 : un montant CSV ou QIF de centaines de chiffres (l'infini) est illisible ; même chose, en plus de ce que relevait l'audit, pour un montant OFX « inf », « nan » ou « 1e400 », que `float()` acceptait. La ligne est écartée et comptée parmi les illisibles. Trois imports inutilisés retirés de tests anciens (point 8 du rapport). Tests d'abord (11 qui échouaient), un ancien test vérifié sans changement ; 1 062 tests sur 1 062, Ruff F sans remarque. Commit local `547b97f`, pas d'exe.
