@@ -507,8 +507,8 @@ class HarmonizeLabelsDialog(QDialog):
 
         v = QVBoxLayout(self)
         info = QLabel(
-            "💡 Libellés proposés à la normalisation (casse, numéros de magasin "
-            "et références retirés). Les variantes d'un même commerçant sont "
+            "💡 Libellés proposés à l'harmonisation (majuscules et minuscules "
+            "remises en ordre, numéros de magasin et références retirés). Les variantes d'un même commerçant sont "
             "fusionnées. La colonne « Harmonisé » est <b>modifiable</b> : "
             "double-cliquez pour corriger ou regrouper manuellement. "
             "Décochez ce que vous ne voulez pas changer."

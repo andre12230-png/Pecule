@@ -10,7 +10,6 @@ from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QLabel, QTableView, QAbstractItemView,
     QDialog, QSplitter,
-    QInputDialog,
 )
 
 from ...accords import pluriel
@@ -26,7 +25,7 @@ from ..models import (
     colonnes_des_operations, colonnes_sans_coupure,
 )
 from ..dialogs import CategoriesMasqueesDialog, TxDialog, signaler_cote_protege
-from ..widgets import confirmer
+from ..widgets import confirmer, demander_choix
 
 class CategoriesView(QWidget):
     cat_changed = Signal()
@@ -246,10 +245,10 @@ class CategoriesView(QWidget):
         if not self.current_cat:
             return
         cats = self.db.categories_proposees()
-        new_cat, ok = QInputDialog.getItem(
+        new_cat, ok = demander_choix(
             self, "Recatégoriser",
             f"Déplacer toutes les opérations de « {self.current_cat} » vers :",
-            cats, 0, True)
+            cats, "Continuer", modifiable=True)
         if not ok or not new_cat.strip() or new_cat == self.current_cat:
             return
         # Le bouton agit sur ce que l'écran montre : la catégorie POUR LA

@@ -100,12 +100,12 @@ def filet_erreurs(type_, valeur, trace) -> None:
     if QApplication.instance() is None:
         sys.__excepthook__(type_, valeur, trace)
         return
-    message = ("Une erreur imprévue s'est produite : la dernière action n'a "
+    message = ("Une erreur inattendue s'est produite : la dernière action n'a "
                "peut-être pas abouti. Vérifiez-la avant de continuer.\n\n"
                "Vos données déjà enregistrées restent en place.")
     if chemin:
         message += f"\n\nLe détail est noté dans :\n{chemin}"
-    QMessageBox.critical(None, "Erreur imprévue", message)
+    QMessageBox.critical(None, "Erreur inattendue", message)
 
 
 def appliquer_taille(nom: str) -> None:
@@ -128,7 +128,7 @@ def _verifier_taille_ecran(fenetre, nom: str) -> None:
         return
     enregistrer_taille(TAILLE_NORMALE)
     QMessageBox.warning(
-        fenetre, "Taille du texte",
+        fenetre, "Taille du texte trop grande",
         f"La taille « {TAILLES[nom][0]} » est trop grande pour cet écran. "
         "Fermez Pécule et rouvrez-le : il repartira en taille normale.")
 
@@ -415,7 +415,7 @@ def main():
     except SauvegardeImpossible as e:
         bak = None
         QMessageBox.warning(
-            None, "Sauvegarde automatique",
+            None, "Sauvegarde du jour impossible",
             "La copie de sécurité du jour n'a pas pu être faite :\n"
             f"{erreur_en_clair(e)}\n\n"
             "Pécule s'ouvre quand même, mais vos données ne sont pas "

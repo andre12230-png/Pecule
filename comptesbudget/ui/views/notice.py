@@ -143,7 +143,7 @@ Cette notice vous guide à travers les principales fonctionnalités.</p>
         <li><b>Glisser-déposer</b> un ou plusieurs fichiers directement sur la fenêtre</li>
         <li>Saisie manuelle via <code>➕ Nouvelle opération</code></li>
       </ul>
-      L'app gère les CSV des banques françaises — les colonnes sont reconnues par leur nom :
+      Pécule lit les CSV des banques françaises — les colonnes sont reconnues par leur nom :
       séparateur point-virgule, dates JJ/MM/AAAA (« 5/9/2026 » et « 05/09/26 » sont aussi lues),
       encodage Windows-1252 <b>ou UTF-8</b> (détecté
       automatiquement). Les doublons sont ignorés — même entre deux relevés qui se chevauchent,
@@ -294,12 +294,12 @@ mois, et les listes top dépenses / sources de revenus / plus grosses dépenses.
 Dans cette dernière, plusieurs dépenses au même libellé tiennent sur une seule
 ligne, avec leur total : elle indique alors « 2 fois » (ou plus) à la place de
 la date.</p>
-<p>Le KPI <b>« 💼 Solde bancaire réel (pointé) »</b> donne le solde réel du compte :
+<p>La tuile <b>« 💼 Solde bancaire réel (pointé) »</b> donne le solde réel du compte :
 solde initial + les seules opérations <i>pointées</i> (vérifiées sur le relevé). Il est
 <b>toujours calculé en date de valeur</b>, quel que soit le sélecteur « Date » en haut de
-l'app : les achats par carte à débit différé n'y entrent donc que le jour où la banque les
-prélève (au prélèvement groupé du mois suivant), pas avant. Le KPI
-<b>« ✔ Reste à pointer »</b>, lui, additionne les opérations <i>pas encore
+la fenêtre : les achats par carte à débit différé n'y entrent donc que le jour où la banque les
+prélève (au prélèvement groupé du mois suivant), pas avant. La tuile
+<b>« ✔ Reste à pointer »</b>, elle, additionne les opérations <i>pas encore
 pointées</i> de la période affichée : ce qui n'est pas encore passé en banque.
 <b>À 0,00 €, avec « Tout est pointé », la période est entièrement
 rapprochée</b>. Sinon, son sous-titre donne le nombre d'opérations à pointer et
@@ -336,7 +336,7 @@ indication ⏱ orange si elles diffèrent (débit différé).</p>
 un champ <b>N° de chèque</b> apparaît. Le numéro s'affiche ensuite dans la
 colonne <b>Type</b> (« Chèque n° 1234567 ») et se retrouve par la recherche.
 Pour un chèque importé, Pécule reprend le numéro que la banque a écrit dans son
-libellé — parfois tronqué (« ...0132 »), vous pouvez alors le compléter.</p>
+libellé — parfois tronqué (« …0132 »), vous pouvez alors le compléter.</p>
 <p><b>Sens de l'opération</b> : si vous enregistrez en <b>dépense</b> quelque
 chose qui ressemble à une entrée d'argent — type <b>Virement reçu</b> ou
 <b>Dépôt d'espèces</b>, ou catégorie <b>Revenus</b> — Pécule vous le signale et
@@ -423,8 +423,8 @@ menus, reçoit sa couleur et peut recevoir un budget mensuel comme les autres.</
 
 <h3>🔮 Prévisionnel</h3>
 <p>Déclarez vos opérations récurrentes (loyer, abonnements, salaire…) en
-précisant la fréquence (hebdo, mensuelle, trimestrielle, annuelle) et la date
-de début. L'app calcule automatiquement les <b>12 prochains mois</b> de
+précisant la fréquence (hebdomadaire, mensuelle, trimestrielle, annuelle) et la date
+de début. Pécule calcule automatiquement les <b>12 prochains mois</b> de
 prévisions avec totaux recettes / dépenses / net.</p>
 <p>Une échéance qui <b>ne passera pas cette fois-ci</b> (un péage sans
 passage ce mois-là, un abonnement suspendu) se saute : choisissez-la dans la
@@ -514,7 +514,7 @@ petit. Cliquer sur « Débit » range donc vos plus grosses dépenses en tête.
 Le tri choisi est conservé quand vous changez de filtre ou de période.</p>
 
 <h2>4. Période et mode date</h2>
-<p>La barre <b>Période</b> en haut de l'app filtre tous les onglets, sauf
+<p>La barre <b>Période</b> en haut de la fenêtre filtre tous les onglets, sauf
 Prévisionnel : elle y est grisée, et le dit au survol. Les sous-catégories et
 les règles automatiques valent pour tout l'historique.
 Elle se lit <b>‹ année mois ›</b> : le menu de gauche choisit l'année (ou
@@ -547,11 +547,11 @@ plutôt que sur un écran vide.</p>
 </table>
 <p>Important pour les <b>cartes à débit différé</b> : un achat fait fin mai
 peut n'être débité qu'en juin. Le mode « Date valeur » est nécessaire pour
-retrouver à l'euro près le solde de votre relevé bancaire. Le KPI
-<b>« 💼 Solde bancaire réel »</b> du Bilan, lui, utilise la date de valeur dans
+retrouver à l'euro près le solde de votre relevé bancaire. La tuile
+<b>« 💼 Solde bancaire réel »</b> du Bilan, elle, utilise la date de valeur dans
 tous les cas : passer en « Date d'opération » ne le fait plus gonfler de
 l'encours carte pas encore prélevé.</p>
-<p>Deux écrans ignorent ce sélecteur, chacun dans son sens : le KPI ci-dessus,
+<p>Deux écrans ignorent ce sélecteur, chacun dans son sens : la tuile ci-dessus,
 toujours en date de valeur, et l'onglet <b>Budget</b> (avec le bandeau d'alerte
 du Bilan), toujours en <b>date d'achat</b> — sinon le prélèvement groupé du mois
 suivant ferait déborder ses budgets.</p>
@@ -562,7 +562,7 @@ le jour où votre banque prélève d'habitude, et le mois où partent d'habitude
 achats faits ce jour-là du mois (à défaut d'historique, le <b>4 du mois
 suivant</b>). Sur une carte à débit
 immédiat, elle reste celle de l'achat. Vous pouvez la corriger : dès que vous
-la modifiez vous-même, l'app ne la recalcule plus — sauf si vous changez
+la modifiez vous-même, Pécule ne la recalcule plus — sauf si vous changez
 ensuite le <b>type</b> ou le <b>sens</b> de l'opération, car la règle de calcul
 n'est alors plus la même. Corriger un type saisi par erreur remet donc la date
 de valeur d'aplomb, y compris sur une opération déjà enregistrée.</p>
@@ -1049,13 +1049,13 @@ débit différé pas encore prélevés par la banque.</dd>
 <dd>Réimporte un export de Pécule (fichier <code>.json</code> écrit par
 « Exporter vers une autre installation ») en le <i>fusionnant</i> avec les
 données : pour chaque opération, règle ou récurrence, la version la plus
-récente est conservée — rien de plus récent que le fichier n'est écrasé. Les
-suppressions plus récentes sont propagées. Se trouve dans ⚙️ Paramètres,
+récente est conservée — une donnée plus récente ici que dans le fichier est
+gardée. Les suppressions plus récentes sont reportées. Se trouve dans ⚙️ Paramètres,
 partie « Avancé ».</dd>
 
 <dt>Harmonisation</dt>
 <dd>Outil qui propose automatiquement des catégorisations basées sur des motifs
-prédéfinis (ex : tout ce qui contient « Carrefour » → Alimentation).
+prédéfinis (par exemple : tout ce qui contient « Carrefour » → Alimentation).
 Distinct des règles : c'est une suggestion ponctuelle, pas une règle persistante.</dd>
 
 <dt>Importer</dt>
@@ -1131,8 +1131,8 @@ dont le libellé correspond à un motif donné. Appliquée à chaque import (CSV
 OFX ou QIF) et accessible depuis le bouton 🧠 Règles auto du menu de gauche.</dd>
 
 <dt>Solde bancaire réel (pointé)</dt>
-<dd>Montant réellement disponible sur le compte, tel qu'affiché en premier
-KPI du Bilan. Calculé comme : <code>solde initial + opérations pointées</code>
+<dd>Montant réellement disponible sur le compte, tel qu'affiché dans la première
+tuile du Bilan. Calculé comme : <code>solde initial + opérations pointées</code>
 (depuis la date de départ, jusqu'à aujourd'hui). Les opérations non pointées
 sont indiquées à part — c'est le solde « engagé ».</dd>
 
@@ -1164,7 +1164,7 @@ Pour un virement vers un livret, préférez <code>Épargne</code>.</dd>
 
 <dt>Transaction exclue</dt>
 <dd>Catégorie spéciale : l'opération ne compte <b>nulle part</b>, pas même
-dans le solde (ex : ligne récapitulative d'un débit différé, déjà détaillée
+dans le solde (par exemple : ligne récapitulative d'un débit différé, déjà détaillée
 achat par achat). Ne l'utilisez pas pour un virement entre vos comptes : le
 solde deviendrait faux — prenez <code>Virements internes</code>.</dd>
 

@@ -373,7 +373,7 @@ class OperationsView(QWidget):
         proposé dans le dossier Documents."""
         ops = self.operations_affichees()
         if not ops:
-            QMessageBox.information(self, "Exporter",
+            QMessageBox.information(self, "Rien à exporter",
                 "Aucune opération affichée : rien à exporter.")
             return
         dossier = QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)
@@ -389,13 +389,13 @@ class OperationsView(QWidget):
         chemin = avec_extension(chemin, ".csv")
         raison = raison or destination_refusee(chemin, self.db.path)
         if raison:
-            QMessageBox.warning(self, "Exporter", raison)
+            QMessageBox.warning(self, "Export impossible", raison)
             return
         try:
             n = ecrire_csv_operations(chemin, ops)
         except OSError as e:
             # Le cas courant : le même fichier est encore ouvert dans Excel.
-            QMessageBox.warning(self, "Exporter",
+            QMessageBox.warning(self, "Export impossible",
                 f"Le fichier n'a pas pu être enregistré.\n\n{erreur_en_clair(e)}")
             return
         boite = QMessageBox(QMessageBox.Information, "Exporter",

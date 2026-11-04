@@ -8,6 +8,7 @@ from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QWidget, QHBoxLayout, QVBoxLayout, QDialog, QDialogButtonBox,
     QLabel, QComboBox, QDoubleSpinBox, QCheckBox, QPushButton, QMessageBox,
+    QInputDialog,
 )
 
 from ..utils import (
@@ -101,6 +102,47 @@ def demander_montant(parent, titre: str, question: str, valeur: float = 0.0,
     lay.addWidget(btns)
     ok = dlg.exec() == QDialog.Accepted
     return champ.value(), ok
+
+
+def fenetre_de_saisie(parent, titre: str, question: str, action: str,
+                      texte: str = "", choix=None,
+                      modifiable: bool = False) -> QInputDialog:
+    """Construit, sans l'afficher, la petite fenêtre « tapez un nom » ou
+    « choisissez dans la liste » de Qt, avec un bouton qui dit l'action.
+
+    Les raccourcis QInputDialog.getText / getItem montrent « OK », que la
+    charte écarte : « OK » ne dit pas ce qui va se passer. Ici, le bouton
+    s'appelle « Créer », « Renommer », « Choisir »… (contrôle des textes du
+    04/11/2026). `choix` donne la liste ; `modifiable` permet d'y taper un
+    nom absent de la liste."""
+    dlg = QInputDialog(parent)
+    dlg.setWindowTitle(titre)
+    dlg.setLabelText(question)
+    if choix is not None:
+        dlg.setComboBoxItems(list(choix))
+        dlg.setComboBoxEditable(modifiable)
+    else:
+        dlg.setTextValue(texte)
+    dlg.setOkButtonText(action)
+    dlg.setCancelButtonText("Annuler")
+    return dlg
+
+
+def demander_texte(parent, titre: str, question: str, action: str,
+                   texte: str = ""):
+    """Demande un texte (un nom). Renvoie (texte tapé, validé)."""
+    dlg = fenetre_de_saisie(parent, titre, question, action, texte=texte)
+    ok = dlg.exec() == QDialog.Accepted
+    return dlg.textValue(), ok
+
+
+def demander_choix(parent, titre: str, question: str, choix, action: str,
+                   modifiable: bool = False):
+    """Fait choisir dans une liste. Renvoie (choix, validé)."""
+    dlg = fenetre_de_saisie(parent, titre, question, action, choix=choix,
+                            modifiable=modifiable)
+    ok = dlg.exec() == QDialog.Accepted
+    return dlg.textValue(), ok
 
 
 def boite_de_confirmation(parent, titre: str, question: str, action: str,

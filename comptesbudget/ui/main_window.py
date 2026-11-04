@@ -251,7 +251,7 @@ class MainWindow(QMainWindow):
                  "Renommer, fusionner ou vider les sous-catégories "
                  "employées dans vos opérations"),
                 ("🔠 Harmoniser libellés", self.action_harmonize_labels,
-                 "Normalise la casse et regroupe les variantes des libellés "
+                 "Harmonise majuscules et minuscules, et regroupe les variantes des libellés "
                  "(opérations et récurrences)"),
                 ("🔍 Chercher doublons", self.action_find_duplicates,
                  "Repère les opérations en double (même date, même montant, "
@@ -288,7 +288,8 @@ class MainWindow(QMainWindow):
         add_btn("🏦 Mes comptes", self.action_comptes,
                 "Ajouter, renommer ou supprimer un compte bancaire")
         add_btn("⚙️ Paramètres", self.action_settings,
-                "Solde et date de départ du compte affiché")
+                "Solde et date de départ du compte affiché, apparence, "
+                "taille du texte, transfert vers une autre installation")
 
         add_section("Aide")
         add_btn("📖 Notice", self.action_notice,
@@ -658,7 +659,7 @@ class MainWindow(QMainWindow):
                     "ligne correspondante du relevé (date et montant réels "
                     "repris) — aucun doublon créé.")
         if total_bad:
-            msg += (f"\n\n⚠ {pluriel(total_bad, 'ligne', 'lignes')} NON "
+            msg += (f"\n\n⚠ {pluriel(total_bad, 'ligne', 'lignes')} non "
                     f"{accorde(total_bad, 'importée', 'importées')} : date ou montant illisible.\n"
                     "Vérifiez le fichier, ou saisissez ces opérations à la main.")
         if alertes:
@@ -814,7 +815,7 @@ class MainWindow(QMainWindow):
             if canon and canon != t.get("categorie"):
                 changes.append((t["id"], t["categorie"], canon))
         if not changes:
-            QMessageBox.information(self, "Nettoyage",
+            QMessageBox.information(self, "Catégories déjà en ordre",
                 "Toutes les catégories sont déjà normalisées.")
             return
         # Récapitulatif
@@ -832,7 +833,7 @@ class MainWindow(QMainWindow):
             for tx_id, _, to in changes:
                 self.db.update_tx(tx_id, {"categorie": to})
         n = len(changes)
-        QMessageBox.information(self, "Nettoyage",
+        QMessageBox.information(self, "Catégories nettoyées",
             f"{pluriel(n, 'catégorie', 'catégories')} "
             f"{accorde(n, 'normalisée', 'normalisées')}.")
         self.refresh_all()
@@ -1052,7 +1053,7 @@ class MainWindow(QMainWindow):
                     "resteront « en attente » tant que vous ne les aurez pas "
                     "pointées.")
         texte += (
-            "<br><br>Répondez oui si le solde de départ actuel "
+            "<br><br>Choisissez « Reculer la date » si le solde de départ actuel "
             f"({fmt_euro(prop['ancien_solde'])} au "
             f"{fmt_date_fr(prop['ancienne_date'])}) est bien celui de votre "
             "banque.")
@@ -1179,17 +1180,17 @@ class MainWindow(QMainWindow):
             return False
         if os.path.abspath(chemin) == os.path.abspath(self.db.path):
             QMessageBox.information(
-                self, "Reprendre mes données",
+                self, "Fichier déjà utilisé",
                 "C'est le fichier que Pécule utilise déjà.")
             return False
         erreur = self._verifier_base_pecule(chemin)
         if erreur:
-            QMessageBox.warning(self, "Reprendre mes données", erreur)
+            QMessageBox.warning(self, "Fichier non reconnu", erreur)
             return False
         if not self.db.est_vide():
             # Garde-fou : on ne remplace jamais des données existantes.
             QMessageBox.warning(
-                self, "Reprendre mes données",
+                self, "Installation déjà remplie",
                 "Cette installation contient déjà des opérations : elles "
                 "seraient perdues.\n\nPour fusionner deux fichiers, passez "
                 "par « Exporter vers une autre installation » depuis l'autre, "
@@ -1210,7 +1211,7 @@ class MainWindow(QMainWindow):
         if defaut:
             self._effacer_sans_erreur(temporaire)
             QMessageBox.critical(
-                self, "Reprendre mes données",
+                self, "Reprise impossible",
                 f"{defaut}\n\nRien n'a été modifié.")
             return False
         try:
@@ -1223,7 +1224,7 @@ class MainWindow(QMainWindow):
             self._effacer_sans_erreur(temporaire)
             self.db.rouvrir()             # on retombe sur la base d'origine
             QMessageBox.critical(
-                self, "Reprendre mes données",
+                self, "Reprise impossible",
                 f"La copie a échoué :\n{erreur_en_clair(e)}\n\n"
                 "Rien n'a été modifié.")
             return False
@@ -1242,7 +1243,7 @@ class MainWindow(QMainWindow):
         self.refresh_all()
         n = len(self.db.list_tx())
         QMessageBox.information(
-            self, "Reprendre mes données",
+            self, "Données reprises",
             f"Vos données sont reprises : {pluriel(n, 'opération', 'opérations')} sur le compte "
             f"« {self.db.nom_compte()} ».\n\nL'ancien fichier n'a pas été "
             "touché — gardez-le de côté jusqu'à ce que tout vous paraisse "
@@ -1345,7 +1346,7 @@ class MainWindow(QMainWindow):
             if suggested and suggested != t.get("categorie"):
                 suggestions.append((t, suggested))
         if not suggestions:
-            QMessageBox.information(self, "Harmoniser",
+            QMessageBox.information(self, "Catégories déjà cohérentes",
                 "Aucune suggestion : toutes les catégories sont déjà cohérentes.")
             return
         dlg = HarmonizeDialog(self, suggestions)
@@ -1356,7 +1357,7 @@ class MainWindow(QMainWindow):
             for tx_id, new_cat in changes:
                 self.db.update_tx(tx_id, {"categorie": new_cat})
         n = len(changes)
-        QMessageBox.information(self, "Harmoniser",
+        QMessageBox.information(self, "Catégories harmonisées",
             f"{pluriel(n, 'opération', 'opérations')} "
             f"{accorde(n, 'recatégorisée', 'recatégorisées')}.")
         self.refresh_all()
@@ -1433,7 +1434,7 @@ class MainWindow(QMainWindow):
             else:
                 seen[key] = t
         if not dups:
-            QMessageBox.information(self, "Doublons", "Aucun doublon détecté.")
+            QMessageBox.information(self, "Aucun doublon", "Aucun doublon détecté.")
             return
         # Vérification ligne par ligne AVANT suppression : deux opérations
         # identiques le même jour peuvent être légitimes (deux achats
@@ -1448,7 +1449,7 @@ class MainWindow(QMainWindow):
             for tx_id in ids:
                 self.db.delete_tx(tx_id)
         n = len(ids)
-        QMessageBox.information(self, "Doublons",
+        QMessageBox.information(self, "Doublons supprimés",
             f"{pluriel(n, 'opération', 'opérations')} "
             f"{accorde(n, 'supprimée', 'supprimées')}.")
         self.refresh_all()
@@ -1467,18 +1468,18 @@ class MainWindow(QMainWindow):
         path = avec_extension(path, ".json")
         raison = raison or destination_refusee(path, self.db.path)
         if raison:
-            QMessageBox.warning(self, "Export", raison)
+            QMessageBox.warning(self, "Export impossible", raison)
             return
         try:
             write_sync_file(self.db, path)
         except OSError as e:
             # Fichier en lecture seule, ouvert ailleurs, clé retirée… : un
             # message en français plutôt qu'un plantage (audit, R02).
-            QMessageBox.warning(self, "Export",
+            QMessageBox.warning(self, "Export impossible",
                 "L'export n'a pas pu être enregistré.\n\n"
                 f"{erreur_en_clair(e)}")
             return
-        QMessageBox.information(self, "Export",
+        QMessageBox.information(self, "Export terminé",
             f"Données exportées : {path}\n\n"
             "L'export contient opérations, règles, budgets, récurrences et "
             "réglages. Il se réimporte par « ♻️ Fusionner un export » "
@@ -1502,20 +1503,23 @@ class MainWindow(QMainWindow):
                 "une autre installation ». Rien n'a été modifié.")
             return
         if not confirmer(
-                self, "Restaurer / fusionner",
+                self, "Fusionner un export",
                 "Fusionner ce fichier avec vos données ?\n\n"
                 "Pour chaque opération, règle ou récurrence, la version la "
-                "plus récente est conservée : rien de plus récent que le "
-                "fichier ne sera écrasé.",
+                "plus récente est conservée : une donnée plus récente ici que "
+                "dans le fichier est gardée.",
                 action="Fusionner"):
             return
         stats = merge_remote_into_db(self.db, data)
         n_app = stats['applied']
         n_del = stats['deleted']
-        msg = (f"Fusion terminée : {pluriel(n_app, 'enregistrement', 'enregistrements')} "
-               f"{accorde(n_app, 'appliqué', 'appliqués')}, "
+        # « 12 éléments repris » plutôt que « enregistrements appliqués,
+        # suppressions propagées » (contrôle des textes du 04/11/2026).
+        msg = (f"Fusion terminée : {pluriel(n_app, 'élément', 'éléments')} "
+               "repris (opérations, règles, "
+               "récurrences…), "
                f"{pluriel(n_del, 'suppression', 'suppressions')} "
-               f"{accorde(n_del, 'propagée', 'propagées')}.")
+               f"{accorde(n_del, 'reportée', 'reportées')}.")
         if stats["comptes_retablis"]:
             # Compte absent d'ici (supprimé, ou venu d'une autre
             # installation) : il revient avec tout son contenu.
@@ -1525,7 +1529,7 @@ class MainWindow(QMainWindow):
                        else "Comptes rétablis avec leurs opérations : ")
                     + ", ".join(f"« {n} »" for n in stats["comptes_retablis"])
                     + ".")
-        QMessageBox.information(self, "Restaurer", msg)
+        QMessageBox.information(self, "Fusion terminée", msg)
         self._fill_comptes()
         self.refresh_all()
 

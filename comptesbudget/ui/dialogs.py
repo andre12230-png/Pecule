@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
     QWidget, QHBoxLayout, QVBoxLayout,
     QLabel, QLineEdit, QComboBox, QDialog, QFormLayout, QDateEdit, QCheckBox,
     QDialogButtonBox, QFrame, QRadioButton, QSpinBox, QCompleter, QMessageBox,
-    QListWidget, QListWidgetItem, QPushButton, QInputDialog, QScrollArea,
+    QListWidget, QListWidgetItem, QPushButton, QScrollArea,
     QButtonGroup,
 )
 
@@ -26,6 +26,7 @@ from ..labels import build_libelle_profiles
 from ..theme import T, TAILLE_NORMALE, TAILLES
 from .widgets import (
     MontantSpinBox, boutons_enregistrer_annuler, confirmer, demander_montant,
+    demander_texte,
 )
 
 # Messages de saisie incomplète : ce qui manque, puis comment faire.
@@ -381,7 +382,7 @@ class TxDialog(SaisieProtegee, QDialog):
         # Bloc qui apparaît quand « Mémoriser » est coché
         self.rule_pattern_lbl = QLabel("Motif :")
         self.rule_pattern = QLineEdit()
-        self.rule_pattern.setPlaceholderText("Texte qui doit figurer dans le libellé (auto : le libellé entier)")
+        self.rule_pattern.setPlaceholderText("Texte qui doit figurer dans le libellé (laissé vide : le libellé entier)")
         self.rule_match_info = QLabel("")
         self.rule_match_info.setStyleSheet(f"color:{T['texte_discret']}; font-size:10pt")
 
@@ -632,7 +633,7 @@ class TxDialog(SaisieProtegee, QDialog):
             # Boutons qui disent l'action (audit du 08/10/2026 : Oui / Non).
             if not confirmer(self, "Sens de l'opération", alerte,
                              action="Enregistrer quand même",
-                             garder="Revenir au sens"):
+                             garder="Corriger le sens"):
                 # On ramène l'utilisateur sur le choix du sens : c'est là que
                 # se corrige l'erreur en un clic.
                 self.rb_credit.setFocus()
@@ -1139,9 +1140,10 @@ class ComptesDialog(QDialog):
         return item.data(Qt.UserRole) if item else ""
 
     def ajouter(self):
-        nom, ok = QInputDialog.getText(
+        nom, ok = demander_texte(
             self, "Nouveau compte",
-            "Nom du compte (par exemple : Compte joint, Livret A) :")
+            "Nom du compte (par exemple : Compte joint, Livret A) :",
+            "Créer")
         nom = (nom or "").strip()
         if not ok or not nom:
             return
@@ -1163,8 +1165,8 @@ class ComptesDialog(QDialog):
         if not cid:
             return
         ancien = self.db.nom_compte(cid)
-        nom, ok = QInputDialog.getText(self, "Renommer le compte",
-                                       "Nouveau nom :", text=ancien)
+        nom, ok = demander_texte(self, "Renommer le compte",
+                                 "Nouveau nom :", "Renommer", texte=ancien)
         nom = (nom or "").strip()
         if not ok or not nom or nom == ancien:
             return
@@ -1362,7 +1364,7 @@ class ArchivesDialog(QDialog):
                 n += self.db.archiver(jusqua, cid)
         n_ops = pluriel(n, "opération", "opérations")
         QMessageBox.information(
-            self, "Archivage",
+            self, "Archivage terminé",
             f"{n_ops} {accorde(n, 'mise', 'mises')} de côté jusqu'au "
             f"{fmt_date_fr(jusqua)}.")
         self.rafraichir()
@@ -1385,7 +1387,7 @@ class ArchivesDialog(QDialog):
             for cid in comptes:
                 n += self.db.desarchiver(cid)
         n_ops = pluriel(n, "opération", "opérations")
-        QMessageBox.information(self, "Archives",
+        QMessageBox.information(self, "Opérations rétablies",
                                 f"{n_ops} {accorde(n, 'remise', 'remises')} à la vue.")
         self.rafraichir()
 

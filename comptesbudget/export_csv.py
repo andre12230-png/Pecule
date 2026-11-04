@@ -12,6 +12,7 @@ Réglé pour un Excel français, qui ouvre le fichier d'un double-clic :
 """
 import csv
 
+from .constants import type_affiche
 from .utils import fmt_date_fr
 
 ENTETES = ["Date opération", "Date valeur", "Libellé", "Catégorie",
@@ -54,7 +55,9 @@ def ecrire_csv_operations(chemin: str, operations: list[dict]) -> int:
                 _texte(t.get("libelle")),
                 _texte(t.get("categorie")),
                 _texte(t.get("sous_cat")),
-                _texte(t.get("type")),
+                # Le type comme à l'écran : « Prélèvement », pas la valeur
+                # enregistrée « Prelevement » (contrôle du 04/11/2026).
+                _texte(type_affiche((t.get("type") or "").strip())),
                 _texte(t.get("reference")),
                 _texte(t.get("info")),
                 _montant(montant) if montant < 0 else "",

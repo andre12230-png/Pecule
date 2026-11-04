@@ -1,3 +1,9 @@
+## 04-11-2026 — Audit indépendant du code et des parcours
+
+**Fait.** Examen des sources actuelles de Pécule 1.42.4 et rapport local dans `F:\Projets\livrables\audit-pecule-2026-11-04\rapport-audit.md`. Suite existante : 1 008 tests sur 1 008 réussis ; analyse Ruff F sans anomalie dans le code applicatif et trois imports inutilisés dans les tests. Reproductions isolées des défauts de fusion, validation, transfert et saisie ; 28 captures fictives créées, 10 examinées. Rafraîchissement mesuré autour de 3,8 secondes avec 10 000 opérations fictives. Aucun code applicatif ni donnée d’usage modifié.
+**Pourquoi.** Repartir des sources et de preuves nouvelles pour prioriser la fiabilité des données, la conservation des saisies et la réactivité, sans utiliser les anciens audits comme preuves.
+**Reste.** Choisir les corrections du rapport ; vérifier ensuite les parcours corrigés. Exécutable installé, installation, Linux, lecteur d’écran réel et pannes matérielles non testés. Aucune fabrication ni publication.
+
 # Journal du projet Pécule
 
 Carnet de bord des décisions et des étapes importantes.
@@ -20,6 +26,13 @@ La date la plus récente est en haut.
 > Relire ce fichier avant chaque `git push`.
 
 ---
+
+## 04-11-2026 — Contrôle des textes affichés et de la traduction des boîtes
+
+**Fait.** Contrôle sans modification, sur `main` (celui de la 1.42.4 installée). Traduction de Qt en ordre : 18 boutons standard et clic droit en français, aucun Oui / Non ni « Ne pas tenir compte », `qtbase_fr.qm` présent dans l'exe installé, installeur en français. 141 boîtes et fenêtres relevées, 1 285 textes d'écran lus un par un, notice et glossaire passés aux règles de la charte, 172 renvois de la notice confrontés aux boutons réels. Quinze écarts (X1 à X15) : titres de boîte trop vagues, « OK » dans cinq petites fenêtres de saisie, « Répondez oui » sans bouton Oui, « Revenir au sens », mois abrégés à l'anglaise (« Jun », « Jul »), « NON » en capitales, une apostrophe courbe, séparateur « • », jargon de la fusion et des sous-catégories, « casse », infobulle des Paramètres incomplète, types sans accent dans l'export CSV, « L'app » dans la notice, deux abréviations. Quatre choix (D1 à D4) et une anomalie vue en passant (A1, type « Chèque » en double possible dans le filtre).
+**Pourquoi.** Même contrôle que pour les deux autres applis le même jour.
+**Puis.** X1 à X15 corrigés, tests d'abord (`tests/test_textes_affiches.py`, 18 tests vus en échec) : titres de boîte précis ; nouvelles fonctions `demander_texte` et `demander_choix` (`ui/widgets.py`) dont le bouton dit l'action (« Créer », « Renommer », « Choisir »…) au lieu de « OK » ; « Choisissez « Reculer la date » » ; « Corriger le sens » et « entrée d'argent », type accentué dans ce message ; mois « Juin », « Juil », « Août », « Sept », « Mars » sur les axes et « Fin juin 2026 » dans l'infobulle ; « non » en minuscules ; apostrophe droite ; « · » comme séparateur ; fusion sans jargon ; « nom » d'une sous-catégorie ; « majuscules et minuscules » au lieu de « casse » ; infobulle des Paramètres complète ; types accentués dans l'export CSV ; notice sans « L'app », « KPI », « hebdo », « ex : ». Deux tests existants adaptés aux nouveaux mots. 1 026 tests sur 1 026, Ruff sans remarque ; axe des mois vu sur une image du Bilan (base d'essai) : rien ne se chevauche.
+**Reste.** Pas encore dans un exe. Les choix D1 à D4 et l'anomalie A1 restent ouverts. Non couvert : l'allure des boîtes à l'écran, un Windows en anglais, la version Linux à l'écran.
 
 ## 03-11-2026 — Échéances du mois rappelées à l'ouverture
 

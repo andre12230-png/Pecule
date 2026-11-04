@@ -38,7 +38,7 @@ class GlobalSearchDialog(QDialog):
         row.addWidget(QLabel("🔎"))
         self.edit = QLineEdit()
         self.edit.setPlaceholderText(
-            "Libellé, note, catégorie, montant (ex. 45,30), date (12/05/2026)… "
+            "Libellé, note, catégorie, montant (par exemple 45,30), date (12/05/2026)… "
             "— plusieurs mots : tous doivent correspondre")
         self.edit.textChanged.connect(self._search)
         row.addWidget(self.edit, 1)

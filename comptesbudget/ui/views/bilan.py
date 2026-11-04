@@ -22,8 +22,8 @@ from ...accords import accorde, pluriel
 from ...utils import (
     carte_a_debit_differe, couleur_categorie, de_mois_a_mois,
     depense_nette_par_categorie, est_paiement_carte,
-    fmt_euro, fmt_euro_signe, fmt_date_fr, in_period, period_label,
-    plus_grosses_depenses, regle_debit_differe,
+    fmt_euro, fmt_euro_signe, fmt_date_fr, in_period, nom_mois_fr,
+    period_label, plus_grosses_depenses, regle_debit_differe,
     nets_par_categorie,
     revenus_et_depenses_nets,
 )
@@ -126,8 +126,10 @@ class CatRowsWidget(QWidget):
         self.lay.setRowStretch(self._nb_lignes, 1)
 
 
-_MOIS_COURTS = ["", "Jan", "Fév", "Mar", "Avr", "Mai", "Jun",
-                "Jul", "Aoû", "Sep", "Oct", "Nov", "Déc"]
+# Abréviations françaises, sans point (usage des axes) : « Jun » et « Jul »
+# étaient les formes anglaises (contrôle des textes du 04/11/2026).
+_MOIS_COURTS = ["", "Jan", "Fév", "Mars", "Avr", "Mai", "Juin",
+                "Juil", "Août", "Sept", "Oct", "Nov", "Déc"]
 
 
 def graduations_euros(bas: float, haut: float) -> list[tuple[int, str]]:
@@ -188,6 +190,12 @@ def _mois_court(m: str) -> str:
         return _MOIS_COURTS[int(m[5:7])]
     except (ValueError, IndexError):
         return m
+
+
+def _fin_de_mois(m: str) -> str:
+    """« 2026-06 » → « Fin juin 2026 » : dans une phrase, le mois s'écrit
+    en entier (« Fin jun 2026 » avant le 04/11/2026)."""
+    return f"Fin {nom_mois_fr(m).lower()} {m[:4]}"
 
 
 def _bulle(cadre: str) -> str:
@@ -1200,8 +1208,8 @@ class BilanView(QWidget):
                           "par la banque")
         self.cb_title.setText(titre)
 
-        detail = (f"{pluriel(len(confirmes), 'confirmée', 'confirmées')}  •  {len(en_cours)} en cours"
-                  f"  •  {len(lot)} au total sur ce prélèvement")
+        detail = (f"{pluriel(len(confirmes), 'confirmée', 'confirmées')}  ·  {len(en_cours)} en cours"
+                  f"  ·  {len(lot)} au total sur ce prélèvement")
         # La phrase qui porte, depuis la suppression du quatrième bloc, ce
         # que le mois laisse : le solde qu'aura le compte à la fin du mois
         # une fois tout passé, moins ce qui est déjà engagé sur la carte.
@@ -1237,7 +1245,7 @@ class BilanView(QWidget):
                        "des achats")
         detail += verdict
         if plus_tard:
-            detail += (f"  •  {pluriel(len(plus_tard), 'opération', 'opérations')} au-delà "
+            detail += (f"  ·  {pluriel(len(plus_tard), 'opération', 'opérations')} au-delà "
                        f"({fmt_euro(sum(t['montant'] for t in plus_tard))})")
         if solde_compte is not None:
             # Chiffre mis en avant par la banque sous « Opérations carte en
@@ -1505,7 +1513,7 @@ class BilanView(QWidget):
         if proches:
             titre = "Tout près du budget" if consultation else "Bientôt atteint"
             parts.append(f"⚠️ <b>{titre} :</b> " + _fmt(proches))
-        parts.append('<a href="#budget">Voir l’onglet Budget</a>')
+        parts.append("<a href='#budget'>Voir l'onglet Budget</a>")
 
         if depasses:   # rouge si au moins un dépassement, sinon orange
             style = (f"background:{T['erreur_fond']}; "
@@ -1676,7 +1684,7 @@ class BilanView(QWidget):
                "(banque), encours carte non compris")
         if non_pointees_up:
             n = len(non_pointees_up)
-            sub += (f"  •  {pluriel(n, 'opération', 'opérations')} non "
+            sub += (f"  ·  {pluriel(n, 'opération', 'opérations')} non "
                     f"{accorde(n, 'pointée', 'pointées')} "
                     f"{accorde(n, 'ignorée', 'ignorées')} "
                     f"({fmt_euro(montant_en_attente)}) — engagé : {fmt_euro(solde_engage)}")
@@ -1925,7 +1933,7 @@ class BilanView(QWidget):
             if solde is not None:
                 QToolTip.showText(
                     QCursor.pos(),
-                    f"Fin {_mois_court(mois).lower()} {mois[:4]} : "
+                    f"{_fin_de_mois(mois)} : "
                     f"{fmt_euro(solde)}{' (prévu)' if est_prevu else ''}")
 
     def _refresh_bar_chart(self, actives: list[dict]):

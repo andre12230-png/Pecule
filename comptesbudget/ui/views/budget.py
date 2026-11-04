@@ -8,7 +8,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QLabel, QTableView, QAbstractItemView,
-    QProgressBar, QInputDialog,
+    QProgressBar,
 )
 
 from ...constants import SEUIL_BUDGET_PROCHE
@@ -18,7 +18,7 @@ from ...utils import (
 )
 from ...database import Database
 from ..models import EtatVide, cellule_categorie, colonnes_sans_coupure
-from ..widgets import demander_montant
+from ..widgets import demander_choix, demander_montant
 
 class BudgetView(QWidget):
     budget_changed = Signal()
@@ -222,6 +222,6 @@ class BudgetView(QWidget):
         pas encore dans le tableau. Renvoie '' si l'on annule."""
         cats = [c for c in self.db.categories_proposees()
                 if c not in ("Revenus", "Transaction exclue")]
-        cat, ok = QInputDialog.getItem(
-            self, "Budget mensuel", "Pour quelle catégorie ?", cats, 0, False)
+        cat, ok = demander_choix(
+            self, "Budget mensuel", "Pour quelle catégorie ?", cats, "Choisir")
         return cat if ok else ""

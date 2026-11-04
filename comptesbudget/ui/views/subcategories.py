@@ -9,7 +9,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QLabel, QLineEdit, QComboBox, QTableView, QAbstractItemView,
-    QMessageBox, QInputDialog,
+    QMessageBox,
 )
 
 from ...accords import accorde, nombre, pluriel
@@ -19,7 +19,7 @@ from ...utils import (
 )
 from ...database import Database
 from ..models import EtatVide, cellule_categorie, colonnes_sans_coupure
-from ..widgets import confirmer
+from ..widgets import confirmer, demander_texte
 
 class SubcategoriesView(QWidget):
     """Gestion des sous-catégories utilisées dans les opérations.
@@ -57,8 +57,8 @@ class SubcategoriesView(QWidget):
         self.btn_rename = QPushButton("✏️ Renommer / Fusionner…")
         self.btn_rename.setToolTip(
             "Renomme la sous-catégorie sélectionnée. Si plusieurs lignes sont "
-            "cochées ou si le nouveau nom existe déjà, les opérations sont "
-            "fusionnées sous un seul libellé."
+            "sélectionnées ou si le nouveau nom existe déjà, les opérations sont "
+            "fusionnées sous un seul nom."
         )
         self.btn_rename.clicked.connect(self._rename_or_merge)
         action_row.addWidget(self.btn_rename)
@@ -73,7 +73,8 @@ class SubcategoriesView(QWidget):
         action_row.addStretch()
         self.btn_clean = QPushButton("🧹 Nettoyer les doublons proches…")
         self.btn_clean.setToolTip(
-            "Détecte les variantes (casse, accents, espaces) au sein d'une même "
+            "Détecte les variantes (majuscules et minuscules, accents, espaces) "
+            "au sein d'une même "
             "catégorie et propose une forme unique pour chaque groupe."
         )
         self.btn_clean.clicked.connect(self._clean_duplicates)
@@ -257,11 +258,12 @@ class SubcategoriesView(QWidget):
             title = "Fusionner des sous-catégories"
             prompt = (
                 f"Fusionner {len(keys)} sous-catégories ({preview}) "
-                "sous un même libellé :"
+                "sous un même nom :"
             )
 
-        new_name, ok = QInputDialog.getText(
-            self, title, prompt, QLineEdit.Normal, first_sub
+        new_name, ok = demander_texte(
+            self, title, prompt,
+            "Renommer" if len(keys) == 1 else "Fusionner", texte=first_sub
         )
         if not ok:
             return
@@ -283,7 +285,7 @@ class SubcategoriesView(QWidget):
 
         if not confirmer(
                 self, title,
-                f"Appliquer le libellé « {new_name} » à "
+                f"Appliquer le nom « {new_name} » à "
                 f"{pluriel(len(tx_ids), 'opération', 'opérations')} ?",
                 action="Renommer" if len(keys) == 1 else "Fusionner"):
             return
@@ -316,7 +318,7 @@ class SubcategoriesView(QWidget):
                 f"Vider la sous-catégorie ({preview}) sur "
                 f"{pluriel(len(tx_ids), 'opération', 'opérations')} ?\n\n"
                 "Les opérations ne sont pas supprimées : seul le champ "
-                "« sous-catégorie » est mis à blanc.",
+                "« sous-catégorie » est vidé.",
                 action="Vider", garder="Garder", danger=True):
             return
         with self.db.batch():
@@ -346,7 +348,7 @@ class SubcategoriesView(QWidget):
             QMessageBox.information(
                 self, "Rien à nettoyer",
                 "Aucune variante détectée : vos sous-catégories sont déjà "
-                "normalisées (casse, accents et espaces identiques)."
+                "harmonisées (mêmes majuscules, accents et espaces)."
             )
             return
 

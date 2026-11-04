@@ -428,7 +428,7 @@ class PrevisionnelView(QWidget):
             self, "Échéances du mois",
             f"{pluriel(n, 'opération', 'opérations')} "
             f"{accorde(n, 'créée', 'créées')} pour {period_label(mois_iso)}, "
-            "en NON pointé : elles n'entrent pas dans le solde en banque.\n\n"
+            "non pointées : elles n'entrent pas dans le solde en banque.\n\n"
             "Retrouvez-les dans l'onglet 📋 Opérations, repérées par ⏳ "
             "(filtre « Échéances prévues »).\n\n"
             "Au prochain import de relevé, chacune sera complétée avec les "
@@ -442,7 +442,7 @@ class PrevisionnelView(QWidget):
         txs = [dict(r) for r in self.db.list_tx()]
         if not txs:
             QMessageBox.information(
-                self, "Pré-remplir",
+                self, "Historique vide",
                 "Aucune opération dans l'historique : importez d'abord un relevé.")
             return
 
@@ -455,7 +455,7 @@ class PrevisionnelView(QWidget):
 
         if not candidates:
             QMessageBox.information(
-                self, "Pré-remplir",
+                self, "Rien de nouveau à ajouter",
                 "Aucune nouvelle opération récurrente détectée "
                 "(ou elles sont déjà toutes dans le prévisionnel).")
             return
@@ -490,7 +490,7 @@ class PrevisionnelView(QWidget):
                 n += 1
 
         QMessageBox.information(
-            self, "Pré-remplir",
+            self, "Prévisionnel complété",
             f"{pluriel(n, 'opération', 'opérations')} "
             f"{accorde(n, 'récurrente', 'récurrentes')} "
             f"{accorde(n, 'ajoutée', 'ajoutées')} au prévisionnel.")

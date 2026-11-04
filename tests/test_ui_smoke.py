@@ -2409,16 +2409,17 @@ def test_budget_sans_ligne_choisie_demande_la_categorie(qapp, tmp_path,
     """Base neuve, ou catégorie sans budget ni dépense sur la période : le
     bouton « Définir / modifier le budget » ne faisait rien (audit du
     23/09/2026). Il propose maintenant de choisir la catégorie."""
-    from PySide6.QtWidgets import QInputDialog
     from comptesbudget.ui.views import budget
     db = Database(str(tmp_path / "t.db"))
     vue = budget.BudgetView(db)
     vue.refresh()
     proposees = []
+    # Le choix passe par demander_choix (bouton « Choisir » au lieu de
+    # « OK », contrôle des textes du 04/11/2026).
     monkeypatch.setattr(
-        QInputDialog, "getItem",
-        staticmethod(lambda _p, _t, _q, items, *a, **k:
-                     proposees.extend(items) or ("Transports", True)))
+        budget, "demander_choix",
+        lambda _p, _t, _q, items, *a, **k:
+            proposees.extend(items) or ("Transports", True))
     monkeypatch.setattr(budget, "demander_montant",
                         lambda *a, **k: (150.0, True))
     vue._edit_budget()

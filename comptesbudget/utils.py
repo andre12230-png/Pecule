@@ -16,6 +16,7 @@ from .constants import (
     CANONICAL_CATS,
     CATEGORY_COLORS,
     _HARMONIZE_COMPILED,
+    type_affiche,
 )
 
 def _now_iso() -> str:
@@ -696,7 +697,9 @@ def alerte_sens_saisie(type_op: str, categorie: str,
     est_recette = (type_op or "").strip() in TYPES_RECETTE or cat == "Revenus"
     if not est_recette:
         return None
-    quoi = f"« {type_op} »" if (type_op or "").strip() else f"la catégorie « {cat} »"
-    return (f"Cette opération ressemble à une recette ({quoi}), mais elle est "
+    # Le type s'écrit comme à l'écran (« Virement reçu », pas « recu »).
+    quoi = (f"« {type_affiche(type_op.strip())} »" if (type_op or "").strip()
+            else f"la catégorie « {cat} »")
+    return (f"Cette opération ressemble à une entrée d'argent ({quoi}), mais elle est "
             f"enregistrée en dépense de {fmt_euro(abs(montant))}.\n\n"
             f"Voulez-vous vraiment l'enregistrer en dépense ?")

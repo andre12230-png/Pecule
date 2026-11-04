@@ -10,7 +10,9 @@ from comptesbudget.utils import alerte_sens_saisie
 def test_recette_saisie_en_depense_est_signalee():
     # Le cas vécu : type « Virement recu », rangé dans Revenus, mais en débit
     msg = alerte_sens_saisie("Virement recu", "Revenus", -80.0)
-    assert msg and "recette" in msg.lower()
+    # « entrée d'argent », le mot de l'appli (contrôle des textes du
+    # 04/11/2026), et le type écrit comme à l'écran, accent compris
+    assert msg and "entrée d'argent" in msg and "« Virement reçu »" in msg
     # Le type seul suffit, même sans la catégorie Revenus
     assert alerte_sens_saisie("Virement recu", "Non classé", -80.0)
     assert alerte_sens_saisie("Depot d'especes", "", -20.0)
@@ -64,7 +66,7 @@ def test_le_formulaire_demande_confirmation(qapp, monkeypatch):
 
     def _question(parent, titre, texte, *a, **kw):
         posees.append(texte)
-        return False                     # « Revenir au sens »
+        return False                     # « Corriger le sens »
 
     # La question passe par confirmer() depuis le 08/10/2026.
     import comptesbudget.ui.dialogs as module_dialogs
