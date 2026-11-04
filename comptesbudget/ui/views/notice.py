@@ -850,7 +850,11 @@ ou bouton ✏️.</p>
 note, catégorie, montant ou date. Les montants peuvent être tapés comme à l'écran :
 <code>-45,30 €</code> fonctionne (le signe et le € sont ignorés). Plusieurs mots =
 tous requis. Le menu <b>Dans</b> limite la recherche au libellé seul ou à la
-note seule. Double-cliquez sur un résultat pour modifier l'opération. Le bouton
+note seule. Pour modifier une opération : double-cliquez sur le résultat, ou
+choisissez-le puis appuyez sur <kbd>Entrée</kbd> ou cliquez sur <b>✏ Modifier…</b>.
+Au-delà de 500 résultats, seuls les 500 plus récents sont affichés, et un tri
+par colonne ne porte que sur eux : le bas de la fenêtre le rappelle ; précisez
+la recherche pour voir les autres. Le bouton
 <b>🖨 Imprimer…</b> ouvre l'aperçu du résultat, d'où l'imprimer ou l'enregistrer
 en <b>PDF</b> ; au-delà de 500 opérations, la feuille le signale.</p>
 
