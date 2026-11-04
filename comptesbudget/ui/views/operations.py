@@ -1,6 +1,7 @@
 """Vue Opérations."""
 
 import os
+import sqlite3
 import uuid
 from datetime import date
 from typing import Optional
@@ -37,8 +38,7 @@ from ..models import (
     colonnes_des_operations,
 )
 from ..dialogs import (
-    LIBELLE_MANQUANT, MONTANT_MANQUANT, CategorieEnMasseDialog, TxDialog,
-    VirementDialog, signaler_cote_protege,
+    CategorieEnMasseDialog, TxDialog, VirementDialog, signaler_cote_protege,
 )
 from ..widgets import confirmer
 
@@ -659,46 +659,72 @@ class OperationsView(QWidget):
         """Un seul passage. Renvoie True s'il faut enchaîner une saisie."""
         cats = self.db.categories_proposees()
         dlg = TxDialog(self, None, cats, self.transactions)
-        if dlg.exec() != QDialog.Accepted:
+        saisie = {}
+
+        def enregistrer(v):
+            # Appelée par la fenêtre AVANT de se fermer (audit du 04-11-2026,
+            # T05) : si l'écriture échoue, la saisie reste à l'écran.
+            # Libellé et montant sont déjà vérifiés par la fenêtre.
+            v_db = {k: v[k] for k in v if not k.startswith("_")}
+            v_db["id"] = str(uuid.uuid4())
+            v_db["libelle_op"] = v_db["libelle"]
+            # Une saisie manuelle n'a pas de référence bancaire, sauf le
+            # numéro d'un chèque, que le formulaire renvoie dans « reference ».
+            v_db.setdefault("reference", "")
+            # batch() : tout ou rien, rien ne reste à moitié écrit.
+            with self.db.batch():
+                self.db.insert_tx(v_db)
+            saisie.update(v=v, v_db=v_db)
+
+        dlg.enregistreur = enregistrer
+        if dlg.exec() != QDialog.Accepted or not saisie:
             return False
-        v = dlg.values()
-        if not v["libelle"]:
-            QMessageBox.warning(self, "Libellé manquant", LIBELLE_MANQUANT)
-            return False
-        if abs(v["montant"]) < 0.005:
-            QMessageBox.warning(self, "Montant manquant", MONTANT_MANQUANT)
-            return False
-        # Préserver les champs règle pour _maybe_create_rule
-        rule_request = v.get("_create_rule")
-        rule_info = v.get("_rule")
-        v_db = {k: v[k] for k in v if not k.startswith("_")}
-        v_db["id"] = str(uuid.uuid4())
-        v_db["libelle_op"] = v_db["libelle"]
-        # Une saisie manuelle n'a pas de référence bancaire, sauf le numéro
-        # d'un chèque, que le formulaire renvoie dans « reference ».
-        v_db.setdefault("reference", "")
-        self.db.insert_tx(v_db)
-        # Création éventuelle de règle
-        self._maybe_create_rule({"_create_rule": rule_request, "_rule": rule_info,
-                                 "categorie": v_db.get("categorie"),
-                                 "sous_cat": v_db.get("sous_cat"),
-                                 "montant": v_db.get("montant")})
-        # Création éventuelle d'une opération récurrente
-        self._maybe_create_recurring(
-            {"_create_recurring": v.get("_create_recurring"),
-             "_recurring": v.get("_recurring")}, v_db)
+        self._suites_de_saisie(saisie["v"], saisie["v_db"])
         self.reload_from_db()
         self.tx_changed.emit()
         return bool(getattr(dlg, "enchainer", False))
 
+    def _suites_de_saisie(self, v: dict, v_db: dict):
+        """Règle et récurrence demandées dans la fenêtre, une fois
+        l'opération enregistrée. Si l'une échoue, on le dit : l'opération est
+        enregistrée, mais ce n'est pas un succès complet (audit T05)."""
+        suites = (
+            ("Règle non créée", "la règle de catégorisation",
+             lambda: self._maybe_create_rule(
+                 {"_create_rule": v.get("_create_rule"),
+                  "_rule": v.get("_rule"),
+                  "categorie": v_db.get("categorie"),
+                  "sous_cat": v_db.get("sous_cat"),
+                  "montant": v_db.get("montant")})),
+            ("Récurrence non créée", "l'opération récurrente",
+             lambda: self._maybe_create_recurring(
+                 {"_create_recurring": v.get("_create_recurring"),
+                  "_recurring": v.get("_recurring")}, v_db)),
+        )
+        for titre, quoi, creer in suites:
+            try:
+                creer()
+            except (sqlite3.Error, OSError) as e:
+                QMessageBox.warning(
+                    self, titre,
+                    f"L'opération est bien enregistrée, mais {quoi} n'a pas "
+                    f"pu être créée.\n\n{erreur_en_clair(e)}\n\nVous pouvez "
+                    "la créer de nouveau en modifiant l'opération.")
+
     def ajouter_virement(self):
         """Virement de compte à compte : les deux opérations d'un seul geste."""
         dlg = VirementDialog(self, self.db.list_comptes(), self.db.compte_id)
+
+        def enregistrer(v):
+            # Avant la fermeture de la fenêtre (audit T05) ; creer_virement
+            # écrit les deux côtés en une seule fois, ou rien.
+            self.db.creer_virement(v["de"], v["vers"], v["date"],
+                                   v["montant"], v["note"])
+
+        dlg.enregistreur = enregistrer
         if dlg.exec() != QDialog.Accepted:
             return
         v = dlg.values()
-        self.db.creer_virement(v["de"], v["vers"], v["date"], v["montant"],
-                               v["note"])
         self.reload_from_db()
         self.tx_changed.emit()
         # Entre deux autres comptes, rien ne change dans la liste affichée.
@@ -718,21 +744,20 @@ class OperationsView(QWidget):
             return
         cats = self.db.categories_proposees()
         dlg = TxDialog(self, tx, cats, self.transactions)
-        if dlg.exec() != QDialog.Accepted:
+        saisie = {}
+
+        def enregistrer(v):
+            # Avant la fermeture de la fenêtre (audit T05) ;
+            # modifier_avec_liee écrit tout en une seule fois, ou rien.
+            v_db = {k: v[k] for k in v if not k.startswith("_")}
+            etat = self.db.modifier_avec_liee(tx_id, v_db)
+            saisie.update(v=v, v_db=v_db, etat=etat)
+
+        dlg.enregistreur = enregistrer
+        if dlg.exec() != QDialog.Accepted or not saisie:
             return
-        v = dlg.values()
-        rule_request = v.get("_create_rule")
-        rule_info = v.get("_rule")
-        v_db = {k: v[k] for k in v if not k.startswith("_")}
-        etat = self.db.modifier_avec_liee(tx_id, v_db)
-        signaler_cote_protege(self, etat)
-        self._maybe_create_rule({"_create_rule": rule_request, "_rule": rule_info,
-                                 "categorie": v_db.get("categorie"),
-                                 "sous_cat": v_db.get("sous_cat"),
-                                 "montant": v_db.get("montant")})
-        self._maybe_create_recurring(
-            {"_create_recurring": v.get("_create_recurring"),
-             "_recurring": v.get("_recurring")}, v_db)
+        signaler_cote_protege(self, saisie["etat"])
+        self._suites_de_saisie(saisie["v"], saisie["v_db"])
         self.reload_from_db()
         self.tx_changed.emit()
 

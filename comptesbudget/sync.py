@@ -322,14 +322,21 @@ def _fusionner(db: "Database", remote: dict, stats: dict) -> None:
     plus_recent = bool(r_bud_ts) and r_bud_ts > l_bud_ts
     if par_compte:
         # Fichier écrit par la 1.24.0 ou plus : chaque compte a ses budgets.
-        if plus_recent or not db.list_budgets():
-            for cid, buds in par_compte.items():
+        # La décision se prend compte par compte (audit du 04-11-2026, T01) :
+        # avant, le vide du seul compte AFFICHÉ autorisait à écraser les
+        # budgets de tous les comptes du fichier, même plus récents.
+        locaux = db.list_budgets_all()
+        for cid, buds in par_compte.items():
+            # Fichier plus récent, compte sans aucun budget (rien à perdre)
+            # ou compte rétabli : on applique les budgets du fichier.
+            if plus_recent or not locaux.get(cid) or cid in retablis:
                 db.set_budgets_compte(cid, buds)
-            db.set_setting("_meta_budgets_updated_at", r_bud_ts or l_bud_ts)
-        else:
-            # Un compte rétabli retrouve ses budgets, quelle que soit la date.
-            for cid in retablis & set(par_compte):
-                db.set_budgets_compte(cid, par_compte[cid])
+        if plus_recent:
+            db.set_setting("_meta_budgets_updated_at", r_bud_ts)
+        elif not l_bud_ts and r_bud_ts:
+            # Base neuve : elle prend la date du fichier. Sinon la date
+            # locale, plus récente, reste en place et ne recule jamais.
+            db.set_setting("_meta_budgets_updated_at", r_bud_ts)
     elif r_buds and (not db.list_budgets() or plus_recent):
         # Fichier d'avant le multicomptes : ces budgets sont ceux du compte
         # de travail.

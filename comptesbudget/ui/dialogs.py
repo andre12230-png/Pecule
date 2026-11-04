@@ -1,5 +1,6 @@
 """Dialogues d'édition (transaction, comptes, réglages, règle, récurrence)."""
 
+import sqlite3
 from typing import Optional
 
 from PySide6.QtCore import Qt, QDate
@@ -116,6 +117,26 @@ class SaisieProtegee:
 
     def _photographier_saisie(self):
         self._saisie_initiale = self._etat_saisie()
+
+    # Écriture confiée par l'appelant (audit du 04-11-2026, T05) : une
+    # fonction qui reçoit values() et enregistre. Elle est appelée AVANT la
+    # fermeture : si elle échoue, la fenêtre reste ouverte avec la saisie,
+    # et l'on peut réessayer. Avant, la fenêtre se fermait d'abord et une
+    # écriture en échec (base occupée, disque plein) perdait tout.
+    enregistreur = None
+
+    def accept(self):
+        if self.enregistreur is not None:
+            try:
+                self.enregistreur(self.values())
+            except (sqlite3.Error, OSError) as e:
+                QMessageBox.warning(
+                    self, "Opération non enregistrée",
+                    f"{erreur_en_clair(e)}\n\nRien n'a été enregistré. Votre "
+                    "saisie est gardée dans cette fenêtre : vous pouvez "
+                    "réessayer.")
+                return
+        QDialog.accept(self)
 
     def reject(self):
         initiale = getattr(self, "_saisie_initiale", None)

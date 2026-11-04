@@ -232,7 +232,8 @@ def test_le_bouton_cree_le_virement(base, qapp, monkeypatch):
         dlg.date.setDate(QDate(2026, 8, 10))
         dlg.montant.setValue(100.0)
         dlg.note.setText("Vacances")
-        return QDialog.Accepted
+        dlg.accept()          # la fenêtre écrit avant de se fermer (T05)
+        return dlg.result()
 
     monkeypatch.setattr(operations.VirementDialog, "exec", remplir)
     vue.ajouter_virement()

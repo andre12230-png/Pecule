@@ -2465,6 +2465,8 @@ def test_enregistrer_et_nouvelle_enchaine_les_saisies(qapp, tmp_path,
             self.enchainer = len(saisies) == 0   # la 1re enchaîne, pas la 2e
 
         def exec(self):
+            # Comme la vraie fenêtre : elle écrit avant de se fermer (T05).
+            self.enregistreur(self.values())
             return QDialog.Accepted
 
         def values(self):

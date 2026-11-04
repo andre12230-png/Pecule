@@ -233,11 +233,18 @@ class CategoriesView(QWidget):
         cats = self.db.categories_proposees()
         all_tx = [dict(r) for r in self.db.list_tx()]
         dlg = TxDialog(self, row, cats, all_tx)
-        if dlg.exec() != QDialog.Accepted:
+        etat = {}
+
+        def enregistrer(v):
+            # Avant la fermeture de la fenêtre (audit du 04-11-2026, T05) :
+            # si l'écriture échoue, la saisie reste à l'écran.
+            v_db = {k: v[k] for k in v if not k.startswith("_")}
+            etat["v"] = self.db.modifier_avec_liee(tx_id, v_db)
+
+        dlg.enregistreur = enregistrer
+        if dlg.exec() != QDialog.Accepted or not etat:
             return
-        v = dlg.values()
-        v_db = {k: v[k] for k in v if not k.startswith("_")}
-        signaler_cote_protege(self, self.db.modifier_avec_liee(tx_id, v_db))
+        signaler_cote_protege(self, etat["v"])
         self.refresh()
         self.cat_changed.emit()
 

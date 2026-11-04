@@ -1,0 +1,260 @@
+"""Tests des corrections de l'audit indépendant du 04-11-2026.
+
+T01 — fusionner un ancien export ne doit pas écraser les budgets plus
+récents d'un autre compte : la décision se prend compte par compte, et ne
+dépend plus du compte affiché au moment de la fusion.
+"""
+import pytest
+
+from comptesbudget.database import Database
+from comptesbudget.sync import db_snapshot, merge_remote_into_db
+
+# Dates inventées : réglage local récent, export ancien.
+DATE_LOCALE = "2026-10-01T10:00:00"
+DATE_ANCIENNE = "2020-01-01T10:00:00"
+
+
+def _deux_comptes(tmp_path):
+    db = Database(str(tmp_path / "t.db"))
+    c1 = db.compte_id
+    c2 = db.add_compte("Second", 500.0, "2026-01-01")
+    return db, c1, c2
+
+
+def _export_ancien(db, budgets_par_compte):
+    """Export de la base elle-même, vieilli, avec d'autres budgets."""
+    data = db_snapshot(db)
+    data["budgets_par_compte"] = budgets_par_compte
+    data["budgets"] = {}
+    data["budgets_updated_at"] = DATE_ANCIENNE
+    return data
+
+
+# ── T01 : budgets d'un autre compte ─────────────────────────────────
+
+@pytest.mark.parametrize("compte_affiche", ["c1", "c2"])
+def test_fusion_ancienne_garde_le_budget_recent_d_un_autre_compte(
+        tmp_path, compte_affiche):
+    db, c1, c2 = _deux_comptes(tmp_path)
+    # Le premier compte n'a aucun budget ; le second a un budget de 50.
+    db.set_budgets_compte(c2, {"Loisirs": 50.0})
+    db.set_setting("_meta_budgets_updated_at", DATE_LOCALE)
+    export = _export_ancien(db, {c2: {"Loisirs": 100.0}})
+
+    db.set_compte_courant(c1 if compte_affiche == "c1" else c2)
+    merge_remote_into_db(db, export)
+
+    # Quel que soit le compte affiché, le budget récent reste à 50.
+    assert db.list_budgets_all().get(c2) == {"Loisirs": 50.0}
+
+
+def test_fusion_ancienne_remplit_un_compte_sans_budget(tmp_path):
+    db, c1, c2 = _deux_comptes(tmp_path)
+    db.set_budgets_compte(c2, {"Loisirs": 50.0})
+    db.set_setting("_meta_budgets_updated_at", DATE_LOCALE)
+    export = _export_ancien(db, {c1: {"Alimentation": 300.0},
+                                 c2: {"Loisirs": 100.0}})
+
+    merge_remote_into_db(db, export)
+
+    tous = db.list_budgets_all()
+    # Le compte vide reçoit ceux du fichier : il n'avait rien à perdre.
+    assert tous.get(c1) == {"Alimentation": 300.0}
+    # L'autre garde les siens, plus récents.
+    assert tous.get(c2) == {"Loisirs": 50.0}
+
+
+def test_fusion_ancienne_ne_fait_pas_reculer_la_date_des_budgets(tmp_path):
+    db, c1, c2 = _deux_comptes(tmp_path)
+    db.set_budgets_compte(c2, {"Loisirs": 50.0})
+    db.set_setting("_meta_budgets_updated_at", DATE_LOCALE)
+    export = _export_ancien(db, {c1: {"Alimentation": 300.0}})
+
+    merge_remote_into_db(db, export)
+
+    assert db.get_setting("_meta_budgets_updated_at") == DATE_LOCALE
+
+
+def test_base_neuve_recoit_tous_les_budgets_d_un_export_ancien(tmp_path):
+    # Restauration sur une base neuve : rien à perdre, tout s'applique.
+    db, c1, c2 = _deux_comptes(tmp_path)
+    export = _export_ancien(db, {c1: {"Alimentation": 300.0},
+                                 c2: {"Loisirs": 100.0}})
+
+    merge_remote_into_db(db, export)
+
+    assert db.list_budgets_all() == {c1: {"Alimentation": 300.0},
+                                     c2: {"Loisirs": 100.0}}
+
+
+def test_export_plus_recent_remplace_les_budgets(tmp_path):
+    db, c1, c2 = _deux_comptes(tmp_path)
+    db.set_budgets_compte(c2, {"Loisirs": 50.0})
+    db.set_setting("_meta_budgets_updated_at", DATE_ANCIENNE)
+    export = _export_ancien(db, {c2: {"Loisirs": 100.0}})
+    export["budgets_updated_at"] = DATE_LOCALE
+
+    merge_remote_into_db(db, export)
+
+    assert db.list_budgets_all().get(c2) == {"Loisirs": 100.0}
+    assert db.get_setting("_meta_budgets_updated_at") == DATE_LOCALE
+
+
+# ── T05 : une écriture qui échoue ne perd plus la saisie ────────────
+#
+# Avant, la fenêtre se fermait d'abord, puis Pécule écrivait dans la base :
+# si l'écriture échouait (base occupée, disque plein…), ce qui avait été
+# tapé était perdu. Désormais la fenêtre écrit elle-même au clic sur
+# « Enregistrer » et reste ouverte, saisie intacte, si l'écriture échoue.
+
+import sqlite3  # noqa: E402
+
+from PySide6.QtWidgets import QDialog  # noqa: E402
+
+from comptesbudget.ui import dialogs  # noqa: E402
+from comptesbudget.ui.views import operations  # noqa: E402
+
+BASE_OCCUPEE = sqlite3.OperationalError("database is locked")
+
+
+@pytest.fixture
+def avis(monkeypatch):
+    """Retient les titres des avertissements au lieu de les afficher."""
+    titres = []
+
+    def noter(parent, titre, texte, *a, **k):
+        titres.append((titre, texte))
+
+    monkeypatch.setattr(dialogs.QMessageBox, "warning", noter)
+    monkeypatch.setattr(operations.QMessageBox, "warning", noter)
+    monkeypatch.setattr(operations.QMessageBox, "information",
+                        lambda *a, **k: None)
+    monkeypatch.setattr(dialogs, "alerte_sens_saisie", lambda *a, **k: None)
+    return titres
+
+
+def _panne_puis_reprise(monkeypatch, db, methode):
+    """La méthode d'écriture `methode` échoue une fois, puis marche."""
+    vraie = getattr(db, methode)
+    essais = {"n": 0}
+
+    def ecrire(*a, **k):
+        essais["n"] += 1
+        if essais["n"] == 1:
+            raise BASE_OCCUPEE
+        return vraie(*a, **k)
+
+    monkeypatch.setattr(db, methode, ecrire)
+    return essais
+
+
+def test_ajout_qui_echoue_garde_la_fenetre_et_la_saisie(
+        tmp_path, qapp, monkeypatch, avis):
+    db = Database(str(tmp_path / "t.db"))
+    vue = operations.OperationsView(db)
+    _panne_puis_reprise(monkeypatch, db, "insert_tx")
+    constats = {}
+
+    def remplir_et_enregistrer(dlg):
+        dlg.libelle.setText("BOULANGERIE")
+        dlg.montant.setValue(12.0)
+        dlg._validate_and_accept()          # 1er essai : la base est occupée
+        constats["ouverte"] = dlg.result() != QDialog.Accepted
+        constats["libelle"] = dlg.libelle.text()
+        constats["en_base"] = len(db.list_tx())
+        dlg._validate_and_accept()          # 2e essai : ça passe
+        return dlg.result()
+
+    monkeypatch.setattr(operations.TxDialog, "exec", remplir_et_enregistrer)
+    vue.add_tx()
+
+    assert constats == {"ouverte": True, "libelle": "BOULANGERIE",
+                        "en_base": 0}
+    assert avis and avis[0][0] == "Opération non enregistrée"
+    assert "occupée" in avis[0][1]
+    assert [t["libelle"] for t in db.list_tx()] == ["BOULANGERIE"]
+
+
+def test_modification_qui_echoue_garde_la_fenetre_et_la_saisie(
+        tmp_path, qapp, monkeypatch, avis):
+    db = Database(str(tmp_path / "t.db"))
+    db.insert_tx({"id": "t1", "date": "2026-06-01", "date_valeur": "2026-06-01",
+                  "libelle": "AVANT", "libelle_op": "AVANT", "reference": "",
+                  "type": "", "categorie": "Divers", "sous_cat": "", "info": "",
+                  "montant": -10.0, "pointee": 0})
+    vue = operations.OperationsView(db)
+    vue.reload_from_db()
+    monkeypatch.setattr(vue, "selected_tx_id", lambda: "t1")
+    _panne_puis_reprise(monkeypatch, db, "modifier_avec_liee")
+    constats = {}
+
+    def modifier_et_enregistrer(dlg):
+        dlg.libelle.setText("APRES")
+        dlg._validate_and_accept()
+        constats["ouverte"] = dlg.result() != QDialog.Accepted
+        constats["libelle"] = dlg.libelle.text()
+        constats["en_base"] = db.list_tx()[0]["libelle"]
+        dlg._validate_and_accept()
+        return dlg.result()
+
+    monkeypatch.setattr(operations.TxDialog, "exec", modifier_et_enregistrer)
+    vue.edit_selected()
+
+    assert constats == {"ouverte": True, "libelle": "APRES",
+                        "en_base": "AVANT"}
+    assert avis[0][0] == "Opération non enregistrée"
+    assert db.list_tx()[0]["libelle"] == "APRES"
+
+
+def test_virement_qui_echoue_garde_la_fenetre_et_la_saisie(
+        tmp_path, qapp, monkeypatch, avis):
+    db = Database(str(tmp_path / "t.db"))
+    courant = db.compte_id
+    epargne = db.add_compte("Épargne", 0.0, "2026-01-01")
+    vue = operations.OperationsView(db)
+    _panne_puis_reprise(monkeypatch, db, "creer_virement")
+    constats = {}
+
+    def remplir_et_enregistrer(dlg):
+        dlg.montant.setValue(100.0)
+        dlg.accept()
+        constats["ouverte"] = dlg.result() != QDialog.Accepted
+        constats["montant"] = dlg.montant.value()
+        constats["en_base"] = db.nb_operations(courant)
+        dlg.accept()
+        return dlg.result()
+
+    monkeypatch.setattr(operations.VirementDialog, "exec",
+                        remplir_et_enregistrer)
+    vue.ajouter_virement()
+
+    assert constats == {"ouverte": True, "montant": 100.0, "en_base": 0}
+    assert avis[0][0] == "Opération non enregistrée"
+    assert db.nb_operations(courant) == db.nb_operations(epargne) == 1
+
+
+def test_regle_en_echec_n_est_pas_annoncee_comme_un_succes(
+        tmp_path, qapp, monkeypatch, avis):
+    db = Database(str(tmp_path / "t.db"))
+    vue = operations.OperationsView(db)
+
+    def panne(*a, **k):
+        raise BASE_OCCUPEE
+
+    monkeypatch.setattr(db, "insert_rule", panne)
+
+    def remplir_et_enregistrer(dlg):
+        dlg.libelle.setText("BOULANGERIE")
+        dlg.montant.setValue(12.0)
+        dlg.cat.setCurrentText("Alimentation")
+        dlg.create_rule.setChecked(True)
+        dlg._validate_and_accept()
+        return dlg.result()
+
+    monkeypatch.setattr(operations.TxDialog, "exec", remplir_et_enregistrer)
+    vue.add_tx()          # sans planter malgré l'échec de la règle
+
+    # L'opération est enregistrée ; l'échec de la règle est dit en clair.
+    assert [t["libelle"] for t in db.list_tx()] == ["BOULANGERIE"]
+    assert [t for t, _ in avis] == ["Règle non créée"]
+    assert "L'opération est bien enregistrée" in avis[0][1]

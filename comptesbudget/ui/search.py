@@ -143,11 +143,18 @@ class GlobalSearchDialog(QDialog):
         cats = self.db.categories_proposees()
         all_tx = [dict(r) for r in self.db.list_tx()]
         dlg = TxDialog(self, row, cats, all_tx)
-        if dlg.exec() != QDialog.Accepted:
+        etat = {}
+
+        def enregistrer(vals):
+            # Avant la fermeture de la fenêtre (audit du 04-11-2026, T05) :
+            # si l'écriture échoue, la saisie reste à l'écran.
+            etat["v"] = self.db.modifier_avec_liee(
+                tx_id, {k: vals[k] for k in vals if not k.startswith("_")})
+
+        dlg.enregistreur = enregistrer
+        if dlg.exec() != QDialog.Accepted or not etat:
             return
-        vals = dlg.values()
-        signaler_cote_protege(self, self.db.modifier_avec_liee(
-            tx_id, {k: vals[k] for k in vals if not k.startswith("_")}))
+        signaler_cote_protege(self, etat["v"])
         self.changed = True
         self._reindex()
         self._search()
