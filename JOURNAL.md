@@ -27,11 +27,12 @@ La date la plus récente est en haut.
 
 ---
 
-## 04-11-2026 — Recherche par champ et impression de la Recherche globale (1.42.6, non installée)
+## 04-11-2026 — Recherche par champ et impression de la Recherche globale (1.42.6, installée)
 
 **Fait.** Menu « Dans : Tout / Libellé / Note » à côté de la recherche, dans l'onglet Opérations et dans la Recherche globale ; règles communes dans le nouveau module `comptesbudget/recherche.py`. Bouton « 🖨 Imprimer… » dans la Recherche globale : même aperçu que la liste des opérations, avec enregistrement en PDF ; la feuille dit si le résultat dépasse les 500 lignes affichées. La ligne « Recherche » des feuilles imprimées précise le champ choisi. Notice et Lisez-moi à jour, version 1.42.6. 14 tests nouveaux, 1 040 tests sur 1 040 réussis ; écrans vus sur une base inventée.
 **Pourquoi.** Demande d'un utilisateur : en cherchant une station-service dont le libellé contient un mot, il retrouvait aussi une opération dont la note contenait le même mot. Il voulait aussi imprimer le résultat d'une recherche. « Tout » reste le choix de départ : rien ne change pour qui ne s'en sert pas.
-**Reste.** Construire et installer la 1.42.6 si André le demande ; prévenir l'utilisateur à la prochaine sortie publique.
+**Installée.** Contrôle de livraison sans défaut (seul « À VOIR » : la boîte « Échéances du mois » vue au démarrage par le pilote, comportement voulu depuis la 1.42.4). Exe construit sans le .bat, trois modules nouveaux retrouvés dans le PYZ, copie d'essai sur une base inventée : titre « Pécule — v1.42.6 », fermeture normale. Déployé dans le dossier d'usage : empreinte de `comptes.db` identique avant et après, ancien exe gardé en `Pecule.exe.avant-1.42.6`.
+**Reste.** Prévenir l'utilisateur à la prochaine sortie publique. Vraie impression et vrai PDF pas essayés ; pas encore vue sur la vraie base.
 
 ## 04-11-2026 — Version 1.42.5 déployée sur le poste de développement
 
