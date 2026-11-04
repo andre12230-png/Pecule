@@ -2,7 +2,8 @@
 
 **Fait.** Numéro passé à 1.42.7 (`constants.py`, `Lisez-moi.txt` ; commit `936fcbb`) pour installer T01 et T05. Contrôle avant livraison : 1 050 tests sur 1 050, confidentialité (190 fichiers), traduction de Qt, Ruff, numéro à ses trois emplacements ; trois points à voir acceptés (journal écrit après l'installation ; notice et README relus, déjà justes ; rappel « Échéances du mois » au démarrage du pilote, dû aux données d'essai). Exe construit sans le .bat ; corrections prouvées dans l'exe (noms cherchés dans le code embarqué) ; essai à part sur une base fictive : fenêtre « Pécule — v1.42.7 ». Installé : ancien programme renommé `Pecule.exe.avant-1.42.7`, `_internal` recopié (robocopy code 3, normal). Empreinte SHA-256 de `comptes.db` identique avant et après. Lancé depuis son dossier : titre « Pécule — v1.42.7 — Compte courant », fermeture normale, pas d'`erreurs.log`.
 **Pourquoi.** Demande de l'auteur : profiter des corrections tout de suite, sans rien publier.
-**Reste.** Rien publié. Trois anciens exe en réserve (avant-1.42.5, avant-1.42.6, avant-1.42.7) : un seul à garder, ménage à proposer.
+**Puis.** Réserves avant-1.42.5 et avant-1.42.6 mises à la Corbeille avec l'accord de l'auteur (vérifiées dedans) ; avant-1.42.7 reste seule.
+**Reste.** Rien publié.
 
 ## 04-11-2026 — Audit indépendant : T01 et T05 corrigés
 
