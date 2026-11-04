@@ -2,7 +2,8 @@
 
 **Fait.** Numéro passé à 1.42.8 (`constants.py`, `Lisez-moi.txt` ; commit `df39f27`) pour installer les corrections rapides de l'audit faites depuis la 1.42.7 : T02, T04, U01, U07, U02, partie rapide de T08, U03. Contrôle avant livraison : 1 082 tests sur 1 082, notice à jour, confidentialité (191 fichiers), traduction de Qt, Ruff, numéro à ses trois emplacements ; deux points à voir acceptés (journal écrit après l'installation ; rappel « Échéances du mois » du pilote, dû aux données d'essai). Exe construit sans le .bat ; les dix corrections du jour prouvées dans le code embarqué ; essai à part sur une base fictive : « Pécule — v1.42.8 ». Installé : ancien programme renommé `Pecule.exe.avant-1.42.8`, `_internal` recopié (robocopy code 1). Empreinte SHA-256 de `comptes.db` identique avant et après ; lancé depuis son dossier : titre « Pécule — v1.42.8 — Compte courant », fermeture normale, pas d'`erreurs.log`.
 **Pourquoi.** Demande de l'auteur : profiter des corrections et les essayer avant les chantiers, sans rien publier.
-**Reste.** Rien publié. Deux anciens exe en réserve (avant-1.42.7, avant-1.42.8) : un seul à garder.
+**Puis.** Réserve avant-1.42.7 mise à la Corbeille avec l'accord de l'auteur (vérifiée dedans) ; avant-1.42.8 reste seule.
+**Reste.** Rien publié.
 
 ## 04-11-2026 — Audit indépendant : U03 corrigé, corrections rapides terminées
 
