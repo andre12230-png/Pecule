@@ -614,3 +614,40 @@ def test_les_autres_vues_suivent_toujours_le_pointage(tmp_path, qapp, monkeypatc
     monkeypatch.setattr(vue, "selected_tx_ids", lambda: ["t1"])
     vue.pointer_selection(True)
     assert rafraichies == ["bilan"]
+
+
+# ── U03 : « Ajouter un budget… » distinct de « Modifier le budget… » ─
+
+def _vue_budget_avec_une_ligne(tmp_path, monkeypatch):
+    from comptesbudget.ui.views import budget
+    db = Database(str(tmp_path / "t.db"))
+    db.set_budget("Alimentation", 300.0)
+    vue = budget.BudgetView(db)
+    vue.refresh()
+    questions = []
+    monkeypatch.setattr(
+        budget, "demander_choix",
+        lambda *a, **k: questions.append("catégorie") or ("Transports", True))
+    monkeypatch.setattr(budget, "demander_montant",
+                        lambda *a, **k: (150.0, True))
+    return db, vue, questions
+
+
+def test_ajouter_un_budget_meme_avec_une_ligne_choisie(tmp_path, qapp, monkeypatch):
+    """Avant, avec une ligne choisie, le seul bouton modifiait cette ligne :
+    pour une autre catégorie, il fallait d'abord cliquer dans le vide."""
+    db, vue, questions = _vue_budget_avec_une_ligne(tmp_path, monkeypatch)
+    vue.table.setCurrentIndex(vue.model.index(0, 0))      # Alimentation
+    vue.btn_ajouter.click()
+    assert questions == ["catégorie"]
+    assert db.list_budgets() == {"Alimentation": 300.0, "Transports": 150.0}
+
+
+def test_modifier_porte_sur_la_ligne_choisie(tmp_path, qapp, monkeypatch):
+    db, vue, questions = _vue_budget_avec_une_ligne(tmp_path, monkeypatch)
+    assert not vue.btn_edit.isEnabled()                    # rien de choisi
+    vue.table.setCurrentIndex(vue.model.index(0, 0))
+    assert vue.btn_edit.isEnabled()
+    vue.btn_edit.click()
+    assert questions == []                                 # pas de question
+    assert db.list_budgets() == {"Alimentation": 150.0}

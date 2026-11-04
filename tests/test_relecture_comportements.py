@@ -636,7 +636,8 @@ def test_boutons_au_dessus_du_tableau(qapp, db):
     from comptesbudget.ui.main_window import MainWindow
     w = MainWindow(db)
     pages = {
-        "budget": (w.budget_view, [w.budget_view.btn_edit]),
+        "budget": (w.budget_view, [w.budget_view.btn_ajouter,
+                                   w.budget_view.btn_edit]),
         "sous-catégories": (w.subs_view, [w.subs_view.btn_rename,
                                           w.subs_view.btn_clear,
                                           w.subs_view.btn_clean]),

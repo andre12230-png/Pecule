@@ -2422,7 +2422,7 @@ def test_budget_sans_ligne_choisie_demande_la_categorie(qapp, tmp_path,
             proposees.extend(items) or ("Transports", True))
     monkeypatch.setattr(budget, "demander_montant",
                         lambda *a, **k: (150.0, True))
-    vue._edit_budget()
+    vue.btn_ajouter.click()      # « Ajouter un budget… » (audit U03)
     assert db.list_budgets() == {"Transports": 150.0}
     assert "Transports" in proposees
     assert "Revenus" not in proposees

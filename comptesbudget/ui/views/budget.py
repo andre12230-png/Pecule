@@ -43,8 +43,21 @@ class BudgetView(QWidget):
 
         # Bouton au-dessus du tableau, comme dans les autres onglets
         # (relecture de design du 01/10/2026 : il était en bas).
+        # Deux boutons distincts (audit indépendant du 04-11-2026, U03) : le
+        # seul « Définir / modifier » reprenait la ligne choisie, et budgéter
+        # une autre catégorie demandait d'abord de cliquer dans le vide.
         h = QHBoxLayout()
-        self.btn_edit = QPushButton("✏️ Définir / modifier le budget")
+        self.btn_ajouter = QPushButton("➕ Ajouter un budget…")
+        self.btn_ajouter.setToolTip(
+            "Donne un budget mensuel à une catégorie, même absente du "
+            "tableau.")
+        self.btn_ajouter.clicked.connect(self._ajouter_budget)
+        h.addWidget(self.btn_ajouter)
+        self.btn_edit = QPushButton("✏️ Modifier le budget…")
+        self.btn_edit.setToolTip(
+            "Modifie le budget de la catégorie choisie dans le tableau.\n"
+            "Aussi : double-clic sur la ligne.")
+        self.btn_edit.setEnabled(False)   # actif dès qu'une ligne est choisie
         self.btn_edit.clicked.connect(self._edit_budget)
         h.addWidget(self.btn_edit)
         h.addStretch()
@@ -60,6 +73,9 @@ class BudgetView(QWidget):
         self.table.verticalHeader().setVisible(False)
         self.table.setAlternatingRowColors(True)
         self.table.doubleClicked.connect(self._edit_budget)
+        self.table.selectionModel().currentRowChanged.connect(
+            lambda courant, _avant: self.btn_edit.setEnabled(
+                courant.isValid()))
         # Tri par clic. Les barres de progression sont des widgets posés dans
         # les cellules : un tri fait par Qt déplacerait les lignes en laissant
         # les barres sur place. On trie donc nous-mêmes les données et on
@@ -192,21 +208,31 @@ class BudgetView(QWidget):
                 QProgressBar::chunk {{ background:{color}; }}
             """)
             self.table.setIndexWidget(self.model.index(i, 3), bar)
+        # Tableau reconstruit : « Modifier » suit la sélection réelle.
+        self.btn_edit.setEnabled(self.table.currentIndex().isValid())
 
+    def _ajouter_budget(self):
+        """« Ajouter un budget… » : toujours demander la catégorie. Le
+        tableau ne montre que les catégories qui ont un budget ou des
+        dépenses sur la période ; sans ce choix, une base neuve ne pouvait
+        recevoir aucun budget (audit du 23/09/2026)."""
+        cat = self._choisir_categorie()
+        if cat:
+            self._demander_budget(cat)
 
     def _edit_budget(self):
+        """« Modifier le budget… » ou double-clic : la ligne choisie. Sans
+        ligne choisie, revient à « Ajouter un budget… »."""
         idx = self.table.currentIndex()
         cat = self.model.item(idx.row(), 0).data(Qt.UserRole) \
             if idx.isValid() else None
         if not cat:
-            # Aucune ligne choisie : on demande la catégorie. Le tableau ne
-            # montre que les catégories qui ont un budget ou des dépenses sur
-            # la période ; sans ce choix, une base neuve ne pouvait recevoir
-            # aucun budget, et le bouton ne faisait rien (audit du
-            # 23/09/2026).
-            cat = self._choisir_categorie()
-            if not cat:
-                return
+            self._ajouter_budget()
+            return
+        self._demander_budget(cat)
+
+    def _demander_budget(self, cat: str):
+        """Demande le montant mensuel de `cat`, puis l'enregistre."""
         current = self.db.list_budgets().get(cat, 0)
         v, ok = demander_montant(
             self, "Budget mensuel",
