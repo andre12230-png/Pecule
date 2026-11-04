@@ -539,3 +539,78 @@ def test_bouton_modifier_ouvre_la_ligne_choisie(tmp_path, qapp, monkeypatch):
     assert dlg.b_modifier.isEnabled()
     dlg.b_modifier.click()
     assert ouvertes == ["BOULANGERIE"]
+
+
+# ── T08 : ne pas refaire deux fois le même travail ──────────────────
+
+def test_preparer_un_classement_en_masse_reste_rapide(tmp_path, qapp, monkeypatch):
+    """6 000 opérations choisies : l'ensemble des identifiants était refait
+    pour chacune (36 millions d'insertions). Il est fait une seule fois."""
+    import time
+    db = Database(str(tmp_path / "t.db"))
+    vue = operations.OperationsView(db)
+    vue.transactions = [{"id": f"t{i}", "categorie": "Divers", "sous_cat": ""}
+                        for i in range(6000)]
+    ids = [t["id"] for t in vue.transactions]
+    monkeypatch.setattr(vue, "selected_tx_ids", lambda: ids)
+    monkeypatch.setattr(operations.CategorieEnMasseDialog, "exec",
+                        lambda self: QDialog.Rejected)
+    debut = time.perf_counter()
+    vue.recategoriser_selection()
+    assert time.perf_counter() - debut < 1.0
+
+
+def _fenetre_avec_une_prevue(tmp_path, monkeypatch):
+    from comptesbudget.ui.main_window import MainWindow
+    db = Database(str(tmp_path / "t.db"))
+    db.insert_tx({"id": "t1", "date": date_du_jour(), "date_valeur": date_du_jour(),
+                  "libelle": "LOYER", "libelle_op": "LOYER", "reference": "",
+                  "type": "", "categorie": "Logement", "sous_cat": "",
+                  "info": "", "montant": -500.0, "pointee": 0, "prevue": 1})
+    monkeypatch.setattr(MainWindow, "_premier_lancement", lambda self: None)
+    fenetre = MainWindow(db)
+    vue = fenetre.ops_view
+    vue.reload_from_db()
+    # On compte les reconstructions du tableau : avant, un pointage le
+    # reconstruisait, puis la fenêtre principale relisait la base et le
+    # reconstruisait encore.
+    reconstructions = []
+    vrai = vue.refresh
+    monkeypatch.setattr(vue, "refresh",
+                        lambda: (reconstructions.append(1), vrai())[1])
+    return fenetre, vue, reconstructions
+
+
+def date_du_jour():
+    from datetime import date
+    return date.today().isoformat()
+
+
+def test_pointer_par_la_colonne_ne_reconstruit_qu_une_fois(tmp_path, qapp, monkeypatch):
+    fenetre, vue, rechargements = _fenetre_avec_une_prevue(tmp_path, monkeypatch)
+    ligne = next(r for r in range(vue.model.rowCount())
+                 if vue.model.item(r, 0).data(Qt.UserRole) == "t1")
+    vue.handle_click(vue.model.index(ligne, 0))
+    assert len(rechargements) == 1
+    # Pointer confirme l'échéance prévue : l'écran le montre tout de suite.
+    t = next(t for t in vue.transactions if t["id"] == "t1")
+    assert (t["pointee"], t["prevue"]) == (1, 0)
+
+
+def test_pointer_la_selection_ne_reconstruit_qu_une_fois(tmp_path, qapp, monkeypatch):
+    fenetre, vue, rechargements = _fenetre_avec_une_prevue(tmp_path, monkeypatch)
+    monkeypatch.setattr(vue, "selected_tx_ids", lambda: ["t1"])
+    vue.pointer_selection(True)
+    assert len(rechargements) == 1
+    t = next(t for t in vue.transactions if t["id"] == "t1")
+    assert (t["pointee"], t["prevue"]) == (1, 0)
+
+
+def test_les_autres_vues_suivent_toujours_le_pointage(tmp_path, qapp, monkeypatch):
+    fenetre, vue, _ = _fenetre_avec_une_prevue(tmp_path, monkeypatch)
+    rafraichies = []
+    monkeypatch.setattr(fenetre.bilan_view, "refresh",
+                        lambda: rafraichies.append("bilan"))
+    monkeypatch.setattr(vue, "selected_tx_ids", lambda: ["t1"])
+    vue.pointer_selection(True)
+    assert rafraichies == ["bilan"]

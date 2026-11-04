@@ -387,7 +387,10 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
 
         # Signaux
-        self.ops_view.tx_changed.connect(self.refresh_all)
+        # La vue Opérations s'est déjà rechargée avant d'envoyer ce signal :
+        # inutile de la recharger une seconde fois (audit T08).
+        self.ops_view.tx_changed.connect(
+            lambda: self.refresh_all(deja_a_jour=self.ops_view))
         self.rules_view.rules_changed.connect(self.refresh_all)
         self.budget_view.budget_changed.connect(self.refresh_all)
         self.cats_view.cat_changed.connect(self.refresh_all)
@@ -438,7 +441,10 @@ class MainWindow(QMainWindow):
                 w.date_mode = mode
         self.refresh_all()
 
-    def refresh_all(self):
+    def refresh_all(self, deja_a_jour=None):
+        """Remet tous les onglets à jour. `deja_a_jour` : la vue qui vient
+        de se recharger elle-même ; elle n'est pas rechargée de nouveau,
+        sauf si la période ou le mode de date affichés changent ici."""
         # Liste des comptes (et visibilité du sélecteur)
         self._fill_comptes()
         # « Reprendre un fichier » ne sert qu'à une installation encore vide :
@@ -452,13 +458,17 @@ class MainWindow(QMainWindow):
         # Propager la période courante et le mode date
         p = self.period_bar.current_period()
         m = self.period_bar.current_date_mode()
+        ops_inchangee = (deja_a_jour is self.ops_view
+                         and self.ops_view.period == p
+                         and getattr(self.ops_view, "date_mode", m) == m)
         for w in self._period_aware_views():
             w.period = p
             if hasattr(w, "date_mode"):
                 w.date_mode = m
         # Refresh
         self.bilan_view.refresh()
-        self.ops_view.reload_from_db()
+        if not ops_inchangee:
+            self.ops_view.reload_from_db()
         self.budget_view.refresh()
         self.cats_view.refresh()
         self.subs_view.refresh()

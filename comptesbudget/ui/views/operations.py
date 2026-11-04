@@ -436,10 +436,9 @@ class OperationsView(QWidget):
                 if t is None or bool(t.get("pointee")) == pointee:
                     continue
                 self.db.toggle_pointee(tx_id)
-                t["pointee"] = 1 if pointee else 0
-                if pointee:
-                    t["prevue"] = 0
-        self.refresh()
+        # Une seule relecture : la fenêtre principale ne recharge plus cette
+        # vue derrière elle (audit indépendant du 04-11-2026, T08).
+        self.reload_from_db()
         self.tx_changed.emit()
 
     def basculer_pointage_selection(self):
@@ -487,7 +486,11 @@ class OperationsView(QWidget):
         ids = self.selected_tx_ids()
         if not ids:
             return
-        choisies = [t for t in self.transactions if t["id"] in set(ids)]
+        # L'ensemble est fait UNE fois (audit T08) : refait pour chaque
+        # opération parcourue, la préparation devenait très lente sur une
+        # longue sélection.
+        ids_choisis = set(ids)
+        choisies = [t for t in self.transactions if t["id"] in ids_choisis]
         # Pr\u00e9-remplissage seulement si toute la s\u00e9lection est d\u00e9j\u00e0 rang\u00e9e au
         # m\u00eame endroit ; sinon la fen\u00eatre s'ouvre vide.
         cats = {t.get("categorie") or "" for t in choisies}
@@ -521,12 +524,10 @@ class OperationsView(QWidget):
         if not tx_id:
             return
         self.db.toggle_pointee(tx_id)
-        # Mise à jour locale
-        for t in self.transactions:
-            if t["id"] == tx_id:
-                t["pointee"] = 0 if t.get("pointee") else 1
-                break
-        self.refresh()
+        # Relire la base plutôt que corriger la copie à la main : pointer
+        # confirme aussi une échéance prévue, ce que la copie ignorait (seul
+        # un second rechargement, supprimé par l'audit T08, le rattrapait).
+        self.reload_from_db()
         self.tx_changed.emit()
 
     def add_tx(self):
