@@ -1,3 +1,9 @@
+## 04-11-2026 — Audit indépendant : U07 corrigé
+
+**Fait.** Les quatre bandeaux d'alerte du Bilan (budget, solde de départ, opérations hors solde, sauvegarde externe) avaient un lien cliquable à la souris seulement. On y arrive maintenant par Tab, le lien est sélectionné dès l'arrivée et Entrée l'active comme un clic. Deux constats en route : avec le seul réglage de Qt, un premier Tab s'arrêtait sur le bandeau sans rien montrer (0 pixel changé) et il en fallait un second pour atteindre le lien ; puis, une fois le lien sélectionné, seul un mince pointillé le signalait. D'où une petite classe `_AlerteAvecLien` (lien sélectionné dès l'arrivée) et un cadre épais aux couleurs des liens du thème quand le bandeau a le focus, texte immobile. Tests d'abord (4 réglages, puis arrivée par Tab et Entrée) ; essai réel en clair et en sombre (un Tab depuis un champ, puis Entrée : sauvegarde lancée ; images regardées) ; 1 071 tests sur 1 071, Ruff F sans remarque. Commit local `ccb655c`, pas d'exe.
+**Pourquoi.** Suite de l'ordre du rapport.
+**Reste.** Pas encore dans un exe. Non couvert : un lecteur d'écran réel (Narrateur, NVDA), l'ordre des Tab dans tout le Bilan. Restent T03, T06 à T08, U02 à U06.
+
 ## 04-11-2026 — Audit indépendant : U01 corrigé
 
 **Fait.** Depuis Catégories et la Recherche globale, modifier une opération en cochant « 🧠 Mémoriser » ou « Opération récurrente » enregistrait l'opération mais ignorait ces deux demandes, sans un mot ; seul l'écran Opérations les traitait. La création de la règle et de la récurrence est déplacée dans un fichier commun (`comptesbudget/ui/suites_saisie.py`), appelé par les trois écrans : mêmes messages, même question avant d'appliquer la règle à l'historique, même avertissement si l'une échoue. Test d'abord, un par écran (Catégories et Recherche échouaient) ; un ancien test pointé vers le fichier commun ; 1 066 tests sur 1 066, Ruff F sans remarque. Commit local `c145ad1`, pas d'exe.
