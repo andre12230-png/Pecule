@@ -258,3 +258,101 @@ def test_regle_en_echec_n_est_pas_annoncee_comme_un_succes(
     assert [t["libelle"] for t in db.list_tx()] == ["BOULANGERIE"]
     assert [t for t, _ in avis] == ["Règle non créée"]
     assert "L'opération est bien enregistrée" in avis[0][1]
+
+
+# ── T04 : un montant infini ou « pas-un-nombre » est refusé ─────────
+
+from comptesbudget.csv_import import import_csv_text, lire_montant  # noqa: E402
+from comptesbudget.ofx_import import parse_montant_ofx  # noqa: E402
+
+
+def test_un_montant_demesure_est_illisible():
+    assert lire_montant("9" * 400) is None        # deviendrait l'infini
+    assert lire_montant("-1.234,50") == -1234.5   # le reste ne change pas
+
+
+def test_import_csv_ecarte_la_ligne_au_montant_demesure(tmp_path):
+    db = Database(str(tmp_path / "t.db"))
+    texte = ("Date;Libelle;Montant\n"
+             "10/01/2026;ACHAT ORDINAIRE;-20,00\n"
+             f"11/01/2026;MONTANT ABIME;{'9' * 400}\n")
+    resultat = import_csv_text(texte, db)
+    assert resultat.illisibles == 1
+    montants = [t["montant"] for t in db.list_tx_all()]
+    assert montants == [-20.0]
+
+
+@pytest.mark.parametrize("texte", ["inf", "-inf", "nan", "1e400"])
+def test_ofx_refuse_un_montant_non_fini(texte):
+    assert parse_montant_ofx(texte) is None
+
+
+def test_ofx_lit_toujours_les_montants_ordinaires():
+    assert parse_montant_ofx("-34.99") == -34.99
+    assert parse_montant_ofx("+52,51") == 52.51
+
+
+# ── T02 : une opération rattachée à un compte inconnu est refusée ───
+
+from comptesbudget.sync import verifier_export  # noqa: E402
+
+
+def _export_avec_operation(db, compte_id):
+    db.insert_tx({"id": "t1", "date": "2026-06-01", "date_valeur": "2026-06-01",
+                  "libelle": "ACHAT", "libelle_op": "ACHAT", "reference": "",
+                  "type": "", "categorie": "Divers", "sous_cat": "", "info": "",
+                  "montant": -20.0, "pointee": 0})
+    data = db_snapshot(db)
+    data["transactions"][0]["compte_id"] = compte_id
+    data["transactions"][0]["updated_at"] = "2099-01-01T00:00:00"
+    return data
+
+
+def test_fusion_refuse_une_operation_d_un_compte_inconnu(tmp_path):
+    db = Database(str(tmp_path / "t.db"))
+    data = _export_avec_operation(db, "compte-absent-fictif")
+
+    with pytest.raises(ValueError, match="compte inconnu"):
+        merge_remote_into_db(db, data)
+    # Rien n'a bougé : l'opération reste visible, sur son compte.
+    assert [t["libelle"] for t in db.list_tx()] == ["ACHAT"]
+
+
+def test_verification_nomme_le_compte_inconnu(tmp_path):
+    db = Database(str(tmp_path / "t.db"))
+    data = _export_avec_operation(db, "compte-absent-fictif")
+    raison = verifier_export(data, {c["id"] for c in db.list_comptes()})
+    assert raison and "compte inconnu" in raison
+
+
+def test_fusion_refuse_une_recurrence_ou_un_budget_d_un_compte_inconnu(tmp_path):
+    db = Database(str(tmp_path / "t.db"))
+    data = db_snapshot(db)
+    data["recurring"] = [{"id": "r1", "libelle": "LOYER", "montant": -500.0,
+                          "categorie": "Logement", "sous_cat": "", "type": "",
+                          "frequency": "monthly", "day_of_month": 5,
+                          "start_date": "2026-01-01", "end_date": None,
+                          "actif": 1, "compte_id": "compte-absent-fictif"}]
+    assert "compte inconnu" in verifier_export(data, set())
+    data = db_snapshot(db)
+    data["budgets_par_compte"] = {"compte-absent-fictif": {"Loisirs": 50.0}}
+    assert "compte inconnu" in verifier_export(data, set())
+
+
+def test_fusion_accepte_un_compte_qui_existe_ici(tmp_path):
+    # Compte absent de la liste du fichier, mais présent dans cette base.
+    db = Database(str(tmp_path / "t.db"))
+    data = _export_avec_operation(db, db.compte_id)
+    data["comptes"] = []
+    assert verifier_export(data, {c["id"] for c in db.list_comptes()}) is None
+
+
+def test_ancien_export_sans_compte_reste_accepte(tmp_path):
+    db = Database(str(tmp_path / "t.db"))
+    data = _export_avec_operation(db, None)
+    data.pop("comptes")
+    for t in data["transactions"]:
+        t.pop("compte_id", None)
+    assert verifier_export(data, {c["id"] for c in db.list_comptes()}) is None
+    merge_remote_into_db(db, data)
+    assert len(db.list_tx()) == 1

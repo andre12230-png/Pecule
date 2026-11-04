@@ -1496,7 +1496,8 @@ class MainWindow(QMainWindow):
         data = read_sync_file(path)
         # Vérifié en entier avant d'écrire quoi que ce soit (audit, A02).
         raison = ("Ce fichier n'est pas un export de Pécule." if data is None
-                  else verifier_export(data))
+                  else verifier_export(
+                      data, {c["id"] for c in self.db.list_comptes()}))
         if raison:
             QMessageBox.warning(self, "Fichier non reconnu",
                 f"{raison} Choisissez le fichier écrit par « Exporter vers "

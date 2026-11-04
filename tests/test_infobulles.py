@@ -9,7 +9,7 @@ Deux causes, qui s'additionnaient :
   parents : « QFrame#bandeauCarte QWidget { background: transparent } »
   effaçait son fond, et le texte gris clair restait sur le beige de la page.
 """
-from datetime import date, timedelta
+from datetime import date
 
 import pytest
 from PySide6.QtCore import QPoint

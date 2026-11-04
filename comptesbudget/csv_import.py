@@ -2,6 +2,7 @@
 import csv
 import io
 import json
+import math
 import re
 from calendar import monthrange
 from collections import Counter
@@ -79,6 +80,11 @@ def lire_montant(s: str) -> Optional[float]:
     if (entier and not entier.isdigit()) or (decimales and not decimales.isdigit()):
         return None
     valeur = float(f"{entier or '0'}.{decimales or '0'}")
+    # Des centaines de chiffres deviennent « l'infini », qui rendait tous
+    # les totaux inutilisables : la ligne est illisible (audit du
+    # 04-11-2026, T04).
+    if not math.isfinite(valeur):
+        return None
     return -valeur if negatif else valeur
 
 

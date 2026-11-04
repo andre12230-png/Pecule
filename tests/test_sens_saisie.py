@@ -52,7 +52,6 @@ def test_le_formulaire_demande_confirmation(qapp, monkeypatch):
 
     Reproduit la saisie du 17/09/2026 : virement reçu de 80 €, sens « Débit ».
     """
-    from PySide6.QtWidgets import QMessageBox
     from comptesbudget.ui.dialogs import TxDialog
 
     dlg = TxDialog(None, None, ["Revenus"], [])

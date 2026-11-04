@@ -2,7 +2,6 @@
 
 Avant, une suppression confirmée par erreur ne se rattrapait qu'en
 reprenant une sauvegarde : tout le travail fait depuis était perdu."""
-from PySide6.QtWidgets import QMessageBox
 
 from comptesbudget.database import Database
 

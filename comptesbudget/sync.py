@@ -66,7 +66,7 @@ LISTES = ("comptes", "transactions", "rules", "recurring", "deletions")
 OBJETS = ("budgets", "budgets_par_compte", "settings")
 
 
-def verifier_export(data) -> Optional[str]:
+def verifier_export(data, comptes_locaux: Optional[set] = None) -> Optional[str]:
     """Ce qui empêche de fusionner ce fichier, en clair, ou None s'il est
     bien formé (audit du 14/10/2026, A02).
 
@@ -97,7 +97,34 @@ def verifier_export(data) -> Optional[str]:
     # La forme est bonne : reste à vérifier les VALEURS. Un montant
     # « invalide » passait, s'enregistrait comme texte et faisait ensuite
     # échouer les calculs (vérification de l'audit du 14/10/2026, A02).
-    return _verifier_valeurs(data)
+    return _verifier_valeurs(data) or _verifier_comptes(data, comptes_locaux)
+
+
+def _verifier_comptes(data: dict, comptes_locaux: Optional[set]) -> Optional[str]:
+    """Chaque opération, récurrence ou budget du fichier doit appartenir à
+    un compte connu : présent dans le fichier ou dans cette base (audit du
+    04-11-2026, T02). Une opération rattachée à un compte inexistant
+    disparaissait des écrans et des soldes, sans erreur ni suppression.
+
+    `comptes_locaux` : identifiants des comptes de cette base. Un ancien
+    export, d'avant le multicomptes, ne porte aucun compte_id : il reste
+    accepté (ses opérations rejoignent le compte de travail)."""
+    if comptes_locaux is None and "comptes" not in data:
+        return None   # aucune liste de comptes pour juger : rien à conclure
+    connus = {c.get("id") for c in data.get("comptes") or []}
+    connus |= set(comptes_locaux or ())
+    rattaches = [(rec.get("compte_id"), _NOMS[partie],
+                  rec.get("libelle_op") or rec.get("libelle") or rec.get("id"))
+                 for partie in ("transactions", "recurring")
+                 for rec in data.get(partie) or []]
+    rattaches += [(cid, "un budget", cid)
+                  for cid in data.get("budgets_par_compte") or {}]
+    for compte_id, quoi, libelle in rattaches:
+        if not _vide(compte_id) and compte_id not in connus:
+            return (f"Le fichier est abîmé : {quoi} (« {libelle} ») est "
+                    "rattaché à un compte inconnu, absent du fichier comme "
+                    "de vos comptes.")
+    return None
 
 
 # Pour chaque partie : les champs qui doivent être un montant (obligatoire
@@ -222,7 +249,7 @@ def merge_remote_into_db(db: "Database", remote: Optional[dict]) -> dict:
     stats = {"applied": 0, "deleted": 0, "comptes_retablis": []}
     if not remote:
         return stats
-    raison = verifier_export(remote)
+    raison = verifier_export(remote, {r["id"] for r in db.list_comptes()})
     if raison:
         raise ValueError(raison)
     # Tout ou rien : une erreur en cours de route annule la fusion entière,

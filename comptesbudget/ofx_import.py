@@ -37,6 +37,7 @@ Deux relevés différents peuvent arriver au format OFX :
 import csv
 import html
 import io
+import math
 import re
 from typing import NamedTuple, Optional
 
@@ -74,9 +75,12 @@ def parse_montant_ofx(s: str) -> Optional[float]:
     if t.startswith("+"):
         t = t[1:]
     try:
-        return float(t)
+        valeur = float(t)
     except ValueError:
         return None
+    # float() accepte aussi « inf », « nan » et « 1e400 » (l'infini) : ce ne
+    # sont pas des montants (audit du 04-11-2026, T04).
+    return valeur if math.isfinite(valeur) else None
 
 
 def parse_date_ofx(s: str) -> Optional[str]:
