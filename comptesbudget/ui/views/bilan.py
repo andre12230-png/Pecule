@@ -216,7 +216,40 @@ def _STYLE_ALERTE() -> str:
     """Bandeau orange de la charte (à faire bientôt), aux couleurs du thème."""
     return (f"QLabel {{ background:{T['alerte_fond']}; "
             f"border:1px solid {T['alerte_cadre']}; "
-            f"color:{T['alerte_texte']}; border-radius:4px; padding:8px 14px; }}")
+            f"color:{T['alerte_texte']}; border-radius:4px; padding:8px 14px; }}"
+            + _FOCUS_VISIBLE())
+
+
+def _FOCUS_VISIBLE() -> str:
+    """Bandeau atteint au clavier : cadre épais, couleur des liens du thème
+    (audit U07). Le seul pointillé de Qt autour du lien se voyait à peine,
+    surtout en sombre. Une marge réduite d'autant : le texte ne bouge pas."""
+    return (f" QLabel:focus {{ border:2px solid {T['lien']}; "
+            "padding:7px 13px; }")
+
+
+class _AlerteAvecLien(QLabel):
+    """Bandeau d'alerte du Bilan dont le lien s'utilise aussi sans souris
+    (audit indépendant du 04-11-2026, U07) : on y arrive par Tab, le lien
+    se met aussitôt en surbrillance, et Entrée l'active comme un clic.
+
+    Par défaut, Qt ne rend ces liens cliquables qu'à la souris. Avec
+    l'accès clavier seul, le premier Tab s'arrêtait sur le bandeau sans
+    rien montrer ; il fallait un second Tab pour atteindre le lien."""
+
+    def __init__(self):
+        super().__init__()
+        self.setTextInteractionFlags(
+            Qt.LinksAccessibleByMouse | Qt.LinksAccessibleByKeyboard)
+        self.setFocusPolicy(Qt.StrongFocus)
+
+    def focusInEvent(self, event):
+        super().focusInEvent(event)
+        # Arrivé par Tab (ou Maj+Tab) : sélectionner tout de suite le lien.
+        if event.reason() == Qt.TabFocusReason:
+            self.focusNextPrevChild(True)
+        elif event.reason() == Qt.BacktabFocusReason:
+            self.focusNextPrevChild(False)
 
 
 def _make_panel(title: str, body: QWidget) -> QFrame:
@@ -488,7 +521,7 @@ class BilanView(QWidget):
 
         # ── Bandeau Alertes budget (mois en cours) ────────────────────
         # Masqué tant qu'aucune catégorie n'approche ou ne dépasse son budget.
-        self.budget_alert = QLabel()
+        self.budget_alert = _AlerteAvecLien()
         self.budget_alert.setWordWrap(True)
         self.budget_alert.setTextFormat(Qt.RichText)
         self.budget_alert.setVisible(False)
@@ -499,7 +532,7 @@ class BilanView(QWidget):
         # « Solde bancaire réel » ne vaut que si le compte était vide à la date
         # de départ : rien ne le disait, et l'invite du premier lancement ne
         # revient plus dès qu'on l'a fermée une fois.
-        self.solde_depart_alert = QLabel()
+        self.solde_depart_alert = _AlerteAvecLien()
         self.solde_depart_alert.setWordWrap(True)
         self.solde_depart_alert.setTextFormat(Qt.RichText)
         self.solde_depart_alert.setVisible(False)
@@ -512,7 +545,7 @@ class BilanView(QWidget):
         # Bandeau des opérations antérieures à la date de départ. Elles
         # figurent dans les listes et les graphiques, mais sortent du calcul
         # du solde — un écart que rien n'expliquait à l'écran.
-        self.hors_solde_alert = QLabel()
+        self.hors_solde_alert = _AlerteAvecLien()
         self.hors_solde_alert.setWordWrap(True)
         self.hors_solde_alert.setTextFormat(Qt.RichText)
         self.hors_solde_alert.setVisible(False)
@@ -524,7 +557,7 @@ class BilanView(QWidget):
 
         # Bandeau de rappel de sauvegarde externe (28/09/2026) : au-delà de
         # 30 jours sans copie sur clé USB. Le lien lance la sauvegarde.
-        self.sauvegarde_alert = QLabel()
+        self.sauvegarde_alert = _AlerteAvecLien()
         self.sauvegarde_alert.setWordWrap(True)
         self.sauvegarde_alert.setTextFormat(Qt.RichText)
         self.sauvegarde_alert.setVisible(False)
@@ -1524,7 +1557,8 @@ class BilanView(QWidget):
                      f"border:1px solid {T['alerte_cadre']}; "
                      f"color:{T['alerte_texte']};")
         self.budget_alert.setStyleSheet(
-            f"QLabel {{ {style} border-radius:4px; padding:8px 14px; }}")
+            f"QLabel {{ {style} border-radius:4px; padding:8px 14px; }}"
+            + _FOCUS_VISIBLE())
         self.budget_alert.setText("&nbsp;&nbsp;".join(parts))
         self.budget_alert.setVisible(True)
 

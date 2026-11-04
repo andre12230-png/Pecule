@@ -417,3 +417,56 @@ def test_regle_et_recurrence_creees_depuis_chaque_ecran(
     assert [(r["pattern"], r["categorie"]) for r in db.list_rules()] == [
         ("BOULANGERIE", "Alimentation")]
     assert [r["libelle"] for r in db.list_recurring_all()] == ["BOULANGERIE"]
+
+
+# ── U07 : les liens des bandeaux du Bilan s'activent au clavier ─────
+
+ALERTES_DU_BILAN = ["budget_alert", "solde_depart_alert", "hors_solde_alert",
+                    "sauvegarde_alert"]
+
+
+@pytest.mark.parametrize("nom", ALERTES_DU_BILAN)
+def test_lien_du_bilan_accessible_au_clavier(tmp_path, qapp, nom):
+    from comptesbudget.ui.views.bilan import BilanView
+    vue = BilanView(Database(str(tmp_path / "t.db")))
+    alerte = getattr(vue, nom)
+    # On y arrive par Tab (sans focus, rien ne s'atteint au clavier)…
+    assert alerte.focusPolicy() & Qt.TabFocus
+    # … et le lien s'active au clavier, pas seulement à la souris.
+    drapeaux = alerte.textInteractionFlags()
+    assert drapeaux & Qt.LinksAccessibleByKeyboard
+    assert drapeaux & Qt.LinksAccessibleByMouse
+
+
+def test_arrivee_par_tab_selectionne_le_lien_et_entree_l_active(tmp_path, qapp):
+    """Arrivée sur le bandeau par Tab : le lien se met aussitôt en
+    surbrillance (avant, un premier Tab s'y arrêtait sans rien montrer),
+    puis Entrée lance la sauvegarde. L'arrivée du focus est envoyée
+    directement : sous les tests, Windows n'active pas la fenêtre.
+    WA_DontShowOnScreen : la fenêtre existe sans paraître à l'écran."""
+    from PySide6.QtCore import QEvent
+    from PySide6.QtGui import QFocusEvent
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+    from comptesbudget.ui.views.bilan import BilanView
+    vue = BilanView(Database(str(tmp_path / "t.db")))
+    alerte = vue.sauvegarde_alert
+    alerte.setText("Dernière sauvegarde externe il y a 40 jours. "
+                   "<a href='#'>Faire une sauvegarde externe</a>.")
+    alerte.setParent(None)
+    alerte.setAttribute(Qt.WA_DontShowOnScreen)
+    alerte.resize(600, 60)
+    alerte.show()
+    qapp.processEvents()
+    avant = alerte.grab().toImage()
+
+    QApplication.sendEvent(alerte, QFocusEvent(QEvent.FocusIn,
+                                               Qt.TabFocusReason))
+    qapp.processEvents()
+    assert alerte.grab().toImage() != avant      # surbrillance visible
+
+    recu = []
+    vue.sauvegarde_demandee.connect(lambda: recu.append(1))
+    QTest.keyClick(alerte, Qt.Key_Return)
+    assert recu == [1]
+    alerte.close()
