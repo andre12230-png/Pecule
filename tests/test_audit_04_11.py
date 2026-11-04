@@ -470,3 +470,72 @@ def test_arrivee_par_tab_selectionne_le_lien_et_entree_l_active(tmp_path, qapp):
     QTest.keyClick(alerte, Qt.Key_Return)
     assert recu == [1]
     alerte.close()
+
+
+# ── U02 : Recherche globale honnête sur sa limite, modifiable au clavier ──
+
+def _base_nombreuses(tmp_path, n):
+    db = Database(str(tmp_path / "t.db"))
+    with db.batch():
+        for i in range(n):
+            jour = f"2026-{1 + i % 12:02d}-{1 + i % 28:02d}"
+            db.insert_tx({"id": f"t{i}", "date": jour, "date_valeur": jour,
+                          "libelle": f"ACHAT {i}", "libelle_op": f"ACHAT {i}",
+                          "reference": "", "type": "", "categorie": "Divers",
+                          "sous_cat": "", "info": "", "montant": -1.0,
+                          "pointee": 0})
+    return db
+
+
+def test_recherche_vide_annonce_les_500_affichees(tmp_path, qapp):
+    from comptesbudget.ui.search import GlobalSearchDialog
+    dlg = GlobalSearchDialog(None, _base_nombreuses(tmp_path, 501))
+    assert dlg.model.rowCount() == 500
+    texte = dlg.lbl.text()
+    assert "501" in texte and "500 plus récentes" in texte
+
+
+def test_recherche_limitee_dit_que_le_tri_ne_porte_que_sur_elles(tmp_path, qapp):
+    from comptesbudget.ui.search import GlobalSearchDialog
+    dlg = GlobalSearchDialog(None, _base_nombreuses(tmp_path, 501))
+    dlg.edit.setText("ACHAT")
+    texte = dlg.lbl.text()
+    assert "500 plus récentes" in texte and "tri" in texte
+
+
+def test_petite_recherche_ne_parle_pas_de_limite(tmp_path, qapp):
+    from comptesbudget.ui.search import GlobalSearchDialog
+    dlg = GlobalSearchDialog(None, _base_nombreuses(tmp_path, 3))
+    assert "500" not in dlg.lbl.text()
+
+
+def _ouvertures(monkeypatch):
+    """Compte les ouvertures de la fenêtre de modification."""
+    ouvertes = []
+
+    def ouvrir(dlg):
+        ouvertes.append(dlg.libelle.text())
+        return 0                      # fermée sans enregistrer
+    monkeypatch.setattr(dialogs.TxDialog, "exec", ouvrir)
+    return ouvertes
+
+
+def test_entree_sur_la_liste_ouvre_la_modification(tmp_path, qapp, monkeypatch):
+    from PySide6.QtTest import QTest
+    from comptesbudget.ui.search import GlobalSearchDialog
+    dlg = GlobalSearchDialog(None, _base_une_operation(tmp_path))
+    ouvertes = _ouvertures(monkeypatch)
+    dlg.table.setCurrentIndex(dlg.model.index(0, 0))
+    QTest.keyClick(dlg.table, Qt.Key_Return)
+    assert ouvertes == ["BOULANGERIE"]
+
+
+def test_bouton_modifier_ouvre_la_ligne_choisie(tmp_path, qapp, monkeypatch):
+    from comptesbudget.ui.search import GlobalSearchDialog
+    dlg = GlobalSearchDialog(None, _base_une_operation(tmp_path))
+    ouvertes = _ouvertures(monkeypatch)
+    assert not dlg.b_modifier.isEnabled()        # rien de choisi
+    dlg.table.setCurrentIndex(dlg.model.index(0, 0))
+    assert dlg.b_modifier.isEnabled()
+    dlg.b_modifier.click()
+    assert ouvertes == ["BOULANGERIE"]

@@ -1,7 +1,7 @@
 """Recherche globale (Ctrl+F)."""
 
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import (
     QVBoxLayout, QHBoxLayout,
     QPushButton, QLabel, QLineEdit, QTableView, QAbstractItemView,
@@ -28,7 +28,12 @@ class GlobalSearchDialog(QDialog):
     """Recherche dans TOUT l'historique, sans tenir compte de la période
     affichée : libellé, note, référence, catégorie, sous-catégorie, type,
     date (jj/mm/aaaa) et montant (virgule ou point). Plusieurs mots = tous
-    requis. Double-clic sur un résultat pour modifier l'opération."""
+    requis. Double-clic, Entrée ou « Modifier… » sur un résultat pour
+    modifier l'opération."""
+
+    # Lignes affichées au plus : au-delà, le tableau ralentirait la frappe.
+    # Ce sont les plus récentes ; le bas de la fenêtre le dit toujours.
+    LIMITE = 500
 
     def __init__(self, parent, db: Database):
         super().__init__(parent)
@@ -66,6 +71,11 @@ class GlobalSearchDialog(QDialog):
         self.table.verticalHeader().setVisible(False)
         self.table.setAlternatingRowColors(True)
         self.table.doubleClicked.connect(self._edit_tx)
+        # Entrée sur la liste ouvre aussi l'opération, comme dans l'onglet
+        # Opérations (audit indépendant du 04-11-2026, U02 : avant, seule la
+        # souris le permettait). Filtre d'événements plutôt que raccourci :
+        # Entrée dans le champ de recherche garde son rôle (relancer).
+        self.table.installEventFilter(self)
         # Mêmes largeurs que la vue Opérations : dates et montants entiers.
         colonnes_des_operations(self.table)
         # Tri par clic sur les en-têtes, du plus récent au plus ancien au départ
@@ -77,8 +87,20 @@ class GlobalSearchDialog(QDialog):
         foot = QHBoxLayout()
         self.lbl = QLabel("")
         self.lbl.setStyleSheet(f"color:{T['texte_discret']}")
-        foot.addWidget(self.lbl)
-        foot.addStretch()
+        # Le texte peut être long (limite des 500 lignes) : il passe à la
+        # ligne plutôt que d'élargir la fenêtre de force.
+        self.lbl.setWordWrap(True)
+        foot.addWidget(self.lbl, 1)
+        self.b_modifier = QPushButton("✏ Modifier…")
+        self.b_modifier.setToolTip(
+            "Modifie l'opération choisie dans la liste.\n"
+            "Aussi : double-clic, ou Entrée sur la liste.")
+        self.b_modifier.setAutoDefault(False)
+        self.b_modifier.setDefault(False)
+        self.b_modifier.setEnabled(False)
+        self.b_modifier.clicked.connect(
+            lambda: self._edit_tx(self.table.currentIndex()))
+        foot.addWidget(self.b_modifier)
         # Imprimer le résultat (04/11/2026) : même aperçu que l'onglet
         # Opérations, avec « Imprimer… » et « Enregistrer en PDF… ».
         self.b_imprimer = QPushButton("🖨 Imprimer…")
@@ -96,9 +118,22 @@ class GlobalSearchDialog(QDialog):
         v.addLayout(foot)
         self.edit.returnPressed.connect(self._search)   # Entrée = relancer
 
+        self.table.selectionModel().currentRowChanged.connect(
+            lambda courant, _avant: self.b_modifier.setEnabled(
+                courant.isValid()))
+
         self._reindex()
         self._search()
         self.edit.setFocus()
+
+    def eventFilter(self, objet, evenement):
+        """Entrée (ou Entrée du pavé) sur la liste : modifier la ligne."""
+        if (objet is self.table and evenement.type() == QEvent.KeyPress
+                and evenement.key() in (Qt.Key_Return, Qt.Key_Enter)
+                and self.table.currentIndex().isValid()):
+            self._edit_tx(self.table.currentIndex())
+            return True
+        return super().eventFilter(objet, evenement)
 
     def _reindex(self):
         self._rows = [dict(r) for r in self.db.list_tx()]
@@ -119,18 +154,31 @@ class GlobalSearchDialog(QDialog):
             res = list(self._rows)
         res.sort(key=lambda t: t.get("date", ""), reverse=True)
         self._resultats = res
-        shown = res[:500]
+        shown = res[:self.LIMITE]
         charger_en_conservant_le_tri(self.table, self.model, shown)
+        self.b_modifier.setEnabled(self.table.currentIndex().isValid())
         total = sum(t.get("montant", 0) for t in res)
+        # Au-delà de la limite, toujours le dire, recherche vide comprise :
+        # un tri par colonne ne porte que sur les lignes affichées et pouvait
+        # passer pour un classement de tout l'historique (audit U02).
+        limite = len(res) > self.LIMITE
         if words:
-            extra = " — affichage des 500 premières" if len(res) > 500 else ""
             n = len(res)
-            self.lbl.setText(
-                f"{pluriel(n, 'opération', 'opérations')} "
-                f"{accorde(n, 'trouvée', 'trouvées')} — total {fmt_euro(total)}{extra}")
+            texte = (f"{pluriel(n, 'opération', 'opérations')} "
+                     f"{accorde(n, 'trouvée', 'trouvées')} — total "
+                     f"{fmt_euro(total)}")
+            if limite:
+                texte += (f" — seules les {self.LIMITE} plus récentes sont "
+                          "affichées, et le tri ne porte que sur elles : "
+                          "précisez la recherche pour voir les autres")
         else:
-            self.lbl.setText(
-                f"{len(self._rows)} opérations dans l'historique — tapez pour filtrer")
+            n = len(self._rows)
+            texte = f"{pluriel(n, 'opération', 'opérations')} dans l'historique"
+            if limite:
+                texte += (f" — les {self.LIMITE} plus récentes sont affichées, "
+                          "et le tri ne porte que sur elles")
+            texte += " — tapez pour filtrer"
+        self.lbl.setText(texte)
 
     def _edit_tx(self, index):
         if not index.isValid():
