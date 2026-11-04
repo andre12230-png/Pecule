@@ -27,6 +27,12 @@ La date la plus récente est en haut.
 
 ---
 
+## 04-11-2026 — Version 1.42.5 déployée sur le poste de développement
+
+**Fait.** Corrections du contrôle des textes (commit `e763296`) mises dans la 1.42.5 (numéro, journal de version, Lisez-moi : commit `7607f4c`). Contrôle avant livraison : 1 026 tests sur 1 026, traduction de Qt présente, confidentialité et Ruff sans remarque ; le pilote à l'écran a ouvert 10 pages et 42 fenêtres, en clair et en sombre, et n'a vu que la boîte « Échéances du mois » attendue au démarrage depuis la 1.42.4. Corrections retrouvées dans les modules de l'exe ; titre « Pécule — v1.42.5 » lu sur une copie des données ; base de données inchangée (même empreinte avant et après).
+**Pourquoi.** Profiter des corrections sans attendre la prochaine publication.
+**Reste.** Rien de publié.
+
 ## 04-11-2026 — Contrôle des textes affichés et de la traduction des boîtes
 
 **Fait.** Contrôle sans modification, sur `main` (celui de la 1.42.4 installée). Traduction de Qt en ordre : 18 boutons standard et clic droit en français, aucun Oui / Non ni « Ne pas tenir compte », `qtbase_fr.qm` présent dans l'exe installé, installeur en français. 141 boîtes et fenêtres relevées, 1 285 textes d'écran lus un par un, notice et glossaire passés aux règles de la charte, 172 renvois de la notice confrontés aux boutons réels. Quinze écarts (X1 à X15) : titres de boîte trop vagues, « OK » dans cinq petites fenêtres de saisie, « Répondez oui » sans bouton Oui, « Revenir au sens », mois abrégés à l'anglaise (« Jun », « Jul »), « NON » en capitales, une apostrophe courbe, séparateur « • », jargon de la fusion et des sous-catégories, « casse », infobulle des Paramètres incomplète, types sans accent dans l'export CSV, « L'app » dans la notice, deux abréviations. Quatre choix (D1 à D4) et une anomalie vue en passant (A1, type « Chèque » en double possible dans le filtre).
