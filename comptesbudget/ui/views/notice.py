@@ -949,8 +949,15 @@ externe, un bandeau du Bilan vous le rappelle, avec un lien qui la lance.</p>
 installation</code> écrit un export complet (un fichier <code>.json</code>),
 <code>Fusionner un export</code> le réimporte dans une autre installation de
 Pécule. Pour une simple sauvegarde, préférez la sauvegarde externe ci-dessus.</p>
+<p>L'export emporte les comptes, opérations, règles, opérations récurrentes et
+budgets, ainsi que les correspondances de libellés, les catégories masquées et
+l'encours carte annoncé par le dernier relevé. Les préférences propres à un
+poste (apparence, taille du texte, compte affiché) restent sur ce poste.</p>
 <div class="warn">⚠️ Réimporter un export <b>fusionne</b> : pour chaque opération,
-la version la plus récente gagne. Pour revenir exactement à un état antérieur,
+la version la plus récente gagne. Les correspondances de libellés du fichier
+s'ajoutent sans remplacer celles déjà définies ; ses catégories masquées ne
+s'appliquent que si ce poste n'en masque aucune ; pour l'encours carte, le
+relevé le plus récent l'emporte. Pour revenir exactement à un état antérieur,
 préférez la copie du fichier <code>comptes.db</code>. Un fichier abîmé, ou qui
 n'est pas un export de Pécule, est refusé sans rien modifier.</div>
 

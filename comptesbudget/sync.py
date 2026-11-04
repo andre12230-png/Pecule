@@ -37,6 +37,31 @@ def db_snapshot(db: "Database") -> dict:
         },
         "settings_updated_at": db.get_setting("_meta_settings_updated_at", ""),
         "deletions":    db.list_deletions(),
+        # Réglages qui changent les comptes affichés ou les prévisions, à
+        # emporter vers une autre installation (audit du 04-11-2026, T03).
+        # Les préférences propres à un poste (thème, taille du texte, compte
+        # affiché, rappels) n'y sont PAS : elles restent sur ce poste.
+        "reglages_partages": _reglages_partages(db),
+    }
+
+
+def _reglages_partages(db: "Database") -> dict:
+    """Correspondances de libellés, catégories masquées, et lot carte
+    annoncé par le dernier relevé de chaque compte."""
+    from .csv_import import cle_encours_carte
+    encours = {}
+    for compte in db.list_comptes():
+        brut = db.get_setting(cle_encours_carte(compte["id"]), "")
+        try:
+            lot = json.loads(brut) if brut else None
+        except ValueError:
+            lot = None                 # réglage illisible : pas exporté
+        if isinstance(lot, dict) and "montant" in lot:
+            encours[compte["id"]] = lot
+    return {
+        "alias_libelles": db.get_alias_libelles(),
+        "categories_masquees": db.categories_masquees(),
+        "encours_carte_annonce": encours,
     }
 
 
@@ -63,7 +88,7 @@ def read_sync_file(path: str = SYNC_PATH) -> Optional[dict]:
 # Les deux noms sous lesquels Pécule a signé ses exports.
 APPS_RECONNUES = ("pecule.py", "comptes_budget.py")
 LISTES = ("comptes", "transactions", "rules", "recurring", "deletions")
-OBJETS = ("budgets", "budgets_par_compte", "settings")
+OBJETS = ("budgets", "budgets_par_compte", "settings", "reglages_partages")
 
 
 def verifier_export(data, comptes_locaux: Optional[set] = None) -> Optional[str]:
@@ -233,6 +258,36 @@ def _verifier_valeurs(data: dict) -> Optional[str]:
     if not _vide(reglages.get("initial_date")) \
             and not _est_date(reglages.get("initial_date")):
         return "Le fichier est abîmé : la date de départ est illisible."
+    return _verifier_reglages_partages(data.get("reglages_partages") or {})
+
+
+def _verifier_reglages_partages(partage: dict) -> Optional[str]:
+    """La partie « reglages_partages » (T03) : absente des anciens fichiers,
+    elle doit avoir la bonne forme quand elle est là."""
+    abime = "Le fichier est abîmé (partie « reglages_partages »)."
+    alias = partage.get("alias_libelles")
+    if alias is not None and not (
+            isinstance(alias, dict)
+            and all(isinstance(v, str) for v in alias.values())):
+        return abime
+    masquees = partage.get("categories_masquees")
+    if masquees is not None and not (
+            isinstance(masquees, list)
+            and all(isinstance(c, str) for c in masquees)):
+        return abime
+    encours = partage.get("encours_carte_annonce")
+    if encours is None:
+        return None
+    if not isinstance(encours, dict):
+        return abime
+    for lot in encours.values():
+        if not isinstance(lot, dict) or not _est_montant(lot.get("montant")):
+            return ("Le fichier est abîmé : l'encours carte annoncé a un "
+                    "montant illisible.")
+        for c in ("debit", "releve"):
+            if not _vide(lot.get(c)) and not _est_date(lot.get(c)):
+                return ("Le fichier est abîmé : l'encours carte annoncé a "
+                        "une date illisible.")
     return None
 
 
@@ -384,3 +439,51 @@ def _fusionner(db: "Database", remote: dict, stats: dict) -> None:
     if rset and ((l_unset and r_has) or (r_set_ts and r_set_ts > l_set_ts)):
         db.apply_settings_synced(rset, r_set_ts or l_set_ts)
         stats["applied"] += 1
+
+    # 5) Réglages partagés (audit du 04-11-2026, T03), règle choisie par
+    #    l'utilisateur : « ne rien écraser ».
+    _fusionner_reglages_partages(db, remote.get("reglages_partages") or {},
+                                 stats)
+
+
+def _fusionner_reglages_partages(db: "Database", partage: dict,
+                                 stats: dict) -> None:
+    from .csv_import import cle_encours_carte
+
+    # Correspondances de libellés : celles du fichier s'ajoutent ; une
+    # correspondance déjà définie sur ce poste n'est jamais remplacée.
+    alias_fichier = partage.get("alias_libelles") or {}
+    if alias_fichier:
+        alias = db.get_alias_libelles()
+        nouveaux = {k: v for k, v in alias_fichier.items() if k not in alias}
+        if nouveaux:
+            db.set_alias_libelles({**alias, **nouveaux})
+            stats["applied"] += 1
+
+    # Catégories masquées : seulement si ce poste n'en masque aucune (base
+    # neuve) ; un choix fait ici n'est pas défait. Masquer n'efface rien.
+    masquees = partage.get("categories_masquees") or []
+    if masquees and not db.categories_masquees():
+        db.set_categories_masquees(masquees)
+        stats["applied"] += 1
+
+    # Encours carte annoncé : compte par compte, le relevé le plus récent
+    # l'emporte. Un compte inconnu ici est ignoré (rien où le ranger).
+    connus = {r["id"] for r in db.list_comptes()}
+    for compte_id, lot in (partage.get("encours_carte_annonce") or {}).items():
+        if compte_id not in connus:
+            continue
+        cle = cle_encours_carte(compte_id)
+        brut = db.get_setting(cle, "")
+        try:
+            local = json.loads(brut) if brut else None
+        except ValueError:
+            local = None
+        releve_local = (local.get("releve") or "") if isinstance(local, dict) \
+            else ""
+        if local is None or not isinstance(local, dict) \
+                or (lot.get("releve") or "") > releve_local:
+            lot = {**lot, "montant": float(lot["montant"])}
+            if lot != local:
+                db.set_setting(cle, json.dumps(lot))
+                stats["applied"] += 1

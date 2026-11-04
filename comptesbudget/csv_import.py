@@ -369,9 +369,15 @@ def lire_lot_annonce(texte: str) -> Optional[dict]:
             "releve": releve}
 
 
+def cle_encours_carte(compte_id: str) -> str:
+    """Nom du réglage qui garde le lot carte annoncé pour ce compte (lu
+    aussi par l'export, audit du 04-11-2026, T03)."""
+    return f"encours_carte_annonce|{compte_id}"
+
+
 def _cle_lot_annonce(db: Database) -> str:
     # Le lot appartient à un compte : un réglage par compte.
-    return f"encours_carte_annonce|{db.compte_id}"
+    return cle_encours_carte(db.compte_id)
 
 
 def encours_carte_annonce(db: Database) -> Optional[dict]:
