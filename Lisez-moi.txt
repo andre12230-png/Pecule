@@ -1,4 +1,4 @@
-PECULE - version 1.42.7
+PECULE - version 1.42.8
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
 - Choix du thème clair ou sombre au tout premier lancement, puis dans Paramètres.
@@ -17,6 +17,10 @@ NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
 - Recherche : le menu « Dans » limite la recherche au libellé seul ou à la note seule ; la Recherche globale s'imprime et s'enregistre en PDF.
 - Une saisie n'est plus perdue si l'enregistrement échoue (base occupée par un autre programme, disque plein) : la fenêtre reste ouverte pour réessayer.
 - Fusionner un ancien export ne remplace plus les budgets plus récents d'un autre compte.
+- « Mémoriser » et « Opération récurrente » créent la règle et la récurrence aussi depuis Catégories et la Recherche globale.
+- Recherche globale : un bouton « Modifier… » et la touche Entrée ouvrent l'opération ; au-delà de 500 résultats, le bas de la fenêtre le signale.
+- Budget : « Ajouter un budget… » pour une catégorie absente du tableau, « Modifier le budget… » pour la ligne choisie.
+- Les liens des bandeaux du Bilan s'utilisent au clavier (Tab, puis Entrée).
 - Textes relus : titres des boîtes plus précis, boutons qui disent l'action au lieu de « OK », mois écrits à la française sur les graphiques, types d'opération accentués dans l'export CSV.
 
 Application Windows GRATUITE et open source (licence MIT) de gestion de

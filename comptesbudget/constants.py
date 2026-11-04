@@ -1031,7 +1031,15 @@ SYNC_VERSION = 3
 #          occupee, disque plein) : la fenetre reste ouverte pour reessayer.
 #          Fusionner un ancien export n'ecrase plus les budgets plus recents
 #          d'un autre compte (audit independant du 04-11-2026).
-APP_VERSION = "1.42.7"
+# 1.42.8 : Suite de l'audit independant du 04-11-2026. Fusion : un fichier
+#          rattache a un compte inconnu est refuse. Import : un montant
+#          infini est ecarte (CSV, QIF, OFX). « Memoriser » et « Operation
+#          recurrente » marchent aussi depuis Categories et la Recherche
+#          globale. Liens des bandeaux du Bilan au clavier. Recherche
+#          globale : limite des 500 lignes annoncee, « Modifier... » et
+#          Entree. Budget : « Ajouter un budget... » distinct de
+#          « Modifier le budget... ». Pointage plus rapide.
+APP_VERSION = "1.42.8"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
