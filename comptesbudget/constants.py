@@ -1023,7 +1023,11 @@ SYNC_VERSION = 3
 #          l'action au lieu de « OK » dans les petites fenetres de saisie,
 #          mois a la francaise sur les graphiques, types accentues dans
 #          l'export CSV, notice relue.
-APP_VERSION = "1.42.5"
+# 1.42.6 : Recherche : menu « Dans » (Tout / Libelle / Note) dans l'onglet
+#          Operations et la Recherche globale, pour ne chercher que dans le
+#          libelle ou que dans la note. La Recherche globale s'imprime et
+#          s'enregistre en PDF (bouton « Imprimer... »).
+APP_VERSION = "1.42.6"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

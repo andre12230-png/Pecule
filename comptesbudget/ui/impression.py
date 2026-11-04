@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 from ..accords import pluriel
 from ..constants import type_affiche
 from ..destinations import avec_extension, destination_refusee
+from ..recherche import critere_recherche
 from ..theme import CLAIR
 from ..utils import fmt_date_fr, fmt_euro, fmt_euro_signe, period_label
 
@@ -135,7 +136,8 @@ def criteres_operations(vue) -> list[str]:
     if vue.type_filter.currentText() not in ("", "Tous"):
         criteres.append(f"Sens : {vue.type_filter.currentText()}")
     if vue.search.text().strip():
-        criteres.append(f"Recherche : « {vue.search.text().strip()} »")
+        criteres.append(critere_recherche(
+            vue.search.text(), vue.champ_recherche.currentData() or "tout"))
     return criteres
 
 

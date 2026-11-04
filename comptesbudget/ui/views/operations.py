@@ -28,6 +28,7 @@ from ...database import Database
 from ...erreurs import erreur_en_clair
 from ...export_csv import ecrire_csv_operations
 from ...recurring import echeances_decouvertes
+from ...recherche import correspond, mots_cherches, remplir_menu_champs
 from ...rules import apply_rules_to_tx
 
 from ..flow_layout import FlowLayout
@@ -110,6 +111,16 @@ class OperationsView(QWidget):
             ligne.addWidget(QLabel(texte))
             ligne.addWidget(controle)
             toolbar.addWidget(bloc)
+
+        # Où chercher (04/11/2026) : « Tout » au départ, comme avant ; ou
+        # le libellé seul, ou la note seule.
+        self.champ_recherche = QComboBox()
+        remplir_menu_champs(self.champ_recherche)
+        self.champ_recherche.setToolTip(
+            "Où chercher le texte tapé : partout (libellé, note, montant, "
+            "date…), dans le libellé seulement, ou dans la note seulement.")
+        self.champ_recherche.currentIndexChanged.connect(self.refresh)
+        ajouter_filtre("Dans :", self.champ_recherche)
 
         self.cat_filter = QComboBox()
         self.cat_filter.currentTextChanged.connect(self.refresh)
@@ -253,12 +264,11 @@ class OperationsView(QWidget):
         return t.get("date", "")
 
     def refresh(self):
-        # Recherche : mêmes règles que la Recherche globale — sans accents,
-        # chaque mot requis, montants (45,30 / 45.30 / -45,30 €) et dates
-        # (12/05/2026) reconnus. Le € et le signe sont ignorés.
-        brut = self.search.text().replace("€", " ")
-        words = [w.lstrip("+-") for w in deaccent(brut).split()]
-        words = [w for w in words if w]
+        # Recherche : mêmes règles que la Recherche globale (module
+        # recherche) — sans accents, chaque mot requis, montants (45,30 /
+        # 45.30 / -45,30 €) et dates (12/05/2026) reconnus avec « Tout ».
+        words = mots_cherches(self.search.text())
+        champ = self.champ_recherche.currentData() or "tout"
         cat = self.cat_filter.currentText()
         tp = self.type_filter.currentText()
         opt = self.optype_filter.currentData()
@@ -273,16 +283,8 @@ class OperationsView(QWidget):
         def keep(t: dict) -> bool:
             if not toutes_periodes and not in_period(self._eff_date(t), self.period):
                 return False
-            if words:
-                m = abs(t.get("montant", 0) or 0)
-                blob = deaccent(" ".join([
-                    t.get("libelle", ""), t.get("libelle_op", ""),
-                    t.get("reference", ""), t.get("info", ""),
-                    t.get("date", ""), fmt_date_fr(t.get("date", "")),
-                    f"{m:.2f}", f"{m:.2f}".replace(".", ","), f"{m:g}",
-                ]))
-                if not all(w in blob for w in words):
-                    return False
+            if not correspond(t, words, champ):
+                return False
             if cat and cat != "Toutes" and t.get("categorie") != cat:
                 return False
             if opt and opt != "Tous" and (t.get("type") or "").strip() != opt:

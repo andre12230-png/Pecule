@@ -1,4 +1,4 @@
-PECULE - version 1.42.5
+PECULE - version 1.42.6
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
 - Choix du thème clair ou sombre au tout premier lancement, puis dans Paramètres.
@@ -14,6 +14,7 @@ NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
 - « Appliquer aux opérations existantes » (Règles auto) ne range que les opérations non classées : une catégorie corrigée à la main n'est plus jamais remplacée.
 - Un relevé qui recouvre une période déjà saisie à la main n'est plus importé sans question : Pécule annule, puis vous demande quoi faire.
 - À la première ouverture du mois, Pécule annonce les échéances du Prévisionnel pas encore enregistrées, et ouvre sur demande l'assistant pour les créer.
+- Recherche : le menu « Dans » limite la recherche au libellé seul ou à la note seule ; la Recherche globale s'imprime et s'enregistre en PDF.
 - Textes relus : titres des boîtes plus précis, boutons qui disent l'action au lieu de « OK », mois écrits à la française sur les graphiques, types d'opération accentués dans l'export CSV.
 
 Application Windows GRATUITE et open source (licence MIT) de gestion de

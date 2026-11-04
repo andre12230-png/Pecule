@@ -328,7 +328,10 @@ sur le compte, le compte bien, elle.</p>
 <h3>📋 Opérations</h3>
 <p>Liste complète des transactions avec filtres (catégorie, type, sens, pointage) et un champ
 de recherche qui accepte le libellé, la note, mais aussi un <b>montant</b> (45,30) ou une
-<b>date</b> (12/05/2026). La colonne <b>P</b> permet de pointer chaque opération d'un simple clic
+<b>date</b> (12/05/2026). Le menu <b>Dans</b>, à côté, limite la recherche au
+<b>libellé</b> seul ou à la <b>note</b> seule : chercher « total » dans le libellé
+trouve la station-service sans ramener l'opération dont la note dit « total de
+la carte ». Il revient sur <b>Tout</b> pour chercher partout. La colonne <b>P</b> permet de pointer chaque opération d'un simple clic
 (<code>○</code> non pointée / <code>✔</code> pointée et vérifiée sur le relevé).
 Les colonnes <b>Date opér.</b> et <b>Date valeur</b> sont affichées séparément, avec
 indication ⏱ orange si elles diffèrent (débit différé).</p>
@@ -846,7 +849,10 @@ ou bouton ✏️.</p>
 <p>Recherche dans <b>tout l'historique</b>, quelle que soit la période choisie : libellé,
 note, catégorie, montant ou date. Les montants peuvent être tapés comme à l'écran :
 <code>-45,30 €</code> fonctionne (le signe et le € sont ignorés). Plusieurs mots =
-tous requis. Double-cliquez sur un résultat pour modifier l'opération.</p>
+tous requis. Le menu <b>Dans</b> limite la recherche au libellé seul ou à la
+note seule. Double-cliquez sur un résultat pour modifier l'opération. Le bouton
+<b>🖨 Imprimer…</b> ouvre l'aperçu du résultat, d'où l'imprimer ou l'enregistrer
+en <b>PDF</b> ; au-delà de 500 opérations, la feuille le signale.</p>
 
 <h3>🖨 Imprimer</h3>
 <p>Le bouton <code>🖨 Imprimer…</code> du menu de gauche propose trois
@@ -862,7 +868,8 @@ imprimer, réglez d'abord l'écran :</p>
       haut de la fenêtre (« Toute l'année » pour l'année entière) ;</li>
   <li><b>les opérations non pointées</b> : filtre <b>Pointage</b> sur « Non
       pointées ». Comme à l'écran, elles sont prises sur toute la période ;</li>
-  <li>les autres filtres (catégorie, type, sens, recherche) s'appliquent aussi.</li>
+  <li>les autres filtres (catégorie, type, sens, recherche et son menu
+      <b>Dans</b>) s'appliquent aussi.</li>
 </ul>
 <p>Le haut de la feuille rappelle la période et les filtres utilisés ; le bas
 donne le total des débits, des crédits et le mouvement.</p>
