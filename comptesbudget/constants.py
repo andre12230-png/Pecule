@@ -1027,7 +1027,11 @@ SYNC_VERSION = 3
 #          Operations et la Recherche globale, pour ne chercher que dans le
 #          libelle ou que dans la note. La Recherche globale s'imprime et
 #          s'enregistre en PDF (bouton « Imprimer... »).
-APP_VERSION = "1.42.6"
+# 1.42.7 : Une saisie n'est plus perdue si l'enregistrement echoue (base
+#          occupee, disque plein) : la fenetre reste ouverte pour reessayer.
+#          Fusionner un ancien export n'ecrase plus les budgets plus recents
+#          d'un autre compte (audit independant du 04-11-2026).
+APP_VERSION = "1.42.7"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
