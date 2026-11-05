@@ -8,6 +8,7 @@ départ et garde exactement le comportement d'avant.
 """
 
 import re
+from typing import Optional
 
 from .utils import deaccent, fmt_date_fr
 
@@ -59,7 +60,7 @@ def texte_cherche(t: dict, champ: str = "tout", globale: bool = False) -> str:
 
 
 def correspond(t: dict, mots: list[str], champ: str = "tout",
-               globale: bool = False, texte: str | None = None) -> bool:
+               globale: bool = False, texte: Optional[str] = None) -> bool:
     """Vrai si tous les mots se trouvent dans le champ choisi. Sans mot,
     toute opération correspond.
 
