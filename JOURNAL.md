@@ -8,7 +8,8 @@
 
 **Fait.** Numéro passé à 1.42.10 (`constants.py`, `Lisez-moi.txt` ; commit `87bb6a1`) pour installer la recherche d'un montant exact. Contrôle avant livraison : 1 115 tests sur 1 115, numéro à ses trois emplacements, notice, confidentialité (195 fichiers), traduction de Qt, Ruff ; deux points à voir acceptés (journal écrit après l'installation ; rappel « Échéances du mois » du pilote, dû à ses données d'essai). Exe construit sans le .bat (version de fichier 1.42.10) ; corrections prouvées dans le code embarqué (`recherche` : `_RE_MONTANT`, `sans_montant` ; `csv_import` : `iLibDetail`, `libelle_origine`, `k_det`). Installé : ancien programme renommé `Pecule.exe.avant-1.42.10`, `_internal` recopié (robocopy code 1). Empreinte SHA-256 de `comptes.db` identique avant, après l'installation et après un lancement ; titre « Pécule — v1.42.10 — Compte courant », fermeture normale, pas d'`erreurs.log`.
 **Pourquoi.** Demande de l'auteur : voir la correction de la recherche dans l'appli.
-**Reste.** Rien publié. Trois anciens programmes de réserve dans le dossier (avant-1.42.8, avant-1.42.9, avant-1.42.10) : un seul à garder, ménage à proposer.
+**Puis.** Réserves avant-1.42.8 et avant-1.42.9 mises à la Corbeille avec l'accord de l'auteur ; avant-1.42.10 reste seule.
+**Reste.** Rien publié.
 
 ## 05-11-2026 — Recherche : montant exact
 
