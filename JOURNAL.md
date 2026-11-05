@@ -1,5 +1,21 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 05-11-2026 — Correcteur d'orthographe : la case Note des fenêtres
+
+**Fait.** Nouvelle case `ui/case_note.py` (`CaseNote`) à la place du `QLineEdit` de la Note, dans les fenêtres Opération et Virement. C'est une case de texte réglée sur une seule ligne. Elle répond aux mêmes commandes (`text`, `setText`, `setMaxLength`) : la protection des saisies non enregistrées n'a pas changé.
+- Comportement d'une case d'une ligne gardé : Entrée valide la fenêtre, Tab passe à la case suivante, un collage de plusieurs lignes devient une seule ligne, 200 caractères au plus, Ctrl+Z.
+- Soulignement rouge ondulé (rouge des dépenses du thème). Clic droit : jusqu'à 5 corrections en gras, « Ajouter au dictionnaire », « Ignorer », puis le menu habituel.
+- Ne sont pas soulignés : les mots des libellés, catégories et sous-catégories, et les noms des comptes.
+- Si l'ajout au dictionnaire échoue, une boîte le dit en clair.
+- `conftest.py` : le dictionnaire personnel des tests est toujours dans un dossier temporaire.
+- Tests : 21 neufs, dans les vraies fenêtres ; suite complète 1 167 sur 1 167, puis 158 tests des fenêtres de saisie relancés après le réglage de la hauteur ; Ruff sans erreur.
+- Captures hors écran, en clair et en sombre : même hauteur que le Libellé (27 px), menu en français avec la traduction de Qt.
+- Mesure : 0,1 s de plus à l'ouverture de la fenêtre avec 20 000 opérations inventées.
+- Piège trouvé : `QTest.keyClicks` fait planter Python sur une lettre accentuée (même sur un `QLineEdit` ordinaire). Les tests tapent les accents par `QKeyEvent`.
+
+**Pourquoi.** Étape 4 du plan validée par l'auteur.
+**Reste.** Étape 5, l'exe : embarquer le dictionnaire (`--collect-data spellchecker`), mesurer la taille, essayer à l'écran. Puis la notice. Décider si `mots-perso.txt` va dans les sauvegardes et l'export. Rien n'est installé ni publié.
+
 ## 05-11-2026 — Correcteur d'orthographe : le module, sans interface
 
 **Fait.** Nouveau module `comptesbudget/orthographe.py`, sans Qt, qui s'appuie sur `pyspellchecker` 0.9.1 (MIT, dictionnaire français de 0,5 Mo). Il signale les mots inconnus d'un texte (position, longueur), propose jusqu'à 5 corrections et retient un dictionnaire personnel `mots-perso.txt` à côté de la base. Ce fichier est réécrit d'un seul coup et n'est jamais écrasé s'il était illisible. Le module ne vérifie jamais les mots de moins de 3 lettres, ceux qui contiennent un chiffre, les sigles, les marques (majuscule au milieu du mot), les mots ignorés pendant la séance ni ceux tirés des libellés et des catégories. « œ » est lu « oe ». `requirements.txt` : `pyspellchecker` seulement à partir de Python 3.10. 29 tests neufs ; suite complète : 1 146 tests sur 1 146 ; Ruff (règle F) sans erreur. Essai préalable sur 24 exemples inventés : 1 mot signalé à tort sur 12 phrases justes (« sœur », corrigé depuis), 11 fautes sur 12 trouvées, bonne correction en tête 9 fois sur 12. Plan : `F:\Projets\livrables\plan-correcteur-pecule-05-11-2026.md`.

@@ -25,6 +25,7 @@ from ..accords import accorde, pluriel
 from ..erreurs import erreur_en_clair
 from ..labels import build_libelle_profiles
 from ..theme import T, TAILLE_NORMALE, TAILLES
+from .case_note import CaseNote
 from .widgets import (
     MontantSpinBox, boutons_enregistrer_annuler, confirmer, demander_montant,
     demander_texte,
@@ -196,8 +197,11 @@ class VirementDialog(SaisieProtegee, QDialog):
         self.montant.setSingleStep(1.0)
         layout.addRow("Montant :", self.montant)
 
-        self.note = QLineEdit()
+        # Case Note avec correcteur d'orthographe (05-11-2026) : les noms des
+        # comptes ne sont pas soulignés.
+        self.note = CaseNote()
         self.note.setMaxLength(200)
+        self.note.ajouter_mots_connus(c["nom"] for c in comptes)
         layout.addRow("Note :", self.note)
 
         explication = QLabel(
@@ -355,8 +359,15 @@ class TxDialog(SaisieProtegee, QDialog):
         self.cat.currentTextChanged.connect(self._update_subcat_list)
         self._update_subcat_list(self.cat.currentText())
 
-        self.note = QLineEdit()
+        # Case Note avec correcteur d'orthographe (05-11-2026) : les mots déjà
+        # présents dans les libellés, catégories et sous-catégories (noms de
+        # magasins, de villes...) ne sont pas soulignés.
+        self.note = CaseNote()
         self.note.setMaxLength(200)
+        self.note.ajouter_mots_connus(
+            [t.get("libelle") or "" for t in self.all_tx]
+            + [t.get("libelle_op") or "" for t in self.all_tx]
+            + all_cats + self._all_subcats)
         layout.addRow("Note :", self.note)
 
         # N° de chèque : n'apparaît que pour le type « Cheque ». Il est rangé

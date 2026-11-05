@@ -39,6 +39,17 @@ def revenir_au_theme_clair(tmp_path, monkeypatch):
     choisir_theme("clair")
 
 
+@pytest.fixture(autouse=True)
+def dictionnaire_perso_temporaire(tmp_path, monkeypatch):
+    """Le dictionnaire personnel du correcteur (mots-perso.txt) est pris dans
+    un dossier temporaire : un test ne lit ni n'écrit jamais celui qui est à
+    côté de la vraie base. Le correcteur de la séance repart de zéro."""
+    from comptesbudget.ui import case_note
+    chemin = str(tmp_path / "mots-perso-test.txt")
+    monkeypatch.setattr(case_note, "_chemin_mots_perso", lambda: chemin)
+    monkeypatch.setattr(case_note, "_correcteur_session", None)
+
+
 class BoiteModaleDansUnTest(AssertionError):
     """Une boîte qui attend un clic s'est ouverte pendant un test."""
 
