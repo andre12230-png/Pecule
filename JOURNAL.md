@@ -9,7 +9,9 @@
 - Installé : ancien programme renommé `Pecule.exe.avant-1.42.13`, `_internal` recopié (robocopy code 1). Empreinte de `comptes.db` identique avant, après et après un lancement ; titre « Pécule — v1.42.13 — Compte courant » ; fermeture normale ; pas d'`erreurs.log`.
 
 **Pourquoi.** Demande de l'auteur : voir les corrections de français dans l'appli. Rien n'est publié.
-**Reste.** Deux réserves dans le dossier (avant-1.42.12 et avant-1.42.13) : ménage à proposer. Pas d'essai à l'écran par Claude.
+- Ménage, avec l'accord de l'auteur : `Pecule.exe.avant-1.42.12` mis à la Corbeille ; seule réserve gardée : `Pecule.exe.avant-1.42.13`.
+
+**Reste.** Pas d'essai à l'écran par Claude.
 
 ## 05-11-2026 — Français : lot Pécule du contrôle du 26-10
 
