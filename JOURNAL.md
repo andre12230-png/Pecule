@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 05-11-2026 — Correcteur d'orthographe : le module, sans interface
+
+**Fait.** Nouveau module `comptesbudget/orthographe.py`, sans Qt, qui s'appuie sur `pyspellchecker` 0.9.1 (MIT, dictionnaire français de 0,5 Mo). Il signale les mots inconnus d'un texte (position, longueur), propose jusqu'à 5 corrections et retient un dictionnaire personnel `mots-perso.txt` à côté de la base. Ce fichier est réécrit d'un seul coup et n'est jamais écrasé s'il était illisible. Le module ne vérifie jamais les mots de moins de 3 lettres, ceux qui contiennent un chiffre, les sigles, les marques (majuscule au milieu du mot), les mots ignorés pendant la séance ni ceux tirés des libellés et des catégories. « œ » est lu « oe ». `requirements.txt` : `pyspellchecker` seulement à partir de Python 3.10. 29 tests neufs ; suite complète : 1 146 tests sur 1 146 ; Ruff (règle F) sans erreur. Essai préalable sur 24 exemples inventés : 1 mot signalé à tort sur 12 phrases justes (« sœur », corrigé depuis), 11 fautes sur 12 trouvées, bonne correction en tête 9 fois sur 12. Plan : `F:\Projets\livrables\plan-correcteur-pecule-05-11-2026.md`.
+**Pourquoi.** Demande de l'auteur : un correcteur français pour la case « Note ». Option A retenue : le correcteur est facultatif, sans module Pécule marche comme avant, et la promesse « Python 3.9 » reste vraie (le module exige 3.10).
+**Reste.** Étape 4 : la case Note des fenêtres Opération et Virement (`QLineEdit` à remplacer par une case d'une ligne qui sait souligner, menu du clic droit). Étape 5 : l'exe (embarquer le dictionnaire, `--collect-data spellchecker`, mesurer la taille). Puis la notice. Pas encore vu : faut-il copier `mots-perso.txt` dans les sauvegardes et l'export ?
+
 ## 05-11-2026 — Commentaires : « Toute la période »
 
 **Fait.** Les commentaires et docstrings qui citaient encore l'ancien nom « Toutes périodes » (`constants.py`, `ui/report.py`, `ui/widgets.py`, `ui/views/bilan.py`, trois tests) disent « Toute la période », le nom affiché depuis le 08-10-2026. Valeur interne `all` inchangée ; les deux docstrings qui racontent l'ancien nom sont gardées. Tests concernés : 148 sur 148 ; Ruff (règle F) sans erreur.

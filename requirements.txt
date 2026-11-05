@@ -1,3 +1,6 @@
 # Dépendances Python de Pécule (interface PySide6)
 # Installation : pip install -r requirements.txt
 PySide6>=6.5
+# Correcteur d'orthographe de la case Note : facultatif, et seulement à
+# partir de Python 3.10 (en 3.9, Pécule marche sans correcteur).
+pyspellchecker>=0.9; python_version >= "3.10"
