@@ -1047,7 +1047,9 @@ SYNC_VERSION = 3
 #          est garde pour les regles et la recherche.
 # 1.42.10 : Recherche : un montant tape avec ses centimes (1,03) ne trouve
 #           que ce montant exact, et plus 151,03.
-APP_VERSION = "1.42.10"
+# 1.42.11 : La Recherche globale applique aussi le montant exact (elle
+#           filtrait a sa facon et la 1.42.10 n'y changeait rien).
+APP_VERSION = "1.42.11"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
