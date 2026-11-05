@@ -1,5 +1,24 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 05-11-2026 — Version 1.42.12 installée : le correcteur d'orthographe de la note
+
+**Fait.** Numéro passé à 1.42.12 (`constants.py`, `Lisez-moi.txt` ; commit `6fd8939`).
+- Notice : rubrique « Correcteur d'orthographe de la note », et `mots-perso.txt` signalé hors des sauvegardes et de l'export.
+- Construction : `Construire-Exe.bat` et `outils/construire_linux.sh` emportent les dictionnaires (`--collect-data spellchecker`), gardé par un test ; le `.bat` installe `pyspellchecker` s'il manque.
+- Contrôle avant livraison : 1 169 tests sur 1 169, numéro à ses trois emplacements, confidentialité (200 fichiers), traduction de Qt, Ruff. Deux points à voir acceptés : journal écrit après l'installation, et rappel « Échéances du mois » du pilote, dû à ses données d'essai.
+- Exe construit sans le `.bat`. Preuve dans le code embarqué : `orthographe`, `case_note`, `dialogs` (`CaseNote`), `spellchecker` et le numéro. Les 12 dictionnaires sont dans `_internal\spellchecker\resources` (7,3 Mo, dont 0,5 pour le français) ; dossier de 138 Mo.
+- `pyspellchecker` lit son dictionnaire par `pkgutil.get_data`. Une sonde construite avec le même PyInstaller le charge (139 905 mots, « remboursemnt » corrigé).
+- Copie d'essai lancée sur une base inventée : titre « v1.42.12 ». L'essai à l'écran n'a pas été fait (accès refusé par l'auteur).
+- Installé : ancien programme renommé `Pecule.exe.avant-1.42.12`, `_internal` recopié (robocopy code 3 : copiés + anciens retirés). Empreinte de `comptes.db` identique avant, après et après un lancement ; titre « Pécule — v1.42.12 — Compte courant » ; fermeture normale ; pas d'`erreurs.log`.
+
+**Pourquoi.** Demande de l'auteur : voir le correcteur dans l'appli. Rien n'est publié.
+**Reste.**
+- Essai par l'auteur, au clavier : fautes soulignées, clic droit.
+- Deux réserves dans le dossier (avant-1.42.11 et avant-1.42.12) : ménage à proposer.
+- Emporter le seul dictionnaire français (gain d'environ 6,8 Mo).
+- Décider si `mots-perso.txt` va dans les sauvegardes et l'export.
+- README à la prochaine sortie.
+
 ## 05-11-2026 — Correcteur d'orthographe : la case Note des fenêtres
 
 **Fait.** Nouvelle case `ui/case_note.py` (`CaseNote`) à la place du `QLineEdit` de la Note, dans les fenêtres Opération et Virement. C'est une case de texte réglée sur une seule ligne. Elle répond aux mêmes commandes (`text`, `setText`, `setMaxLength`) : la protection des saisies non enregistrées n'a pas changé.
