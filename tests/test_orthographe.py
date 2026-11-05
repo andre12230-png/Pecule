@@ -199,6 +199,20 @@ def test_sans_le_module_rien_n_est_signale_et_rien_ne_plante(tmp_path, monkeypat
     c.ignorer("banqe")
 
 
+# --- Le dictionnaire est emporté dans l'exe ---------------------------------
+
+@pytest.mark.parametrize("script", ["Construire-Exe.bat",
+                                    "outils/construire_linux.sh"])
+def test_les_constructions_emportent_le_dictionnaire(script):
+    """Sans --collect-data, PyInstaller n'emporte pas les dictionnaires
+    (fichiers .json.gz) : l'exe se lancerait, mais le correcteur se tairait
+    sans rien dire."""
+    import os
+    racine = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(racine, script), encoding="utf-8") as f:
+        assert "--collect-data spellchecker" in f.read()
+
+
 # --- Rapidité : le soulignement suit la frappe ------------------------------
 
 @avec_dictionnaire

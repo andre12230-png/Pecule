@@ -865,6 +865,19 @@ la recherche pour voir les autres. Le bouton
 <b>🖨 Imprimer…</b> ouvre l'aperçu du résultat, d'où l'imprimer ou l'enregistrer
 en <b>PDF</b> ; au-delà de 500 opérations, la feuille le signale.</p>
 
+<h3>✏️ Correcteur d'orthographe de la note</h3>
+<p>Dans les fenêtres d'opération et de virement, la case <b>Note</b> souligne
+d'une vague rouge les mots qu'elle ne connaît pas. Un <b>clic droit</b> sur un
+mot souligné propose jusqu'à cinq corrections, puis deux choix :
+<b>Ajouter au dictionnaire</b> (le mot ne sera plus jamais souligné) et
+<b>Ignorer</b> (jusqu'à la fermeture de Pécule). Les mots déjà présents dans
+vos libellés, catégories et sous-catégories, les noms de vos comptes, les
+sigles (« EDF »), les nombres et les mots de moins de trois lettres ne sont
+jamais soulignés. Le correcteur ne fait que signaler : rien n'est corrigé
+sans votre clic, et la note s'enregistre telle que vous l'avez tapée. Il ne
+connaît pas la grammaire : un vrai mot mal employé (« mutuel » pour
+« mutuelle ») n'est pas signalé.</p>
+
 <h3>🖨 Imprimer</h3>
 <p>Le bouton <code>🖨 Imprimer…</code> du menu de gauche propose trois
 impressions. Chacune s'ouvre sur un <b>aperçu</b>, d'où vous pouvez
@@ -958,7 +971,11 @@ Pécule. Pour une simple sauvegarde, préférez la sauvegarde externe ci-dessus.
 <p>L'export emporte les comptes, opérations, règles, opérations récurrentes et
 budgets, ainsi que les correspondances de libellés, les catégories masquées et
 l'encours carte annoncé par le dernier relevé. Les préférences propres à un
-poste (apparence, taille du texte, compte affiché) restent sur ce poste.</p>
+poste (apparence, taille du texte, compte affiché) restent sur ce poste.
+Les mots ajoutés au dictionnaire du correcteur sont rangés à part, dans
+<code>mots-perso.txt</code> à côté de <code>comptes.db</code> : ni les
+sauvegardes ni l'export ne l'emportent ; copiez-le vous-même si vous y
+tenez.</p>
 <div class="warn">⚠️ Réimporter un export <b>fusionne</b> : pour chaque opération,
 la version la plus récente gagne. Les correspondances de libellés du fichier
 s'ajoutent sans remplacer celles déjà définies ; ses catégories masquées ne

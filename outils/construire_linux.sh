@@ -92,6 +92,7 @@ rm -rf build dist
     --windowed \
     --name "Pecule" \
     --add-data "$TRAVAIL/src/Budget.ico:." \
+    --collect-data spellchecker \
     --distpath "$TRAVAIL/dist" \
     --workpath "$TRAVAIL/build" \
     --specpath "$TRAVAIL/build" \

@@ -70,6 +70,18 @@ if errorlevel 1 (
         exit /b 1
     )
 )
+rem  Correcteur d'orthographe de la case Note (facultatif dans Pecule, mais
+rem  livre dans l'exe) : sans lui, l'exe marche sans rien souligner.
+"%PYTHON%" -c "import spellchecker" >nul 2>&1
+if errorlevel 1 (
+    echo pyspellchecker est absent : installation...
+    "%PYTHON%" -m pip install --quiet pyspellchecker
+    if errorlevel 1 (
+        echo ERREUR : impossible d'installer pyspellchecker.
+        pause
+        exit /b 1
+    )
+)
 rem  Versions affichees par un appel direct : dans un for /f, cmd coupe la
 rem  commande sur les guillemets internes ("python" -c "import ...").
 "%PYTHON%" -c "import PySide6, PyInstaller; print('PySide6     :', PySide6.__version__); print('PyInstaller :', PyInstaller.__version__)"
@@ -94,6 +106,7 @@ if errorlevel 1 (
     --icon "%~dp0Budget.ico" ^
     --version-file "%~dp0build\version-exe.txt" ^
     --add-data "%~dp0Budget.ico;." ^
+    --collect-data spellchecker ^
     --distpath "%~dp0dist" ^
     --workpath "%~dp0build" ^
     --specpath "%~dp0build" ^

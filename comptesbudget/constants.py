@@ -1049,7 +1049,11 @@ SYNC_VERSION = 3
 #           que ce montant exact, et plus 151,03.
 # 1.42.11 : La Recherche globale applique aussi le montant exact (elle
 #           filtrait a sa facon et la 1.42.10 n'y changeait rien).
-APP_VERSION = "1.42.11"
+# 1.42.12 : Correcteur d'orthographe dans la case Note des fenetres Operation
+#           et Virement : mots inconnus soulignes, corrections au clic droit,
+#           dictionnaire personnel (mots-perso.txt a cote de la base).
+#           Facultatif : sans le module pyspellchecker, rien ne change.
+APP_VERSION = "1.42.12"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
