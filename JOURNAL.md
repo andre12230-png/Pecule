@@ -4,6 +4,12 @@
 **Pourquoi.** Demande de l'auteur, rien publié.
 **Reste.** Deux réserves dans le dossier (avant-1.42.8 et avant-1.42.9) : ménage à proposer. Restent T07 et fin de T08, U05, U06, versions de construction.
 
+## 05-11-2026 — Version 1.42.10 installée sur le poste de développement
+
+**Fait.** Numéro passé à 1.42.10 (`constants.py`, `Lisez-moi.txt` ; commit `87bb6a1`) pour installer la recherche d'un montant exact. Contrôle avant livraison : 1 115 tests sur 1 115, numéro à ses trois emplacements, notice, confidentialité (195 fichiers), traduction de Qt, Ruff ; deux points à voir acceptés (journal écrit après l'installation ; rappel « Échéances du mois » du pilote, dû à ses données d'essai). Exe construit sans le .bat (version de fichier 1.42.10) ; corrections prouvées dans le code embarqué (`recherche` : `_RE_MONTANT`, `sans_montant` ; `csv_import` : `iLibDetail`, `libelle_origine`, `k_det`). Installé : ancien programme renommé `Pecule.exe.avant-1.42.10`, `_internal` recopié (robocopy code 1). Empreinte SHA-256 de `comptes.db` identique avant, après l'installation et après un lancement ; titre « Pécule — v1.42.10 — Compte courant », fermeture normale, pas d'`erreurs.log`.
+**Pourquoi.** Demande de l'auteur : voir la correction de la recherche dans l'appli.
+**Reste.** Rien publié. Trois anciens programmes de réserve dans le dossier (avant-1.42.8, avant-1.42.9, avant-1.42.10) : un seul à garder, ménage à proposer.
+
 ## 05-11-2026 — Recherche : montant exact
 
 **Fait.** Chercher « 1,03 » ou « 1,03 € » trouvait aussi une dépense de 151,03 € : la saisie était cherchée n'importe où dans le texte. Un mot de la forme d'un montant avec centimes (1,03 ou 1.03) ne trouve plus que les opérations de ce montant exact (valeur absolue, comme avant), ou un libellé ou une note qui l'écrit tel quel. Un nombre sans centimes et les mots cherchent comme avant ; le menu « Dans » (libellé, note) n'est pas touché. Onglet Opérations et Recherche globale, qui partagent `recherche.py`. Notice complétée. Tests d'abord (5 sur 9 échouaient), 1 115 tests sur 1 115 ; essai en lecture seule sur la base de l'auteur : la saisie « 1,03€ » ne ramène plus que les quatre opérations de ce montant. Commit local `0812b09`.
