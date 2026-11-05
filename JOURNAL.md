@@ -1,5 +1,22 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 05-11-2026 — Français : lot Pécule du contrôle du 26-10
+
+**Fait.** Commit `345e171`, rien de poussé.
+- Notice : « top dépenses » → « plus grosses dépenses » ; les trois listes du Bilan nommées comme à l'écran (l'ancien texte en citait une deux fois et oubliait « Dépenses par catégorie ») ; « drill-down » et « matche » remplacés ; « Cette tuile s'appelait… » ; la phrase du bouton « Ranger sous-catégories » a un sujet.
+- Interface : « 1 déjà archivée » accordé au nombre ; « (3 opérations) » au lieu de « (3 op.) » ; fréquence « Toutes les deux semaines » au lieu de « Bi-mensuelle » (seul le libellé change, la valeur stockée reste `biweekly`) ; « Cliquez sur une catégorie ».
+- README (partie française), texte alternatif du site, manifeste Scoop (« 100 % »).
+- Déjà corrigés avant cette séance : « KPI », « l'app », « ex : », « ...0132 » dans la notice, le pluriel de la recherche, « par exemple 45,30 », Lisez-moi.txt accentué.
+- Test `tests/test_francais_controle_26_10.py` (10 tests, tous en échec avant correction). Suite : 1 179 sur 1 179 ; Ruff (règle F) sans erreur.
+
+**Pourquoi.** Étapes 3 à 5 du contrôle du français du 26-10-2026, lot de Pécule.
+**Reste.**
+- Pas encore dans un exe : visible chez l'auteur au prochain exe.
+- Manifeste Winget : « Page de presentation » → « présentation » à la prochaine soumission (la 1.41.28 est déjà soumise).
+- Espaces insécables du site (`&nbsp;` avant « : » sur certaines pages seulement) : attend la décision du point 0.
+- Glossaire de la notice : l'entrée « Harmonisation » décrit l'outil « Suggérer catégories » (contenu, pas langue).
+- Catégorie « Logement - maison » : laissée (nom stocké dans les bases).
+
 ## 05-11-2026 — Version 1.42.12 installée : le correcteur d'orthographe de la note
 
 **Fait.** Numéro passé à 1.42.12 (`constants.py`, `Lisez-moi.txt` ; commit `6fd8939`).
@@ -10,11 +27,11 @@
 - `pyspellchecker` lit son dictionnaire par `pkgutil.get_data`. Une sonde construite avec le même PyInstaller le charge (139 905 mots, « remboursemnt » corrigé).
 - Copie d'essai lancée sur une base inventée : titre « v1.42.12 ». L'essai à l'écran n'a pas été fait (accès refusé par l'auteur).
 - Installé : ancien programme renommé `Pecule.exe.avant-1.42.12`, `_internal` recopié (robocopy code 3 : copiés + anciens retirés). Empreinte de `comptes.db` identique avant, après et après un lancement ; titre « Pécule — v1.42.12 — Compte courant » ; fermeture normale ; pas d'`erreurs.log`.
+- Essai par l'auteur dans la fenêtre de l'appli installée : le correcteur fonctionne.
+- Ménage, avec son accord : `Pecule.exe.avant-1.42.11` mis à la Corbeille ; seule réserve gardée : `Pecule.exe.avant-1.42.12`.
 
 **Pourquoi.** Demande de l'auteur : voir le correcteur dans l'appli. Rien n'est publié.
 **Reste.**
-- Essai par l'auteur, au clavier : fautes soulignées, clic droit.
-- Deux réserves dans le dossier (avant-1.42.11 et avant-1.42.12) : ménage à proposer.
 - Emporter le seul dictionnaire français (gain d'environ 6,8 Mo).
 - Décider si `mots-perso.txt` va dans les sauvegardes et l'export.
 - README à la prochaine sortie.
