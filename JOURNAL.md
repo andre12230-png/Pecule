@@ -4,6 +4,12 @@
 **Pourquoi.** Demande de l'auteur, rien publié.
 **Reste.** Deux réserves dans le dossier (avant-1.42.8 et avant-1.42.9) : ménage à proposer. Restent T07 et fin de T08, U05, U06, versions de construction.
 
+## 05-11-2026 — Recherche : montant exact
+
+**Fait.** Chercher « 1,03 » ou « 1,03 € » trouvait aussi une dépense de 151,03 € : la saisie était cherchée n'importe où dans le texte. Un mot de la forme d'un montant avec centimes (1,03 ou 1.03) ne trouve plus que les opérations de ce montant exact (valeur absolue, comme avant), ou un libellé ou une note qui l'écrit tel quel. Un nombre sans centimes et les mots cherchent comme avant ; le menu « Dans » (libellé, note) n'est pas touché. Onglet Opérations et Recherche globale, qui partagent `recherche.py`. Notice complétée. Tests d'abord (5 sur 9 échouaient), 1 115 tests sur 1 115 ; essai en lecture seule sur la base de l'auteur : la saisie « 1,03€ » ne ramène plus que les quatre opérations de ce montant. Commit local `0812b09`.
+**Pourquoi.** Demande de l'auteur, constatée dans la Recherche globale.
+**Reste.** Pas encore dans un exe : la 1.42.9 a été construite juste avant.
+
 ## 05-11-2026 — Import CSV : libellé détaillé gardé
 
 **Fait.** Les relevés CSV à deux colonnes de libellé (Caisse d'Épargne et autres BPCE : « Libelle simplifie », puis « Libelle operation ») perdaient la seconde : une commission arrivait en « FRAIS BANCAIRES » sans son détail « COM CB INT … », et aucune règle ni recherche ne pouvait s'appuyer dessus. Le libellé simplifié reste le libellé affiché ; le détail va dans le libellé d'origine (`libelle_op`), que lisent les règles et la recherche. Une seconde clé de doublon sur ce détail évite qu'une opération importée puis renommée soit doublée à la réimportation. Tests d'abord (2 sur 7 échouaient). Preuves : le code de la veille plus cette seule correction, 1 098 tests sur 1 098 ; l'état actuel du dossier (avec T06/U04), 1 106 sur 1 106 ; neuf vrais relevés réimportés dans une copie de la base de l'auteur, 0 opération nouvelle, 56 reconnues. Code entré dans `54b13c9` avec T06/U04 (même fichier), tests dans `7d7bdf2`.
