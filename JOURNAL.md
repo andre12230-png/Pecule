@@ -1,5 +1,15 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 05-11-2026 — « Dupliquer… » au clic droit (1.42.14, installée)
+
+**Fait.** Clic droit sur une seule opération de l'onglet Opérations : « 📋 Dupliquer… » ouvre « Nouvelle opération » remplie comme elle (date, montant, sens, libellé, type, catégorie, sous-catégorie, note). Le pointage, l'échéance prévue, le numéro de chèque et la référence bancaire ne sont pas recopiés, et rien n'est écrit sans « Enregistrer ». « Enregistrer et nouvelle » enchaîne ensuite sur des fenêtres vides. `TxDialog` reçoit un `modele` ; notice et Lisez-moi complétés ; commit `63ea6f7`.
+- Tests d'abord : `tests/test_dupliquer.py` (4 tests, tous en échec avant). Suite : 1 183 sur 1 183. Contrôle avant livraison : vert sauf le journal (cette entrée) et le rappel « Échéances du mois » du pilote (ses données d'essai).
+- Exe construit sans le `.bat` (avec `--collect-data spellchecker`) ; copie d'essai sur une base inventée : titre « v1.42.14 ». Installé : `Pecule.exe.avant-1.42.14` gardé, `_internal` recopié (robocopy code 1), empreinte de `comptes.db` identique avant et après.
+
+**Pourquoi.** Demande d'un utilisateur : deux achats le même jour dans le même magasin. Copie non pointée : elle n'a pas encore été vérifiée sur le relevé.
+
+**Reste.** Pas d'essai à l'écran par Claude sur la vraie base. Réserve `Pecule.exe.avant-1.42.13` encore là, à mettre à la Corbeille avec l'accord de l'auteur. Rien n'est publié.
+
 ## 05-11-2026 — Version 1.42.13 installée : français relu
 
 **Fait.** Numéro 1.42.13 (`constants.py`, `Lisez-moi.txt` avec une ligne de nouveauté ; commit `5d29940`).
