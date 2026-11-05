@@ -7,7 +7,15 @@ opération dont la NOTE disait « Total de cb ». « Tout » reste le choix de
 départ et garde exactement le comportement d'avant.
 """
 
+import re
+
 from .utils import deaccent, fmt_date_fr
+
+# Un mot qui a la forme d'un montant avec ses centimes : « 1,03 », « 1.03 ».
+# Depuis le 05-11-2026, il ne trouve que les opérations de ce montant exact :
+# chercher « 1,03 » trouvait aussi 151,03 €, puisque le texte était cherché
+# n'importe où.
+_RE_MONTANT = re.compile(r"^\d+[.,]\d{2}$")
 
 # (clé, texte du menu, mots pour la feuille imprimée)
 CHAMPS = (
@@ -57,7 +65,22 @@ def correspond(t: dict, mots: list[str], champ: str = "tout",
     if not mots:
         return True
     texte = texte_cherche(t, champ, globale)
-    return all(m in texte for m in mots)
+    if champ != "tout":
+        # Libellé ou note seuls : les montants n'y sont pas cherchés.
+        return all(m in texte for m in mots)
+    # Le même texte, sans le montant ni la date : pour savoir si un montant
+    # cherché est écrit dans le libellé ou la note.
+    sans_montant = texte_cherche(t, "libelle") + " " + texte_cherche(t, "note")
+    montant = abs(t.get("montant", 0) or 0)
+    for m in mots:
+        if _RE_MONTANT.match(m):
+            # Montant exact (au centime), ou texte écrit tel quel ailleurs.
+            if not (abs(float(m.replace(",", ".")) - montant) < 0.005
+                    or m in sans_montant):
+                return False
+        elif m not in texte:
+            return False
+    return True
 
 
 def critere_recherche(saisie: str, champ: str) -> str:

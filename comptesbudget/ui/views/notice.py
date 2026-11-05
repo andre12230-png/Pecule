@@ -332,7 +332,9 @@ sur le compte, le compte bien, elle.</p>
 <h3>📋 Opérations</h3>
 <p>Liste complète des transactions avec filtres (catégorie, type, sens, pointage) et un champ
 de recherche qui accepte le libellé, la note, mais aussi un <b>montant</b> (45,30) ou une
-<b>date</b> (12/05/2026). Le menu <b>Dans</b>, à côté, limite la recherche au
+<b>date</b> (12/05/2026). Un montant tapé avec ses centimes trouve ce montant exact :
+« 1,03 » ne ramène pas une dépense de 151,03&nbsp;€ ; tapé sans centimes (« 151 »), il
+trouve tous les montants qui le contiennent. Le menu <b>Dans</b>, à côté, limite la recherche au
 <b>libellé</b> seul ou à la <b>note</b> seule : chercher « total » dans le libellé
 trouve la station-service sans ramener l'opération dont la note dit « total de
 la carte ». Il revient sur <b>Tout</b> pour chercher partout. La colonne <b>P</b> permet de pointer chaque opération d'un simple clic
