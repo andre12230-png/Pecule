@@ -1,5 +1,16 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 05-11-2026 — Version 1.42.13 installée : français relu
+
+**Fait.** Numéro 1.42.13 (`constants.py`, `Lisez-moi.txt` avec une ligne de nouveauté ; commit `5d29940`).
+- Contrôle avant livraison : 1 179 tests sur 1 179, numéro à ses 3 emplacements, confidentialité (201 fichiers), traduction de Qt, Ruff. Trois points à voir acceptés : journal pas encore commité au moment du contrôle (commité ensuite, avant la construction), entrée 1.42.13 pas encore écrite, rappel « Échéances du mois » du pilote (ses données d'essai).
+- Exe construit sans le `.bat` (avec `--collect-data spellchecker`). Preuve dans le code embarqué : « Toutes les deux semaines », « Plus grosses dépenses », « correspond à toutes », « archivée », « Cliquez sur une catégorie » présents ; « Bi-mensuelle », « top dépenses », « drill-down », « matche » absents.
+- Copie d'essai sur une base inventée : titre « v1.42.13 », fermeture normale.
+- Installé : ancien programme renommé `Pecule.exe.avant-1.42.13`, `_internal` recopié (robocopy code 1). Empreinte de `comptes.db` identique avant, après et après un lancement ; titre « Pécule — v1.42.13 — Compte courant » ; fermeture normale ; pas d'`erreurs.log`.
+
+**Pourquoi.** Demande de l'auteur : voir les corrections de français dans l'appli. Rien n'est publié.
+**Reste.** Deux réserves dans le dossier (avant-1.42.12 et avant-1.42.13) : ménage à proposer. Pas d'essai à l'écran par Claude.
+
 ## 05-11-2026 — Français : lot Pécule du contrôle du 26-10
 
 **Fait.** Commit `345e171`, rien de poussé.
