@@ -1,4 +1,4 @@
-PECULE - version 1.42.12
+PECULE - version 1.42.13
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
 - Choix du thème clair ou sombre au tout premier lancement, puis dans Paramètres.
@@ -27,6 +27,7 @@ NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
 - Relevés à deux colonnes de libellé (Caisse d'Épargne et autres banques BPCE) : le libellé détaillé est gardé, et les règles et la recherche le lisent.
 - Recherche : un montant tapé avec ses centimes (1,03) ne trouve que ce montant exact, et non plus 151,03.
 - Correcteur d'orthographe dans la case Note : les mots inconnus sont soulignés en rouge, et un clic droit propose des corrections ou les ajoute à votre dictionnaire.
+- Textes relus : la notice parle français (plus de « top dépenses » ni de « drill-down »), et les nombres s'accordent (« 1 déjà archivée »). La fréquence « Bi-mensuelle » s'appelle désormais « Toutes les deux semaines ».
 - Textes relus : titres des boîtes plus précis, boutons qui disent l'action au lieu de « OK », mois écrits à la française sur les graphiques, types d'opération accentués dans l'export CSV.
 
 Application Windows GRATUITE et open source (licence MIT) de gestion de

@@ -1053,7 +1053,9 @@ SYNC_VERSION = 3
 #           et Virement : mots inconnus soulignes, corrections au clic droit,
 #           dictionnaire personnel (mots-perso.txt a cote de la base).
 #           Facultatif : sans le module pyspellchecker, rien ne change.
-APP_VERSION = "1.42.12"
+# 1.42.13 : Francais relu (controle du 26-10) : notice sans anglicismes,
+#           « 1 deja archivee » accorde, « Toutes les deux semaines ».
+APP_VERSION = "1.42.13"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
