@@ -245,7 +245,13 @@ class TxDialog(SaisieProtegee, QDialog):
 
     def __init__(self, parent=None, tx: Optional[dict] = None,
                  categories: list[str] = None,
-                 all_transactions: list[dict] = None):
+                 all_transactions: list[dict] = None,
+                 modele: Optional[dict] = None):
+        """`modele` (05/11/2026, « Dupliquer… ») : une opération existante
+        dont la NOUVELLE opération reprend date, montant, libellé, type,
+        catégorie et note. Ni le pointage, ni le numéro de chèque, ni la
+        référence bancaire ne sont recopiés : la copie n'a pas encore été
+        vérifiée sur le relevé. Ignoré si `tx` est donné (modification)."""
         super().__init__(parent)
         self.setWindowTitle("Modifier l'opération" if tx else "Nouvelle opération")
         self.tx = tx
@@ -506,27 +512,29 @@ class TxDialog(SaisieProtegee, QDialog):
 
         layout.addRow(self.btns)
 
-        # Pré-remplissage
-        if tx:
-            d = QDate.fromString(tx["date"], "yyyy-MM-dd")
+        # Pré-remplissage : l'opération modifiée, ou le modèle d'une copie
+        source = tx or modele
+        if source:
+            d = QDate.fromString(source["date"], "yyyy-MM-dd")
             self.date_edit.setDate(d)
-            dv = tx.get("date_valeur") or tx["date"]
+            dv = source.get("date_valeur") or source["date"]
             self.date_val.setDate(QDate.fromString(dv, "yyyy-MM-dd"))
-            self.montant.setValue(abs(tx.get("montant", 0)))
-            if tx.get("montant", 0) >= 0:
+            self.montant.setValue(abs(source.get("montant", 0)))
+            if source.get("montant", 0) >= 0:
                 self.rb_credit.setChecked(True)
-            self.libelle.setText(tx.get("libelle", ""))
-            idx = self.type_combo.findData(tx.get("type", ""))
+            self.libelle.setText(source.get("libelle", ""))
+            idx = self.type_combo.findData(source.get("type", ""))
             if idx >= 0:
                 self.type_combo.setCurrentIndex(idx)
-            self.cat.setCurrentText(tx.get("categorie", ""))
-            self.sous_cat.setCurrentText(tx.get("sous_cat", ""))
-            self.note.setText(tx.get("info", ""))
+            self.cat.setCurrentText(source.get("categorie", ""))
+            self.sous_cat.setCurrentText(source.get("sous_cat", ""))
+            self.note.setText(source.get("info", ""))
+        if tx:
             self.num_cheque.setText(numero_cheque(tx))
             self.pointee.setChecked(bool(tx.get("pointee")))
             self.prevue.setChecked(bool(tx.get("prevue"))
                                    and not tx.get("pointee"))
-        else:
+        elif not modele:
             self.date_edit.setDate(QDate.currentDate())
             self.date_val.setDate(QDate.currentDate())
 

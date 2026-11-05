@@ -1055,7 +1055,9 @@ SYNC_VERSION = 3
 #           Facultatif : sans le module pyspellchecker, rien ne change.
 # 1.42.13 : Francais relu (controle du 26-10) : notice sans anglicismes,
 #           « 1 deja archivee » accorde, « Toutes les deux semaines ».
-APP_VERSION = "1.42.13"
+# 1.42.14 : Clic droit « Dupliquer... » dans Operations : nouvelle operation
+#           pre-remplie depuis celle choisie, sans pointage ni reference.
+APP_VERSION = "1.42.14"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

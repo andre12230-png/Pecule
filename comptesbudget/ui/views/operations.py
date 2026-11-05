@@ -474,6 +474,9 @@ class OperationsView(QWidget):
         menu.addSeparator()
         if n == 1:
             menu.addAction("\u270f Modifier", self.edit_selected)
+            # Deux achats le m\u00eame jour au m\u00eame endroit (05/11/2026) :
+            # une nouvelle op\u00e9ration d\u00e9j\u00e0 remplie, \u00e0 ajuster puis enregistrer.
+            menu.addAction("\U0001f4cb Dupliquer\u2026", self.dupliquer_selection)
         de_quoi = "de cette op\u00e9ration" if n == 1 else f"de ces {n} op\u00e9rations"
         menu.addAction(f"\U0001f3f7 Changer la cat\u00e9gorie {de_quoi}\u2026",
                        self.recategoriser_selection)
@@ -539,10 +542,23 @@ class OperationsView(QWidget):
             if not self._add_tx_une_fois():
                 return
 
-    def _add_tx_une_fois(self) -> bool:
-        """Un seul passage. Renvoie True s'il faut enchaîner une saisie."""
+    def dupliquer_selection(self):
+        """Clic droit « Dupliquer… » : la fenêtre « Nouvelle opération »
+        s'ouvre remplie comme l'opération choisie (sans son pointage). Rien
+        n'est écrit tant qu'on n'a pas cliqué sur Enregistrer."""
+        tx_id = self.selected_tx_id()
+        modele = next((t for t in self.transactions if t["id"] == tx_id), None)
+        if modele is None:
+            return
+        # « Enregistrer et nouvelle » enchaîne ensuite sur des fenêtres vides.
+        if self._add_tx_une_fois(modele):
+            self.add_tx()
+
+    def _add_tx_une_fois(self, modele: Optional[dict] = None) -> bool:
+        """Un seul passage. Renvoie True s'il faut enchaîner une saisie.
+        `modele` : opération à recopier (« Dupliquer… »)."""
         cats = self.db.categories_proposees()
-        dlg = TxDialog(self, None, cats, self.transactions)
+        dlg = TxDialog(self, None, cats, self.transactions, modele=modele)
         saisie = {}
 
         def enregistrer(v):

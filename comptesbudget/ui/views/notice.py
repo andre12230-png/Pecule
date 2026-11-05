@@ -763,6 +763,12 @@ elle pointe la sélection, ou la dépointe si tout est déjà pointé. La touche
 <kbd>Suppr</kbd> supprime, elle aussi, toute la sélection — le nombre est
 rappelé dans la question posée.</p>
 
+<p><b>Dupliquer une opération.</b> Deux achats le même jour au même endroit ?
+Clic droit sur la première, puis « 📋 Dupliquer… » : la fenêtre « Nouvelle
+opération » s'ouvre déjà remplie (date, montant, libellé, type, catégorie,
+note). Ajustez le montant si besoin, puis enregistrez. La copie n'est pas
+pointée, et rien n'est enregistré si vous fermez la fenêtre sans valider.</p>
+
 <p><b>Annuler une suppression.</b> Après une suppression dans la liste, un
 bandeau orange rappelle combien d'opérations ont été supprimées et propose
 « ↩ Annuler la suppression » : elles reviennent telles qu'elles étaient
