@@ -124,10 +124,10 @@ L'application s'organise en onglets :
 
 | Onglet | Rôle |
 |---|---|
-| 🏠 **Bilan** | Tableau de bord : soldes, KPIs, alertes budget, graphiques, top dépenses |
+| 🏠 **Bilan** | Tableau de bord : soldes, indicateurs, alertes budget, graphiques, plus grosses dépenses |
 | 📋 **Opérations** | Liste filtrable des transactions, pointage, édition, doublons |
 | 🎯 **Budget** | Budgets par catégorie avec barres de progression |
-| 🏷️ **Catégories** | Exploration par catégorie (drill-down), recatégorisation en masse |
+| 🏷️ **Catégories** | Exploration par catégorie, avec le détail de chacune, recatégorisation en masse |
 | 🔮 **Prévisionnel** | Opérations récurrentes, projection des prochains mois et **génération des échéances du mois** |
 
 Trois outils ne sont pas des onglets mais des boutons du menu de gauche, qui
@@ -481,7 +481,7 @@ py outils/captures_promo.py
 
 Le script fabrique une base de démonstration dans un dossier temporaire,
 photographie les quatre onglets de la vitrine, puis efface cette base. Aucune
-donnée réelle n'y figure, et votre `comptes.db` n'est jamais ouverte.
+donnée réelle n'y figure, et votre `comptes.db` n'est jamais ouvert.
 
 Pour préparer une release, après `Construire-Exe.bat` :
 
@@ -554,7 +554,7 @@ le programme :
 
 | Fichier / dossier | Contenu | Versionné ? |
 |---|---|---|
-| `comptes.db` | Base SQLite (opérations, budgets, règles, récurrences, réglages) | non (données perso) |
+| `comptes.db` | Base SQLite (opérations, budgets, règles, récurrences, réglages) | non (données personnelles) |
 | `sauvegardes/` | Copies quotidiennes automatiques de la base (les 10 dernières, plus la première de chacun des 12 derniers mois) | non |
 | `Budget.ico` | Icône de l'application | oui |
 

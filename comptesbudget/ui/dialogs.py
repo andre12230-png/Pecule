@@ -21,7 +21,7 @@ from ..utils import (
     fmt_euro, fmt_date_fr, carte_a_debit_differe, regle_debit_differe,
     numero_cheque, alerte_sens_saisie,
 )
-from ..accords import accorde, pluriel
+from ..accords import accorde, nombre, pluriel
 from ..erreurs import erreur_en_clair
 from ..labels import build_libelle_profiles
 from ..theme import T, TAILLE_NORMALE, TAILLES
@@ -1338,7 +1338,9 @@ class ArchivesDialog(QDialog):
             coupure = self.db.archive_jusqua(cid)
             txt = f"{nom} — {n} à archiver"
             if deja:
-                txt += f"   ({deja} déjà archivées, jusqu'au {fmt_date_fr(coupure)})"
+                # « 1 déjà archivée » / « 5 déjà archivées » : accordé au nombre.
+                txt += (f"   ({nombre(deja)} déjà {accorde(deja, 'archivée')}, "
+                        f"jusqu'au {fmt_date_fr(coupure)})")
             item.setText(txt)
             if item.checkState() == Qt.Checked:
                 total += n

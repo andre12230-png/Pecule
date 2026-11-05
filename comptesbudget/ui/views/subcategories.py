@@ -358,7 +358,7 @@ class SubcategoriesView(QWidget):
             for v, n in variants:
                 if v == target:
                     continue
-                lines.append(f"  • [{cat}] « {v} »  →  « {target} »   ({n} op.)")
+                lines.append(f"  • [{cat}] « {v} »  →  « {target} »   ({pluriel(n, 'opération')})")
                 total_tx += n
         msg = (
             f"Le nettoyage normalisera {pluriel(len(plans), 'groupe', 'groupes')} de variantes, "

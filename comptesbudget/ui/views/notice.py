@@ -294,7 +294,8 @@ rattachées à un compte nommé <b>Compte courant</b> : rien n'a bougé.</p>
 <h3>🏠 Bilan (tableau de bord)</h3>
 <p>Vue d'ensemble avec 4 indicateurs clés, le verdict du mois, l'évolution sur
 12 mois, la répartition des dépenses par catégorie, la courbe du solde en fin de
-mois, et les listes top dépenses / sources de revenus / plus grosses dépenses.
+mois, et les listes « Dépenses par catégorie », « Sources de revenus » et « Plus
+grosses dépenses ».
 Dans cette dernière, plusieurs dépenses au même libellé tiennent sur une seule
 ligne, avec leur total : elle indique alors « 2 fois » (ou plus) à la place de
 la date.</p>
@@ -307,7 +308,7 @@ prélève (au prélèvement groupé du mois suivant), pas avant. La tuile
 pointées</i> de la période affichée : ce qui n'est pas encore passé en banque.
 <b>À 0,00 €, avec « Tout est pointé », la période est entièrement
 rapprochée</b>. Sinon, son sous-titre donne le nombre d'opérations à pointer et
-le total déjà pointé, à comparer à votre relevé. Elle s'appelait « Mouvement
+le total déjà pointé, à comparer à votre relevé. Cette tuile s'appelait « Mouvement
 pointé » jusqu'à la 1.41.3 et affichait ce total pointé — souvent le même
 chiffre que la tuile voisine.</p>
 <p>La tuile <b>« Mouvement du mois »</b> porte sous son chiffre les deux moitiés
@@ -403,7 +404,7 @@ neuve —, cliquez sur <code>➕ Ajouter un budget…</code> ; Pécule vous dema
 alors la catégorie, puis le montant.</p>
 
 <h3>🏷️ Catégories</h3>
-<p>Vue par catégorie avec drill-down : à gauche la liste des catégories
+<p>Vue par catégorie, avec le détail de chacune : à gauche la liste des catégories
 (nombre d'opérations et total), à droite les opérations détaillées de la
 catégorie sélectionnée. Le bouton « Recatégoriser » permet de déplacer
 en masse toutes les opérations d'une catégorie vers une autre.</p>
@@ -824,7 +825,7 @@ choisit au début de la rangée d'onglets, dès qu'il y a deux comptes.</p>
 </table>
 
 <h3>🔖 Ranger sous-catégories</h3>
-<p>Sous le bouton <b>🧹 Mettre au propre…</b>, ouvre la liste des
+<p>Ce bouton, sous <b>🧹 Mettre au propre…</b>, ouvre la liste des
 sous-catégories dans sa propre fenêtre. Gérez les sous-catégories de façon transversale : tri par fréquence d'usage,
 <b>fusion</b> de variantes, <b>renommage</b> en masse et nettoyage des
 sous-catégories vides ou rarement utilisées.</p>
@@ -905,7 +906,7 @@ le détail des bandeaux, qu'à l'écran on lit au survol, y est écrit en entier
 Les rappels propres à l'écran (sauvegarde, solde de départ) n'y figurent
 pas.</p>
 <p><b>📄 Rapport du mois</b> génère une synthèse du mois choisi (soldes, budgets, dépenses par catégorie,
-top dépenses) que vous pouvez <b>imprimer</b> ou enregistrer en <b>PDF</b>.
+plus grosses dépenses) que vous pouvez <b>imprimer</b> ou enregistrer en <b>PDF</b>.
 Il s'ouvre sur la période choisie en haut de la fenêtre : le mois affiché, ou,
 pour « Toute l'année », le dernier mois de cette année (le mois en cours pour
 l'année actuelle). La liste <b>Mois</b> du rapport permet d'en changer.</p>
@@ -1125,9 +1126,9 @@ reprendre l'historique d'un ancien logiciel : exportez-en un fichier
 
 <dt>Motif</dt>
 <dd>Texte qu'une règle cherche dans le libellé pour déterminer si elle
-s'applique. Sensible à la longueur : <code>CARREFOUR</code> matche toutes
-les opérations Carrefour ; <code>CARREFOUR MARKET 5012</code> ne matche
-que ce magasin précis.</dd>
+s'applique. Sensible à la longueur : <code>CARREFOUR</code> correspond à toutes
+les opérations Carrefour ; <code>CARREFOUR MARKET 5012</code> ne correspond
+qu'à ce magasin précis.</dd>
 
 <dt>Mouvement du mois (ou de la période)</dt>
 <dd>Somme algébrique des opérations sur la période : revenus moins dépenses.
@@ -1156,7 +1157,7 @@ déclarées. Permet d'anticiper le solde futur.</dd>
 
 <dt>Rapport du mois</dt>
 <dd>Synthèse imprimable d'un mois (soldes, budgets, dépenses par catégorie,
-top dépenses), exportable en PDF. Accessible par le bouton 🖨 Imprimer… du menu
+plus grosses dépenses), exportable en PDF. Accessible par le bouton 🖨 Imprimer… du menu
 de gauche.</dd>
 
 <dt>Rapprochement bancaire</dt>

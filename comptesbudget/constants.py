@@ -1238,7 +1238,8 @@ _HARMONIZE_COMPILED = [(re.compile(p, re.IGNORECASE), c) for p, c in HARMONIZE_R
 
 FREQUENCIES = [
     ("weekly", "Hebdomadaire"),
-    ("biweekly", "Bi-mensuelle (toutes les 2 semaines)"),
+    # « Bimensuel » veut dire deux fois par mois : ce n'est pas le cas ici.
+    ("biweekly", "Toutes les deux semaines"),
     ("monthly", "Mensuelle"),
     ("quarterly", "Trimestrielle"),
     ("yearly", "Annuelle"),

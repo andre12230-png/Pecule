@@ -115,7 +115,7 @@ class CategoriesView(QWidget):
         rv.addWidget(self.tx_table)
         self.etat_vide_ops = EtatVide(
             self.tx_table,
-            "Cliquez une catégorie, à gauche, pour voir ses opérations.")
+            "Cliquez sur une catégorie, à gauche, pour voir ses opérations.")
 
         splitter.addWidget(right)
         splitter.setSizes([320, 700])
