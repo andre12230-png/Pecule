@@ -1045,7 +1045,9 @@ SYNC_VERSION = 3
 #          s'importent. Le compte rendu d'import cite chaque ligne ecartee avec
 #          son motif. Releves a deux colonnes de libelle : le libelle detaille
 #          est garde pour les regles et la recherche.
-APP_VERSION = "1.42.9"
+# 1.42.10 : Recherche : un montant tape avec ses centimes (1,03) ne trouve
+#           que ce montant exact, et plus 151,03.
+APP_VERSION = "1.42.10"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
