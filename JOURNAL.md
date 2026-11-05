@@ -8,7 +8,8 @@
 
 **Fait.** Constaté par l'auteur dans la 1.42.10 : la Recherche globale ramenait toujours 151,03 € pour « 1,03 ». Elle filtrait à sa façon (« tous les mots dans le texte préparé ») au lieu d'appeler la règle commune `recherche.correspond` ; seul l'onglet Opérations en profitait. Les tests de la veille ne visaient que la fonction, pas les fenêtres. Correction : `correspond` accepte le texte déjà préparé, la Recherche globale l'appelle (plus aucun filtrage maison dans le code). Deux tests tapent la saisie dans les vraies fenêtres (le test de la Recherche globale échouait avant la correction). Annotation rendue compatible Python 3.9 (le contrôle l'a bloquée). 1 117 tests sur 1 117 ; contrôle avant livraison vert, trois points à voir acceptés (journal après installation, rappel d'échéance du pilote, notice déjà juste). Exe 1.42.11 : appel de `correspond` prouvé dans le module embarqué. Installé (réserve `Pecule.exe.avant-1.42.11`), empreinte de `comptes.db` identique, titre « v1.42.11 ». **Vérifié à l'écran** dans l'exe installé : « 1,03 » → « 4 opérations trouvées — total -4,12 € ».
 **Pourquoi.** Retour de l'auteur après installation ; leçon : un comportement visible se teste dans la fenêtre, pas seulement dans la fonction.
-**Reste.** Rien publié. Deux réserves dans le dossier (avant-1.42.10, avant-1.42.11) : une seule à garder.
+**Puis.** Réserve avant-1.42.10 mise à la Corbeille avec l'accord de l'auteur ; avant-1.42.11 reste seule.
+**Reste.** Rien publié.
 
 ## 05-11-2026 — Version 1.42.10 installée sur le poste de développement
 
