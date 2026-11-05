@@ -81,3 +81,54 @@ def test_onglet_operations_aussi():
     """L'onglet Opérations (globale=False) suit la même règle."""
     assert correspond(FRAIS, mots_cherches("1,03"), "tout", False)
     assert not correspond(COURSES, mots_cherches("1,03"), "tout", False)
+
+
+# ── Dans les vraies fenêtres ────────────────────────────────────────────────
+# Les tests ci-dessus ne vérifiaient que la fonction commune. La Recherche
+# globale faisait son propre filtrage et ne l'appelait pas : installée en
+# 1.42.10, la correction n'y changeait rien (constaté par l'auteur le
+# 05-11-2026). Ces tests tapent la saisie dans les fenêtres elles-mêmes.
+
+import pytest  # noqa: E402
+
+from comptesbudget.database import Database  # noqa: E402
+
+
+def _ligne(id_, libelle, montant):
+    return {"id": id_, "date": "2026-06-01", "date_valeur": "2026-06-01",
+            "libelle": libelle, "libelle_op": libelle, "reference": "",
+            "type": "", "categorie": "Non classé", "sous_cat": "", "info": "",
+            "montant": montant, "pointee": 0}
+
+
+@pytest.fixture
+def db(tmp_path):
+    d = Database(str(tmp_path / "m.db"))
+    d.insert_tx(_ligne("frais", "FRAIS", -1.03))
+    d.insert_tx(_ligne("courses", "SUPERMARCHE", -151.03))
+    return d
+
+
+def test_fenetre_recherche_globale(qapp, db):
+    from PySide6.QtCore import Qt
+    from comptesbudget.ui.search import GlobalSearchDialog
+    dlg = GlobalSearchDialog(None, db)
+
+    def ids():
+        return sorted(dlg.model.item(r, 0).data(Qt.UserRole)
+                      for r in range(dlg.model.rowCount()))
+    dlg.edit.setText("1,03")
+    assert ids() == ["frais"]
+    dlg.edit.setText("1,03 €")
+    assert ids() == ["frais"]
+    dlg.edit.setText("151")
+    assert ids() == ["courses"]
+
+
+def test_fenetre_onglet_operations(qapp, db):
+    from comptesbudget.ui.views.operations import OperationsView
+    v = OperationsView(db)
+    v.period = "all"
+    v.reload_from_db()
+    v.search.setText("1,03")
+    assert sorted(t["id"] for t in v.filtered) == ["frais"]

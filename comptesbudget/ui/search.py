@@ -13,8 +13,8 @@ from ..theme import T
 from ..utils import fmt_euro
 from ..database import Database
 from ..recherche import (
-    CHAMPS, critere_recherche, mots_cherches, remplir_menu_champs,
-    texte_cherche,
+    CHAMPS, correspond, critere_recherche, mots_cherches,
+    remplir_menu_champs, texte_cherche,
 )
 
 from .models import (
@@ -148,8 +148,10 @@ class GlobalSearchDialog(QDialog):
         words = mots_cherches(self.edit.text())
         champ = self.champ_recherche.currentData() or "tout"
         if words:
+            # La règle commune (montant exact compris), avec le texte déjà
+            # préparé par _reindex.
             res = [t for t, texte in self._textes[champ]
-                   if all(w in texte for w in words)]
+                   if correspond(t, words, champ, globale=True, texte=texte)]
         else:
             res = list(self._rows)
         res.sort(key=lambda t: t.get("date", ""), reverse=True)

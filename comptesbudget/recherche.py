@@ -59,12 +59,19 @@ def texte_cherche(t: dict, champ: str = "tout", globale: bool = False) -> str:
 
 
 def correspond(t: dict, mots: list[str], champ: str = "tout",
-               globale: bool = False) -> bool:
+               globale: bool = False, texte: str | None = None) -> bool:
     """Vrai si tous les mots se trouvent dans le champ choisi. Sans mot,
-    toute opération correspond."""
+    toute opération correspond.
+
+    `texte` : le résultat de texte_cherche(t, champ, globale), quand
+    l'appelant l'a déjà préparé (la Recherche globale le fait une fois pour
+    tout l'historique). Les deux recherches DOIVENT passer par cette
+    fonction : la Recherche globale avait son propre filtrage, et la
+    correction du montant exact ne l'atteignait pas (05-11-2026)."""
     if not mots:
         return True
-    texte = texte_cherche(t, champ, globale)
+    if texte is None:
+        texte = texte_cherche(t, champ, globale)
     if champ != "tout":
         # Libellé ou note seuls : les montants n'y sont pas cherchés.
         return all(m in texte for m in mots)
