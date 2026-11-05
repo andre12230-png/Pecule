@@ -545,7 +545,7 @@ SYNC_VERSION = 3
 #            mois, encadrés de deux flèches qui reculent ou avancent d'un cran
 #            à échelle constante (un mois reste un mois, une année une année).
 #          • Les flèches se grisent en bout de course, et le menu des mois se
-#            grise sur « Toutes périodes », qui est à cheval sur les années.
+#            grise sur « Toute la période », qui est à cheval sur les années.
 #            Changer d'année garde le mois affiché s'il existe là-bas.
 #          • Même sélecteur que pv-dashboard et Recharges VE : les trois
 #            applications se manœuvrent désormais pareil.

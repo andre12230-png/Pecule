@@ -127,7 +127,7 @@ def test_premier_releve_aucun_fichier(qapp, tmp_path, monkeypatch):
 
 def test_periode_attend_les_premieres_operations(qapp):
     """Base vide au lancement : la barre de période ne peut pas se placer
-    sur le mois en cours (il n'a rien) et prend « Toutes périodes ». Au
+    sur le mois en cours (il n'a rien) et prend « Toute la période ». Au
     premier import, elle doit alors rejoindre le mois en cours — elle
     restait sur « Toutes périodes » (constaté le 12/09/2026)."""
     from datetime import date

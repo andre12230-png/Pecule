@@ -314,7 +314,7 @@ class PeriodBar(QWidget):
                          else "all")
         self._current_mode = self.current_date_mode()
         # Au tout premier remplissage, on se place sur le mois en cours
-        # (s'il porte des opérations), au lieu de « Toutes périodes ».
+        # (s'il porte des opérations), au lieu de « Toute la période ».
         self._first_fill = True
         self._peupler()
 

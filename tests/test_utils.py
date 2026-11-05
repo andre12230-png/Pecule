@@ -156,7 +156,7 @@ def test_periode_voisine_traverse_les_annees():
     assert periode_voisine(txs, "2025-12", -1) is None      # plus rien avant
     # Sur une année, on se déplace d'année en année.
     assert periode_voisine(txs, "2026", -1) == "2025"
-    # « Toutes périodes » n'a ni précédent ni suivant : les deux flèches
+    # « Toute la période » n'a ni précédent ni suivant : les deux flèches
     # se grisent.
     assert periode_voisine(txs, "all", -1) is None
     assert periode_voisine(txs, "all", +1) is None

@@ -522,7 +522,7 @@ def test_budget_ignore_le_debit_differe(qapp, tmp_path, monkeypatch):
 def test_alerte_budget_suit_la_periode(qapp, tmp_path, monkeypatch):
     """Le bandeau d'alerte suit la période choisie en haut, comme le bandeau
     Encours carte : sélectionner « Août 2026 » montre les budgets dépassés en
-    août. Une année ou « Toutes périodes » ne désignent aucun mois — un budget
+    août. Une année ou « Toute la période » ne désignent aucun mois — un budget
     mensuel ne se juge qu'au mois — et le bandeau revient au mois en cours."""
     from comptesbudget.ui.views.bilan import BilanView
 

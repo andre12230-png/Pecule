@@ -175,7 +175,7 @@ def _mois_de_depart(periode: str, mois_dispo: set, aujourdhui: date) -> str:
       • un mois (« 2026-01 ») : ce mois-là ;
       • une année (« 2025 ») : son dernier mois qui a des opérations, sans
         dépasser le mois en cours — décembre pour une année finie ;
-      • « Toutes périodes » ou rien : le mois en cours, comme avant."""
+      • « Toute la période » ou rien : le mois en cours, comme avant."""
     periode = periode or ""
     if len(periode) == 7:
         return periode

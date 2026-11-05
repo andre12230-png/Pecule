@@ -819,7 +819,7 @@ class BilanView(QWidget):
         """Mois que décrit le bandeau Encours, et si c'est une consultation.
 
         Le bandeau suit la période choisie en haut : sélectionner « Août 2026 »
-        le fait parler d'août. Une année ou « Toutes périodes » ne désignent
+        le fait parler d'août. Une année ou « Toute la période » ne désignent
         aucun mois — un encours de carte ne se juge qu'au mois — et le bandeau
         reste alors sur le mois en cours.
 
@@ -1499,7 +1499,7 @@ class BilanView(QWidget):
 
         Le bandeau suit la période choisie en haut, comme celui de l'Encours
         carte (voir _mois_du_bandeau) : choisir « Août 2026 » montre ce qui a
-        été dépassé en août. Une année ou « Toutes périodes » ne désignent
+        été dépassé en août. Une année ou « Toute la période » ne désignent
         aucun mois — un budget mensuel ne se juge qu'au mois — et le bandeau
         revient alors au mois en cours, le seul où l'on peut encore agir."""
         budgets = self.db.list_budgets()

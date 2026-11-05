@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 05-11-2026 — Commentaires : « Toute la période »
+
+**Fait.** Les commentaires et docstrings qui citaient encore l'ancien nom « Toutes périodes » (`constants.py`, `ui/report.py`, `ui/widgets.py`, `ui/views/bilan.py`, trois tests) disent « Toute la période », le nom affiché depuis le 08-10-2026. Valeur interne `all` inchangée ; les deux docstrings qui racontent l'ancien nom sont gardées. Tests concernés : 148 sur 148 ; Ruff (règle F) sans erreur.
+**Pourquoi.** Relecture de tous les .md : écart signalé entre le code et l'écran.
+**Reste.** Rien ; pas d'exe, aucun changement visible.
+
 ## 05-11-2026 — Version 1.42.9 installée sur le poste de développement
 
 **Fait.** Numéro passé à 1.42.9 (`constants.py`, `Lisez-moi.txt` ; commit `8066da5`) pour installer T03, T06, U04 et le libellé détaillé des relevés à deux colonnes de libellé. Contrôle avant livraison : 1 106 tests sur 1 106, numéro à ses trois emplacements, confidentialité (194 fichiers), traduction de Qt, Ruff, notice ; deux points à voir acceptés (journal écrit après l'installation ; rappel « Échéances du mois » du pilote, dû aux données d'essai). Exe construit sans le .bat ; les corrections prouvées dans le code embarqué (8 noms attendus sur 8) ; essai à part sur une base fictive : « Pécule — v1.42.9 ». Installé : ancien programme renommé `Pecule.exe.avant-1.42.9`, `_internal` recopié (robocopy code 1). Empreinte SHA-256 de `comptes.db` identique avant et après ; lancé depuis son dossier : titre « Pécule — v1.42.9 — Compte courant », fermeture normale, pas d'`erreurs.log`.
