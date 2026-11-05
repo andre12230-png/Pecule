@@ -1,4 +1,4 @@
-PECULE - version 1.42.8
+PECULE - version 1.42.9
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
 - Choix du thème clair ou sombre au tout premier lancement, puis dans Paramètres.
@@ -21,6 +21,10 @@ NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
 - Recherche globale : un bouton « Modifier… » et la touche Entrée ouvrent l'opération ; au-delà de 500 résultats, le bas de la fenêtre le signale.
 - Budget : « Ajouter un budget… » pour une catégorie absente du tableau, « Modifier le budget… » pour la ligne choisie.
 - Les liens des bandeaux du Bilan s'utilisent au clavier (Tab, puis Entrée).
+- L'export vers une autre installation emporte aussi les correspondances de libellés, les catégories masquées et l'encours carte annoncé, sans rien écraser sur l'autre poste.
+- Les très longs relevés s'importent d'un bloc, même de plusieurs dizaines de milliers de lignes.
+- Le compte rendu d'import cite chaque ligne écartée telle qu'écrite dans le fichier, avec la raison ; toutes derrière « Afficher les détails… », d'où l'on peut les copier.
+- Relevés à deux colonnes de libellé (Caisse d'Épargne et autres banques BPCE) : le libellé détaillé est gardé, et les règles et la recherche le lisent.
 - Textes relus : titres des boîtes plus précis, boutons qui disent l'action au lieu de « OK », mois écrits à la française sur les graphiques, types d'opération accentués dans l'export CSV.
 
 Application Windows GRATUITE et open source (licence MIT) de gestion de

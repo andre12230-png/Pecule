@@ -1039,7 +1039,13 @@ SYNC_VERSION = 3
 #          globale : limite des 500 lignes annoncee, « Modifier... » et
 #          Entree. Budget : « Ajouter un budget... » distinct de
 #          « Modifier le budget... ». Pointage plus rapide.
-APP_VERSION = "1.42.8"
+# 1.42.9 : Suite de l'audit independant du 04-11-2026. L'export vers une
+#          autre installation emporte correspondances de libelles, categories
+#          masquees et encours carte, sans rien ecraser. Les tres gros releves
+#          s'importent. Le compte rendu d'import cite chaque ligne ecartee avec
+#          son motif. Releves a deux colonnes de libelle : le libelle detaille
+#          est garde pour les regles et la recherche.
+APP_VERSION = "1.42.9"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
