@@ -39,6 +39,30 @@ def revenir_au_theme_clair(tmp_path, monkeypatch):
     choisir_theme("clair")
 
 
+class BoiteModaleDansUnTest(AssertionError):
+    """Une boîte qui attend un clic s'est ouverte pendant un test."""
+
+
+@pytest.fixture(autouse=True)
+def aucune_boite_qui_attend_un_clic(monkeypatch):
+    """Filet de sécurité : une boîte de dialogue ouverte pour de vrai pendant
+    un test attend un clic que personne ne fera, et la suite entière reste
+    bloquée sans rien dire (arrivé le 05-11-2026 : la suite figée à 39 %).
+    Ici, une telle boîte fait échouer le test tout de suite, avec son texte.
+    Un test qui veut répondre à une boîte remplace lui-même `exec` (son
+    monkeypatch passe après celui-ci)."""
+    from PySide6.QtWidgets import QDialog, QMessageBox
+
+    def refuser(boite, *args, **kwargs):
+        texte = boite.text() if isinstance(boite, QMessageBox) else ""
+        raise BoiteModaleDansUnTest(
+            f"boîte « {boite.windowTitle()} » ouverte pendant le test, "
+            f"elle aurait attendu un clic : {texte}")
+
+    monkeypatch.setattr(QMessageBox, "exec", refuser)
+    monkeypatch.setattr(QDialog, "exec", refuser)
+
+
 @pytest.fixture(autouse=True)
 def detruire_les_fenetres():
     """Après chaque test, détruit les fenêtres qu'il a laissées ouvertes.

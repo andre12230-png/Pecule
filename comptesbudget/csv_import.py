@@ -17,14 +17,37 @@ from .rules import apply_rules_to_tx
 from .database import Database
 
 
-class ResultatImport(NamedTuple):
-    """Compte rendu d'un import, pour le message affiché à l'utilisateur."""
+class _Compteurs(NamedTuple):
     importees: int      # nouvelles lignes enregistrées
     doublons: int       # lignes du relevé déjà présentes, ignorées
     illisibles: int     # lignes écartées : date ou montant impossible à lire
     pointees: int       # opérations déjà en base pointées d'après le relevé
     recaps: int         # récapitulatifs de débit différé écartés
     rapprochees: int    # échéances prévues rattachées à leur ligne réelle
+
+
+class ResultatImport(_Compteurs):
+    """Compte rendu d'un import, pour le message affiché à l'utilisateur.
+
+    Les six compteurs restent un tuple de six nombres, comme avant. Les lignes
+    écartées, décrites telles qu'écrites dans le fichier avec leur motif
+    (audit du 04-11-2026, U04), sont rangées à côté, dans `rejets` : ce n'est
+    pas un septième compteur, et rien de ce qui lit les six ne change."""
+
+    rejets: tuple = ()
+
+    def __new__(cls, *compteurs, rejets=()):
+        resultat = super().__new__(cls, *compteurs)
+        resultat.rejets = tuple(rejets)
+        return resultat
+
+    def avec_rejets_lecture(self, illisibles: int, rejets) -> "ResultatImport":
+        """Ajoute les lignes écartées dès la lecture du fichier (OFX, QIF),
+        avant le traitement commun."""
+        return ResultatImport(
+            self.importees, self.doublons, self.illisibles + illisibles,
+            self.pointees, self.recaps, self.rapprochees,
+            rejets=tuple(rejets) + self.rejets)
 
 def lire_montant(s: str) -> Optional[float]:
     """Lit un montant, qu'il soit écrit à la française ou à l'anglaise.
@@ -388,6 +411,19 @@ def encours_carte_annonce(db: Database) -> Optional[dict]:
     except ValueError:
         return None
     return lot if isinstance(lot, dict) and "montant" in lot else None
+
+
+def decrire_rejet(date: str, montant: str, libelle: str, motif: str) -> str:
+    """Une opération écartée, décrite telle qu'écrite dans le fichier :
+    « le 6 sept ; -12,00 ; LIBRAIRIE : date illisible ». Assez pour la
+    retrouver dans le relevé (audit du 04-11-2026, U04). Le libellé est
+    raccourci : le compte rendu ne doit pas devenir illisible."""
+    libelle = (libelle or "").strip()
+    if len(libelle) > 60:
+        libelle = libelle[:57] + "…"
+    return (f"{date.strip() or '(sans date)'} ; "
+            f"{montant.strip() or '(vide)'} ; "
+            f"{libelle or '(sans libellé)'} : {motif}")
 
 
 def _toutes_illisibles(n: int, format_: str) -> str:
@@ -762,6 +798,17 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
             iDateVal = i
             break
     iLib = find_col(["libelle"])
+    # Seconde colonne de libellé, plus détaillée (Caisse d'Épargne et autres
+    # BPCE : « Libelle simplifie » puis « Libelle operation », qui écrit
+    # « COM CB INT … » là où le premier dit « FRAIS BANCAIRES »). Le libellé
+    # simplifié reste le libellé affiché ; le détail est rangé dans le
+    # « libellé d'origine » (libelle_op), que lisent les règles et la
+    # recherche. Il était perdu jusqu'au 05-11-2026.
+    iLibDetail = -1
+    for i, h in enumerate(headers):
+        if i != iLib and "libelle" in h:
+            iLibDetail = i
+            break
     iMontant = find_col(["montant"])
     iDebit = find_col(["debit"])
     iCredit = find_col(["credit"])
@@ -829,12 +876,25 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
             lisible = ok_d and ok_c
         return d_iso, montant, lisible
 
+    def _decrire_rejet(cols, motif: str) -> str:
+        """« le 6 sept ; -12,00 ; LIBRAIRIE : date illisible » : la ligne
+        telle qu'écrite dans le fichier, pour la retrouver (U04)."""
+        def case(i):
+            return _aplatir(cols[i]) if 0 <= i < len(cols) else ""
+        montants = " / ".join(c for c in (case(iMontant), case(iDebit),
+                                           case(iCredit)) if c)
+        return decrire_rejet(case(iDate), montants, case(iLib), motif)
+
     def _date_illisible_avec_montant(cols) -> bool:
         """Vraie opération perdue : une date écrite mais illisible, sur une
         ligne qui porte un montant. Les lignes sans date (titres, lignes
         vides) ne sont pas concernées."""
         if not cols or not (0 <= iDate < len(cols)) or not cols[iDate].strip():
             return False
+        return montant_ecrit(cols)
+
+    def montant_ecrit(cols) -> bool:
+        """Au moins une case de montant (montant, débit ou crédit) remplie."""
         return any(cols[i].strip() for i in (iMontant, iDebit, iCredit)
                    if 0 <= i < len(cols))
 
@@ -920,6 +980,7 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
     imported = 0
     skipped = 0
     illisibles = 0   # lignes écartées : date ou montant impossible à lire
+    rejets: list[str] = []   # leur description, pour les retrouver (U04)
     pointees = 0     # opérations existantes pointées d'après le relevé
     recaps = 0       # récapitulatifs de débit différé écartés
     rapprochees = 0  # échéances prévues rattachées à leur ligne du relevé
@@ -943,11 +1004,18 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
             # oubliée sans un mot.
             if _date_illisible_avec_montant(cols):
                 illisibles += 1
+                rejets.append(_decrire_rejet(cols, "date illisible"))
             continue
         dv_iso = parse_french_date(cols[iDateVal]) if iDateVal >= 0 and iDateVal < len(cols) else None
         libelle, refs_libelle = _decouper_libelle(
             cols[iLib] if 0 <= iLib < len(cols) else "")
-        ref = _aplatir(cols[iRef]) if 0 <= iRef < len(cols) else ""
+        # Libellé détaillé de la seconde colonne, s'il dit autre chose ;
+        # sinon le libellé d'origine reste le libellé simplifié, comme avant.
+        detail = (_decouper_libelle(cols[iLibDetail])[0]
+                  if 0 <= iLibDetail < len(cols) else "")
+        libelle_origine = (detail if detail and detail != libelle
+                           else libelle)
+        ref =_aplatir(cols[iRef]) if 0 <= iRef < len(cols) else ""
         info = _aplatir(cols[iInfo]) if 0 <= iInfo < len(cols) else ""
         # Références SEPA que le Crédit Agricole range dans le libellé : elles
         # rejoignent « info », à côté de celles que d'autres banques donnent
@@ -977,6 +1045,9 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
             # On n'importe PAS la ligne avec 0 € (donnée fausse invisible) :
             # elle est comptée et signalée à l'utilisateur en fin d'import.
             illisibles += 1
+            rejets.append(_decrire_rejet(
+                cols, "montant illisible" if montant_ecrit(cols)
+                else "aucun montant"))
             continue
 
         # ID stable, indépendant de la position dans le fichier. Le suffixe
@@ -986,11 +1057,20 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
         ident = _tx_identity(d_iso, montant, ref, libelle)
         k_lbl = _identity_libelle(d_iso, montant, libelle)
         k_dm = f"{d_iso}|{float(montant or 0):.2f}"
+        # Seconde clé par libellé, celle du libellé détaillé : une opération
+        # importée avec son détail puis renommée ne garde que celui-ci
+        # (libelle_op) ; sans cette clé, sa réimportation la doublait.
+        k_det = _identity_libelle(d_iso, montant, libelle_origine)
+        if k_det == k_lbl:
+            k_det = None
         occ = seen[ident]
         occ_lbl = seen_lbl[k_lbl]
+        occ_det = seen_lbl[k_det] if k_det else 0
         occ_dm = seen_dm[k_dm]
         seen[ident] += 1
         seen_lbl[k_lbl] += 1
+        if k_det:
+            seen_lbl[k_det] += 1
         seen_dm[k_dm] += 1
         # Le compte fait partie de l'identifiant : sans lui, le même relevé
         # importé dans deux comptes différents fabriquait deux fois le même ID
@@ -1013,6 +1093,7 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
         filet_manuel = (occ_dm < existing_by_dm[k_dm]
                         and csv_par_dm[k_dm] <= existing_by_dm[k_dm])
         est_doublon = (occ_lbl < existing_by_lbl[k_lbl]) or (
+            bool(k_det) and occ_det < existing_by_lbl[k_det]) or (
             bool(ref.strip()) and occ < existing_by_ref[ident]) or filet_manuel
         if est_doublon:
             skipped += 1
@@ -1026,6 +1107,8 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
                 row = _premiere_non_pointee(rows_by_ref.get(ident))
             if row is None:
                 row = _premiere_non_pointee(rows_by_lbl.get(k_lbl))
+            if row is None and k_det:
+                row = _premiere_non_pointee(rows_by_lbl.get(k_det))
             if row is None:
                 row = _premiere_non_pointee(rows_by_dm.get(k_dm))
             if row is None and lot_debite:
@@ -1077,7 +1160,7 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
                 # Le libellé choisi par l'utilisateur est conservé (il est plus
                 # lisible que celui de la banque) ; celui du relevé est rangé
                 # dans libelle_op, qui existe pour ça.
-                "libelle_op":  libelle or attendue.get("libelle", ""),
+                "libelle_op":  libelle_origine or attendue.get("libelle", ""),
                 "reference":   ref,
                 "info":        info,
                 "montant":     montant,
@@ -1103,7 +1186,7 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
             "date": d_iso,
             "date_valeur": dv_iso or d_iso,
             "libelle": libelle,
-            "libelle_op": libelle,
+            "libelle_op": libelle_origine,
             "reference": ref,
             "type": tp,
             "categorie": cat,
@@ -1153,4 +1236,4 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
         db.set_setting(_cle_lot_annonce(db), json.dumps(lot))
 
     return ResultatImport(imported, skipped, illisibles, pointees, recaps,
-                          rapprochees)
+                          rapprochees, rejets=rejets)

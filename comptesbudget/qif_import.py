@@ -32,7 +32,7 @@ from typing import NamedTuple, Optional
 # L'import CSV fournit le décodage de fichier (UTF-8 / Windows-1252) et le
 # moteur d'import proprement dit : le QIF s'appuie sur les deux.
 from .csv_import import (ResultatImport, _decode_csv, _toutes_illisibles,
-                         import_csv_text, lire_montant)
+                         decrire_rejet, import_csv_text, lire_montant)
 from .database import Database
 
 
@@ -168,12 +168,14 @@ def _categorie_et_sous(valeur: str) -> tuple[str, str, str]:
     return v, "", ""
 
 
-def lire_qif(text: str) -> tuple[list[OperationQif], list[str], int]:
+def lire_qif(text: str, rejets: Optional[list] = None
+             ) -> tuple[list[OperationQif], list[str], int]:
     """Lit le contenu d'un fichier QIF.
 
     Retourne (opérations, comptes rencontrés, nombre d'opérations écartées).
     Une opération est écartée quand sa date ou son montant sont illisibles :
-    mieux vaut la signaler que l'enregistrer avec une valeur fausse."""
+    mieux vaut la signaler que l'enregistrer avec une valeur fausse.
+    Si `rejets` est donnée, chaque opération écartée y est décrite (U04)."""
     brutes = []            # champs bruts, l'ordre jour/mois n'est pas tranché
     comptes = []           # comptes portant réellement des opérations
     dans_comptes = False   # sommes-nous dans un bloc « !Account » ?
@@ -231,6 +233,12 @@ def lire_qif(text: str) -> tuple[list[OperationQif], list[str], int]:
         montant = parse_montant_qif(champs.get("T") or champs.get("U") or "")
         if d_fr is None or montant is None:
             illisibles += 1
+            if rejets is not None:
+                rejets.append(decrire_rejet(
+                    champs.get("D", ""), champs.get("T") or champs.get("U")
+                    or "", champs.get("P") or champs.get("M") or "",
+                    "date illisible" if d_fr is None
+                    else "montant illisible"))
             continue
         cat, sous, note = _categorie_et_sous(champs.get("L", ""))
         memo = champs.get("M", "").strip()
@@ -303,7 +311,8 @@ def import_qif(path: str, db: Database) -> ResultatImport:
 
 def import_qif_text(text: str, db: Database) -> ResultatImport:
     """Cœur de l'import QIF, séparé pour pouvoir être testé sans fichier."""
-    operations, comptes, illisibles = lire_qif(text)
+    rejets: list[str] = []
+    operations, comptes, illisibles = lire_qif(text, rejets)
 
     # Un import va dans le compte ouvert. Mélanger deux comptes du fichier
     # dans ce seul compte fausserait le solde, le budget et le prévisionnel :
@@ -329,4 +338,4 @@ def import_qif_text(text: str, db: Database) -> ResultatImport:
     resultat = import_csv_text(qif_vers_csv(operations), db)
     # Les opérations QIF écartées faute de date ou de montant s'ajoutent à
     # celles que l'import CSV a lui-même refusées.
-    return resultat._replace(illisibles=resultat.illisibles + illisibles)
+    return resultat.avec_rejets_lecture(illisibles, rejets)

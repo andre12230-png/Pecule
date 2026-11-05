@@ -44,7 +44,7 @@ from typing import NamedTuple, Optional
 # L'import CSV fournit le décodage de fichier (UTF-8 / Windows-1252) et le
 # moteur d'import proprement dit : l'OFX s'appuie sur les deux.
 from .csv_import import (ResultatImport, _decode_csv, _toutes_illisibles,
-                         import_csv_text)
+                         decrire_rejet, import_csv_text)
 from .database import Database
 from .utils import date_debit_differe, deaccent
 
@@ -219,12 +219,14 @@ def _releves(text: str) -> list[tuple[str, bool]]:
     return [(text, False)] if _RE_OPERATION.search(text) else []
 
 
-def lire_ofx(text: str) -> tuple[list[OperationOfx], list[str], int]:
+def lire_ofx(text: str, rejets: Optional[list] = None
+             ) -> tuple[list[OperationOfx], list[str], int]:
     """Lit le contenu d'un fichier OFX.
 
     Retourne (opérations, comptes rencontrés, nombre d'opérations écartées).
     Une opération est écartée quand sa date ou son montant sont illisibles :
-    mieux vaut la signaler que l'enregistrer avec une valeur fausse."""
+    mieux vaut la signaler que l'enregistrer avec une valeur fausse.
+    Si `rejets` est donnée, chaque opération écartée y est décrite (U04)."""
     operations: list[OperationOfx] = []
     comptes: list[str] = []
     illisibles = 0
@@ -255,6 +257,12 @@ def lire_ofx(text: str) -> tuple[list[OperationOfx], list[str], int]:
             montant = parse_montant_ofx(champ(bloc, "TRNAMT"))
             if d is None or montant is None:
                 illisibles += 1
+                if rejets is not None:
+                    rejets.append(decrire_rejet(
+                        champ(bloc, "DTPOSTED"), champ(bloc, "TRNAMT"),
+                        champ(bloc, "NAME") or champ(bloc, "MEMO"),
+                        "date illisible" if d is None
+                        else "montant illisible"))
                 continue
 
             nom = champ(bloc, "NAME")
@@ -337,7 +345,8 @@ def import_ofx(path: str, db: Database) -> ResultatImport:
 
 def import_ofx_text(text: str, db: Database) -> ResultatImport:
     """Cœur de l'import OFX, séparé pour pouvoir être testé sans fichier."""
-    operations, comptes, illisibles = lire_ofx(text)
+    rejets: list[str] = []
+    operations, comptes, illisibles = lire_ofx(text, rejets)
 
     # Chaque compte de Pécule a ses propres opérations, son solde et son
     # budget : importer deux comptes bancaires dans le compte affiché
@@ -361,4 +370,4 @@ def import_ofx_text(text: str, db: Database) -> ResultatImport:
     resultat = import_csv_text(ofx_vers_csv(operations), db)
     # Les opérations OFX écartées faute de date ou de montant s'ajoutent à
     # celles que l'import CSV a lui-même refusées.
-    return resultat._replace(illisibles=resultat.illisibles + illisibles)
+    return resultat.avec_rejets_lecture(illisibles, rejets)

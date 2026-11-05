@@ -149,7 +149,11 @@ Cette notice vous guide à travers les principales fonctionnalités.</p>
       automatiquement). Les doublons sont ignorés — même entre deux relevés qui se chevauchent,
       même face à une opération saisie à la main, et même si vous avez renommé ou harmonisé ses
       libellés entre-temps — et les lignes à la date ou au montant illisible sont
-      écartées et signalées, jamais enregistrées à 0&nbsp;€. Seule limite : une saisie à la
+      écartées et signalées, jamais enregistrées à 0&nbsp;€ : le compte rendu les cite
+      telles qu'écrites dans le fichier, avec la raison du refus (les cinq premières dans le
+      message, toutes derrière le bouton <b>« Afficher les détails… »</b>, d'où l'on peut les
+      copier). Un très long relevé, même de plusieurs dizaines de milliers de lignes, s'importe
+      d'un bloc. Seule limite : une saisie à la
       main dont la date et le libellé diffèrent de ceux de la banque n'est pas reconnue. Le
       compte rendu signale alors les <b>doublons possibles</b> (même montant, à quatre jours
       près) ; s'ils sont nombreux, le relevé recouvre sans doute une période déjà saisie :

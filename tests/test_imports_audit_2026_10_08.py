@@ -63,6 +63,9 @@ def test_tout_illisible_le_message_dit_la_cause(qapp, tmp_path, monkeypatch):
                         lambda parent, titre, texte, *a, **k: vus.append(texte))
     monkeypatch.setattr(QMessageBox, "information",
                         lambda parent, titre, texte, *a, **k: vus.append(texte))
+    # Avec des lignes rejetées, le compte rendu est une boîte à détails
+    # (audit du 04-11-2026, U04) : on lit son texte sans l'afficher.
+    monkeypatch.setattr(QMessageBox, "exec", lambda boite: vus.append(boite.text()))
     db = Database(str(tmp_path / "t.db"))
     fenetre = main_window.MainWindow(db)
     p = _write(tmp_path, "iso.csv",

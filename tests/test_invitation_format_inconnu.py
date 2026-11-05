@@ -24,6 +24,9 @@ def _messages(qapp, tmp_path, monkeypatch, nom, contenu: str):
                         lambda parent, titre, texte, *a, **k: vus.append(texte))
     monkeypatch.setattr(QMessageBox, "information",
                         lambda parent, titre, texte, *a, **k: vus.append(texte))
+    # Avec des lignes rejetées, le compte rendu est une boîte à détails
+    # (audit du 04-11-2026, U04) : on lit son texte sans l'afficher.
+    monkeypatch.setattr(QMessageBox, "exec", lambda boite: vus.append(boite.text()))
     # Un import réussi pose ensuite des questions (solde du relevé, date de
     # départ) : on les referme, sinon le test attend une réponse.
     monkeypatch.setattr(main_window.MainWindow, "_demander_solde_releve",

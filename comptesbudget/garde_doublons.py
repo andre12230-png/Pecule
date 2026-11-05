@@ -45,24 +45,39 @@ def doublons_possibles(conn, compte: str, nouveaux: Set[str]) -> List[str]:
     même montant, 4 jours d'écart au plus. Rien n'est corrigé ici."""
     if not nouveaux:
         return []
-    marques = ",".join("?" * len(nouveaux))
-    requete = f"""
+    # Les nouveaux identifiants vont dans une table temporaire (propre à
+    # cette connexion, jamais écrite dans le fichier de la base). Avant, ils
+    # étaient passés deux fois en paramètres de la requête : au-delà
+    # d'environ 16 000 lignes, SQLite refusait et l'import entier était
+    # annulé (audit du 04-11-2026, T06). Découper la liste en lots aurait
+    # été faux : une nouvelle ligne d'un autre lot aurait passé pour une
+    # saisie existante.
+    conn.execute("CREATE TEMP TABLE IF NOT EXISTS _garde_nouveaux "
+                 "(id TEXT PRIMARY KEY)")
+    conn.execute("DELETE FROM _garde_nouveaux")
+    conn.executemany("INSERT OR IGNORE INTO _garde_nouveaux (id) VALUES (?)",
+                     ((i,) for i in nouveaux))
+    requete = """
         SELECT n.date, n.libelle, n.montant, a.id, a.date, a.libelle
           FROM transactions n
+          JOIN _garde_nouveaux g ON g.id = n.id
           JOIN transactions a
             ON a.compte_id = n.compte_id
            AND a.id <> n.id
+           -- Cette borne de dates passe par l'index des dates : sans elle,
+           -- chaque nouvelle ligne était comparée à tout le compte.
+           AND a.date BETWEEN date(n.date, '-4 days')
+                          AND date(n.date, '+4 days')
            AND ROUND(a.montant, 2) = ROUND(n.montant, 2)
            AND ABS(julianday(a.date) - julianday(n.date)) <= 4
          WHERE n.compte_id = ?
-           AND n.id IN ({marques})
-           AND a.id NOT IN ({marques})
+           AND a.id NOT IN (SELECT id FROM _garde_nouveaux)
            AND a.archivee = 0
          ORDER BY n.date"""
-    liste = list(nouveaux)
     alertes = []
-    for (d_n, lib_n, montant, id_a, d_a, lib_a) in conn.execute(
-            requete, [compte, *liste, *liste]):
+    lignes = conn.execute(requete, (compte,)).fetchall()
+    conn.execute("DELETE FROM _garde_nouveaux")
+    for (d_n, lib_n, montant, id_a, d_a, lib_a) in lignes:
         if not _UUID.match(id_a or ""):
             continue
         alertes.append(

@@ -60,6 +60,32 @@ from .echeances_ouverture import doit_proposer, proposer_echeances
 from .recapitulatif import RecapComptesDialog
 from .mise_a_jour import MiseAJourDialog
 
+# Nombre de lignes écartées citées dans le message lui-même ; toutes sont
+# dans le détail (audit du 04-11-2026, U04).
+REJETS_DANS_LE_MESSAGE = 5
+
+
+def texte_rejets(rejets: list) -> tuple[str, str]:
+    """(résumé, détail) des lignes écartées d'un import, chacune décrite
+    telle qu'écrite dans son fichier. `rejets` : liste de (fichier,
+    description). Rien n'est envoyé nulle part : c'est un texte à lire."""
+    if not rejets:
+        return "", ""
+    lignes = [f"  • {d}" for _f, d in rejets[:REJETS_DANS_LE_MESSAGE]]
+    reste = len(rejets) - REJETS_DANS_LE_MESSAGE
+    if reste > 0:
+        lignes.append(f"  • … et {pluriel(reste, 'autre', 'autres')} : "
+                      "cliquez sur « Afficher les détails… » pour toutes "
+                      "les voir et les copier.")
+    detail, fichier = [], None
+    for f, d in rejets:
+        if f != fichier:
+            detail.append(f"{f} :")
+            fichier = f
+        detail.append(f"  {d}")
+    return "\n".join(lignes), "\n".join(detail)
+
+
 class MainWindow(QMainWindow):
     def __init__(self, db: Database):
         super().__init__()
@@ -597,10 +623,27 @@ class MainWindow(QMainWindow):
             "l'instant. Le mieux est de télécharger une période plus courte.",
             "Importer quand même", garder="Ne pas importer")
 
+    def _message_compte_rendu(self, titre: str, msg: str, detail: str,
+                              avertir: bool) -> None:
+        """Le compte rendu d'un import. Avec des lignes écartées, toutes
+        sont dans « Afficher les détails… », d'où elles se copient (U04)."""
+        if not detail:
+            if avertir:
+                QMessageBox.warning(self, titre, msg)
+            else:
+                QMessageBox.information(self, titre, msg)
+            return
+        boite = QMessageBox(QMessageBox.Warning if avertir
+                            else QMessageBox.Information, titre, msg,
+                            QMessageBox.Ok, self)
+        boite.setDetailedText(detail)
+        boite.exec()
+
     def _import_files(self, paths: list[str]):
         """Importe une liste de relevés (CSV, OFX ou QIF) et résume le résultat."""
         annules = []
         alertes = []
+        rejets = []          # (fichier, description) des lignes écartées
         total_imp = 0
         total_skip = 0
         total_bad = 0
@@ -629,7 +672,9 @@ class MainWindow(QMainWindow):
                     with self.db.batch():
                         res, doutes = lecteur(p, self.db), []
                 alertes.extend(doutes)
-                imp, skip, bad, pt, recap, rappr = res
+                imp, skip, bad, pt, recap, rappr = res[:6]
+                rejets.extend((os.path.basename(p), r)
+                              for r in getattr(res, "rejets", ()))
                 total_imp += imp
                 total_skip += skip
                 total_bad += bad
@@ -672,6 +717,9 @@ class MainWindow(QMainWindow):
             msg += (f"\n\n⚠ {pluriel(total_bad, 'ligne', 'lignes')} non "
                     f"{accorde(total_bad, 'importée', 'importées')} : date ou montant illisible.\n"
                     "Vérifiez le fichier, ou saisissez ces opérations à la main.")
+            resume = texte_rejets(rejets)[0]
+            if resume:
+                msg += "\n" + resume
         if alertes:
             msg += "\n\n⚠ À vérifier :\n  • " + "\n  • ".join(alertes)
         for nom in annules:
@@ -720,10 +768,11 @@ class MainWindow(QMainWindow):
         if rien_retenu and any(p.lower().endswith((".csv", ".txt"))
                                for p in paths):
             msg += "\n\n" + INVITATION_FORMAT
+        detail = texte_rejets(rejets)[1] if total_bad else ""
         if errors or total_bad or rien_lu or annules:
-            QMessageBox.warning(self, "Import incomplet", msg)
+            self._message_compte_rendu("Import incomplet", msg, detail, True)
         else:
-            QMessageBox.information(self, "Import terminé", msg)
+            self._message_compte_rendu("Import terminé", msg, detail, False)
         self.refresh_all()
         if total_imp:
             if self._solde_jamais_donne():
