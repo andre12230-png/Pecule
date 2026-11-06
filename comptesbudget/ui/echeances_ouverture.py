@@ -73,10 +73,14 @@ def texte_proposition(echeances: list[dict], mois_iso: str) -> str:
     reste = n - LIGNES_MAX
     if reste > 0:
         lignes += f"• et {reste} {accorde(reste, 'autre', 'autres')}<br>"
+    # Calculé à part : « n'est » contient une apostrophe, et la glisser dans
+    # une f-string aux mêmes guillemets n'est permis qu'à partir de Python
+    # 3.12 (Pécule doit rester lisible par Python 3.9).
+    verbe = accorde(n, "n'est", "ne sont")
     return (
         f"Vous avez <b>{pluriel(n, 'échéance', 'échéances')}</b> pour "
         f"{period_label(mois_iso).lower()} qui "
-        f"{accorde(n, "n'est", 'ne sont')} pas encore "
+        f"{verbe} pas encore "
         f"{accorde(n, 'enregistrée', 'enregistrées')} :<br><br>"
         f"{lignes}<br>"
         "« Voir et créer… » ouvre l'assistant du Prévisionnel : vous y "

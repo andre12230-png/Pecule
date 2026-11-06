@@ -2,10 +2,13 @@
 # ==========================================================================
 #  Construit la version Linux de Pécule : un fichier AppImage.
 #
-#  Consigne d'André (06-11-2026) : la version Linux se construit sur
-#  PC-LINUX (Ubuntu 24.04), pas dans WSL. L'AppImage obtenue ne se lance
-#  que sur un Linux aussi récent (glibc 2.38 ou plus : Ubuntu 24.04,
-#  Mint 22, Debian 13, Fedora 39…) ; c'est ce que disent le site et le README.
+#  Consigne d'André (06-11-2026) : tout ce qui touche à Linux se fait sur
+#  PC-LINUX. ATTENTION : ce script construit avec le Linux de la machine ;
+#  l'AppImage obtenue ne se lance que sur un Linux aussi récent qu'elle.
+#  C'est la construction de tous les jours, pour PC-LINUX lui-même.
+#  La version PUBLIQUE se construit avec construire_linux_compatible.sh
+#  (conteneur Ubuntu 22.04), pour viser le plus de Linux possible :
+#  Ubuntu 22.04, Mint 21, Debian 12, Fedora 36 et plus récents.
 #
 #  À lancer sur PC-LINUX, depuis le dossier du code de Pécule :
 #      bash outils/construire_linux.sh

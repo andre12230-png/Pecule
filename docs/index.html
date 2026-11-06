@@ -59,7 +59,7 @@
   "license": "https://opensource.org/licenses/MIT",
   "downloadUrl": "https://github.com/andre12230-png/Pecule/releases/latest/download/Pecule-Setup.exe",
   "installUrl": "https://github.com/andre12230-png/Pecule/releases/latest/download/Pecule-Setup.exe",
-  "softwareRequirements": "Windows 10/11 64 bits, ou Linux 64 bits récent (glibc 2.38 ou plus : Ubuntu 24.04, Linux Mint 22, Debian 13, Fedora 39 ou plus récent). Pour l'exécution depuis les sources : Python 3.9 ou supérieur et PySide6.",
+  "softwareRequirements": "Windows 10/11 64 bits, ou Linux 64 bits (Ubuntu 22.04, Linux Mint 21, Debian 12, Fedora 36 ou plus récent). Pour l'exécution depuis les sources : Python 3.9 ou supérieur et PySide6.",
   "author": {
     "@type": "Person",
     "name": "andre12230-png",
@@ -161,7 +161,7 @@
       </a>
       <a class="btn" href="https://github.com/andre12230-png/Pecule/releases/latest/download/Pecule-x86_64.AppImage">
         ⬇ Télécharger pour Linux
-        <small>fichier Pecule-x86_64.AppImage — Linux récent (64 bits)</small>
+        <small>fichier Pecule-x86_64.AppImage — Ubuntu 22.04, Mint 21, Debian 12 ou plus récent (64 bits)</small>
       </a>
     </div>
     <a class="src" href="https://github.com/andre12230-png/Pecule/releases/latest">Version portable (.zip) et nouveautés →</a><br>
@@ -238,7 +238,7 @@
     endroit. La version proposée par Winget peut avoir quelques jours de retard sur la dernière.</p>
     <p>Aucune installation de Python n'est nécessaire. Au premier lancement, importez votre relevé bancaire : Pécule vous demande ensuite le solde de votre compte et règle seul sa date de départ.</p>
     <p>Un souci à l'installation ? <a href="#avis">Dites-le en deux minutes</a> : c'est ainsi que Pécule s'améliore.</p>
-    <p><b>Configuration requise :</b> Windows 10 ou 11 (64 bits), ou un Linux récent (voir ci-dessous).</p>
+    <p><b>Configuration requise :</b> Windows 10 ou 11 (64 bits), ou Linux (voir ci-dessous).</p>
     <p><b>Pour mettre à jour avec l'installeur</b>, fermez Pécule et lancez simplement le nouvel
     installeur : il remplace le programme sans toucher à vos données, rangées à part.</p>
     <p><b>Pour mettre à jour avec le <code>.zip</code></b>, décompressez la nouvelle version où vous
@@ -280,11 +280,10 @@
       <code>chmod +x Pecule-x86_64.AppImage</code>).</li>
       <li><b>Double-cliquez dessus</b> pour lancer Pécule.</li>
     </ol>
-    <p>Si rien ne se passe au double-clic, il manque sans doute le paquet <code>libfuse2</code>
-    (sur Ubuntu 24.04 et Linux Mint 22 : <code>sudo apt install libfuse2t64</code>).</p>
-    <p><b>Configuration requise :</b> un Linux 64 bits récent : Ubuntu 24.04, Linux Mint 22,
-    Debian 13, Fedora 39 ou plus récent. Les versions plus anciennes (Ubuntu 22.04, Linux Mint 21,
-    Debian 12) ne sont pas prises en charge : le fichier refuse de s'y lancer.</p>
+    <p><b>Configuration requise :</b> un Linux 64 bits : Ubuntu 22.04, Linux Mint 21,
+    Debian 12, Fedora 36 ou plus récent. Les versions plus anciennes (Ubuntu 20.04, Debian 11…)
+    ne sont pas prises en charge : la bibliothèque qui dessine les fenêtres de Pécule ne
+    s'y lance plus.</p>
     <p>Vos données sont rangées dans <code>~/.local/share/Pecule</code>, à part du programme.
     <b>Pour mettre à jour</b>, fermez Pécule et remplacez l'ancien fichier par le nouveau : vos
     données sont retrouvées toutes seules. Le bouton <b>🔄 Mise à jour</b> de Pécule vous donne

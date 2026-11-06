@@ -8,7 +8,7 @@
 
 > 📥 **Télécharger pour Windows 10/11** — [page de présentation](https://andre12230-png.github.io/Pecule/) · [installeur `Pecule-Setup.exe`](https://github.com/andre12230-png/Pecule/releases/latest/download/Pecule-Setup.exe) · [archive `.zip` sans installation](https://github.com/andre12230-png/Pecule/releases/latest)
 >
-> 🐧 **Télécharger pour Linux** — [fichier `Pecule-x86_64.AppImage`](https://github.com/andre12230-png/Pecule/releases/latest/download/Pecule-x86_64.AppImage), à rendre exécutable puis à lancer d'un double-clic ; Linux 64 bits récent (Ubuntu 24.04, Linux Mint 22, Debian 13, Fedora 39 ou plus récent). Mode d'emploi : [page de présentation](https://andre12230-png.github.io/Pecule/#linux).
+> 🐧 **Télécharger pour Linux** — [fichier `Pecule-x86_64.AppImage`](https://github.com/andre12230-png/Pecule/releases/latest/download/Pecule-x86_64.AppImage), à rendre exécutable puis à lancer d'un double-clic ; Linux 64 bits : Ubuntu 22.04, Linux Mint 21, Debian 12, Fedora 36 ou plus récent. Mode d'emploi : [page de présentation](https://andre12230-png.github.io/Pecule/#linux).
 
 > 📦 Ou en ligne de commande avec **[Scoop](https://scoop.sh)** : `scoop install https://raw.githubusercontent.com/andre12230-png/Pecule/main/bucket/pecule.json`
 >
@@ -96,10 +96,9 @@ On **Linux**, download
 (always the latest version): the whole application in a single file, nothing
 to install. Make it executable (right-click → *Properties* → *Allow executing
 file as program*, or `chmod +x Pecule-x86_64.AppImage`), then double-click it.
-If nothing happens, install `libfuse2` (`libfuse2t64` on Ubuntu 24.04 /
-Linux Mint 22). It needs a recent 64-bit Linux (glibc 2.38 or later: Ubuntu
-24.04, Linux Mint 22, Debian 13, Fedora 39 or newer); older releases such as
-Ubuntu 22.04, Mint 21 or Debian 12 are not supported. Your data lives in
+It needs a 64-bit Linux with glibc 2.35 or later: Ubuntu 22.04, Linux Mint
+21, Debian 12, Fedora 36 or newer; older releases such as Ubuntu 20.04 or
+Debian 11 are not supported. Your data lives in
 `~/.local/share/Pecule`; to update, replace the file with the new one.
 
 From source (any OS):
