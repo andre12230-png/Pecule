@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 06-11-2026 — Dossier 1.42.16 pour la machine Linux
+
+**Fait.** Archive du code 1.42.16 (`git archive`, sans aucune donnée, scripts en fins de ligne LF) et consigne pour Claude sur la machine Linux, dans un dossier à part sur le Bureau. La consigne fait construire l'AppImage « compatible » (conteneur Ubuntu 22.04) et l'installer sur cette machine, pour l'essayer enfin sur un vrai écran ; elle demande l'empreinte de l'AppImage, la glibc demandée, et un regard sur les colonnes de la Recherche globale.
+**Pourquoi.** Demande de l'auteur : construire l'AppImage de la 1.42.16 sur la machine Linux. Pas de base jointe : la 1.42.16 ne change pas la structure, et l'auteur saisit des deux côtés.
+**Reste.** Transfert par LocalSend, construction là-bas, compte rendu à rapporter. Ancien dossier 1.42.15 (avec la copie de la base) encore sur le Bureau.
+
 ## 06-11-2026 — Version 1.42.16 installée
 
 **Fait.** Numéro monté (`APP_VERSION`, historique, `Lisez-moi.txt`), contrôle avant livraison (deux points à voir acceptés : journal à écrire, boîte « Échéances du mois » des données d'essai ; notice relue, juste depuis la 1.42.15). Exe construit sans le `.bat` ; `ajuster_colonnes_texte`, `PLAFONDS_PAR_COLONNE`, `type_enregistre`, « Nettoyer les catégories », `date_depart_par_defaut` (dialogs) et « 1.42.16 » prouvés dans le code embarqué. Essai sur une base inventée isolée : titre « v1.42.16 ». Installé (réserve `Pecule.exe.avant-1.42.16`), base identique avant et après (empreinte SHA-256), titre « Pécule — v1.42.16 — Compte courant » lu sur l'installation, fermée normalement. 1 206 tests sur 1 206.
