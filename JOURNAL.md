@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 06-11-2026 — Version 1.42.16 installée
+
+**Fait.** Numéro monté (`APP_VERSION`, historique, `Lisez-moi.txt`), contrôle avant livraison (deux points à voir acceptés : journal à écrire, boîte « Échéances du mois » des données d'essai ; notice relue, juste depuis la 1.42.15). Exe construit sans le `.bat` ; `ajuster_colonnes_texte`, `PLAFONDS_PAR_COLONNE`, `type_enregistre`, « Nettoyer les catégories », `date_depart_par_defaut` (dialogs) et « 1.42.16 » prouvés dans le code embarqué. Essai sur une base inventée isolée : titre « v1.42.16 ». Installé (réserve `Pecule.exe.avant-1.42.16`), base identique avant et après (empreinte SHA-256), titre « Pécule — v1.42.16 — Compte courant » lu sur l'installation, fermée normalement. 1 206 tests sur 1 206.
+**Pourquoi.** Nouveau numéro à chaque exe déployé chez l'auteur ; corrections d'avant le gel du 20-11.
+**Reste.** Deux réserves (`avant-1.42.15`, `avant-1.42.16`) : la plus ancienne à proposer à la Corbeille. `Lisez-moi.txt` annonce encore « nouveautés depuis la version publiée 1.41.2 » : à revoir à la sortie. Rien publié.
+
 ## 06-11-2026 — Avant le gel du 20-11 : textes D1 à D3, types en double (A1), colonnes de texte plafonnées
 
 **Fait.** Restes du contrôle des textes du 04-11, tests d'abord (5 tests vus en échec) : D1, la question du solde d'un nouveau compte dit l'année (« au 1er janvier 2026 ») ; D2, les outils de « Mettre au propre » prennent l'article (« Nettoyer les catégories »…), notice comprise ; D3, plus de capitales d'insistance (« il manque », « il a manqué », « virgules »), en minuscules plutôt qu'en gras, le bandeau de la carte n'affichant que du texte simple. A1 : l'import écrit les types comme les autres banques (« Cheque », via `type_enregistre`), et le filtre Type regroupe par type affiché, ce qui répare aussi les bases déjà touchées. Colonnes Catégorie, Sous-catégorie et Type plafonnées (30, 24 et 24 caractères moyens), texte entier au survol, dans les trois tableaux d'opérations : dans la Recherche globale à 1 000 px, sous Windows, le Libellé passe de 53 à 150 px et la Sous-catégorie de 241 à 144 px (3 tests). 1 206 tests sur 1 206.
