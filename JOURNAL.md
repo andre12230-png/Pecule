@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 06-11-2026 — Version Linux proposée au téléchargement (sortie du 01-12)
+
+**Fait.** Le site gagne un bouton « Télécharger pour Linux » et une partie « Sous Linux » (télécharger, rendre exécutable, `libfuse2`, Linux requis, données dans `~/.local/share/Pecule`, mise à jour) ; titre, description et JSON-LD disent « Windows et Linux ». Le README, en français et en anglais, propose l'AppImage. `outils/construire_linux.sh` se lance sur la machine Linux de l'auteur (plus dans WSL) et dépose aussi `dist-linux/Pecule-x86_64.AppImage`, le nom fixe du bouton Mise à jour ; un test vérifie que le bouton, le site, le README et le script donnent ce même nom. Rien n'est poussé.
+**Pourquoi.** Décision de l'auteur : proposer Linux en plus de Windows, et construire sur sa machine Ubuntu 24.04. Conséquence acceptée et écrite sur le site : l'AppImage demande un Linux récent (glibc 2.38 : Ubuntu 24.04, Mint 22, Debian 13, Fedora 39 ou plus) ; Ubuntu 22.04, Mint 21 et Debian 12 ne sont pas pris en charge.
+**Reste.** Construire et essayer l'AppImage de la sortie sur la machine Linux, la joindre à la release ; étendre le contrôle avant livraison à l'AppImage ; une ligne dans la notice intégrée. Non vérifié : une vraie Mint 22 ou Fedora, et la liste exacte des distributions (déduite de leur version de glibc).
+
 ## 06-11-2026 — Dossier Linux : la base de l'auteur jointe
 
 **Fait.** Le dossier de mise à jour pour la machine Linux de l'auteur (code de la 1.42.15, déjà préparé le matin) reçoit en plus une copie de sa base, faite par l'API de sauvegarde de SQLite (application fermée), intégrité vérifiée et mêmes nombres de lignes dans les 7 tables. La consigne pour Claude sur cette machine dit maintenant de garder l'ancienne base en copie, puis de mettre la nouvelle à sa place, en contrôlant son empreinte et son intégrité.

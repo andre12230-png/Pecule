@@ -7,6 +7,8 @@
 [![Licence](https://badgen.net/github/license/andre12230-png/Pecule)](LICENSE)
 
 > 📥 **Télécharger pour Windows 10/11** — [page de présentation](https://andre12230-png.github.io/Pecule/) · [installeur `Pecule-Setup.exe`](https://github.com/andre12230-png/Pecule/releases/latest/download/Pecule-Setup.exe) · [archive `.zip` sans installation](https://github.com/andre12230-png/Pecule/releases/latest)
+>
+> 🐧 **Télécharger pour Linux** — [fichier `Pecule-x86_64.AppImage`](https://github.com/andre12230-png/Pecule/releases/latest/download/Pecule-x86_64.AppImage), à rendre exécutable puis à lancer d'un double-clic ; Linux 64 bits récent (Ubuntu 24.04, Linux Mint 22, Debian 13, Fedora 39 ou plus récent). Mode d'emploi : [page de présentation](https://andre12230-png.github.io/Pecule/#linux).
 
 > 📦 Ou en ligne de commande avec **[Scoop](https://scoop.sh)** : `scoop install https://raw.githubusercontent.com/andre12230-png/Pecule/main/bucket/pecule.json`
 >
@@ -89,6 +91,17 @@ and copy your `comptes.db` next to `Pecule.exe`. Or install via [Scoop](https://
 scoop install https://raw.githubusercontent.com/andre12230-png/Pecule/main/bucket/pecule.json
 ```
 
+On **Linux**, download
+**[`Pecule-x86_64.AppImage`](https://github.com/andre12230-png/Pecule/releases/latest/download/Pecule-x86_64.AppImage)**
+(always the latest version): the whole application in a single file, nothing
+to install. Make it executable (right-click → *Properties* → *Allow executing
+file as program*, or `chmod +x Pecule-x86_64.AppImage`), then double-click it.
+If nothing happens, install `libfuse2` (`libfuse2t64` on Ubuntu 24.04 /
+Linux Mint 22). It needs a recent 64-bit Linux (glibc 2.38 or later: Ubuntu
+24.04, Linux Mint 22, Debian 13, Fedora 39 or newer); older releases such as
+Ubuntu 22.04, Mint 21 or Debian 12 are not supported. Your data lives in
+`~/.local/share/Pecule`; to update, replace the file with the new one.
+
 From source (any OS):
 
 ```bash
@@ -104,8 +117,8 @@ winget install --id andre12230-png.Pecule
 ```
 
 Requires Python ≥ 3.9 (developed and tested on 3.13 / 3.14). Licensed under
-**MIT**. Windows 10/11 is the primary target, but the code is pure Python + Qt
-and runs on Linux and macOS.
+**MIT**. Ready-made builds are provided for Windows 10/11 and Linux; the code is pure
+Python + Qt and also runs on macOS from source.
 
 > ℹ️ **Note:** the user interface, the built-in manual and the rest of this
 > README are in **French**. The CSV importer is tuned for French bank exports.

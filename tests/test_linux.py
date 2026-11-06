@@ -111,3 +111,22 @@ def test_montants_a_la_francaise_quelle_que_soit_la_langue(qapp):
         assert QLocale().decimalPoint() == ","
     finally:
         QLocale.setDefault(QLocale(QLocale.French, QLocale.France))
+
+
+def test_un_seul_nom_pour_l_appimage():
+    """Version Linux proposée au téléchargement (06-11-2026) : le bouton
+    Mise à jour, le site, le README et le script de construction doivent
+    tous parler du même fichier, sinon le lien de téléchargement mène à
+    une page d'erreur. La source du nom est APPIMAGE_URL."""
+    from pathlib import Path
+    racine = Path(__file__).resolve().parent.parent
+    nom = constants.APPIMAGE_URL.rsplit("/", 1)[-1]
+    assert nom == "Pecule-x86_64.AppImage"
+    site = (racine / "docs" / "index.html").read_text(encoding="utf-8")
+    readme = (racine / "README.md").read_text(encoding="utf-8")
+    script = (racine / "outils" / "construire_linux.sh").read_text(
+        encoding="utf-8")
+    assert constants.APPIMAGE_URL in site
+    assert constants.APPIMAGE_URL in readme
+    # Le script dépose un exemplaire sous ce nom fixe dans dist-linux/.
+    assert '"$SORTIE/' + nom + '"' in script

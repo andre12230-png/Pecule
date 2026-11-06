@@ -2,17 +2,19 @@
 # ==========================================================================
 #  Construit la version Linux de Pécule : un fichier AppImage.
 #
-#  Préparation du 29/10/2026 : cette version n'est PAS publiée. Le fichier
-#  produit reste sur le PC, dans dist-linux/.
+#  Consigne d'André (06-11-2026) : la version Linux se construit sur
+#  PC-LINUX (Ubuntu 24.04), pas dans WSL. L'AppImage obtenue ne se lance
+#  que sur un Linux aussi récent (glibc 2.38 ou plus : Ubuntu 24.04,
+#  Mint 22, Debian 13, Fedora 39…) ; c'est ce que disent le site et le README.
 #
-#  À lancer DANS WSL (Ubuntu), pas dans Windows :
-#      bash /mnt/f/Projets/Comptes-Budget/outils/construire_linux.sh
+#  À lancer sur PC-LINUX, depuis le dossier du code de Pécule :
+#      bash outils/construire_linux.sh
 #
 #  Ce que fait le script, dans l'ordre :
 #    1. installe les paquets Ubuntu dont Qt a besoin (demande le mot de
 #       passe d'Ubuntu, une seule fois) ;
-#    2. copie le code dans un dossier Linux (~/pecule-linux) : construire
-#       directement sur F: depuis WSL est très lent ;
+#    2. copie le code dans un dossier de travail (~/pecule-linux), sans
+#       les bases ni les constructions Windows ;
 #    3. crée un environnement Python à part et y installe PySide6,
 #       PyInstaller et pytest ;
 #    4. lance tous les tests : s'il y en a un qui échoue, on s'arrête ;
@@ -20,14 +22,17 @@
 #       Construire-Exe.bat : un dossier autonome, sans console) ;
 #    6. l'emballe en un seul fichier AppImage avec appimagetool
 #       (téléchargé une fois depuis le dépôt officiel AppImage sur GitHub) ;
-#    7. recopie le résultat dans F:\Projets\Comptes-Budget\dist-linux\.
+#    7. recopie le résultat dans dist-linux/, à côté du code, en deux
+#       exemplaires : Pecule-<version>-x86_64.AppImage (pour savoir quelle
+#       version c'est) et Pecule-x86_64.AppImage, le nom FIXE à joindre à la
+#       sortie sur GitHub (c'est celui du bouton Mise à jour et du site).
 #
 #  Rien ne touche aux données : la version Linux range les siennes dans
-#  ~/.local/share/Pecule, à l'intérieur de WSL.
+#  ~/.local/share/Pecule ; le script n'y touche pas.
 # ==========================================================================
 set -euo pipefail
 
-# Dossier du projet vu depuis WSL (le script est dans outils/).
+# Dossier du code de Pécule (le script est dans outils/).
 PROJET="$(cd "$(dirname "$0")/.." && pwd)"
 TRAVAIL="$HOME/pecule-linux"
 OUTILS="$HOME/.cache/pecule-outils"
@@ -151,7 +156,7 @@ if [ ! -x "$OUTIL" ]; then
         "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
     chmod +x "$OUTIL"
 fi
-# --appimage-extract-and-run : évite d'avoir à installer FUSE dans WSL.
+# --appimage-extract-and-run : l'outil se lance même sans FUSE installé.
 ARCH=x86_64 "$OUTIL" --appimage-extract-and-run --no-appstream \
     "$APPDIR" "$TRAVAIL/Pecule-x86_64.AppImage"
 
@@ -159,12 +164,15 @@ echo
 echo "=== 7/7 : Recopie dans dist-linux ==="
 mkdir -p "$SORTIE"
 cp "$TRAVAIL/Pecule-x86_64.AppImage" "$SORTIE/Pecule-$VERSION-x86_64.AppImage"
-ls -lh "$SORTIE/Pecule-$VERSION-x86_64.AppImage"
+# Nom fixe, celui que la sortie GitHub doit porter (voir APPIMAGE_URL).
+cp "$TRAVAIL/Pecule-x86_64.AppImage" "$SORTIE/Pecule-x86_64.AppImage"
+ls -lh "$SORTIE/Pecule-$VERSION-x86_64.AppImage" "$SORTIE/Pecule-x86_64.AppImage"
 
 echo
 echo "=========================================================================="
 echo " Terminé (version NON publiée)."
 echo "   Fichier : $SORTIE/Pecule-$VERSION-x86_64.AppImage"
-echo "   Pour l'essayer dans WSL :"
-echo "     \"$TRAVAIL/Pecule-x86_64.AppImage\" --appimage-extract-and-run"
+echo "   À joindre à la sortie : $SORTIE/Pecule-x86_64.AppImage"
+echo "   Pour l'essayer :"
+echo "     \"$SORTIE/Pecule-x86_64.AppImage\""
 echo "=========================================================================="
