@@ -1060,7 +1060,12 @@ SYNC_VERSION = 3
 # 1.42.15 : Import : une saisie a la main (echeance pointee d'avance)
 #           passee a la banque un autre jour n'entre plus en double. Les
 #           regles lisent aussi les informations du releve.
-APP_VERSION = "1.42.15"
+# 1.42.16 : Textes : annee dite pour le solde d'un nouveau compte, outils
+#           de « Mettre au propre » avec l'article, plus de majuscules
+#           d'insistance. Filtre Type sans « Cheque » en double. Colonnes
+#           Categorie, Sous-categorie et Type plafonnees (Libelle lisible
+#           dans la Recherche globale), texte entier au survol.
+APP_VERSION = "1.42.16"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

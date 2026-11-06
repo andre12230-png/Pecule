@@ -1,4 +1,4 @@
-PECULE - version 1.42.15
+PECULE - version 1.42.16
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
 - Choix du thème clair ou sombre au tout premier lancement, puis dans Paramètres.
