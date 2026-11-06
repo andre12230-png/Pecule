@@ -19,8 +19,9 @@ from ..constants import (
 )
 from ..utils import (
     fmt_euro, fmt_date_fr, carte_a_debit_differe, regle_debit_differe,
-    numero_cheque, alerte_sens_saisie,
+    numero_cheque, alerte_sens_saisie, deaccent,
 )
+from ..rules import texte_des_regles
 from ..accords import accorde, nombre, pluriel
 from ..erreurs import erreur_en_clair
 from ..labels import build_libelle_profiles
@@ -774,8 +775,9 @@ class TxDialog(SaisieProtegee, QDialog):
 
         matches = []
         for t in self.all_tx:
-            lib = f"{t.get('libelle','')} {t.get('libelle_op','')} {t.get('reference','')}".lower()
-            if pat not in lib:
+            # Même texte et même comparaison que la règle elle-même
+            # (rules.texte_des_regles : informations du relevé comprises).
+            if deaccent(pat) not in texte_des_regles(t):
                 continue
             m_tx = t.get("montant", 0)
             if (m_tx > 0) != want_credit:

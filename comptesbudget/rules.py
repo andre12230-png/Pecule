@@ -2,15 +2,28 @@
 from .utils import deaccent
 
 
+def texte_des_regles(tx: dict) -> str:
+    """Le texte qu'une règle fouille : libellé, libellé d'origine, référence
+    et, depuis le 06-11-2026, les informations du relevé (champ « info »).
+
+    Un même organisme verse sous un seul libellé une rente et des
+    remboursements de soins ; seule la colonne « Informations
+    complementaires » du relevé les distingue (« FRAIS MEDICAUX »). Ce champ
+    sert aussi de note : une règle peut donc reconnaître un mot de la note.
+    Sans accents ni majuscules, comme la recherche."""
+    return deaccent(" ".join([
+        (tx.get("libelle") or ""),
+        (tx.get("libelle_op") or ""),
+        (tx.get("reference") or ""),
+        (tx.get("info") or ""),
+    ]))
+
+
 def matches_rule(tx: dict, rule: dict) -> bool:
     # Comparaison sans accents ni majuscules, comme la recherche et les
     # sous-catégories : une règle « Café » doit reconnaître « CAFE DE LA
     # GARE » (les relevés bancaires sont souvent sans accents).
-    lib = deaccent(" ".join([
-        (tx.get("libelle") or ""),
-        (tx.get("libelle_op") or ""),
-        (tx.get("reference") or ""),
-    ]))
+    lib = texte_des_regles(tx)
     pattern = deaccent(rule.get("pattern") or "")
     if not pattern or pattern not in lib:
         return False
