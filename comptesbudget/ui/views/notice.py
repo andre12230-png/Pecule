@@ -153,8 +153,12 @@ Cette notice vous guide à travers les principales fonctionnalités.</p>
       telles qu'écrites dans le fichier, avec la raison du refus (les cinq premières dans le
       message, toutes derrière le bouton <b>« Afficher les détails… »</b>, d'où l'on peut les
       copier). Un très long relevé, même de plusieurs dizaines de milliers de lignes, s'importe
-      d'un bloc. Seule limite : une saisie à la
-      main dont la date et le libellé diffèrent de ceux de la banque n'est pas reconnue. Le
+      d'un bloc. Une saisie à la main que la banque passe un autre jour (une échéance
+      prévue le 4 et prélevée le 5, par exemple) est reconnue si le montant est exactement
+      le même, à quatre jours près, hors carte, et sans hésitation possible : la ligne du
+      relevé complète alors votre saisie (date, référence), qui garde son libellé et sa
+      catégorie. Seule limite : quand plusieurs opérations du même montant sont possibles,
+      ou pour un achat par carte, rien n'est rapproché. Le
       compte rendu signale alors les <b>doublons possibles</b> (même montant, à quatre jours
       près) ; s'ils sont nombreux, le relevé recouvre sans doute une période déjà saisie :
       l'import est annulé et Pécule vous demande quoi faire, <b>Ne pas importer</b> étant le
@@ -845,6 +849,12 @@ Trois façons d'en créer :</p>
   <li>Bouton <b>➕ Nouvelle règle</b> dans la fenêtre des règles</li>
   <li><b>🔧 Suggérer catégories</b>, sous le bouton <b>🧹 Mettre au propre…</b> du menu de gauche (suggestions automatiques)</li>
 </ul>
+<p>Le motif d'une règle est cherché dans le libellé, le libellé d'origine de la
+banque, la référence et les <b>informations du relevé</b> (la note) : quand un même
+organisme verse sous un seul libellé deux choses différentes (une rente et des
+remboursements de soins, par exemple), un motif tiré des informations, comme
+« FRAIS MEDICAUX », les distingue. Si plusieurs règles conviennent, la plus longue
+l'emporte.</p>
 <p>Une règle doit avoir une <b>catégorie</b> : c'est celle qu'elle donnera aux
 opérations reconnues. Dans les formulaires, la case Catégorie s'ouvre vide
 — rien n'est choisi à votre place. Une opération enregistrée sans catégorie

@@ -207,6 +207,42 @@ def _ecart_jours(a_iso: str, b_iso: str) -> Optional[int]:
         return None
 
 
+# Écart toléré, en jours, entre une saisie à la main et sa ligne du relevé
+# (trouver_saisie_decalee). Plus court que pour une échéance prévue : la
+# saisie peut être un vrai achat distinct.
+JOURS_TOLERANCE_SAISIE = 4
+
+
+def trouver_saisie_decalee(saisies: list[dict], d_iso: str, montant: float,
+                           lignes_du_releve: list,
+                           tolerance: int = JOURS_TOLERANCE_SAISIE
+                           ) -> Optional[dict]:
+    """Saisie à la main que cette ligne du relevé confirme, passée à la
+    banque un autre jour (06-11-2026).
+
+    Seulement s'il n'y a aucun doute : même montant au centime, de 1 à
+    `tolerance` jours d'écart, UNE seule saisie possible, et UNE seule ligne
+    du relevé de ce montant autour de la saisie. Sinon None : mieux vaut un
+    doublon visible (signalé au compte rendu) qu'une dépense avalée."""
+    candidates = []
+    for s in saisies:
+        if s.get("_consommee"):
+            continue
+        if abs(float(s.get("montant", 0) or 0) - montant) > 0.005:
+            continue
+        ecart = _ecart_jours(s.get("date", ""), d_iso)
+        if ecart is None or not 1 <= ecart <= tolerance:
+            continue
+        candidates.append(s)
+    if len(candidates) != 1:
+        return None
+    saisie = candidates[0]
+    lignes = [1 for d, m in lignes_du_releve
+              if abs(m - montant) <= 0.005
+              and (_ecart_jours(d, saisie.get("date", "")) or 0) <= tolerance]
+    return saisie if len(lignes) == 1 else None
+
+
 def trouver_echeance_prevue(prevues: list[dict], d_iso: str, montant: float,
                             libelle: str,
                             tolerance: int = JOURS_TOLERANCE_ECHEANCE) -> Optional[dict]:
@@ -969,6 +1005,15 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
     # Échéances saisies d'avance et encore en attente : elles seront
     # rattachées à leur ligne du relevé au lieu d'être doublonnées.
     prevues = [t for t in existing_tx if t.get("prevue") and not t.get("pointee")]
+    # Saisies à la main pas encore rattachées à une ligne de banque (ni
+    # référence, ni identifiant d'import), hors carte : candidates au
+    # rapprochement à quelques jours près (trouver_saisie_decalee).
+    saisies_libres = [
+        t for t in existing_tx
+        if "|" not in (t.get("id") or "") and not t.get("prevue")
+        and not (t.get("reference") or "").strip()
+        and not est_paiement_carte(t.get("type"))
+        and t.get("compte_id", db.compte_id) == db.compte_id]
     reserver_echeances_exactes(prevues, lignes_du_releve)
     # Profils habituels par libellé (indexés sur la forme nettoyée), pour
     # hériter de la catégorie/sous-catégorie d'un libellé déjà connu.
@@ -1178,6 +1223,33 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
             db.update_tx(attendue["id"], champs)
             attendue["_consommee"] = True
             attendue.update(champs)
+            rapprochees += 1
+            continue
+
+        # Saisie à la main (échéance pointée d'avance, souvent) que la banque
+        # a passée un autre jour : prévue le 4, pointée le 4, prélevée le 5.
+        # Le filet « saisie manuelle » plus haut exige la même date ; ici, la
+        # ligne du relevé complète la saisie au lieu d'entrer en double
+        # (06-11-2026). Seulement sans aucun doute : voir
+        # trouver_saisie_decalee.
+        decalee = (None if (lot_debite or est_paiement_carte(tp))
+                   else trouver_saisie_decalee(saisies_libres, d_iso, montant,
+                                               lignes_du_releve))
+        if decalee is not None:
+            champs = {
+                "date":        d_iso,
+                "date_valeur": dv_iso or d_iso,
+                # Libellé et catégorie de l'utilisateur gardés ; le texte de
+                # la banque va dans le libellé d'origine.
+                "libelle_op":  libelle_origine or decalee.get("libelle", ""),
+                "reference":   ref,
+                "info":        info,
+                # Un pointage manuel n'est jamais retiré.
+                "pointee":     1 if (est_passee or decalee.get("pointee")) else 0,
+            }
+            db.update_tx(decalee["id"], champs)
+            decalee["_consommee"] = True
+            decalee.update(champs)
             rapprochees += 1
             continue
 
