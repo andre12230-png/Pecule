@@ -4,7 +4,8 @@
 
 **Fait.** Archive du code 1.42.16 (`git archive`, sans aucune donnée, scripts en fins de ligne LF) et consigne pour Claude sur la machine Linux, dans un dossier à part sur le Bureau. La consigne fait construire l'AppImage « compatible » (conteneur Ubuntu 22.04) et l'installer sur cette machine, pour l'essayer enfin sur un vrai écran ; elle demande l'empreinte de l'AppImage, la glibc demandée, et un regard sur les colonnes de la Recherche globale.
 **Pourquoi.** Demande de l'auteur : construire l'AppImage de la 1.42.16 sur la machine Linux. Pas de base jointe : la 1.42.16 ne change pas la structure, et l'auteur saisit des deux côtés.
-**Reste.** Transfert par LocalSend, construction là-bas, compte rendu à rapporter. Ancien dossier 1.42.15 (avec la copie de la base) encore sur le Bureau.
+**Puis.** Ancien dossier 1.42.15 (avec la copie de la base) mis à la Corbeille avec l'accord de l'auteur. Compte rendu de la machine Linux reçu : AppImage compatible construite dans Ubuntu 22.04, 1 206 tests sur 1 206, glibc 2.35 au plus, SHA-256 `e5464872…a97d` (67 Mo), lancée sans écran dans Ubuntu 22.04, Debian 12 et Fedora 40 ; installée et essayée **pour la première fois sur un vrai bureau** : titre « v1.42.16 », base intacte (même empreinte, 6 365 lignes), Recherche globale corrigée (Libellé lisible, Crédit visible, « … » et survol sur la sous-catégorie), Dupliquer et correcteur OK, emoji et thème sombre bien affichés. Le « Libellé coupé sans … » signalé n'est pas un défaut : ce libellé fait 32 caractères dans la base, la banque l'a coupé elle-même (limite du champ NAME de l'OFX) ; l'import de Pécule ne coupe rien.
+**Reste.** Suggestion de la machine Linux à trancher : installer l'AppImage sous le nom fixe `Pecule-x86_64.AppImage`, pour que le raccourci ne change plus. Fermeture lente constatée une fois (il a fallu fermer deux fois) : à surveiller. Toujours pas d'essai sur un vrai bureau Debian, Fedora ou Mint.
 
 ## 06-11-2026 — Version 1.42.16 installée
 
