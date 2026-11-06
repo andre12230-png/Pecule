@@ -24,14 +24,20 @@ def _nb_operations(db):
 
 def _saisir_et_ecrire_le_releve(db, tmp_path, nombre):
     """`nombre` saisies à la main déjà pointées, et le relevé de la banque qui
-    décrit les mêmes dépenses un jour plus tard, sous un autre libellé."""
+    décrit les mêmes dépenses un jour plus tard, sous un autre libellé.
+
+    Des achats PAR CARTE : depuis le 06-11-2026, une saisie hors carte passée
+    à la banque un autre jour est rapprochée de sa ligne du relevé
+    (tests/test_saisie_decalee.py) et n'entre plus en double. Le garde-fou
+    reste le filet des achats par carte et des cas ambigus."""
     releve = "Date;Libelle;Montant\n"
     for i in range(1, nombre + 1):
         montant = 10.0 + i
         jour = f"2026-03-{2 * i:02d}"
         db.conn.execute(
             "INSERT INTO transactions (id, compte_id, date, date_valeur, "
-            "libelle, montant, pointee) VALUES (?, ?, ?, ?, ?, ?, 1)",
+            "libelle, montant, pointee, type) "
+            "VALUES (?, ?, ?, ?, ?, ?, 1, 'Carte bancaire')",
             (str(uuid.uuid4()), db.compte_id, jour, jour, f"Saisie {i}",
              -montant))
         releve += (f"{2 * i + 1:02d}/03/2026;MAGASIN {i};"

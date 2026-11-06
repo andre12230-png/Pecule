@@ -708,8 +708,10 @@ class MainWindow(QMainWindow):
                     f"{accorde(total_pt, 'pointée', 'pointées')} "
                     "automatiquement (confirmées par le relevé).")
         if total_rappr:
-            msg += (f"\n⏳ {pluriel(total_rappr, 'échéance', 'échéances')} "
-                    f"{accorde(total_rappr, 'prévue', 'prévues')} "
+            # Échéances prévues ET saisies à la main passées un autre jour
+            # (06-11-2026) : « saisie d'avance » couvre les deux.
+            msg += (f"\n⏳ {pluriel(total_rappr, 'opération', 'opérations')} "
+                    f"{accorde(total_rappr, 'saisie', 'saisies')} d'avance "
                     f"{accorde(total_rappr, 'rattachée', 'rattachées')} à la "
                     "ligne correspondante du relevé (date et montant réels "
                     "repris) — aucun doublon créé.")
