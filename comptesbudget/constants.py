@@ -1057,7 +1057,10 @@ SYNC_VERSION = 3
 #           « 1 deja archivee » accorde, « Toutes les deux semaines ».
 # 1.42.14 : Clic droit « Dupliquer... » dans Operations : nouvelle operation
 #           pre-remplie depuis celle choisie, sans pointage ni reference.
-APP_VERSION = "1.42.14"
+# 1.42.15 : Import : une saisie a la main (echeance pointee d'avance)
+#           passee a la banque un autre jour n'entre plus en double. Les
+#           regles lisent aussi les informations du releve.
+APP_VERSION = "1.42.15"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
