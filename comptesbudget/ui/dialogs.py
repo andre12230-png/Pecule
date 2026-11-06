@@ -22,6 +22,7 @@ from ..utils import (
     numero_cheque, alerte_sens_saisie, deaccent,
 )
 from ..rules import texte_des_regles
+from ..database import date_depart_par_defaut
 from ..accords import accorde, nombre, pluriel
 from ..erreurs import erreur_en_clair
 from ..labels import build_libelle_profiles
@@ -1193,9 +1194,13 @@ class ComptesDialog(QDialog):
             QMessageBox.warning(self, "Nom déjà pris",
                                 f"Un compte s'appelle déjà « {nom} ».")
             return
+        # La date de départ d'un nouveau compte est le 1er janvier de
+        # l'année en cours (add_compte) : on dit laquelle, « l'année de
+        # départ » ne parlait à personne (contrôle des textes, D1).
+        annee = date_depart_par_defaut()[:4]
         solde, ok = demander_montant(
             self, "Solde de départ",
-            f"Solde du compte « {nom} » au 1er janvier de l'année de départ :",
+            f"Solde du compte « {nom} » au 1er janvier {annee} :",
             0.0, mini=-1_000_000.0)
         if not ok:
             return

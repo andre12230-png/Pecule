@@ -15,6 +15,7 @@ from .labels import build_libelle_profiles, clean_libelle
 from .recurring import _meme_operation, _recurring_norm_label
 from .rules import apply_rules_to_tx
 from .database import Database
+from .constants import type_enregistre
 
 
 class _Compteurs(NamedTuple):
@@ -549,7 +550,7 @@ def diagnostiquer_releve(texte: str) -> Optional[str]:
         echantillon = "\n".join(lignes[:20])
         if echantillon.count(",") > echantillon.count(";"):
             return ("Les colonnes de ce fichier sont séparées par des "
-                    "VIRGULES ; Pécule attend des points-virgules.\n\n"
+                    "virgules ; Pécule attend des points-virgules.\n\n"
                     "Ouvrez-le dans votre tableur, puis « Enregistrer sous » "
                     "en choisissant « CSV (séparateur : point-virgule) »."
                     "\n\n" + AIDE_ENTETE)
@@ -1068,6 +1069,9 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
         if refs_libelle:
             info = f"{info} {refs_libelle}".strip()
         tp = _aplatir(cols[iType]) if 0 <= iType < len(cols) else ""
+        # « Chèque » écrit par la banque s'enregistre « Cheque », comme les
+        # autres imports (voir type_enregistre).
+        tp = type_enregistre(tp)
         if lot_debite:
             # Achat du détail d'un lot : payé par carte, et sorti du compte le
             # jour du prélèvement — c'est sa date de valeur.
@@ -1133,7 +1137,7 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
         # ferait disparaître une vraie dépense du relevé (incident du
         # 31/07/2026 : une saisie « Café » -4,50 € masquait la boulangerie du
         # même jour au même montant). En cas d'ambiguïté on importe tout : un
-        # doublon visible se corrige avec « 🔍 Chercher doublons », une opération perdue
+        # doublon visible se corrige avec « 🔍 Chercher les doublons », une opération perdue
         # ne se voit pas.
         filet_manuel = (occ_dm < existing_by_dm[k_dm]
                         and csv_par_dm[k_dm] <= existing_by_dm[k_dm])

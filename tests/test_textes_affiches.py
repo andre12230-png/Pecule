@@ -202,3 +202,104 @@ def test_x15_pas_d_abreviation_dans_les_textes_d_aide():
     fautifs = [ou for ou, t in _toutes_les_chaines()
                if "(auto :" in t or "(ex. " in t]
     assert not fautifs, ", ".join(fautifs)
+
+
+# ── Suite du 06-11-2026 : choix D1 à D3 et anomalie A1 ──────────────────
+# (D4, la catégorie « Logement - maison », est gardée telle quelle : la
+# renommer toucherait les données de tous les utilisateurs.)
+
+
+def test_d1_solde_d_un_nouveau_compte_dit_l_annee(qapp, tmp_path, monkeypatch):
+    """« au 1er janvier de l'année de départ » : personne ne sait de quelle
+    année il s'agit. La question dit l'année réelle (celle de la date de
+    départ donnée au compte)."""
+    from comptesbudget.database import Database, date_depart_par_defaut
+    import comptesbudget.ui.dialogs as dialogs
+
+    db = Database(str(tmp_path / "t.db"))
+    vu = {}
+    monkeypatch.setattr(dialogs, "demander_texte",
+                        lambda *a, **k: ("Livret A", True))
+
+    def faux_montant(parent, titre, question, *a, **k):
+        vu["question"] = question
+        return 0.0, False
+    monkeypatch.setattr(dialogs, "demander_montant", faux_montant)
+    dialogs.ComptesDialog(db).ajouter()
+    annee = date_depart_par_defaut()[:4]
+    assert f"1er janvier {annee}" in vu["question"]
+    assert "année de départ" not in vu["question"]
+
+
+def test_d2_outils_de_mettre_au_propre_avec_l_article():
+    """Lignes de menu : la place ne manque pas, on écrit « Nettoyer les
+    catégories » comme le dit déjà l'infobulle du bouton."""
+    textes = [t for _, t in _chaines(RACINE / "ui" / "main_window.py")]
+    for ancien in ("🧽 Nettoyer catégories", "🔧 Suggérer catégories",
+                   "🔖 Ranger sous-catégories", "🔠 Harmoniser libellés",
+                   "🔍 Chercher doublons"):
+        assert ancien not in textes, ancien
+    notice = (RACINE / "ui" / "views" / "notice.py").read_text(encoding="utf-8")
+    for ancien in ("Nettoyer catégories", "Suggérer catégories",
+                   "Ranger sous-catégories", "Harmoniser libellés",
+                   "Chercher doublons"):
+        assert ancien not in notice, ancien
+
+
+def test_d3_pas_de_capitales_d_insistance():
+    """« il MANQUE », « il a MANQUÉ », « VIRGULES » : on crie. Le bandeau
+    met le mot en gras ; le message d'import l'écrit en minuscules."""
+    for fichier in (RACINE / "ui" / "views" / "bilan.py",
+                    RACINE / "ui" / "views" / "notice.py",
+                    RACINE / "csv_import.py"):
+        for ligne, texte in _chaines(fichier):
+            for mot in ("MANQUE", "MANQUÉ", "VIRGULES"):
+                assert mot not in texte, f"{fichier.name}:{ligne} {texte!r}"
+
+
+def test_a1_import_qonto_ecrit_les_types_comme_les_autres(tmp_path):
+    """L'import Qonto écrivait « Chèque » et « Prélèvement » avec l'accent,
+    les autres imports « Cheque » et « Prelevement » : deux lignes
+    « Chèque » dans le filtre Type, chacune avec la moitié des chèques."""
+    from comptesbudget.csv_import import import_csv
+    from comptesbudget.database import Database
+    from tests.test_import_qonto import ENTETE_FR, _ligne_fr
+
+    contenu = (ENTETE_FR
+               + _ligne_fr("Exécuté", "2026-09-06 00:00:00",
+                           "2026-09-05 14:32:10", "-40.0", "PAYEUR EXEMPLE",
+                           methode="Chèque")
+               + _ligne_fr("Exécuté", "2026-09-07 00:00:00",
+                           "2026-09-07 08:00:00", "-30.0", "FOURNISSEUR EXEMPLE",
+                           methode="Prélèvement"))
+    p = tmp_path / "qonto.csv"
+    p.write_bytes(contenu.encode("utf-8"))
+    db = Database(str(tmp_path / "t.db"))
+    import_csv(str(p), db)
+    types = sorted(dict(t)["type"] for t in db.list_tx_avec_archives())
+    assert types == ["Cheque", "Prelevement"]
+
+
+def test_a1_filtre_type_une_seule_ligne_par_type_affiche(qapp, tmp_path):
+    """Une base qui contient déjà les deux écritures (import Qonto d'avant
+    la correction) : une seule ligne « Chèque » dans le filtre, qui montre
+    tous les chèques."""
+    from comptesbudget.database import Database
+    from comptesbudget.ui.views.operations import OperationsView
+
+    db = Database(str(tmp_path / "t.db"))
+    for i, typ in enumerate(("Cheque", "Chèque", "Carte bancaire")):
+        db.insert_tx({"id": f"t{i}", "date": "2026-06-0" + str(i + 1),
+                      "date_valeur": "", "libelle": f"OP {i}",
+                      "libelle_op": f"OP {i}", "reference": "", "type": typ,
+                      "categorie": "Divers", "sous_cat": "", "info": "",
+                      "montant": -10.0, "pointee": 1})
+    vue = OperationsView(db)
+    vue.period = "all"
+    vue.reload_from_db()
+    textes = [vue.optype_filter.itemText(i)
+              for i in range(vue.optype_filter.count())]
+    assert textes.count("Chèque") == 1
+    vue.optype_filter.setCurrentIndex(textes.index("Chèque"))
+    vue.refresh()
+    assert vue.model.rowCount() == 2

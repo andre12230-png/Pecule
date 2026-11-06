@@ -134,11 +134,11 @@ def _assistants(db):
                "tx_ids": ["a"], "rec_ids": []}
     mois = date.today().strftime("%Y-%m")
     return {
-        "Suggérer catégories": HarmonizeDialog(None, [(txs[0], "Shopping")]),
+        "Suggérer des catégories": HarmonizeDialog(None, [(txs[0], "Shopping")]),
         "Doublons": DuplicatesDialog(None, txs),
         "Pré-remplir": PrefillRecurringDialog(None, [candidat]),
         "Échéances": GenererEcheancesDialog(None, lambda _m: [echeance], mois, [mois]),
-        "Harmoniser libellés": HarmonizeLabelsDialog(None, [libelle]),
+        "Harmoniser les libellés": HarmonizeLabelsDialog(None, [libelle]),
     }
 
 
@@ -247,7 +247,7 @@ def test_ordre_du_menu_de_gauche(qapp, db):
 
 def test_sous_menu_sans_l_emoji_de_son_bouton(qapp, db):
     """Un outil du sous-menu ne reprend pas l'emoji du bouton qui l'ouvre :
-    « 🧹 Nettoyer catégories » sous « 🧹 Mettre au propre… » se confondaient."""
+    « 🧹 Nettoyer les catégories » sous « 🧹 Mettre au propre… » se confondaient."""
     from PySide6.QtWidgets import QPushButton, QScrollArea
     from comptesbudget.ui.main_window import MainWindow
     w = MainWindow(db)
@@ -288,15 +288,15 @@ def test_mettre_au_propre_tient_dans_un_bouton(qapp, db):
     menu = w.centralWidget().findChild(QScrollArea).widget()
     textes = [b.text() for b in menu.findChildren(QPushButton)]
     assert "🧹 Mettre au propre…" in textes
-    for ancien in ("🧽 Nettoyer catégories", "🔧 Suggérer catégories",
-                   "🔠 Harmoniser libellés", "🔍 Chercher doublons"):
+    for ancien in ("🧽 Nettoyer les catégories", "🔧 Suggérer des catégories",
+                   "🔠 Harmoniser les libellés", "🔍 Chercher les doublons"):
         assert ancien not in textes, ancien
     bouton = next(b for b in menu.findChildren(QPushButton)
                   if b.text() == "🧹 Mettre au propre…")
     actions = [a.text() for a in bouton.menu().actions()]
-    assert actions == ["🧽 Nettoyer catégories", "🔧 Suggérer catégories",
-                       "🔖 Ranger sous-catégories",
-                       "🔠 Harmoniser libellés", "🔍 Chercher doublons"]
+    assert actions == ["🧽 Nettoyer les catégories", "🔧 Suggérer des catégories",
+                       "🔖 Ranger les sous-catégories",
+                       "🔠 Harmoniser les libellés", "🔍 Chercher les doublons"]
 
 
 def test_choix_du_compte_au_debut_des_onglets(qapp, db):
@@ -369,7 +369,7 @@ def test_bandeau_carte_allege(qapp, tmp_path):
     vue = BilanView(d)
     vue.refresh()
     visible = vue.cb_detail.text()
-    assert "il reste" in visible or "il MANQUE" in visible
+    assert "il reste" in visible or "il manque" in visible
     assert "Mois précédent" not in visible
     assert "survol" in visible
     assert "Mois précédent" in vue.cb_banner.toolTip()

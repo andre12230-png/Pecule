@@ -173,9 +173,45 @@ def colonnes_des_operations(table):
     Catégorie, Sous-catégorie et Type avaient des largeurs fixées à la main
     (170, 140, 150 px), bien plus que leur contenu le plus souvent : à la
     largeur minimale de la fenêtre, le Libellé tombait à 32 px (audit de
-    design du 04/10/2026)."""
+    design du 04/10/2026).
+
+    Catégorie, Sous-catégorie et Type prennent la largeur de leur contenu,
+    mais pas plus que PLAFOND_COLONNE_TEXTE caractères : une sous-catégorie
+    longue prenait 439 px dans la Recherche globale, le Libellé tombait à
+    100 px et la colonne Crédit sortait de la fenêtre (06-11-2026). Le texte
+    plus long est coupé par « … » et se lit au survol. Leur largeur est
+    recalculée à chaque remplissage (`ajuster_colonnes_texte`)."""
     colonnes_sans_coupure(
-        table, au_contenu=(0, 1, 2, 4, 5, 6, 7, 8), etirable=3)
+        table, au_contenu=(0, 1, 2, 7, 8), etirable=3)
+    entete = table.horizontalHeader()
+    for col in COLONNES_TEXTE:
+        entete.setSectionResizeMode(col, QHeaderView.Interactive)
+
+
+# Catégorie, Sous-catégorie, Type : colonnes de texte plafonnées.
+COLONNES_TEXTE = (4, 5, 6)
+# Plafond en nombre de caractères moyens : il suit la taille du texte
+# choisie (Normale, Grande…), contrairement à un nombre de pixels. La
+# Catégorie a un peu plus : ses noms sont courts mais doivent se lire en
+# entier (« Logement - maison » était coupé à 24, 06-11-2026).
+PLAFOND_COLONNE_TEXTE = 24
+PLAFONDS_PAR_COLONNE = {4: 30, 5: PLAFOND_COLONNE_TEXTE, 6: PLAFOND_COLONNE_TEXTE}
+
+
+def ajuster_colonnes_texte(table):
+    """Largeur de Catégorie, Sous-catégorie et Type : celle de leur contenu,
+    plafonnée (voir colonnes_des_operations). Sans effet sur un tableau qui
+    n'a pas ces colonnes en mode Interactive."""
+    entete = table.horizontalHeader()
+    if table.model() is None or table.model().columnCount() <= max(COLONNES_TEXTE):
+        return
+    caractere = table.fontMetrics().averageCharWidth()
+    for col in COLONNES_TEXTE:
+        if entete.sectionResizeMode(col) != QHeaderView.Interactive:
+            continue
+        plafond = caractere * PLAFONDS_PAR_COLONNE[col]
+        voulu = max(table.sizeHintForColumn(col), entete.sectionSizeHint(col))
+        table.setColumnWidth(col, min(voulu, plafond))
 
 
 def charger_en_conservant_le_tri(table, model, transactions: list[dict]):
@@ -187,6 +223,7 @@ def charger_en_conservant_le_tri(table, model, transactions: list[dict]):
     table.setSortingEnabled(False)
     model.load(transactions)
     table.setSortingEnabled(True)
+    ajuster_colonnes_texte(table)
 
 
 class TxTableModel(QStandardItemModel):
@@ -293,6 +330,12 @@ class TxTableModel(QStandardItemModel):
         # peut couper un long numéro.
         if num:
             items[6].setToolTip(f"Chèque n° {num}")
+
+        # Libellé, catégorie et sous-catégorie peuvent être coupés par « … »
+        # (colonnes plafonnées) : leur texte entier au survol.
+        for col in (3, 4, 5):
+            if items[col].text():
+                items[col].setToolTip(items[col].text())
 
         # Pastille de la couleur de la catégorie, devant son nom (qui garde la
         # couleur de texte de la ligne : noir, ou gris foncé si pointée).

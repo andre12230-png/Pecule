@@ -484,7 +484,7 @@ lisibles que ceux de la banque).</p>
 peut tomber le 12 — et fonctionne de deux façons : même montant au centime
 près, ou libellé concordant (pour les factures dont le montant varie,
 électricité ou téléphone). Au-delà, rien n'est deviné : la ligne est importée
-normalement et vous obtenez deux lignes, à corriger avec 🔍 Chercher doublons.</p>
+normalement et vous obtenez deux lignes, à corriger avec 🔍 Chercher les doublons.</p>
 <p>La case <b>⏳ Échéance prévue</b> existe aussi dans le formulaire d'une
 opération : cochez-la pour toute saisie faite d'avance (remboursement annoncé,
 virement attendu) afin qu'elle profite du même rattachement.</p>
@@ -630,7 +630,7 @@ chiffres de votre espace bancaire, pour pouvoir les comparer directement :</p>
 <p><b>Ce que le mois laisse, en toutes lettres.</b> À droite des chiffres, une
 phrase dit ce que votre compte aura en fin de mois une fois tout payé, moins
 les achats déjà passés à la carte : « Solde prévu fin de mois 250,00 € moins
-200,00 € déjà passés à la carte — il reste 50,00 € », ou « il MANQUE 400,00 € ».
+200,00 € déjà passés à la carte — il reste 50,00 € », ou « il manque 400,00 € ».
 Tant qu'aucun achat du mois n'est passé à la carte, elle dit simplement « À la
 fin du mois, il reste 250,00 € ».
 Elle se met à jour dès qu'une dépense est enregistrée, modifiée ou supprimée.
@@ -655,7 +655,7 @@ n'est « en attente » sur un mois passé — et le bandeau annonce qu'il est en
 consultation. Sur une année ou « Toute la période », qui ne désignent aucun mois,
 il revient au mois en cours : un encours de carte ne se juge qu'au mois.</p>
 <p><b>Le verdict du mois écoulé</b> est rappelé sous les chiffres : « Mois
-précédent — août 2026 : 600,00 € dépensés à la carte, il a MANQUÉ 150,00 € une
+précédent — août 2026 : 600,00 € dépensés à la carte, il a manqué 150,00 € une
 fois tout payé », ou « il restait 400,00 € ». Le 1<sup>er</sup> du mois, il
 bascule tout seul sur le mois qui vient de finir : plus besoin d'aller le
 chercher.</p>
@@ -819,11 +819,11 @@ choisit au début de la rangée d'onglets, dès qu'il y a deux comptes.</p>
   <tr><td>&nbsp;&nbsp;🏠 Bilan avec graphiques</td><td>Le Bilan de la période choisie : tuiles, bandeaux, graphiques et listes</td></tr>
   <tr><td>💾 Sauvegarde externe</td><td>Copie vos données sur une clé USB ou un disque externe, dans un dossier daté, et vérifie la copie (§&nbsp;8)</td></tr>
   <tr><td>🧹 Mettre au propre…</td><td>Ouvre les cinq outils ci-dessous</td></tr>
-  <tr><td>&nbsp;&nbsp;🧽 Nettoyer catégories</td><td>Normalise les noms (accents, variantes)</td></tr>
-  <tr><td>&nbsp;&nbsp;🔧 Suggérer catégories</td><td>Suggère des catégorisations d'après les libellés</td></tr>
-  <tr><td>&nbsp;&nbsp;🔖 Ranger sous-catégories</td><td>Renomme, fusionne ou vide les sous-catégories de vos opérations</td></tr>
-  <tr><td>&nbsp;&nbsp;🔠 Harmoniser libellés</td><td>Regroupe les variantes d'un même commerçant (« LIDL 3193 », « lidl 3852 » → « Lidl »)</td></tr>
-  <tr><td>&nbsp;&nbsp;🔍 Chercher doublons</td><td>Détecte les doublons potentiels et ouvre une <b>liste de vérification à cocher</b> avant toute suppression</td></tr>
+  <tr><td>&nbsp;&nbsp;🧽 Nettoyer les catégories</td><td>Normalise les noms (accents, variantes)</td></tr>
+  <tr><td>&nbsp;&nbsp;🔧 Suggérer des catégories</td><td>Suggère des catégorisations d'après les libellés</td></tr>
+  <tr><td>&nbsp;&nbsp;🔖 Ranger les sous-catégories</td><td>Renomme, fusionne ou vide les sous-catégories de vos opérations</td></tr>
+  <tr><td>&nbsp;&nbsp;🔠 Harmoniser les libellés</td><td>Regroupe les variantes d'un même commerçant (« LIDL 3193 », « lidl 3852 » → « Lidl »)</td></tr>
+  <tr><td>&nbsp;&nbsp;🔍 Chercher les doublons</td><td>Détecte les doublons potentiels et ouvre une <b>liste de vérification à cocher</b> avant toute suppression</td></tr>
   <tr><td>📦 Archiver</td><td>Met de côté les opérations anciennes : elles sortent des listes sans être supprimées</td></tr>
   <tr><td>📂 Reprendre un fichier</td><td>Copie ici le <code>comptes.db</code> d'une ancienne installation (§&nbsp;9). N'apparaît que tant que cette installation est vide</td></tr>
   <tr><td>🧠 Règles auto</td><td>Les règles qui classent toutes seules les opérations importées, d'après leur libellé</td></tr>
@@ -834,7 +834,7 @@ choisit au début de la rangée d'onglets, dès qu'il y a deux comptes.</p>
   <tr><td>🔄 Mise à jour</td><td>Affiche votre version et ouvre, dans votre navigateur, la page de la dernière version ou son installeur (§&nbsp;9). Pécule ne se connecte à rien : c'est vous qui comparez les numéros</td></tr>
 </table>
 
-<h3>🔖 Ranger sous-catégories</h3>
+<h3>🔖 Ranger les sous-catégories</h3>
 <p>Ce bouton, sous <b>🧹 Mettre au propre…</b>, ouvre la liste des
 sous-catégories dans sa propre fenêtre. Gérez les sous-catégories de façon transversale : tri par fréquence d'usage,
 <b>fusion</b> de variantes, <b>renommage</b> en masse et nettoyage des
@@ -847,7 +847,7 @@ Trois façons d'en créer :</p>
 <ul>
   <li>Cocher <b>« Mémoriser »</b> dans le formulaire d'une opération</li>
   <li>Bouton <b>➕ Nouvelle règle</b> dans la fenêtre des règles</li>
-  <li><b>🔧 Suggérer catégories</b>, sous le bouton <b>🧹 Mettre au propre…</b> du menu de gauche (suggestions automatiques)</li>
+  <li><b>🔧 Suggérer des catégories</b>, sous le bouton <b>🧹 Mettre au propre…</b> du menu de gauche (suggestions automatiques)</li>
 </ul>
 <p>Le motif d'une règle est cherché dans le libellé, le libellé d'origine de la
 banque, la référence et les <b>informations du relevé</b> (la note) : quand un même
@@ -1096,7 +1096,7 @@ suivant, à une date fixée par la banque (Pécule la déduit de vos relevés). 
 
 <dt>Doublon</dt>
 <dd>Opération qui apparaît deux fois dans la base (même date, même montant,
-même libellé). L'outil 🔍 Chercher doublons les détecte et ouvre une liste de
+même libellé). L'outil 🔍 Chercher les doublons les détecte et ouvre une liste de
 vérification à cocher : décochez les « faux doublons » légitimes (deux achats
 identiques le même jour) avant de valider la suppression.</dd>
 

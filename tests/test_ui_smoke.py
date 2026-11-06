@@ -799,7 +799,7 @@ def test_encours_carte_reste_ne_descend_pas_sous_zero(qapp, tmp_path):
     ce qui MANQUE. C'est la seule lecture honnête : un mois qui finit dans le
     rouge ne laisse rien pour aucune dépense."""
     v = _bilan_carte(tmp_path, [(date.today().isoformat(), -1200.0)])
-    assert "il MANQUE " + fmt_euro(200.0) in v.cb_detail_complet
+    assert "il manque " + fmt_euro(200.0) in v.cb_detail_complet
     assert "il reste " not in v.cb_detail_complet
 
 
@@ -900,7 +900,7 @@ def test_encours_carte_verdict_mois_ou_il_a_manque(qapp, tmp_path):
     mois_dernier = today.replace(day=1) - timedelta(days=1)
     v = _bilan_carte(tmp_path, [(mois_dernier.isoformat(), -1300.0)],
                      nom="manque.db")
-    assert "il a MANQUÉ" in v.cb_detail_complet
+    assert "il a manqué" in v.cb_detail_complet
     assert fmt_euro(300.0) in v.cb_detail_complet      # 1 300 - 1 000
 
 

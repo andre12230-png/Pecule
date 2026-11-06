@@ -239,17 +239,18 @@ class OperationsView(QWidget):
             self.cat_filter.setCurrentIndex(idx)
         self.cat_filter.blockSignals(False)
         # Types d'opération disponibles (Carte bancaire, Virement, …)
-        optypes = sorted(set((t.get("type") or "").strip()
+        # Une ligne par type tel qu'il s'affiche : « Cheque » et « Chèque »
+        # (import Qonto d'avant le 06-11-2026) ne font qu'un « Chèque », qui
+        # montre tous les chèques (contrôle des textes, A1).
+        optypes = sorted(set(type_affiche((t.get("type") or "").strip())
                              for t in self.transactions
                              if (t.get("type") or "").strip()))
-        # Accentué à l'écran (« Prélèvement »), brut dans la donnée de la
-        # ligne (« Prelevement ») : c'est elle que le filtre compare.
         cur_opt = self.optype_filter.currentData()
         self.optype_filter.blockSignals(True)
         self.optype_filter.clear()
         self.optype_filter.addItem("Tous", "Tous")
-        for typ in sorted(optypes, key=lambda x: deaccent(type_affiche(x))):
-            self.optype_filter.addItem(type_affiche(typ), typ)
+        for typ in sorted(optypes, key=deaccent):
+            self.optype_filter.addItem(typ, typ)
         idx2 = self.optype_filter.findData(cur_opt)
         if idx2 >= 0:
             self.optype_filter.setCurrentIndex(idx2)
@@ -286,7 +287,8 @@ class OperationsView(QWidget):
                 return False
             if cat and cat != "Toutes" and t.get("categorie") != cat:
                 return False
-            if opt and opt != "Tous" and (t.get("type") or "").strip() != opt:
+            if (opt and opt != "Tous"
+                    and type_affiche((t.get("type") or "").strip()) != opt):
                 return False
             if tp == "Débit" and t.get("montant", 0) >= 0:
                 return False

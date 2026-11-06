@@ -1190,6 +1190,21 @@ def type_affiche(valeur) -> str:
     valeur = valeur or ""
     return TYPES_AFFICHES.get(valeur, valeur)
 
+
+# Le chemin inverse : un relevé qui écrit déjà le type accentué (l'export
+# Qonto : « Chèque », « Prélèvement ») est enregistré comme les autres
+# (« Cheque »). Sans cela, le filtre Type montrait deux lignes « Chèque »
+# (contrôle des textes du 04-11-2026, A1).
+TYPES_ENREGISTRES = {affiche: interne
+                     for interne, affiche in TYPES_AFFICHES.items()}
+
+
+def type_enregistre(valeur) -> str:
+    """Le type tel qu'il s'enregistre dans la base ; un type inconnu reste
+    tel quel."""
+    valeur = valeur or ""
+    return TYPES_ENREGISTRES.get(valeur, valeur)
+
 # Règles d'harmonisation : on lit (libellé + sous-catégorie) sans accents,
 # première regex qui matche → catégorie canonique.
 HARMONIZE_RULES = [

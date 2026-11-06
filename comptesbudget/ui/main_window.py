@@ -268,18 +268,18 @@ class MainWindow(QMainWindow):
         self.menu_propre = QMenu(self)
         self.menu_propre.setToolTipsVisible(True)
         for texte, action, aide in (
-                ("🧽 Nettoyer catégories", self.action_clean_cats,
+                ("🧽 Nettoyer les catégories", self.action_clean_cats,
                  "Ramène les catégories venues des banques aux noms de Pécule"),
-                ("🔧 Suggérer catégories", self.action_harmonize,
+                ("🔧 Suggérer des catégories", self.action_harmonize,
                  "Suggère une catégorie d'après le libellé (motifs prédéfinis)"),
                 # Ancien onglet, passé ici le 01/10/2026 : il sert à ranger.
-                ("🔖 Ranger sous-catégories", self.action_sous_categories,
+                ("🔖 Ranger les sous-catégories", self.action_sous_categories,
                  "Renommer, fusionner ou vider les sous-catégories "
                  "employées dans vos opérations"),
-                ("🔠 Harmoniser libellés", self.action_harmonize_labels,
+                ("🔠 Harmoniser les libellés", self.action_harmonize_labels,
                  "Harmonise majuscules et minuscules, et regroupe les variantes des libellés "
                  "(opérations et récurrences)"),
-                ("🔍 Chercher doublons", self.action_find_duplicates,
+                ("🔍 Chercher les doublons", self.action_find_duplicates,
                  "Repère les opérations en double (même date, même montant, "
                  "même libellé) et vous laisse choisir lesquelles supprimer")):
             act = self.menu_propre.addAction(texte)

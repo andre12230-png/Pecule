@@ -1173,7 +1173,7 @@ class BilanView(QWidget):
 
         # ── Ce que le mois laisse, une fois tout payé ─────────────────
         # Le solde de fin de mois moins les achats carte déjà engagés. Il n'a
-        # plus de bloc à lui : il sert aux phrases du détail (« il MANQUE »,
+        # plus de bloc à lui : il sert aux phrases du détail (« il manque »,
         # « il reste ») et au verdict du mois précédent.
         solde_ref = solde_compte if solde_compte is not None else 0.0
         disponible = self._reste_du_mois(txs, mois, solde_ref, engage_mois)
@@ -1190,7 +1190,7 @@ class BilanView(QWidget):
             self._debites_apres_le_mois(achats_prec, precedent))
         verdict = (f"\nMois précédent — {period_label(precedent).lower()} : "
                    f"{fmt_euro(depense_prec)} dépensés à la carte, "
-                   + (f"il a MANQUÉ {fmt_euro(-reste_prec)}" if reste_prec < 0
+                   + (f"il a manqué {fmt_euro(-reste_prec)}" if reste_prec < 0
                       else f"il restait {fmt_euro(reste_prec)}")
                    + " une fois tout payé")
 
@@ -1210,7 +1210,7 @@ class BilanView(QWidget):
                 "(prélevé le "
                 + " et le ".join(fmt_date_fr(d) for d in debits) + ")")
             detail = (f"{pluriel(len(achats_mois), 'achat', 'achats')} par carte sur le mois — "
-                      + (f"il a MANQUÉ {fmt_euro(-disponible)}" if disponible < 0
+                      + (f"il a manqué {fmt_euro(-disponible)}" if disponible < 0
                          else f"il restait {fmt_euro(disponible)}")
                       + " une fois tout payé")
             principal = detail
@@ -1247,7 +1247,7 @@ class BilanView(QWidget):
         # que le mois laisse : le solde qu'aura le compte à la fin du mois
         # une fois tout passé, moins ce qui est déjà engagé sur la carte.
         solde_fin = self._solde_fin_de_mois(txs, mois, solde_ref)
-        reste = (f"il MANQUE {fmt_euro(-disponible)}" if disponible < 0
+        reste = (f"il manque {fmt_euro(-disponible)}" if disponible < 0
                  else f"il reste {fmt_euro(disponible)}")
         if engage_mois:
             principal = (f"Solde prévu fin de mois {fmt_euro(solde_fin)} moins "
