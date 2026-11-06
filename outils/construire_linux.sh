@@ -72,8 +72,18 @@ rsync -a --delete \
 
 echo
 echo "=== 3/7 : Environnement Python ==="
+# PYTHON choisit l'interpréteur (python3 par défaut). Il faut Python 3.12
+# ou plus : avec 3.10, PySide6 6.12 plante en remplissant un long tableau
+# (« deallocating None », Recherche globale à 501 lignes, essai du
+# 06/11/2026). Si l'environnement existant n'a pas la bonne version, on le
+# refait.
+PYTHON="${PYTHON:-python3}"
+VOULU="$("$PYTHON" -c 'import sys; print(sys.version.split()[0])')"
+if [ -x "$TRAVAIL/venv/bin/python" ] &&    [ "$("$TRAVAIL/venv/bin/python" -c 'import sys; print(sys.version.split()[0])')" != "$VOULU" ]; then
+    rm -rf "$TRAVAIL/venv"
+fi
 if [ ! -d "$TRAVAIL/venv" ]; then
-    python3 -m venv "$TRAVAIL/venv"
+    "$PYTHON" -m venv "$TRAVAIL/venv"
 fi
 PY="$TRAVAIL/venv/bin/python"
 "$PY" -m pip install --quiet --upgrade pip
@@ -173,7 +183,7 @@ ls -lh "$SORTIE/Pecule-$VERSION-x86_64.AppImage" "$SORTIE/Pecule-x86_64.AppImage
 
 echo
 echo "=========================================================================="
-echo " Terminé (version NON publiée)."
+echo " Terminé."
 echo "   Fichier : $SORTIE/Pecule-$VERSION-x86_64.AppImage"
 echo "   À joindre à la sortie : $SORTIE/Pecule-x86_64.AppImage"
 echo "   Pour l'essayer :"

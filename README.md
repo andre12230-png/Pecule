@@ -115,7 +115,9 @@ version may lag a few days behind the latest release):
 winget install --id andre12230-png.Pecule
 ```
 
-Requires Python ≥ 3.9 (developed and tested on 3.13 / 3.14). Licensed under
+Requires Python ≥ 3.9 (developed and tested on 3.13 / 3.14); Python 3.12 or
+later is recommended, as recent PySide6 releases have crashed under Python 3.10
+in the global search. Licensed under
 **MIT**. Ready-made builds are provided for Windows 10/11 and Linux; the code is pure
 Python + Qt and also runs on macOS from source.
 
@@ -317,7 +319,9 @@ récupérer un état ancien sans repartir de zéro.
 ## Installation et lancement
 
 **Prérequis :** Python ≥ 3.9 (les annotations `list[...]` l'exigent ; développé
-et testé avec 3.13 / 3.14) et la dépendance **PySide6**.
+et testé avec 3.13 / 3.14) et la dépendance **PySide6**. Python 3.12 ou plus est
+conseillé : avec Python 3.10, les versions récentes de PySide6 ont planté dans la
+Recherche globale.
 
 ```bash
 pip install PySide6
