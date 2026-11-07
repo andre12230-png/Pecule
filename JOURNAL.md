@@ -4,7 +4,8 @@
 
 **Fait.** Numéro monté (`APP_VERSION`, historique, `Lisez-moi.txt`), commit local `49f6bdf`. Contrôle avant livraison : 1 209 tests sur 1 209, numéro à ses 3 emplacements, confidentialité OK ; trois points à voir acceptés (code alors non commité, journal à écrire, boîte « Échéances du mois » des données d'essai). Exe construit sans le `.bat` ; `_contour_de_champ`, `drawComplexControl` et `PE_FrameLineEdit` prouvés dans le code embarqué. Essai sur une base inventée isolée : titre « v1.42.17 ». Installé (réserve `Pecule.exe.avant-1.42.17`), base identique avant et après (empreinte SHA-256), titre « Pécule — v1.42.17 — Compte courant » lu sur l'installation, fermée normalement.
 **Pourquoi.** Demande de l'auteur après la correction du contour des champs en mode sombre ; nouveau numéro à chaque exe déployé.
-**Reste.** Réserve `avant-1.42.16` encore là, à mettre à la Corbeille avec l'accord de l'auteur. Le contour n'a pas été regardé à l'écran sur l'installation elle-même (seulement en image, base inventée). Rien publié.
+**Puis.** Réserve `avant-1.42.16` mise à la Corbeille avec l'accord de l'auteur ; `avant-1.42.17` reste seule.
+**Reste.** Le contour n'a pas été regardé à l'écran sur l'installation elle-même (seulement en image, base inventée). Rien publié.
 
 ## 07-11-2026 — Mode sombre : cases de saisie et listes déroulantes encadrées
 
