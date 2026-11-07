@@ -4,7 +4,8 @@
 
 **Fait.** Nouveau dossier `Pecule-Linux-1.42.17` sur le Bureau : archive du code 1.42.17 (`git archive` de `b0da4c2`, 225 fichiers, aucune base, scripts `.sh` en LF, `_contour_de_champ` et le nouveau test présents ; SHA-256 `0bdfb43e…98ac`) et consigne pour Claude sur PC-LINUX. La consigne fait construire l'AppImage compatible, l'installer sous le nom fixe (en vérifiant d'abord que la consigne du nom fixe a bien été faite), et regarder les contours en mode sombre dans l'onglet Opérations et une fenêtre de saisie.
 **Pourquoi.** Demande de l'auteur : mettre la 1.42.17 à jour pour la machine Linux.
-**Reste.** Ancien dossier `Pecule-Linux-1.42.16` toujours sur le Bureau. Compte rendu Linux à recevoir.
+**Puis.** Ancien dossier `Pecule-Linux-1.42.16` mis à la Corbeille avec l'accord de l'auteur.
+**Reste.** Compte rendu Linux à recevoir.
 
 ## 07-11-2026 — Version 1.42.17 installée
 
