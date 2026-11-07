@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 07-11-2026 — Dossier 1.42.17 pour la machine Linux
+
+**Fait.** Nouveau dossier `Pecule-Linux-1.42.17` sur le Bureau : archive du code 1.42.17 (`git archive` de `b0da4c2`, 225 fichiers, aucune base, scripts `.sh` en LF, `_contour_de_champ` et le nouveau test présents ; SHA-256 `0bdfb43e…98ac`) et consigne pour Claude sur PC-LINUX. La consigne fait construire l'AppImage compatible, l'installer sous le nom fixe (en vérifiant d'abord que la consigne du nom fixe a bien été faite), et regarder les contours en mode sombre dans l'onglet Opérations et une fenêtre de saisie.
+**Pourquoi.** Demande de l'auteur : mettre la 1.42.17 à jour pour la machine Linux.
+**Reste.** Ancien dossier `Pecule-Linux-1.42.16` toujours sur le Bureau. Compte rendu Linux à recevoir.
+
 ## 07-11-2026 — Version 1.42.17 installée
 
 **Fait.** Numéro monté (`APP_VERSION`, historique, `Lisez-moi.txt`), commit local `49f6bdf`. Contrôle avant livraison : 1 209 tests sur 1 209, numéro à ses 3 emplacements, confidentialité OK ; trois points à voir acceptés (code alors non commité, journal à écrire, boîte « Échéances du mois » des données d'essai). Exe construit sans le `.bat` ; `_contour_de_champ`, `drawComplexControl` et `PE_FrameLineEdit` prouvés dans le code embarqué. Essai sur une base inventée isolée : titre « v1.42.17 ». Installé (réserve `Pecule.exe.avant-1.42.17`), base identique avant et après (empreinte SHA-256), titre « Pécule — v1.42.17 — Compte courant » lu sur l'installation, fermée normalement.
