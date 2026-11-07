@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 07-11-2026 — Mode sombre : cases de saisie et listes déroulantes encadrées
+
+**Fait.** En thème sombre, chaque case de saisie, liste déroulante et case de date ou de montant reçoit le contour des contrôles de la charte (`T["contour"]`, `#8A919C`), dessiné par `StyleClair` (`app.py`), trait d'un pixel sans lissage. Une case qui a le clavier garde le cadre bleu de Fusion. Test d'abord (`tests/test_contour_des_champs.py`, vu en échec dans les trois tailles de texte). 1 209 tests sur 1 209. Barre des filtres des Opérations regardée en image (base inventée vide, thème sombre) : chaque champ se détache.
+**Pourquoi.** Signalé par l'auteur : dans la barre des filtres des Opérations, tout se confondait, on ne voyait pas où cliquer. Fusion leur dessinait un bord presque noir sur une page presque noire.
+**Reste.** Le clair garde son dessin d'origine (bord plus pâle que la charte, non demandé). Pas d'exe construit ; pas regardé sous Linux ni dans les fenêtres de saisie.
+
 ## 06-11-2026 — Dossier 1.42.16 pour la machine Linux
 
 **Fait.** Archive du code 1.42.16 (`git archive`, sans aucune donnée, scripts en fins de ligne LF) et consigne pour Claude sur la machine Linux, dans un dossier à part sur le Bureau. La consigne fait construire l'AppImage « compatible » (conteneur Ubuntu 22.04) et l'installer sur cette machine, pour l'essayer enfin sur un vrai écran ; elle demande l'empreinte de l'AppImage, la glibc demandée, et un regard sur les colonnes de la Recherche globale.

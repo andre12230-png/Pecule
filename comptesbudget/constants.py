@@ -1065,7 +1065,9 @@ SYNC_VERSION = 3
 #           d'insistance. Filtre Type sans « Cheque » en double. Colonnes
 #           Categorie, Sous-categorie et Type plafonnees (Libelle lisible
 #           dans la Recherche globale), texte entier au survol.
-APP_VERSION = "1.42.16"
+# 1.42.17 : Theme sombre : cases de saisie et listes deroulantes encadrees
+#           d'un contour clair (on ne voyait plus ou cliquer).
+APP_VERSION = "1.42.17"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

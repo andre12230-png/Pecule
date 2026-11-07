@@ -21,7 +21,7 @@ from .labels import charger_alias
 from . import premier_theme
 from .constants import APP_VERSION, DB_PATH
 from .theme import (CLAIR, SOMBRE, T, TAILLE_NORMALE, TAILLES, choisir_theme,
-                    enregistrer_taille, lire_taille, lire_theme)
+                    enregistrer_taille, est_sombre, lire_taille, lire_theme)
 from .ui.main_window import MainWindow
 
 def installer_traduction_qt(app) -> bool:
@@ -273,6 +273,40 @@ class StyleClair(QProxyStyle):
             else:
                 painter.drawRect(cadre)
             painter.restore()
+        elif element == QStyle.PE_FrameLineEdit:
+            # Case de saisie (n'est appelé que si elle a un cadre).
+            self._contour_de_champ(option, painter)
+
+    def drawComplexControl(self, control, option, painter, widget=None):
+        super().drawComplexControl(control, option, painter, widget)
+        # Listes déroulantes, cases de date et de montant.
+        if (control in (QStyle.CC_ComboBox, QStyle.CC_SpinBox)
+                and getattr(option, "frame", True)):
+            self._contour_de_champ(option, painter)
+
+    def _contour_de_champ(self, option, painter) -> None:
+        """Contour visible autour d'une case de saisie ou d'une liste, en
+        thème sombre seulement.
+
+        Fusion leur dessine un bord presque noir : sur la page sombre, on ne
+        voyait plus où cliquer (barre des filtres des Opérations, signalé le
+        07-11-2026, tests/test_contour_des_champs.py). Le clair garde son
+        dessin d'origine. Une case qui a le clavier garde le cadre bleu de
+        Fusion, qui montre où l'on tape."""
+        if not est_sombre() or option.state & QStyle.State_HasFocus:
+            return
+        painter.save()
+        # Sans lissage, comme pour les cases à cocher : en taille Grande ou
+        # Très grande, un trait lissé s'étalait sur deux pixels pâles.
+        painter.setRenderHint(painter.RenderHint.Antialiasing, False)
+        # Même trait d'un pixel d'écran que pour les cases à cocher.
+        stylo = QPen(self.contour(), 1)
+        stylo.setCosmetic(True)
+        painter.setPen(stylo)
+        painter.setBrush(Qt.NoBrush)
+        cadre = QRectF(option.rect).adjusted(0.5, 0.5, -0.5, -0.5)
+        painter.drawRoundedRect(cadre, 2, 2)
+        painter.restore()
 
 
 def _poser_palette(app: QApplication, palette: QPalette) -> None:
