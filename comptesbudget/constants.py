@@ -1067,7 +1067,9 @@ SYNC_VERSION = 3
 #           dans la Recherche globale), texte entier au survol.
 # 1.42.17 : Theme sombre : cases de saisie et listes deroulantes encadrees
 #           d'un contour clair (on ne voyait plus ou cliquer).
-APP_VERSION = "1.42.17"
+# 1.42.18 : Petit bouton « Quitter » en bas du menu de gauche (ligne de la
+#           version) et raccourci Ctrl+Q.
+APP_VERSION = "1.42.18"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

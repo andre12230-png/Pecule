@@ -114,7 +114,8 @@ class MainWindow(QMainWindow):
         menu.setFixedWidth(212)
         mv = QVBoxLayout(menu)
         # 6 px en haut, comme Recharges VE : le nom de l'appli y prend place ;
-        # 4 px en bas, sous la version. Le menu doit tenir sans défiler sur
+        # 4 px en bas, sous la version et « Quitter », comme les deux autres applis.
+        # Le menu doit tenir sans défiler sur
         # un portable 1366 × 768 (~689 px utiles), mesuré vraies polices.
         mv.setContentsMargins(8, 6, 8, 4)
         mv.setSpacing(4)
@@ -152,11 +153,12 @@ class MainWindow(QMainWindow):
             mv.addWidget(b)
             return b
 
-        def add_section(titre, air=6):
+        def add_section(titre, air=5):
             """Intitulé de groupe : un peu d'air, un mot en petites capitales,
             un filet. Renvoie ses widgets, pour pouvoir masquer le groupe.
 
-            6 px d'air (11 avant le 11/10/2026) : avec le nom de l'appli et
+            5 px d'air (11 avant le 11/10/2026, 6 avant le 13/11/2026, pour
+            la place du bouton « Quitter ») : avec le nom de l'appli et
             son sous-titre en tête, le menu doit encore tenir sans défiler
             sur un portable 1366 × 768 (~689 px utiles), mesuré vraies
             polices."""
@@ -333,14 +335,36 @@ class MainWindow(QMainWindow):
         # La version en pied, comme le Photovoltaïque et Recharges VE
         # (11/10/2026) : utile pour une capture d'écran ou un signalement,
         # sans qu'on la lise tous les jours. Gris des titres de section.
+        # Sur la même ligne, à droite : un petit bouton « Quitter »
+        # (13/11/2026, demande d'un utilisateur : plus parlant que la croix).
+        # Petit et sur cette ligne, car un bouton de plus à la taille des
+        # autres faisait déborder le menu sur un portable 1366 × 768 (choix
+        # de l'auteur). Il passe par close() : mêmes protections que la croix
+        # (saisie non enregistrée, sauvegarde à la fermeture).
+        pied = QWidget()
+        ligne_pied = QHBoxLayout(pied)
+        ligne_pied.setContentsMargins(0, 0, 0, 0)
+        ligne_pied.setSpacing(4)
         version = QLabel(f"v{APP_VERSION}")
         version.setStyleSheet(
             f"color:{T['texte_grise']}; font-size:8pt; padding:0 3px")
-        mv.addWidget(version)
+        ligne_pied.addWidget(version)
+        ligne_pied.addStretch()
+        self.btn_quitter = QPushButton("🚪 Quitter")
+        self.btn_quitter.setStyleSheet(
+            STYLE_BOUTON + "QPushButton { font-size:8pt; padding:1px 6px }")
+        self.btn_quitter.setCursor(Qt.PointingHandCursor)
+        self.btn_quitter.setToolTip("Fermer Pécule (Ctrl+Q)")
+        self.btn_quitter.clicked.connect(lambda: self.close())
+        ligne_pied.addWidget(self.btn_quitter)
+        mv.addWidget(pied)
 
         # Raccourci Ctrl+F (auparavant porté par l'action de la barre d'outils).
         sc_search = QShortcut(QKeySequence("Ctrl+F"), self)
         sc_search.activated.connect(self.action_search)
+        # Ctrl+Q : comme le bouton « Quitter ».
+        sc_quitter = QShortcut(QKeySequence("Ctrl+Q"), self)
+        sc_quitter.activated.connect(lambda: self.close())
 
         # ── Zone de droite : barre de période + onglets ──
         right = QWidget()

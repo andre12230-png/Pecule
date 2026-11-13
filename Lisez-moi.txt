@@ -1,4 +1,4 @@
-PECULE - version 1.42.17
+PECULE - version 1.42.18
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
 - Choix du thème clair ou sombre au tout premier lancement, puis dans Paramètres.
@@ -32,6 +32,7 @@ NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
 - Clic droit « Dupliquer… » sur une opération : la fenêtre Nouvelle opération s'ouvre déjà remplie (deux achats au même endroit), sans le pointage.
 - Import : une saisie à la main que la banque passe un autre jour (prévue le 4, prélevée le 5) est complétée par la ligne du relevé au lieu d'entrer en double.
 - Les règles lisent aussi les informations du relevé : « FRAIS MEDICAUX » distingue un remboursement d'une rente versée sous le même libellé.
+- Petit bouton « 🚪 Quitter » en bas du menu de gauche, à côté du numéro de version, et raccourci Ctrl+Q.
 
 Application Windows GRATUITE et open source (licence MIT) de gestion de
 comptes et de budget personnel. Aucune installation de Python requise.

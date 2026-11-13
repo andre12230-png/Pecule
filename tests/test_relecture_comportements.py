@@ -232,6 +232,10 @@ def test_ordre_du_menu_de_gauche(qapp, db):
             lignes.append(el.text())
         elif isinstance(el, QLabel):
             lignes.append("# " + el.text())
+        elif el is not None and el.findChild(QLabel) is not None:
+            # Ligne du pied (13/11/2026) : la version, puis « Quitter ».
+            lignes.append("# " + el.findChild(QLabel).text())
+            lignes += [b.text() for b in el.findChildren(QPushButton)]
     assert lignes == [
         # Le nom en tête, comme les deux autres applis (11/10/2026).
         "# Pécule", "# Vos comptes et votre budget",
@@ -241,8 +245,9 @@ def test_ordre_du_menu_de_gauche(qapp, db):
         "📦 Archiver", "📂 Reprendre un fichier",
         "# RÉGLAGES", "🧠 Règles auto", "🏦 Mes comptes", "⚙️ Paramètres",
         "# AIDE", "📖 Notice", "💬 Votre avis", "🔄 Mise à jour",
-        # La version en pied, comme les deux autres applis (11/10/2026).
-        "# v" + APP_VERSION]
+        # La version en pied, comme les deux autres applis (11/10/2026),
+        # avec à sa droite le petit bouton « Quitter » (13/11/2026).
+        "# v" + APP_VERSION, "🚪 Quitter"]
 
 
 def test_sous_menu_sans_l_emoji_de_son_bouton(qapp, db):

@@ -2008,9 +2008,12 @@ def test_version_en_pied_du_menu_de_gauche(qapp, tmp_path):
     db.set_setting("initial_balance", "0")
     fenetre = MainWindow(db)
     disposition = fenetre.centralWidget().findChild(QScrollArea).widget().layout()
+    # Dernier élément : la ligne du pied, la version à gauche puis le petit
+    # bouton « Quitter » (13/11/2026).
     dernier = disposition.itemAt(disposition.count() - 1).widget()
-    assert isinstance(dernier, QLabel)
-    assert dernier.text() == f"v{APP_VERSION}"
+    etiquette = dernier.findChild(QLabel)
+    assert isinstance(etiquette, QLabel)
+    assert etiquette.text() == f"v{APP_VERSION}"
     ressort = disposition.itemAt(disposition.count() - 2)
     assert ressort.spacerItem() is not None
     # 6 px au-dessus du nom, 4 sous la version, dans les trois applis
