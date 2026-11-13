@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 13-11-2026 — Dossier 1.42.18 pour la machine Linux
+
+**Fait.** Nouveau dossier `Pecule-Linux-1.42.18` sur le Bureau : archive du code 1.42.18 (`git archive` de `87cace7`, 226 fichiers, aucune base, scripts `.sh` en LF, `APP_VERSION = "1.42.18"` et `tests/test_bouton_quitter.py` présents ; SHA-256 `3d0da5f6…e286`) ; 1 213 tests sur 1 213 sur la copie extraite, sous Windows. Consigne pour Claude sur PC-LINUX récrite : construire l'AppImage compatible, l'installer sous le nom fixe, regarder le bouton « Quitter » (emoji, menu sans défilement), essayer le bouton et Ctrl+Q, et rattraper le contrôle des contours sombres de la 1.42.17 s'il n'a pas été fait. Copie de la consigne dans `F:\Projets\livrables`.
+**Pourquoi.** Demande de l'auteur : mettre le dossier Linux à jour après la 1.42.18.
+**Reste.** Le compte rendu de la 1.42.17 n'est jamais revenu : la consigne demande de dire quelle version tourne là-bas. Ancien dossier `Pecule-Linux-1.42.17` encore sur le Bureau (à mettre à la Corbeille avec l'accord de l'auteur). Retour attendu : `COMPTE-RENDU-LINUX-1.42.18.md`.
+
 ## 13-11-2026 — Petit bouton « Quitter » et Ctrl+Q (1.42.18, installée)
 
 **Fait.** En bas du menu de gauche, sur la ligne du numéro de version, un petit bouton « 🚪 Quitter » ferme Pécule par `close()`, comme la croix (mêmes protections). Raccourci Ctrl+Q. Pour tenir sur un portable 1366 × 768, l'air au-dessus des titres de section passe de 6 à 5 px : menu mesuré à 687 px avec les vraies polices (687 avant aussi, 689 utiles). Notice et Lisez-moi complétés ; commit `68993ad`.
