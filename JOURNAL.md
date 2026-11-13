@@ -1,5 +1,21 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 13-11-2026 — Petit bouton « Quitter » et Ctrl+Q (1.42.18, installée)
+
+**Fait.** En bas du menu de gauche, sur la ligne du numéro de version, un petit bouton « 🚪 Quitter » ferme Pécule par `close()`, comme la croix (mêmes protections). Raccourci Ctrl+Q. Pour tenir sur un portable 1366 × 768, l'air au-dessus des titres de section passe de 6 à 5 px : menu mesuré à 687 px avec les vraies polices (687 avant aussi, 689 utiles). Notice et Lisez-moi complétés ; commit `68993ad`.
+- Tests d'abord : `tests/test_bouton_quitter.py` (4 tests ; trois en échec avant, le quatrième garde la hauteur du menu). Deux tests du pied adaptés. Suite : 1 213 sur 1 213.
+- Contrôle avant livraison : vert sauf ce journal et le rappel « Échéances du mois » du pilote. Exe construit sans le `.bat` ; copie d'essai : titre « v1.42.18 ». Installé : `Pecule.exe.avant-1.42.18` gardé, `_internal` recopié, empreinte de `comptes.db` identique avant et après.
+
+**Pourquoi.** Demande d'un utilisateur : un bouton plus parlant que la croix. Un bouton de taille normale aurait fait défiler le menu sur un petit portable : l'auteur a choisi le petit bouton sur la ligne de la version.
+
+**Reste.** Pas d'essai à l'écran sur la vraie base. Même bouton à prévoir dans Recharges VE (avant le 24-11) et le Photovoltaïque (après le 15-11), pour garder les trois applis pareilles. Réserve `Pecule.exe.avant-1.42.17` encore là.
+
+## 11-11-2026 — Présentations des trois applis : demandes envoyées (Codex)
+
+**Fait.** Pécule proposé à PC Astuces avec les deux autres logiciels : descriptions et liens des pages/vidéos préparés, envoi validé par l'utilisateur. Aucun retour trouvé dans Gmail à 11 h 12 après deux recherches couvrant aussi indésirables et corbeille. Relais détaillé : F:\Projets\livrables\PASSATION-CLAUDE-CODE-11-11-2026.md.
+**Pourquoi.** Faire connaître les présentations déjà disponibles sans nouvelle publication de version.
+**Reste.** Attendre PC Astuces, éviter de renvoyer la proposition ; reprendre le suivi sur demande. Aucun code, exécutable ou donnée d'usage modifié pendant cette démarche.
+
 ## 07-11-2026 — Dossier 1.42.17 pour la machine Linux
 
 **Fait.** Nouveau dossier `Pecule-Linux-1.42.17` sur le Bureau : archive du code 1.42.17 (`git archive` de `b0da4c2`, 225 fichiers, aucune base, scripts `.sh` en LF, `_contour_de_champ` et le nouveau test présents ; SHA-256 `0bdfb43e…98ac`) et consigne pour Claude sur PC-LINUX. La consigne fait construire l'AppImage compatible, l'installer sous le nom fixe (en vérifiant d'abord que la consigne du nom fixe a bien été faite), et regarder les contours en mode sombre dans l'onglet Opérations et une fenêtre de saisie.
