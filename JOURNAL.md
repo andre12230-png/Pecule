@@ -4,7 +4,8 @@
 
 **Fait.** Nouveau dossier `Pecule-Linux-1.42.18` sur le Bureau : archive du code 1.42.18 (`git archive` de `87cace7`, 226 fichiers, aucune base, scripts `.sh` en LF, `APP_VERSION = "1.42.18"` et `tests/test_bouton_quitter.py` présents ; SHA-256 `3d0da5f6…e286`) ; 1 213 tests sur 1 213 sur la copie extraite, sous Windows. Consigne pour Claude sur PC-LINUX récrite : construire l'AppImage compatible, l'installer sous le nom fixe, regarder le bouton « Quitter » (emoji, menu sans défilement), essayer le bouton et Ctrl+Q, et rattraper le contrôle des contours sombres de la 1.42.17 s'il n'a pas été fait. Copie de la consigne dans `F:\Projets\livrables`.
 **Pourquoi.** Demande de l'auteur : mettre le dossier Linux à jour après la 1.42.18.
-**Reste.** Le compte rendu de la 1.42.17 n'est jamais revenu : la consigne demande de dire quelle version tourne là-bas. Ancien dossier `Pecule-Linux-1.42.17` encore sur le Bureau (à mettre à la Corbeille avec l'accord de l'auteur). Retour attendu : `COMPTE-RENDU-LINUX-1.42.18.md`.
+**Puis.** Ancien dossier `Pecule-Linux-1.42.17` mis à la Corbeille avec l'accord de l'auteur.
+**Reste.** Le compte rendu de la 1.42.17 n'est jamais revenu : la consigne demande de dire quelle version tourne là-bas. Retour attendu : `COMPTE-RENDU-LINUX-1.42.18.md`.
 
 ## 13-11-2026 — Petit bouton « Quitter » et Ctrl+Q (1.42.18, installée)
 
