@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 14-11-2026 — Sortie du 01-12 : textes et images de la 1.42.18 prêts
+
+**Fait.** État des lieux : installée 1.42.18, publique 1.41.28, 102 commits locaux. Premier contrôle `--publication` : numéro à 1.41.28 dans le README, le site et Scoop ; captures plus vieilles que 30 changements d'interface. Avec l'accord de l'auteur : ligne « Version publiée » du README (nouveautés depuis la 1.41.28) et `softwareVersion` du site à 1.42.18 ; `Lisez-moi.txt` réécrit « depuis la version publiée 1.41.28 » (retrait de ce qui était déjà publié, ajout du virement, de la taille du texte, des 1.42.2, 1.42.16 et 1.42.17), son test passe ; quatre captures refaites par `outils/captures_promo.py` (base inventée) et regardées une par une ; notes `notes-version-1.42.18.md` écrites d'après l'historique de `constants.py`. Contrôle relancé : 1 213 tests sur 1 213, confidentialité 210 fichiers, captures OK ; reste le manifeste Scoop (jour J) et la boîte « Échéances du mois » du pilote (connue).
+**Pourquoi.** Gel du code le 20-11, sortie le 01-12 : préparer à l'avance les textes et les images.
+**Reste.** Notes à relire par l'auteur. Une ligne sur Linux dans la notice. Compte rendu de la machine Linux (1.42.17 et 1.42.18) jamais revenu. Le Bilan de la capture montre un bandeau rouge « Budget dépassé » (octobre complet du jeu inventé). Si une 1.42.19 est installée avant le gel, refaire ces textes. Rien poussé.
+
 ## 13-11-2026 — Dossier 1.42.18 pour la machine Linux
 
 **Fait.** Nouveau dossier `Pecule-Linux-1.42.18` sur le Bureau : archive du code 1.42.18 (`git archive` de `87cace7`, 226 fichiers, aucune base, scripts `.sh` en LF, `APP_VERSION = "1.42.18"` et `tests/test_bouton_quitter.py` présents ; SHA-256 `3d0da5f6…e286`) ; 1 213 tests sur 1 213 sur la copie extraite, sous Windows. Consigne pour Claude sur PC-LINUX récrite : construire l'AppImage compatible, l'installer sous le nom fixe, regarder le bouton « Quitter » (emoji, menu sans défilement), essayer le bouton et Ctrl+Q, et rattraper le contrôle des contours sombres de la 1.42.17 s'il n'a pas été fait. Copie de la consigne dans `F:\Projets\livrables`.
