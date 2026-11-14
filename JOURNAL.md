@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 14-11-2026 — Code gelé sur la 1.42.18
+
+**Fait.** Gel du code avancé au 14-11 (il était prévu le 20-11) : la 1.42.18, installée chez l'auteur, est la version publiée le 01-12. Noté dans PROJET.md, la liste de sortie et la page des choses à faire.
+**Pourquoi.** Décision de l'auteur, une fois les textes, les images et les notes de la sortie prêts.
+**Reste.** D'ici le 01-12 : seulement la préparation (exe, ZIP, installeur, manifeste Scoop) et la publication, avec son accord le jour même. L'avertissement pour une opération pointée avant sa date attend la sortie.
+
 ## 14-11-2026 — Version Linux reportée : la sortie du 01-12 sera Windows seulement
 
 **Fait.** Retirée des notes de version et de la ligne « Version publiée » du README (`8361e10`). Puis, du site et du README : la partie site/README des trois commits Linux du 06-11 (`36e0048`, `a476135`, `9c131ac`) est annulée, le numéro 1.42.18 gardé (`aa74254`). Plus de bouton « Télécharger pour Linux », de partie « Sous Linux » ni de « Windows et Linux » dans les titres ; vérifié dans le navigateur (aucun « Linux » ni lien `.AppImage` dans la page, un seul bouton de téléchargement, zone cohérente en largeur d'ordinateur). `test_un_seul_nom_pour_l_appimage` ne demande plus le lien : il vérifie que tout lien `.AppImage` qui reviendrait porte le bon nom. 1 213 tests sur 1 213. Contrôle : il ne manque que le manifeste Scoop (jour J).
