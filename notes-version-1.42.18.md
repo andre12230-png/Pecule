@@ -1,9 +1,5 @@
 # Pécule 1.42.18
 
-## Nouveau : Pécule pour Linux
-
-- Pécule existe aussi pour **Linux**, en un seul fichier à télécharger (`Pecule-x86_64.AppImage`), sans installation. Il fonctionne sur Ubuntu 22.04, Linux Mint 21, Debian 12, Fedora 36 et les versions plus récentes. Mode d’emploi sur le site, partie « Sous Linux ».
-
 ## Nouveautés
 
 - **Virement de compte à compte** : le bouton « Virement » de l’onglet Opérations crée d’un coup la sortie et l’entrée, liées. Une correction ou une suppression suit sur l’autre compte ; l’import des relevés les complète sans doublon. Pécule ne passe aucun ordre à votre banque.

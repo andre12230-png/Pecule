@@ -23,7 +23,7 @@ des opérations récurrentes, rapports et rapprochement bancaire.
 Interface **PySide6 (Qt)**, données stockées en **SQLite** local. C'est un portage
 Python d'une ancienne application HTML/JS.
 
-> Version publiée : **1.42.18**. Depuis la version 1.41.28 : Pécule existe aussi pour Linux ; un virement de compte à compte crée d'un coup ses deux côtés ; la taille du texte se règle ; les échéances du mois encore à enregistrer sont annoncées à l'ouverture ; « Dupliquer… » au clic droit ; correcteur d'orthographe dans la case Note ; recherche dans le libellé seul ou la note seule, par montant exact, et Recherche globale imprimable. L'import ne double plus une saisie faite à la main, même passée à la banque un autre jour, et les règles lisent aussi les informations du relevé. Petit bouton « Quitter » et Ctrl+Q ; en thème sombre, les cases de saisie se voient mieux.
+> Version publiée : **1.42.18**. Depuis la version 1.41.28 : un virement de compte à compte crée d'un coup ses deux côtés ; la taille du texte se règle ; les échéances du mois encore à enregistrer sont annoncées à l'ouverture ; « Dupliquer… » au clic droit ; correcteur d'orthographe dans la case Note ; recherche dans le libellé seul ou la note seule, par montant exact, et Recherche globale imprimable. L'import ne double plus une saisie faite à la main, même passée à la banque un autre jour, et les règles lisent aussi les informations du relevé. Petit bouton « Quitter » et Ctrl+Q ; en thème sombre, les cases de saisie se voient mieux.
 
 ---
 
