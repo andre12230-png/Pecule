@@ -4,7 +4,7 @@
 
 **Fait.** Retirée des notes de version et de la ligne « Version publiée » du README (`8361e10`). Puis, du site et du README : la partie site/README des trois commits Linux du 06-11 (`36e0048`, `a476135`, `9c131ac`) est annulée, le numéro 1.42.18 gardé (`aa74254`). Plus de bouton « Télécharger pour Linux », de partie « Sous Linux » ni de « Windows et Linux » dans les titres ; vérifié dans le navigateur (aucun « Linux » ni lien `.AppImage` dans la page, un seul bouton de téléchargement, zone cohérente en largeur d'ordinateur). `test_un_seul_nom_pour_l_appimage` ne demande plus le lien : il vérifie que tout lien `.AppImage` qui reviendrait porte le bon nom. 1 213 tests sur 1 213. Contrôle : il ne manque que le manifeste Scoop (jour J).
 **Pourquoi.** Décision de l'auteur : la version Linux n'est pas prête pour le 01-12 (jamais essayée sur un vrai bureau autre que la machine Linux de l'auteur, compte rendu de la 1.42.17 et de la 1.42.18 non revenu). Publiés sans le fichier, le bouton et les liens auraient mené à une page d'erreur.
-**Reste.** Le code Linux (dossier des données, bouton Mise à jour, `APPIMAGE_URL`), les scripts de construction et la phrase « runs on Linux and macOS » du README (code lancé depuis Python, déjà publiée) restent. Pour remettre Linux : rejouer la partie site/README des trois commits. Rien poussé.
+**Reste.** Le code Linux (dossier des données, bouton Mise à jour, `APPIMAGE_URL`), les scripts de construction et la phrase « runs on Linux and macOS » du README (code lancé depuis Python, déjà publiée) restent. Pour remettre Linux : rejouer la partie site/README des trois commits. Notes de version (sans Linux) validées par l'auteur. Rien poussé.
 
 ## 14-11-2026 — Sortie du 01-12 : textes et images de la 1.42.18 prêts
 
