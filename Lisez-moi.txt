@@ -1,17 +1,10 @@
 PECULE - version 1.42.18
 
-NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
-- Choix du thème clair ou sombre au tout premier lancement, puis dans Paramètres.
-- Les relevés CSV de LCL sans ligne de titres s'importent.
-- Les catégories conservent les majuscules et minuscules saisies.
-- Rappel de sauvegarde externe lorsque la dernière copie date de plus de 30 jours.
-- Vérifications renforcées avant import, fusion ou reprise d'une base.
-- La copie de reprise est contrôlée avant de remplacer la base vide ; le fichier source reste intact.
-- Dans le graphique « Évolution sur 12 mois », le mois en cours garde son nom complet et son astérisque.
-- Bouton « Imprimer… » : rapport du mois, liste des opérations affichées (par mois, par année, non pointées…) et Bilan avec ses graphiques, avec aperçu et enregistrement en PDF.
-- Une échéance du Prévisionnel peut être sautée cette fois-ci (péage sans passage, abonnement suspendu) : elle n'est plus comptée dans les sorties à venir.
-- L'export CSV de la banque Qonto s'importe tel quel (les opérations en cours entrent non pointées).
-- « Appliquer aux opérations existantes » (Règles auto) ne range que les opérations non classées : une catégorie corrigée à la main n'est plus jamais remplacée.
+NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.28
+- Virement de compte à compte : le bouton « Virement » crée d'un coup la sortie et l'entrée, liées ; une correction ou une suppression suit sur l'autre compte.
+- Taille du texte réglable dans Paramètres (Normale, Grande, Très grande).
+- Une opération corrigée à la main ne bloque plus l'import ; l'archivage prévient avant de changer le solde comptable ; les erreurs imprévues s'affichent en clair.
+- Import : une saisie prévue reste rattachée à la ligne du relevé qui porte son montant exact, même si une autre ligne a le même libellé.
 - Un relevé qui recouvre une période déjà saisie à la main n'est plus importé sans question : Pécule annule, puis vous demande quoi faire.
 - À la première ouverture du mois, Pécule annonce les échéances du Prévisionnel pas encore enregistrées, et ouvre sur demande l'assistant pour les créer.
 - Recherche : le menu « Dans » limite la recherche au libellé seul ou à la note seule ; la Recherche globale s'imprime et s'enregistre en PDF.
@@ -32,6 +25,8 @@ NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.2
 - Clic droit « Dupliquer… » sur une opération : la fenêtre Nouvelle opération s'ouvre déjà remplie (deux achats au même endroit), sans le pointage.
 - Import : une saisie à la main que la banque passe un autre jour (prévue le 4, prélevée le 5) est complétée par la ligne du relevé au lieu d'entrer en double.
 - Les règles lisent aussi les informations du relevé : « FRAIS MEDICAUX » distingue un remboursement d'une rente versée sous le même libellé.
+- Textes : l'année est dite pour le solde d'un nouveau compte ; le filtre Type ne montre plus « Chèque » en double ; les colonnes Catégorie, Sous-catégorie et Type laissent plus de place au libellé (texte entier au survol).
+- Thème sombre : les cases de saisie et les listes déroulantes ont un contour visible.
 - Petit bouton « 🚪 Quitter » en bas du menu de gauche, à côté du numéro de version, et raccourci Ctrl+Q.
 
 Application Windows GRATUITE et open source (licence MIT) de gestion de
