@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 17-11-2026 — Relevé d'exemple : cause de l'échec chez le testeur trouvée
+
+**Fait.** Le testeur a renvoyé le fichier qu'il importait : même taille que l'original, seuls les trois premiers octets diffèrent. La marque UTF-8 (EF BB BF) a perdu son bit de poids fort en route et est devenue « o;? ». Ce « ; » ajoute une colonne en tête de l'en-tête, et l'import lit les libellés comme des dates (0 opération, reproduit). La marque est retirée de `docs/exemples/releve-exemple.csv` (fichier sans accent, donc en ASCII pur) et un test garde le fichier en ASCII. Il échoue sur l'ancien fichier et passe sur le nouveau.
+**Pourquoi.** L'appli n'est pas en cause : le fichier a été abîmé pendant le transport du mail. Un fichier en ASCII pur traverse n'importe quelle messagerie.
+**Reste.** Le nouveau fichier part au testeur dans un brouillon, envoyé par l'auteur lui-même. Rien poussé.
+
 ## 17-11-2026 — Réponse à PC Astuces : relevé d'exemple fictif
 
 **Fait.** PC Astuces, qui veut tester Pécule pour sa logithèque et l'illustrer de captures, a demandé un relevé d'exemple. Aucun CSV n'existait dans le projet : un relevé fictif a été créé (60 opérations, août à octobre 2026, colonnes `Date;Libelle;Montant`, valeurs rondes inventées, libellés génériques), dans `F:\Projets\livrables\releve-exemple-pecule.csv`. Testé avec l'import de Pécule sur une base temporaire : 60 importées, 0 doublon, 0 illisible. Envoyé en pièce jointe par l'auteur. Le même fichier est ajouté au dépôt (`docs/exemples/releve-exemple.csv`) pour ceux qui veulent essayer Pécule sans leurs vrais comptes, avec un test d'import (`tests/test_releve_exemple.py`, 1 214 tests sur 1 214) et une phrase dans le README ; puis un paragraphe dans la partie « Installation » du site (essayer avec l'exemple, puis créer son vrai compte et supprimer celui de l'essai). La notice intégrée n'en parle pas : code gelé sur la 1.42.18, à reprendre après le 01-12. Le contrôle de livraison bloquait sur ce .csv : il admet désormais le seul dossier `docs/exemples/` (dont le contenu reste fouillé) ; contrôle relancé, plus aucun point bloquant, confidentialité sans rien de suspect.
