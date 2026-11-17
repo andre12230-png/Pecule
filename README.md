@@ -38,6 +38,8 @@ Python d'une ancienne application HTML/JS.
 
 *Vidéo et captures réalisées avec des données d'exemple.*
 
+**Envie d'essayer sans utiliser vos vrais comptes ?** Importez le [relevé d'exemple](docs/exemples/releve-exemple.csv) (60 opérations fictives sur trois mois) avec la fonction d'import de Pécule.
+
 ---
 
 ## 🇬🇧 English — personal accounting and budgeting for Windows

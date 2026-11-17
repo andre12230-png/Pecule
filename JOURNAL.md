@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 17-11-2026 — Réponse à PC Astuces : relevé d'exemple fictif
+
+**Fait.** PC Astuces, qui veut tester Pécule pour sa logithèque et l'illustrer de captures, a demandé un relevé d'exemple. Aucun CSV n'existait dans le projet : un relevé fictif a été créé (60 opérations, août à octobre 2026, colonnes `Date;Libelle;Montant`, valeurs rondes inventées, libellés génériques), dans `F:\Projets\livrables\releve-exemple-pecule.csv`. Testé avec l'import de Pécule sur une base temporaire : 60 importées, 0 doublon, 0 illisible. Envoyé en pièce jointe par l'auteur. Le même fichier est ajouté au dépôt (`docs/exemples/releve-exemple.csv`) pour ceux qui veulent essayer Pécule sans leurs vrais comptes, avec un test d'import (`tests/test_releve_exemple.py`, 1 214 tests sur 1 214) et une phrase dans le README ; aucun lien encore dans le site ni dans la notice.
+**Pourquoi.** Un vrai relevé aurait donné des données personnelles à un tiers ; le fichier fictif suffit à des captures parlantes.
+**Reste.** Attendre le retour de PC Astuces (captures, parution dans la logithèque). Le fichier n'est pas dans le dépôt : à y ajouter seulement si on veut un exemple public.
+
 ## 14-11-2026 — Code gelé sur la 1.42.18
 
 **Fait.** Gel du code avancé au 14-11 (il était prévu le 20-11) : la 1.42.18, installée chez l'auteur, est la version publiée le 01-12. Noté dans PROJET.md, la liste de sortie et la page des choses à faire.
