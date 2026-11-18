@@ -33,7 +33,6 @@ def test_le_dialogue_donne_version_licence_et_depot(qapp):
     assert constants.APP_VERSION in texte
     assert "MIT" in texte
     assert "aucune garantie" in texte
-    assert constants.DEPOT_URL in texte
     # Pécule ne se connecte à rien : la fenêtre le rappelle.
     assert "ne se connecte" in texte
 
@@ -135,3 +134,18 @@ def test_l_icone_est_trouvee_dans_les_donnees_de_l_exe(qapp, tmp_path,
     assert len(logos) == 1                       # l'icône de l'appli
     auteur = a_propos.AProposAuteurDialog()
     assert auteur.portrait is not None
+
+
+def test_le_bouton_du_depot_ouvre_la_page_du_projet(qapp, monkeypatch):
+    """Comme dans Recharges VE : un bouton « 🌐 Page du projet sur GitHub »
+    à côté de « À propos de l'auteur » et « Fermer » (plus de lien écrit)."""
+    from comptesbudget.ui import a_propos
+
+    ouvertes = []
+    monkeypatch.setattr(a_propos.QDesktopServices, "openUrl",
+                        lambda url: ouvertes.append(url.toString()) or True)
+    dialogue = a_propos.AProposDialog()
+    assert "Page du projet" in dialogue.bouton_depot.text()
+    dialogue.bouton_depot.click()
+    assert ouvertes == [constants.DEPOT_URL]
+    assert constants.DEPOT_URL not in dialogue.texte_complet()

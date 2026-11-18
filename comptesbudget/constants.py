@@ -1099,7 +1099,10 @@ SYNC_VERSION = 3
 #           ses donnees internes ; bouton du pied du menu sans emoji (le
 #           libelle s'affichait « A prop ») ; lieu de l'auteur avec le numero
 #           du departement.
-APP_VERSION = "1.42.26"
+# 1.42.27 : Fenetre « A propos de Pecule » : le lien du depot n'est plus
+#           ecrit ; un bouton « Page du projet sur GitHub » l'ouvre au clic,
+#           comme dans Recharges VE.
+APP_VERSION = "1.42.27"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

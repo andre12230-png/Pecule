@@ -840,7 +840,7 @@ choisit au début de la rangée d'onglets, dès qu'il y a deux comptes.</p>
   <tr><td>📖 Notice</td><td>Ce mode d'emploi et le glossaire</td></tr>
   <tr><td>💬 Votre avis</td><td>Signaler un problème ou proposer une idée : ouvre un court questionnaire dans votre navigateur. Pécule, lui, n'envoie rien</td></tr>
   <tr><td>🔄 Mise à jour</td><td>Affiche votre version et ouvre, dans votre navigateur, la page de la dernière version ou son installeur (§&nbsp;9). Pécule ne se connecte à rien : c'est vous qui comparez les numéros</td></tr>
-  <tr><td>À propos</td><td>Tout en bas du menu, à côté du numéro de version : ouvre la fenêtre « À propos de Pécule » (version, licence, page du projet) ; son bouton « À propos de l'auteur » montre le portrait et le pseudo public</td></tr>
+  <tr><td>À propos</td><td>Tout en bas du menu, à côté de « Quitter » : ouvre la fenêtre « À propos de Pécule » (version, licence, bouton « Page du projet sur GitHub » qui ouvre la page dans votre navigateur) ; son bouton « À propos de l'auteur » montre le portrait et le pseudo public</td></tr>
   <tr><td>🚪 Quitter</td><td>Tout en bas, à droite : ferme Pécule, comme la croix de la fenêtre (raccourci <kbd>Ctrl+Q</kbd>). Une saisie en cours non enregistrée vous est d'abord signalée</td></tr>
 </table>
 
