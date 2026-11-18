@@ -1,5 +1,18 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 18-11-2026 — Fenêtre « À propos de l'auteur » (1.42.24)
+
+**Fait.** Le bouton « À propos de l'auteur », dans « À propos de Pécule », ouvre une fenêtre avec un portrait, le pseudo public et le département de l'auteur, et le copyright. Constantes `AUTEUR_PSEUDO` et `AUTEUR_LIEU`, image `auteur.png` embarquée dans l'exe par `Construire-Exe.bat`, cherchée à côté de l'exe. La notice décrit ce bouton. Suite complète : 1 232 tests passés, code de sortie 0.
+**Pourquoi.** Demande d'André : retrouver l'auteur dans l'appli, avec une image.
+**Reste.** Décider si le portrait entre dans le dépôt public : il n'y est pas encore commité.
+
+## 18-11-2026 — Fenêtre « À propos de Pécule »
+
+**Fait.** Un clic sur le numéro de version, en bas du menu de gauche, ouvre « À propos de Pécule » : logo, version, « écrit en Python, bâti avec PySide6 », copyright, « sans aucune garantie », licence MIT et lien vers le dépôt. Le texte du numéro ne change pas, donc le menu ne grandit pas ; l'infobulle de ce numéro reçoit sa propre règle de couleurs (sinon elle héritait du gris). Nouveau module `ui/a_propos.py`, constantes `DEPOT_URL` et `COPYRIGHT_TITULAIRE`, 5 tests (`test_a_propos.py`, dont l'un compare le titulaire au fichier LICENSE). 1 229 tests passés.
+**Pourquoi.** Idée d'André en voyant la fenêtre d'une autre appli libre : un utilisateur doit pouvoir trouver l'auteur, la licence et le dépôt dans l'appli. Le copyright reprend le pseudo déjà publié dans LICENSE, jamais le nom civil.
+**Déployé le 18-11 : 1.42.23** (exe construit, titre « Pécule — v1.42.23 » vérifié sur une copie d'essai, base d'André identique avant/après : même empreinte SHA-256 ; 1 229 tests, contrôle de livraison vert ; ligne ajoutée au Lisez-moi et à la notice). Réserve : `Pecule.exe.avant-1.42.23` seule (`avant-1.42.22` mise à la Corbeille sur sa demande). Rien poussé.
+**Reste.** Même fenêtre à reprendre dans le Photovoltaïque et Recharges VE si André le confirme.
+
 ## 18-11-2026 — Préparation de la sortie du 01-12 (1.42.22)
 
 **Fait.** Captures de la vitrine refaites (données inventées, avec la colonne Solde), notes de version renommées en `notes-version-1.42.22.md` avec le Solde et le correctif LCL, README et `softwareVersion` du site à 1.42.22. Contrôle `--publication` : vert sauf le manifeste Scoop ; 1 224 tests sur 1 224. Rien poussé.

@@ -1081,7 +1081,9 @@ SYNC_VERSION = 3
 #           du Total, en bas.
 # 1.42.23 : Fenetre « A propos de Pecule » : un clic sur le numero de version,
 #           en bas du menu de gauche (auteur, licence MIT, depot).
-APP_VERSION = "1.42.23"
+# 1.42.24 : Dans « A propos de Pecule », le bouton « A propos de l'auteur »
+#           (portrait et pseudo public).
+APP_VERSION = "1.42.24"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
@@ -1093,6 +1095,10 @@ TICKETS_GITHUB_URL = "https://github.com/andre12230-png/Pecule/issues"
 # l'auteur, jamais son nom civil.
 DEPOT_URL = "https://github.com/andre12230-png/Pecule"
 COPYRIGHT_TITULAIRE = "2026 andre12230-png"
+# Fenêtre « À propos de l'auteur » : pseudo public et département seulement
+# (jamais de nom civil ni de commune dans un dépôt public).
+AUTEUR_PSEUDO = "andre12230-png"
+AUTEUR_LIEU = "Ardèche, France"
 # Page de la dernière version, et lien direct vers son installeur. Le bouton
 # « Mise à jour » les ouvre dans le navigateur, à la demande seulement :
 # Pécule ne peut pas savoir seul qu'une version plus récente existe, puisqu'il

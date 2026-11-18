@@ -840,7 +840,7 @@ choisit au début de la rangée d'onglets, dès qu'il y a deux comptes.</p>
   <tr><td>📖 Notice</td><td>Ce mode d'emploi et le glossaire</td></tr>
   <tr><td>💬 Votre avis</td><td>Signaler un problème ou proposer une idée : ouvre un court questionnaire dans votre navigateur. Pécule, lui, n'envoie rien</td></tr>
   <tr><td>🔄 Mise à jour</td><td>Affiche votre version et ouvre, dans votre navigateur, la page de la dernière version ou son installeur (§&nbsp;9). Pécule ne se connecte à rien : c'est vous qui comparez les numéros</td></tr>
-  <tr><td>🚪 Quitter</td><td>Tout en bas, à côté du numéro de version (cliquez ce numéro pour ouvrir « À propos de Pécule » : auteur, licence, dépôt) : ferme Pécule, comme la croix de la fenêtre (raccourci <kbd>Ctrl+Q</kbd>). Une saisie en cours non enregistrée vous est d'abord signalée</td></tr>
+  <tr><td>🚪 Quitter</td><td>Tout en bas, à côté du numéro de version (cliquez ce numéro pour ouvrir « À propos de Pécule » : auteur, licence, dépôt ; son bouton « À propos de l'auteur » montre le portrait et le pseudo public) : ferme Pécule, comme la croix de la fenêtre (raccourci <kbd>Ctrl+Q</kbd>). Une saisie en cours non enregistrée vous est d'abord signalée</td></tr>
 </table>
 
 <h3>🔖 Ranger les sous-catégories</h3>

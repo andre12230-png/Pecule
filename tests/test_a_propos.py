@@ -71,3 +71,34 @@ def test_la_version_annonce_son_role(qapp, tmp_path):
     etiquette = _etiquette_version(_fenetre(tmp_path))
     assert "propos" in etiquette.toolTip()
     assert etiquette.cursor().shape() == Qt.PointingHandCursor
+
+
+# --- Fenêtre « À propos de l'auteur » (18/11/2026) ---------------------
+
+def test_fenetre_auteur_donne_pseudo_departement_et_garantie(qapp):
+    from comptesbudget.ui.a_propos import AProposAuteurDialog
+
+    texte = AProposAuteurDialog().texte_complet()
+    assert constants.AUTEUR_PSEUDO in texte
+    assert "Ardèche" in texte          # le département, pas la commune
+    assert constants.COPYRIGHT_TITULAIRE in texte
+    assert "aucune garantie" in texte
+
+
+def test_le_bouton_auteur_ouvre_la_fenetre_auteur(qapp, monkeypatch):
+    from comptesbudget.ui import a_propos
+
+    ouvertures = []
+    monkeypatch.setattr(a_propos.AProposAuteurDialog, "exec",
+                        lambda self: ouvertures.append(self) or 0)
+    dialogue = a_propos.AProposDialog()
+    dialogue.bouton_auteur.click()
+    assert len(ouvertures) == 1
+
+
+def test_la_fenetre_auteur_montre_le_portrait(qapp):
+    from comptesbudget.ui.a_propos import AProposAuteurDialog
+
+    fenetre = AProposAuteurDialog()
+    assert fenetre.portrait is not None
+    assert not fenetre.portrait.pixmap().isNull()
