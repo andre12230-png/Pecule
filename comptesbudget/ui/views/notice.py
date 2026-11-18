@@ -351,7 +351,9 @@ que soient les filtres. Sous le tableau, <b>Débit</b>, <b>Crédit</b> et <b>Tot
 portent sur les lignes affichées ; <b>Solde en banque</b> est celui du Bilan (départ
 plus opérations pointées), et <b>Solde final</b> compte en plus les opérations non
 pointées ou datées d'avance : le solde quand tout sera passé en banque. La colonne
-<b>Solde</b> figure aussi dans la liste imprimée et dans l'export CSV.</p>
+<b>Solde</b> figure aussi dans la liste imprimée et dans l'export CSV. Le compteur d'en haut ne
+donne que le nombre d'opérations : survolez <b>Total</b> pour lire le mouvement des
+lignes affichées et la part des lignes pointées.</p>
 <p><b>Numéro de chèque</b> : choisissez le type <b>Chèque</b> dans le formulaire,
 un champ <b>N° de chèque</b> apparaît. Le numéro s'affiche ensuite dans la
 colonne <b>Type</b> (« Chèque n° 1234567 ») et se retrouve par la recherche.

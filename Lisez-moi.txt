@@ -1,4 +1,4 @@
-PECULE - version 1.42.21
+PECULE - version 1.42.22
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.28
 - Virement de compte à compte : le bouton « Virement » crée d'un coup la sortie et l'entrée, liées ; une correction ou une suppression suit sur l'autre compte.
@@ -29,7 +29,7 @@ NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.28
 - Thème sombre : les cases de saisie et les listes déroulantes ont un contour visible.
 - Petit bouton « 🚪 Quitter » en bas du menu de gauche, à côté du numéro de version, et raccourci Ctrl+Q.
 - Relevés LCL (fichier « T_cpte_… » sans ligne de titres) : l'import n'est plus refusé quand les lignes de solde du début et de la fin sont courtes.
-- Onglet Opérations : une colonne « Solde » (le solde du compte après chaque opération) et, sous le tableau, un récapitulatif : Débit, Crédit, Total, Solde en banque et Solde final. La colonne Solde figure aussi dans la liste imprimée et dans l'export CSV.
+- Onglet Opérations : une colonne « Solde » (le solde du compte après chaque opération) et, sous le tableau, un récapitulatif : Débit, Crédit, Total, Solde en banque et Solde final. La colonne Solde figure aussi dans la liste imprimée et dans l'export CSV. Le compteur du haut ne donne plus que le nombre d'opérations ; le total des lignes pointées se lit dans la bulle d'aide du « Total ».
 
 Application Windows GRATUITE et open source (licence MIT) de gestion de
 comptes et de budget personnel. Aucune installation de Python requise.
