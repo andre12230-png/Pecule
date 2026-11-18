@@ -1069,7 +1069,9 @@ SYNC_VERSION = 3
 #           d'un contour clair (on ne voyait plus ou cliquer).
 # 1.42.18 : Petit bouton « Quitter » en bas du menu de gauche (ligne de la
 #           version) et raccourci Ctrl+Q.
-APP_VERSION = "1.42.18"
+# 1.42.19 : Import des releves LCL sans titres : les lignes de solde
+#           courtes (quatre colonnes) ne font plus refuser le fichier.
+APP_VERSION = "1.42.19"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

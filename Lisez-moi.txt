@@ -1,4 +1,4 @@
-PECULE - version 1.42.18
+PECULE - version 1.42.19
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.28
 - Virement de compte à compte : le bouton « Virement » crée d'un coup la sortie et l'entrée, liées ; une correction ou une suppression suit sur l'autre compte.
@@ -28,6 +28,7 @@ NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.28
 - Textes : l'année est dite pour le solde d'un nouveau compte ; le filtre Type ne montre plus « Chèque » en double ; les colonnes Catégorie, Sous-catégorie et Type laissent plus de place au libellé (texte entier au survol).
 - Thème sombre : les cases de saisie et les listes déroulantes ont un contour visible.
 - Petit bouton « 🚪 Quitter » en bas du menu de gauche, à côté du numéro de version, et raccourci Ctrl+Q.
+- Relevés LCL (fichier « T_cpte_… » sans ligne de titres) : l'import n'est plus refusé quand les lignes de solde du début et de la fin sont courtes.
 
 Application Windows GRATUITE et open source (licence MIT) de gestion de
 comptes et de budget personnel. Aucune installation de Python requise.
