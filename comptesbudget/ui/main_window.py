@@ -346,8 +346,19 @@ class MainWindow(QMainWindow):
         ligne_pied.setContentsMargins(0, 0, 0, 0)
         ligne_pied.setSpacing(4)
         version = QLabel(f"v{APP_VERSION}")
+        # La règle QToolTip rend ses couleurs à l'infobulle, qui hérite sinon
+        # du gris de l'étiquette (même piège que dans le Bilan).
         version.setStyleSheet(
-            f"color:{T['texte_grise']}; font-size:8pt; padding:0 3px")
+            f"QLabel {{ color:{T['texte_grise']}; font-size:8pt; "
+            f"padding:0 3px }} "
+            f"QToolTip {{ background:{T['bulle_fond']}; "
+            f"color:{T['bulle_texte']}; border:1px solid {T['bulle_cadre']}; "
+            f"padding:2px; font-size:9pt }}")
+        # Lien discret vers « À propos de Pécule » (18/11/2026) : le texte
+        # ne change pas, donc le menu ne grandit pas.
+        version.setCursor(Qt.PointingHandCursor)
+        version.setToolTip("À propos de Pécule")
+        version.mousePressEvent = lambda _e: self.action_a_propos()
         ligne_pied.addWidget(version)
         ligne_pied.addStretch()
         self.btn_quitter = QPushButton("🚪 Quitter")
@@ -1679,6 +1690,11 @@ class MainWindow(QMainWindow):
     def action_avis(self):
         """Ouvre la fenêtre « Votre avis » (questionnaire en ligne)."""
         AvisDialog(self).exec()
+
+    def action_a_propos(self):
+        """Ouvre la fenêtre « À propos de Pécule »."""
+        from .a_propos import AProposDialog
+        AProposDialog(self).exec()
 
     def action_mise_a_jour(self):
         """Ouvre la fenêtre « Mise à jour » : la version installée, et la

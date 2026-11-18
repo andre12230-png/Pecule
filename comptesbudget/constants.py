@@ -1079,13 +1079,20 @@ SYNC_VERSION = 3
 # 1.42.22 : Onglet Operations : le compteur du haut ne dit plus que le nombre
 #           de lignes ; le mouvement et les pointees sont dans la bulle d'aide
 #           du Total, en bas.
-APP_VERSION = "1.42.22"
+# 1.42.23 : Fenetre « A propos de Pecule » : un clic sur le numero de version,
+#           en bas du menu de gauche (auteur, licence MIT, depot).
+APP_VERSION = "1.42.23"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
 # à la demande : le logiciel lui-même ne contacte toujours aucun serveur.
 FORMULAIRE_AVIS_URL = "https://forms.cloud.microsoft/r/gBQcGGD33d"
 TICKETS_GITHUB_URL = "https://github.com/andre12230-png/Pecule/issues"
+# Fenêtre « À propos » (18/11/2026). Le titulaire du copyright est le même
+# que dans le fichier LICENSE (un test les compare) : le pseudo public de
+# l'auteur, jamais son nom civil.
+DEPOT_URL = "https://github.com/andre12230-png/Pecule"
+COPYRIGHT_TITULAIRE = "2026 andre12230-png"
 # Page de la dernière version, et lien direct vers son installeur. Le bouton
 # « Mise à jour » les ouvre dans le navigateur, à la demande seulement :
 # Pécule ne peut pas savoir seul qu'une version plus récente existe, puisqu'il
