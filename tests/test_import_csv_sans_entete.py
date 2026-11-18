@@ -86,6 +86,39 @@ def test_reimport_sans_doublon(tmp_path):
     assert second.doublons == 4
 
 
+# Variante réelle (signalée le 18/11/2026) : les deux lignes de solde sont
+# COURTES, quatre colonnes seulement (« date;solde;;compte »), sans les
+# points-virgules finaux des lignes d'opérations.
+RELEVE_SOLDES_COURTS = (
+    "01/09/2026;1000;;00000 0000000X\n"
+    "02/09/2026;500;Virement;;;VIREMENT CAISSE DE RETRAITE;;\n"
+    "05/09/2026;-40,50;Virement;;PRLV SEPA ASSUREUR EXEMPLE;;;\n"
+    "08/09/2026;-25,10;Carte;;SUPERMARCHE EXEMPLE VILLE;;5411;Alimentation:Epicerie\n"
+    "10/09/2026;-100;Retrait DAB;;;CB  RETRAIT DU  09/09;;Liquide\n"
+    "30/09/2026;1334,40;;00000 0000000X\n"
+)
+
+
+def test_soldes_courts_a_quatre_colonnes_acceptes(tmp_path):
+    resultat, ops = _importer(tmp_path, RELEVE_SOLDES_COURTS)
+    assert resultat.importees == 4
+    montants = sorted(round(t["montant"], 2) for t in ops.values())
+    assert montants == [-100.0, -40.5, -25.1, 500.0]
+
+
+def test_ligne_courte_qui_n_est_pas_un_solde_reste_refusee(tmp_path):
+    # Quatre colonnes avec un type rempli : ce n'est pas une ligne de solde,
+    # on ne devine pas.
+    contenu = RELEVE_SOLDES_COURTS.replace(
+        "01/09/2026;1000;;00000 0000000X",
+        "01/09/2026;1000;Virement;00000 0000000X")
+    p = tmp_path / "autre.csv"
+    p.write_bytes(contenu.encode("cp1252"))
+    db = Database(str(tmp_path / "t.db"))
+    with pytest.raises(ValueError, match="ne nomme les colonnes"):
+        import_csv(str(p), db)
+
+
 def test_un_fichier_sans_titres_d_une_autre_forme_reste_refuse(tmp_path):
     # Trois colonnes seulement : rien ne dit laquelle est le libellé. Le
     # message d'aide habituel doit rester.

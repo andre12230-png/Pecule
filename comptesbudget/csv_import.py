@@ -608,10 +608,22 @@ def diagnostiquer_fichier(path: str) -> Optional[str]:
 COLONNES_SANS_ENTETE = 6
 
 
+def _ligne_de_solde(cellules: list[str]) -> bool:
+    """Vrai pour la ligne de solde du début ou de la fin : date, solde, type
+    VIDE, numéro de compte rempli, et plus rien après. LCL l'écrit parfois
+    COURTE (quatre colonnes : « date;solde;;compte », constaté le
+    18/11/2026), parfois complétée de points-virgules vides."""
+    return (len(cellules) >= 4
+            and not cellules[2].strip()
+            and bool(cellules[3].strip())
+            and not any(c.strip() for c in cellules[4:]))
+
+
 def _forme_sans_entete(cellules: list[str]) -> bool:
     """Vrai si cette ligne a la forme du relevé sans titres : une date
-    française, puis un montant lisible, et au moins six colonnes."""
-    return (len(cellules) >= COLONNES_SANS_ENTETE
+    française, puis un montant lisible, et soit au moins six colonnes
+    (opération), soit la forme d'une ligne de solde (voir ci-dessus)."""
+    return ((len(cellules) >= COLONNES_SANS_ENTETE or _ligne_de_solde(cellules))
             and parse_french_date(cellules[0]) is not None
             and lire_montant(cellules[1]) is not None)
 
@@ -635,10 +647,10 @@ def releve_sans_entete_vers_csv(texte: str) -> Optional[str]:
                        "Categorie", "Sous categorie"])
     operations = 0
     for r in rangees:
-        type_op, compte = r[2].strip(), r[3].strip()
-        libelle = r[4].strip() or r[5].strip()
-        if not libelle and not type_op and compte:
+        if _ligne_de_solde(r):
             continue                      # ligne de solde, pas une opération
+        type_op = r[2].strip()
+        libelle = r[4].strip() or r[5].strip()
         # « Alimentation:Epicerie » : catégorie et sous-catégorie, comme
         # dans le QIF.
         brute = r[7].strip() if len(r) > 7 else ""

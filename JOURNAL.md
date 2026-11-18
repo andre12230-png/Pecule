@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 18-11-2026 — Relevé LCL : lignes de solde courtes acceptées
+
+**Fait.** Un utilisateur de LCL (export « T_cpte_… », sans titres) ne pouvait pas importer son relevé de septembre-octobre. Cause : ses deux lignes de solde (première et dernière) n'ont que 4 colonnes (« date;solde;;compte »), alors que Pécule exigeait au moins 6 colonnes sur chaque ligne, donc refus de tout le fichier. Une ligne de solde est maintenant reconnue à sa forme (type vide, compte rempli, rien après) et écartée, qu'elle soit courte ou complétée de points-virgules. Deux tests ajoutés (valeurs inventées) : le premier échouait avant la correction ; le second garde le refus d'une ligne courte qui n'est pas un solde. Essai sur le vrai fichier en base jetable : 93 opérations, réimport sans doublon. 1 217 tests passés.
+**Pourquoi.** L'utilisateur avait trouvé un contournement en supprimant la colonne du compte dans un tableur : le tableur complète alors toutes les lignes à la même largeur, ce qui masquait le défaut. La cause est l'appli, pas son fichier.
+**Reste.** Pas dans la version installée ni publique : entrera dans la sortie du 01-12 (code gelé sur la 1.42.18 : décision d'André à prendre). Prévenir l'utilisateur à ce moment. Page « Mon relevé ne s'importe pas » : à compléter pour LCL.
+
 ## 18-11-2026 — Pécule en ligne dans la logithèque de PC Astuces
 
 **Fait.** Le nouveau relevé d'exemple (sans marque UTF-8, en caractères simples) s'importe chez le testeur de PC Astuces, qui a mis la fiche en ligne le 18-11 : https://www.pcastuces.com/logitheque/pecule.htm. Fiche relue : version 1.41.28, application portable, Windows 10/11, import CSV/OFX/QIF et débit différé décrits correctement, aucune erreur trouvée.
