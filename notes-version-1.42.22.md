@@ -1,7 +1,8 @@
-# Pécule 1.42.18
+# Pécule 1.42.22
 
 ## Nouveautés
 
+- **Solde dans les Opérations** : une colonne « Solde » donne le solde du compte après chaque opération (elle ne change pas quand on filtre), et un récapitulatif sous le tableau affiche Débit, Crédit, Total, Solde en banque (celui du Bilan) et Solde final (toutes les opérations, pointées ou non). La colonne est reprise dans la liste imprimée et dans l’export CSV.
 - **Virement de compte à compte** : le bouton « Virement » de l’onglet Opérations crée d’un coup la sortie et l’entrée, liées. Une correction ou une suppression suit sur l’autre compte ; l’import des relevés les complète sans doublon. Pécule ne passe aucun ordre à votre banque.
 - **Taille du texte** réglable dans Paramètres : Normale, Grande ou Très grande.
 - **Échéances du mois** : à la première ouverture du mois, Pécule annonce les échéances du Prévisionnel pas encore enregistrées, et ouvre sur demande l’assistant pour les créer.
@@ -14,6 +15,7 @@
 
 ## Corrections
 
+- **Relevés LCL** sans ligne de titres (fichier « T_cpte_… ») : l’import n’est plus refusé quand les lignes de solde du début et de la fin sont courtes.
 - **Import sans doublon** : un relevé qui recouvre une période déjà saisie à la main n’est plus importé sans question (Pécule annule, puis vous demande quoi faire) ; une saisie que la banque passe un autre jour (prévue le 4, prélevée le 5) est complétée par la ligne du relevé ; une saisie prévue reste rattachée à la ligne qui porte son montant exact.
 - Une saisie n’est plus perdue si l’enregistrement échoue (base occupée, disque plein) : la fenêtre reste ouverte pour réessayer.
 - Une opération corrigée à la main ne bloque plus l’import. Les très longs relevés s’importent d’un bloc, et le compte rendu cite chaque ligne écartée avec sa raison.
