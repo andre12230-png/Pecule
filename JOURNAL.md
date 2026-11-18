@@ -4,6 +4,7 @@
 
 **Fait.** Le bouton « À propos de l'auteur », dans « À propos de Pécule », ouvre une fenêtre avec un portrait, le pseudo public et le département de l'auteur, et le copyright. Constantes `AUTEUR_PSEUDO` et `AUTEUR_LIEU`, image `auteur.png` embarquée dans l'exe par `Construire-Exe.bat`, cherchée à côté de l'exe. La notice décrit ce bouton. Suite complète : 1 232 tests passés, code de sortie 0.
 **Pourquoi.** Demande d'André : retrouver l'auteur dans l'appli, avec une image.
+**Déployé chez André le 18-11** (1.42.24) : base inchangée (même SHA-256 avant et après), version précédente gardée en réserve, la réserve d'avant à la Corbeille. Portrait contrôlé à l'écran dans une copie d'essai. Rien poussé.
 **Reste.** Décider si le portrait entre dans le dépôt public : il n'y est pas encore commité.
 
 ## 18-11-2026 — Fenêtre « À propos de Pécule »
