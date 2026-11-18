@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 18-11-2026 — Préparation de la sortie du 01-12 (1.42.22)
+
+**Fait.** Captures de la vitrine refaites (données inventées, avec la colonne Solde), notes de version renommées en `notes-version-1.42.22.md` avec le Solde et le correctif LCL, README et `softwareVersion` du site à 1.42.22. Contrôle `--publication` : vert sauf le manifeste Scoop ; 1 224 tests sur 1 224. Rien poussé.
+**Pourquoi.** André a levé le gel du 14-11 pour le Solde des Opérations et le correctif LCL : la sortie publiera la 1.42.22, déjà essayée chez lui.
+**Reste.** André relit les notes ; le jour J : archive, installeur, manifeste Scoop, Winget, push, release (plan : `F:\Projets\livrables\sortie-pecule-01-12-2026-etat-18-11.md`).
+
 ## 18-11-2026 — Opérations : compteur du haut réduit au nombre de lignes
 
 **Fait.** Le compteur du haut ne dit plus que « 5 opérations » (avec « toute la période — » pour le filtre Non pointées). Son « mouvement » doublait le « Total » de la barre du bas ; la date utilisée et « ✔ pointées : … » sont passées dans la bulle d'aide du « Total ». Deux tests existants adaptés (le mot « mouvement » se lit désormais dans cette bulle), un test ajouté. 1 224 tests passés, ruff propre.
