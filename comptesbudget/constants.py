@@ -1083,7 +1083,9 @@ SYNC_VERSION = 3
 #           en bas du menu de gauche (auteur, licence MIT, depot).
 # 1.42.24 : Dans « A propos de Pecule », le bouton « A propos de l'auteur »
 #           (portrait et pseudo public).
-APP_VERSION = "1.42.24"
+# 1.42.25 : Le numero de version n'est plus cliquable : un bouton « A propos »
+#           est dans le pied du menu, a cote de « Quitter » ; nouveau portrait.
+APP_VERSION = "1.42.25"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

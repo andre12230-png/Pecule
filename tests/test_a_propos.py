@@ -1,11 +1,9 @@
 """Fenêtre « À propos de Pécule » (18/11/2026).
 
-Ouverte par un clic sur le numéro de version, en bas du menu de gauche : un
-lien discret, qui ne change ni la largeur ni la hauteur du menu.
+Ouverte par le bouton « ℹ️ À propos » de la section Aide du menu de gauche.
 """
 
-from PySide6.QtCore import QEvent, QPoint, Qt
-from PySide6.QtGui import QMouseEvent
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QScrollArea
 
 from comptesbudget import constants
@@ -53,24 +51,29 @@ def test_le_copyright_reprend_le_fichier_licence(qapp):
     assert titulaire in AProposDialog().texte_complet()
 
 
-def test_clic_sur_la_version_ouvre_a_propos(qapp, tmp_path, monkeypatch):
+def test_le_bouton_a_propos_du_menu_ouvre_la_fenetre(qapp, tmp_path,
+                                                    monkeypatch):
+    """Un vrai bouton dans la section Aide (plus lisible qu'un clic sur le
+    numéro de version, qui reste un simple texte)."""
+    from PySide6.QtWidgets import QPushButton
+
     from comptesbudget.ui import a_propos
 
     ouvertures = []
     monkeypatch.setattr(a_propos.AProposDialog, "exec",
                         lambda self: ouvertures.append(self) or 0)
     fenetre = _fenetre(tmp_path)
-    etiquette = _etiquette_version(fenetre)
-    clic = QMouseEvent(QEvent.MouseButtonPress, QPoint(2, 2),
-                       Qt.LeftButton, Qt.LeftButton, Qt.NoModifier)
-    etiquette.mousePressEvent(clic)
+    menu = fenetre.centralWidget().findChild(QScrollArea).widget()
+    boutons = [b for b in menu.findChildren(QPushButton)
+               if b.text() == "ℹ️ À propos"]
+    assert len(boutons) == 1
+    boutons[0].click()
     assert len(ouvertures) == 1
 
 
-def test_la_version_annonce_son_role(qapp, tmp_path):
+def test_la_version_reste_affichee_sans_etre_un_lien(qapp, tmp_path):
     etiquette = _etiquette_version(_fenetre(tmp_path))
-    assert "propos" in etiquette.toolTip()
-    assert etiquette.cursor().shape() == Qt.PointingHandCursor
+    assert etiquette.cursor().shape() != Qt.PointingHandCursor
 
 
 # --- Fenêtre « À propos de l'auteur » (18/11/2026) ---------------------

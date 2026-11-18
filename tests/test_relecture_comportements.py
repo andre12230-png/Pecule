@@ -247,7 +247,7 @@ def test_ordre_du_menu_de_gauche(qapp, db):
         "# AIDE", "📖 Notice", "💬 Votre avis", "🔄 Mise à jour",
         # La version en pied, comme les deux autres applis (11/10/2026),
         # avec à sa droite le petit bouton « Quitter » (13/11/2026).
-        "# v" + APP_VERSION, "🚪 Quitter"]
+        "# v" + APP_VERSION, "ℹ️ À propos", "🚪 Quitter"]
 
 
 def test_sous_menu_sans_l_emoji_de_son_bouton(qapp, db):

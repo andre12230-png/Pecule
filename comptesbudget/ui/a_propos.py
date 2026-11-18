@@ -1,7 +1,6 @@
 """« À propos de Pécule » : version, licence, auteur, dépôt.
 
-Ouverte par un clic sur le numéro de version, en bas du menu de gauche (lien
-discret : le menu ne grandit pas). Rien n'est envoyé nulle part : le lien du
+Ouverte par le bouton « ℹ️ À propos » de la section Aide du menu de gauche. Rien n'est envoyé nulle part : le lien du
 dépôt ne s'ouvre dans le navigateur que si l'utilisateur clique dessus.
 """
 

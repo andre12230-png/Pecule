@@ -354,13 +354,18 @@ class MainWindow(QMainWindow):
             f"QToolTip {{ background:{T['bulle_fond']}; "
             f"color:{T['bulle_texte']}; border:1px solid {T['bulle_cadre']}; "
             f"padding:2px; font-size:9pt }}")
-        # Lien discret vers « À propos de Pécule » (18/11/2026) : le texte
-        # ne change pas, donc le menu ne grandit pas.
-        version.setCursor(Qt.PointingHandCursor)
-        version.setToolTip("À propos de Pécule")
-        version.mousePressEvent = lambda _e: self.action_a_propos()
         ligne_pied.addWidget(version)
         ligne_pied.addStretch()
+        # Un vrai bouton (plus lisible qu'un clic sur le numéro), petit et
+        # dans le pied comme « Quitter » : le menu ne grandit pas
+        # (demande de l'auteur, 18/11/2026).
+        self.btn_a_propos = QPushButton("ℹ️ À propos")
+        self.btn_a_propos.setStyleSheet(
+            STYLE_BOUTON + "QPushButton { font-size:8pt; padding:1px 6px }")
+        self.btn_a_propos.setCursor(Qt.PointingHandCursor)
+        self.btn_a_propos.setToolTip("Version, licence, auteur et page du projet")
+        self.btn_a_propos.clicked.connect(lambda: self.action_a_propos())
+        ligne_pied.addWidget(self.btn_a_propos)
         self.btn_quitter = QPushButton("🚪 Quitter")
         self.btn_quitter.setStyleSheet(
             STYLE_BOUTON + "QPushButton { font-size:8pt; padding:1px 6px }")
