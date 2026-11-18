@@ -107,3 +107,21 @@ def test_impression_ajoute_la_colonne_solde_seulement_si_elle_existe():
     assert "Solde" in avec and "1" in avec and "234,50" in avec
     sans = html_operations([base], [], "valeur")
     assert "Solde" not in sans
+
+
+def test_compteur_du_haut_et_bulle_du_total(qapp, db):
+    """Le compteur ne dit plus que le nombre de lignes ; le total des lignes
+    pointées est dans la bulle d'aide du « Total » du bas."""
+    from comptesbudget.ui.views.operations import OperationsView
+    db.set_solde_initial(0.0, "2026-01-01")
+    base = {"compte_id": db.compte_id, "categorie": "Divers", "sous_cat": "",
+            "libelle": "x", "libelle_op": "", "reference": "", "info": "",
+            "type": ""}
+    for id_, m, p in (("a", -10.0, 1), ("b", -20.0, 0)):
+        db.insert_tx({**base, "id": id_, "date": "2026-03-01",
+                      "date_valeur": "2026-03-01", "montant": m, "pointee": p})
+    vue = OperationsView(db)
+    vue.reload_from_db()
+    assert vue.lbl_count.text() == "2 opérations"
+    aide = vue.lbl_total.toolTip()
+    assert "date de valeur" in aide and "✔ pointées" in aide and "10,00" in aide

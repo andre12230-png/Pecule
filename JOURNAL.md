@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 18-11-2026 — Opérations : compteur du haut réduit au nombre de lignes
+
+**Fait.** Le compteur du haut ne dit plus que « 5 opérations » (avec « toute la période — » pour le filtre Non pointées). Son « mouvement » doublait le « Total » de la barre du bas ; la date utilisée et « ✔ pointées : … » sont passées dans la bulle d'aide du « Total ». Deux tests existants adaptés (le mot « mouvement » se lit désormais dans cette bulle), un test ajouté. 1 224 tests passés, ruff propre.
+**Pourquoi.** Demande d'André après avoir vu une capture avant/après.
+**Reste.** Pas déployé (installée : 1.42.21, sans ce changement). Prochain exe : 1.42.22 si André veut l'essayer.
+
 ## 18-11-2026 — Opérations : le Solde dans l'impression et l'export CSV
 
 **Fait.** La liste imprimée (aperçu, PDF) et l'export CSV des Opérations portent la colonne « Solde » en dernière place, vide pour une opération qui ne compte pas dans le solde. Elle n'apparaît que si les lignes ont un solde : la Recherche globale (qui partage l'impression) et les anciens CSV gardent leur forme. 2 tests ajoutés, 1 223 tests passés ; contrôle sur une base de démonstration (CSV et rendu).

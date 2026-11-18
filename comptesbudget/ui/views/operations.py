@@ -230,9 +230,6 @@ class OperationsView(QWidget):
             "Le solde de départ plus toutes les opérations du compte, pointées "
             "ou non, y compris celles datées d'avance : le solde quand tout "
             "sera passé en banque.")
-        self.lbl_total.setToolTip(
-            "Débit plus Crédit des lignes affichées (la période et les "
-            "filtres choisis comptent).")
         for lbl in (self.lbl_debit, self.lbl_credit, self.lbl_total,
                     self.lbl_banque, self.lbl_final):
             recap_flux.addWidget(lbl)
@@ -379,19 +376,22 @@ class OperationsView(QWidget):
                     "autre période en haut, ou « Toute la période ».")
         self.etat_vide.changer_texte(vide)
 
-        solde = sum(t.get("montant", 0) for t in self.filtered)
         pointed = [t for t in self.filtered if t.get("pointee")]
         solde_p = sum(t.get("montant", 0) for t in pointed)
-        # « Mouvement », comme la tuile du Bilan : la somme des lignes
-        # affichées n'est pas un solde (relecture du 30/09/2026).
+        # En haut, seulement le nombre de lignes : le « mouvement » (la somme
+        # des lignes affichées, que le Bilan appelle ainsi — relecture du
+        # 30/09/2026) est le « Total » de la barre du bas, et sa bulle d'aide
+        # garde la date utilisée et la part des lignes pointées.
         mode_lbl = "date de valeur" if self.date_mode == "valeur" else "date d'opération"
-        txt = (f"{pluriel(len(self.filtered), 'opération', 'opérations')} "
-               f"— mouvement ({mode_lbl}) : {fmt_euro(solde)}")
+        txt = pluriel(len(self.filtered), 'opération', 'opérations')
         if toutes_periodes:
             # Sinon on croirait que le mois choisi contient toutes ces lignes.
             txt = "toute la période — " + txt
+        aide = (f"Mouvement ({mode_lbl}) : Débit plus Crédit des lignes "
+                f"affichées, la période et les filtres choisis comptant.")
         if pointed:
-            txt += f"   ✔ pointées : {fmt_euro(solde_p)}"
+            aide += f"\n✔ pointées : {fmt_euro(solde_p)}"
+        self.lbl_total.setToolTip(aide)
         self.lbl_count.setText(txt)
 
         # Récapitulatif du bas

@@ -468,9 +468,11 @@ def test_operations_parlent_de_mouvement_pas_de_solde(qapp, db):
     from comptesbudget.ui.views.operations import OperationsView
     vue = OperationsView(db)
     vue.reload_from_db()
-    texte = vue.lbl_count.text()
+    # Le compteur du haut ne donne plus que le nombre de lignes ; le mouvement
+    # est le « Total » du bas, dont la bulle d'aide le nomme.
+    texte = vue.lbl_count.text() + " " + vue.lbl_total.toolTip()
     assert "solde" not in texte.lower(), texte
-    assert "mouvement" in texte.lower(), texte
+    assert "mouvement" in vue.lbl_total.toolTip().lower(), texte
 
 
 def test_rapport_dit_a_quelle_date_il_compte(qapp, db):
