@@ -4,8 +4,8 @@
 
 **Fait.** La liste imprimée (aperçu, PDF) et l'export CSV des Opérations portent la colonne « Solde » en dernière place, vide pour une opération qui ne compte pas dans le solde. Elle n'apparaît que si les lignes ont un solde : la Recherche globale (qui partage l'impression) et les anciens CSV gardent leur forme. 2 tests ajoutés, 1 223 tests passés ; contrôle sur une base de démonstration (CSV et rendu).
 **Pourquoi.** Reste laissé au point précédent, demandé par André après essai de la 1.42.20.
-**Exe de test.** Numéro 1.42.21, construit dans `dist\Pecule`, essai sur base séparée avant tout déploiement.
-**Reste.** Pas déployé chez André. Le compteur « mouvement » du haut double encore le « Total » du bas.
+**Déployé chez André le 18-11** (1.42.21) après son accord : ancien exe gardé en `Pecule.exe.avant-1.42.21` (la réserve `avant-1.42.20` est toujours là, à proposer à la Corbeille), `comptes.db` inchangée (même SHA-256), rien poussé.
+**Reste.** Rien d'ouvert sur ce point. Le compteur « mouvement » du haut double encore le « Total » du bas.
 
 ## 18-11-2026 — Opérations : colonne Solde et récapitulatif du bas
 
