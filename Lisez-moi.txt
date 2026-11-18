@@ -10,7 +10,7 @@ NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.28
 - Recherche : le menu « Dans » limite la recherche au libellé seul ou à la note seule ; la Recherche globale s'imprime et s'enregistre en PDF.
 - Une saisie n'est plus perdue si l'enregistrement échoue (base occupée par un autre programme, disque plein) : la fenêtre reste ouverte pour réessayer.
 - Fusionner un ancien export ne remplace plus les budgets plus récents d'un autre compte.
-- Fenêtre « À propos de Pécule » (auteur, licence MIT, dépôt) : cliquez sur le numéro de version, en bas du menu de gauche.
+- Fenêtre « À propos de Pécule » (auteur, licence MIT, dépôt) : cliquez sur le bouton « À propos », en bas du menu de gauche, à côté de « Quitter ».
 - « Mémoriser » et « Opération récurrente » créent la règle et la récurrence aussi depuis Catégories et la Recherche globale.
 - Recherche globale : un bouton « Modifier… » et la touche Entrée ouvrent l'opération ; au-delà de 500 résultats, le bas de la fenêtre le signale.
 - Budget : « Ajouter un budget… » pour une catégorie absente du tableau, « Modifier le budget… » pour la ligne choisie.
