@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 18-11-2026 — Pécule en ligne dans la logithèque de PC Astuces
+
+**Fait.** Le nouveau relevé d'exemple (sans marque UTF-8, en caractères simples) s'importe chez le testeur de PC Astuces, qui a mis la fiche en ligne le 18-11 : https://www.pcastuces.com/logitheque/pecule.htm. Fiche relue : version 1.41.28, application portable, Windows 10/11, import CSV/OFX/QIF et débit différé décrits correctement, aucune erreur trouvée.
+**Pourquoi.** La cause de l'échec d'import était le transport du fichier par mail, pas l'appli (voir l'entrée du 17-11).
+**Reste.** À la sortie du 01-12, prévenir PC Astuces pour que la fiche passe à la nouvelle version (brouillon de remerciement prêt, à envoyer par l'auteur). Rien poussé.
+
 ## 17-11-2026 — Relevé d'exemple : cause de l'échec chez le testeur trouvée
 
 **Fait.** Le testeur a renvoyé le fichier qu'il importait : même taille que l'original, seuls les trois premiers octets diffèrent. La marque UTF-8 (EF BB BF) a perdu son bit de poids fort en route et est devenue « o;? ». Ce « ; » ajoute une colonne en tête de l'en-tête, et l'import lit les libellés comme des dates (0 opération, reproduit). La marque est retirée de `docs/exemples/releve-exemple.csv` (fichier sans accent, donc en ASCII pur) et un test garde le fichier en ASCII. Il échoue sur l'ancien fichier et passe sur le nouveau.
