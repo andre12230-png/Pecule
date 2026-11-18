@@ -1,5 +1,12 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 18-11-2026 — Bouton « À propos » dans le pied du menu (1.42.25)
+
+**Fait.** Le numéro de version n'est plus cliquable : un bouton « ℹ️ À propos » est dans le pied du menu, à côté de « Quitter ». Il ouvre la fenêtre « À propos de Pécule ». Nouveau portrait dans « À propos de l'auteur » (`auteur.png`, réduit à 220 × 330). La notice, le tableau des outils du menu de gauche, est mise à jour ; deux tests adaptés. Suite complète : 1 232 tests passés, code de sortie 0.
+**Pourquoi.** Demande d'André : un bouton se voit mieux qu'un numéro cliquable.
+**Déployé chez André le 18-11** (1.42.25) : base inchangée (même SHA-256 avant et après), ancien programme gardé en réserve, réserve précédente à la Corbeille. Vérifié sur une copie d'essai : titre, bouton, portrait.
+**Reste.** Dans le pied du menu, à 1280 px de large, le libellé « ℹ️ À propos » est coupé en « À prop » : à corriger. `auteur.png` est commité en local, non poussé : à décider avant toute sortie publique.
+
 ## 18-11-2026 — Fenêtre « À propos de l'auteur » (1.42.24)
 
 **Fait.** Le bouton « À propos de l'auteur », dans « À propos de Pécule », ouvre une fenêtre avec un portrait, le pseudo public et le département de l'auteur, et le copyright. Constantes `AUTEUR_PSEUDO` et `AUTEUR_LIEU`, image `auteur.png` embarquée dans l'exe par `Construire-Exe.bat`, cherchée à côté de l'exe. La notice décrit ce bouton. Suite complète : 1 232 tests passés, code de sortie 0.
