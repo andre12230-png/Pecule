@@ -346,6 +346,11 @@ la carte ». Il revient sur <b>Tout</b> pour chercher partout. La colonne <b>P</
 (<code>○</code> non pointée / <code>✔</code> pointée et vérifiée sur le relevé).
 Les colonnes <b>Date opér.</b> et <b>Date valeur</b> sont affichées séparément, avec
 indication ⏱ orange si elles diffèrent (débit différé).</p>
+<p>La colonne <b>Solde</b> donne le solde du compte après chaque opération, quels
+que soient les filtres. Sous le tableau, <b>Débit</b>, <b>Crédit</b> et <b>Total</b>
+portent sur les lignes affichées ; <b>Solde en banque</b> est celui du Bilan (départ
+plus opérations pointées), et <b>Solde final</b> compte en plus les opérations non
+pointées ou datées d'avance : le solde quand tout sera passé en banque.</p>
 <p><b>Numéro de chèque</b> : choisissez le type <b>Chèque</b> dans le formulaire,
 un champ <b>N° de chèque</b> apparaît. Le numéro s'affiche ensuite dans la
 colonne <b>Type</b> (« Chèque n° 1234567 ») et se retrouve par la recherche.

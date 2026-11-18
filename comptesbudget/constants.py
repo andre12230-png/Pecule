@@ -1071,7 +1071,10 @@ SYNC_VERSION = 3
 #           version) et raccourci Ctrl+Q.
 # 1.42.19 : Import des releves LCL sans titres : les lignes de solde
 #           courtes (quatre colonnes) ne font plus refuser le fichier.
-APP_VERSION = "1.42.19"
+# 1.42.20 : Onglet Operations : colonne Solde (solde apres chaque operation)
+#           et recapitulatif sous le tableau (Debit, Credit, Total, Solde
+#           en banque, Solde final).
+APP_VERSION = "1.42.20"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
