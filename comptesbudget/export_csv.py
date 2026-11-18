@@ -43,10 +43,16 @@ def ecrire_csv_operations(chemin: str, operations: list[dict]) -> int:
 
     Comme à l'écran : les dépenses dans « Débit » (en négatif, comme sur un
     relevé), les rentrées dans « Crédit ». La somme des deux colonnes donne
-    donc le solde des lignes exportées."""
+    donc le solde des lignes exportées.
+
+    Quand les lignes portent un solde (onglet Opérations : clé
+    « solde_courant »), une dernière colonne « Solde » l'ajoute, vide pour
+    une opération qui ne compte pas dans le solde. Sans solde, le format
+    reste celui d'avant."""
+    avec_solde = any("solde_courant" in t for t in operations)
     with open(chemin, "w", encoding="utf-8-sig", newline="") as f:
         ecrivain = csv.writer(f, delimiter=";", lineterminator="\r\n")
-        ecrivain.writerow(ENTETES)
+        ecrivain.writerow(ENTETES + (['Solde'] if avec_solde else []))
         for t in operations:
             montant = t.get("montant") or 0
             ecrivain.writerow([
@@ -63,5 +69,7 @@ def ecrire_csv_operations(chemin: str, operations: list[dict]) -> int:
                 _montant(montant) if montant < 0 else "",
                 _montant(montant) if montant > 0 else "",
                 "oui" if t.get("pointee") else "non",
-            ])
+            ] + ([_montant(t["solde_courant"])
+                  if t.get("solde_courant") is not None else ""]
+                 if avec_solde else []))
     return len(operations)

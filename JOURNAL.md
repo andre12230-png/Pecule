@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 18-11-2026 — Opérations : le Solde dans l'impression et l'export CSV
+
+**Fait.** La liste imprimée (aperçu, PDF) et l'export CSV des Opérations portent la colonne « Solde » en dernière place, vide pour une opération qui ne compte pas dans le solde. Elle n'apparaît que si les lignes ont un solde : la Recherche globale (qui partage l'impression) et les anciens CSV gardent leur forme. 2 tests ajoutés, 1 223 tests passés ; contrôle sur une base de démonstration (CSV et rendu).
+**Pourquoi.** Reste laissé au point précédent, demandé par André après essai de la 1.42.20.
+**Reste.** Pas déployé : exe 1.42.21 à construire si André veut l'essayer. Le compteur « mouvement » du haut double encore le « Total » du bas.
+
 ## 18-11-2026 — Opérations : colonne Solde et récapitulatif du bas
 
 **Fait.** Onglet Opérations : une colonne « Solde » (solde du compte après chaque opération, triable) et, sous le tableau, une barre Débit · Crédit · Total · Solde en banque · Solde final, sur le modèle de Radinus. Débit, Crédit et Total suivent les lignes affichées (période et filtres) ; les deux soldes sont ceux du compte entier. « Solde en banque » vient de `Database.soldes_compte`, donc identique au Bilan ; « Solde final » compte toutes les opérations (pointées ou non, à venir comprises). Les « Transaction exclue » et ce qui précède la date de départ n'entrent pas, comme au Bilan. Calcul dans `soldes_courants.py` (sans Qt) ; colonne ajoutée par `TxTableModel(avec_solde=True)`, Recherche et Catégories gardent leurs 9 colonnes. 4 tests ajoutés (valeurs inventées), 1 221 tests passés ; contrôle à la main sur une base de démonstration. Onglet Opérations : 970 px de large minimum, la moitié d'écran (1280 px) passe.

@@ -76,3 +76,34 @@ def test_vue_operations_colonne_et_recapitulatif(qapp, db):
     assert attendu == 995.0 and "995,00" in vue.lbl_banque.text()
     # Les écrans Recherche et Catégories gardent leurs 9 colonnes
     assert TxTableModel().columnCount() == 9
+
+
+def test_export_csv_ajoute_la_colonne_solde_seulement_si_elle_existe(tmp_path):
+    """L'export des Opérations porte le solde en dernière colonne ; sans
+    solde (autre écran), le format d'avant ne change pas."""
+    import csv
+    from comptesbudget.export_csv import ecrire_csv_operations
+    base = {"id": "x", "date": "2026-03-01", "date_valeur": "2026-03-01",
+            "libelle": "A", "categorie": "Divers", "montant": -10.0}
+
+    def lire(chemin):
+        with open(chemin, encoding="utf-8-sig", newline="") as f:
+            return list(csv.reader(f, delimiter=";"))
+    avec = tmp_path / "avec.csv"
+    ecrire_csv_operations(str(avec), [{**base, "solde_courant": 990.0},
+                                      {**base, "id": "y", "solde_courant": None}])
+    l = lire(avec)
+    assert l[0][-1] == "Solde" and l[1][-1] == "990,00" and l[2][-1] == ""
+    sans = tmp_path / "sans.csv"
+    ecrire_csv_operations(str(sans), [base])
+    assert lire(sans)[0][-1] == "Pointée"
+
+
+def test_impression_ajoute_la_colonne_solde_seulement_si_elle_existe():
+    from comptesbudget.ui.impression import html_operations
+    base = {"id": "x", "date": "2026-03-01", "date_valeur": "2026-03-01",
+            "libelle": "A", "categorie": "Divers", "montant": -10.0}
+    avec = html_operations([{**base, "solde_courant": 1234.5}], [], "valeur")
+    assert "Solde" in avec and "1" in avec and "234,50" in avec
+    sans = html_operations([base], [], "valeur")
+    assert "Solde" not in sans

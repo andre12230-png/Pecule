@@ -157,6 +157,9 @@ def html_operations(lignes: list[dict], criteres: list[str], date_mode: str,
     credits = sum(t.get("montant", 0) or 0 for t in lignes
                   if (t.get("montant", 0) or 0) > 0)
     mouvement = debits + credits
+    # Colonne Solde : seulement pour la liste de l'onglet Opérations, dont les
+    # lignes portent « solde_courant » (la Recherche globale n'en a pas).
+    avec_solde = any("solde_courant" in t for t in lignes)
 
     suffixe = f" — {_esc(compte)}" if compte else ""
     H = [f"<h1>📒 Pécule — Opérations{suffixe}</h1>"]
@@ -170,7 +173,9 @@ def html_operations(lignes: list[dict], criteres: list[str], date_mode: str,
              f'<thead><tr bgcolor="{FOND_ENTETE}">'
              '<td><b>P</b></td><td><b>Date</b></td><td><b>Libellé</b></td>'
              '<td><b>Catégorie</b></td><td align="right"><b>Débit</b></td>'
-             '<td align="right"><b>Crédit</b></td></tr></thead>')
+             '<td align="right"><b>Crédit</b></td>'
+             + ('<td align="right"><b>Solde</b></td>' if avec_solde else "")
+             + '</tr></thead>')
     for t in lignes:
         m = t.get("montant", 0) or 0
         if t.get("pointee"):
@@ -190,7 +195,11 @@ def html_operations(lignes: list[dict], criteres: list[str], date_mode: str,
         H.append(f'<tr><td>{p}</td><td>{fmt_date_fr(date_de(t))}</td>'
                  f'<td>{_esc(libelle)}</td><td>{_esc(cat)}</td>'
                  f'<td align="right">{debit}</td>'
-                 f'<td align="right">{credit}</td></tr>')
+                 f'<td align="right">{credit}</td>'
+                 + (f'<td align="right">{fmt_euro(t["solde_courant"])}</td>'
+                    if avec_solde and t.get("solde_courant") is not None
+                    else ('<td></td>' if avec_solde else ""))
+                 + '</tr>')
     H.append("</table>")
 
     # Totaux : signes écrits, la couleur ne porte jamais seule le sens.
