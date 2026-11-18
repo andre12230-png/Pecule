@@ -1,5 +1,12 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 18-11-2026 — Icône, portrait et libellé « À propos » corrigés (1.42.26)
+
+**Fait.** Le fichier livré avec l'appli (icône, portrait de l'auteur) est cherché à côté du programme, sinon dans ses données internes (fonction `fichier_livre`) : dans l'exe, l'icône et le portrait manquaient. Le bouton du pied du menu s'appelle « À propos » sans émoji, pour tenir dans la largeur du menu. La fenêtre de l'auteur affiche aussi le lieu. La notice et deux tests sont adaptés ; le Lisez-moi dit désormais que le bouton, et non le numéro, ouvre la fenêtre. Suite complète : 1 233 tests passés, contrôle de livraison vert. Vérifié sur une copie d'essai : titre, bouton lisible en entier, icône, portrait, lieu.
+**Pourquoi.** Défauts vus sur la copie d'essai de la 1.42.25 : icône et portrait absents de l'exe, libellé coupé.
+**Déployé chez André le 18-11** (1.42.26) : base identique (même SHA-256 avant et après), réserve `avant-1.42.26`, réserve 1.42.25 à la Corbeille. Rien poussé.
+**Reste.** Le pilote à l'écran a vu une boîte « Échéances du mois » au démarrage, à regarder (elle ne vient pas de ce changement, à confirmer). `auteur.png` est toujours commité en local, non poussé : décision avant la sortie publique. Le test de l'icône a été écrit après le défaut, sans être vu échouer avant la correction.
+
 ## 18-11-2026 — Bouton « À propos » dans le pied du menu (1.42.25)
 
 **Fait.** Le numéro de version n'est plus cliquable : un bouton « ℹ️ À propos » est dans le pied du menu, à côté de « Quitter ». Il ouvre la fenêtre « À propos de Pécule ». Nouveau portrait dans « À propos de l'auteur » (`auteur.png`, réduit à 220 × 330). La notice, le tableau des outils du menu de gauche, est mise à jour ; deux tests adaptés. Suite complète : 1 232 tests passés, code de sortie 0.
