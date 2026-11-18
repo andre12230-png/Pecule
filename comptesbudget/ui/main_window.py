@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..constants import (
-    APP_VERSION, _app_dir,
+    APP_VERSION, fichier_livre,
 )
 from ..accords import accorde, pluriel
 from ..utils import (
@@ -94,8 +94,8 @@ class MainWindow(QMainWindow):
         self.resize(1280, 800)
 
         # Icône de la fenêtre (Budget.ico à côté du .py/.exe)
-        ico = os.path.join(_app_dir(), "Budget.ico")
-        if os.path.exists(ico):
+        ico = fichier_livre("Budget.ico")
+        if ico:
             self.setWindowIcon(QIcon(ico))
 
         # Glisser-déposer de fichiers CSV
@@ -359,9 +359,11 @@ class MainWindow(QMainWindow):
         # Un vrai bouton (plus lisible qu'un clic sur le numéro), petit et
         # dans le pied comme « Quitter » : le menu ne grandit pas
         # (demande de l'auteur, 18/11/2026).
-        self.btn_a_propos = QPushButton("ℹ️ À propos")
+        # Sans émoji : la ligne (version, À propos, Quitter) tient à peine
+        # dans la largeur du menu, le libellé s'affichait « À prop ».
+        self.btn_a_propos = QPushButton("À propos")
         self.btn_a_propos.setStyleSheet(
-            STYLE_BOUTON + "QPushButton { font-size:8pt; padding:1px 6px }")
+            STYLE_BOUTON + "QPushButton { font-size:8pt; padding:1px 4px }")
         self.btn_a_propos.setCursor(Qt.PointingHandCursor)
         self.btn_a_propos.setToolTip("Version, licence, auteur et page du projet")
         self.btn_a_propos.clicked.connect(lambda: self.action_a_propos())

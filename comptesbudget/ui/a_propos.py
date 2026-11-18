@@ -4,8 +4,6 @@ Ouverte par le bouton « ℹ️ À propos » de la section Aide du menu de gauch
 dépôt ne s'ouvre dans le navigateur que si l'utilisateur clique dessus.
 """
 
-import os
-import sys
 
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QIcon, QPixmap
@@ -15,7 +13,7 @@ from PySide6.QtWidgets import (
 
 from ..constants import (
     APP_VERSION, AUTEUR_LIEU, AUTEUR_PSEUDO, COPYRIGHT_TITULAIRE, DEPOT_URL,
-    _app_dir,
+    fichier_livre,
 )
 from ..theme import T
 
@@ -31,8 +29,8 @@ class AProposDialog(QDialog):
         v.setSpacing(10)
 
         # Logo : l'icône de l'appli, si le fichier est là.
-        ico = os.path.join(_app_dir(), "Budget.ico")
-        if os.path.exists(ico):
+        ico = fichier_livre("Budget.ico")
+        if ico:
             logo = QLabel()
             logo.setPixmap(QIcon(ico).pixmap(64, 64))
             logo.setAlignment(Qt.AlignCenter)
@@ -115,10 +113,8 @@ class AProposAuteurDialog(QDialog):
         # Portrait de l'auteur (auteur.png, livré à côté de l'icône) ; sans
         # le fichier, la fenêtre s'affiche quand même, sans image.
         self.portrait = None
-        image = os.path.join(_app_dir(), "auteur.png")
-        if not os.path.exists(image) and hasattr(sys, "_MEIPASS"):
-            image = os.path.join(sys._MEIPASS, "auteur.png")
-        if os.path.exists(image):
+        image = fichier_livre("auteur.png")
+        if image:
             self.portrait = QLabel()
             self.portrait.setPixmap(QPixmap(image))
             self.portrait.setAlignment(Qt.AlignCenter)

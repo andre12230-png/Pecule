@@ -14,6 +14,16 @@ def _app_dir() -> str:
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def fichier_livre(nom: str) -> str:
+    """Chemin d'un fichier livré avec l'appli (icône, portrait) : à côté du
+    programme, sinon dans les données de l'exe (dossier interne de
+    PyInstaller). Renvoie « » si le fichier est introuvable."""
+    candidats = [os.path.join(_app_dir(), nom)]
+    if hasattr(sys, "_MEIPASS"):
+        candidats.append(os.path.join(sys._MEIPASS, nom))
+    return next((c for c in candidats if os.path.exists(c)), "")
+
+
 def _data_dir() -> str:
     """Dossier des DONNÉES : comptes.db et le dossier des sauvegardes.
 
@@ -1085,7 +1095,11 @@ SYNC_VERSION = 3
 #           (portrait et pseudo public).
 # 1.42.25 : Le numero de version n'est plus cliquable : un bouton « A propos »
 #           est dans le pied du menu, a cote de « Quitter » ; nouveau portrait.
-APP_VERSION = "1.42.25"
+# 1.42.26 : Budget.ico et auteur.png sont retrouves a cote de l'exe ou dans
+#           ses donnees internes ; bouton du pied du menu sans emoji (le
+#           libelle s'affichait « A prop ») ; lieu de l'auteur avec le numero
+#           du departement.
+APP_VERSION = "1.42.26"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
@@ -1100,7 +1114,7 @@ COPYRIGHT_TITULAIRE = "2026 andre12230-png"
 # Fenêtre « À propos de l'auteur » : pseudo public et département seulement
 # (jamais de nom civil ni de commune dans un dépôt public).
 AUTEUR_PSEUDO = "andre12230-png"
-AUTEUR_LIEU = "Ardèche, France"
+AUTEUR_LIEU = "07 Ardèche, France"
 # Page de la dernière version, et lien direct vers son installeur. Le bouton
 # « Mise à jour » les ouvre dans le navigateur, à la demande seulement :
 # Pécule ne peut pas savoir seul qu'une version plus récente existe, puisqu'il

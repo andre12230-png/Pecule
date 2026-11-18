@@ -65,7 +65,7 @@ def test_le_bouton_a_propos_du_menu_ouvre_la_fenetre(qapp, tmp_path,
     fenetre = _fenetre(tmp_path)
     menu = fenetre.centralWidget().findChild(QScrollArea).widget()
     boutons = [b for b in menu.findChildren(QPushButton)
-               if b.text() == "ℹ️ À propos"]
+               if b.text() == "À propos"]
     assert len(boutons) == 1
     boutons[0].click()
     assert len(ouvertures) == 1
@@ -83,7 +83,7 @@ def test_fenetre_auteur_donne_pseudo_departement_et_garantie(qapp):
 
     texte = AProposAuteurDialog().texte_complet()
     assert constants.AUTEUR_PSEUDO in texte
-    assert "Ardèche" in texte          # le département, pas la commune
+    assert "07 Ardèche" in texte       # numéro et département, pas la commune
     assert constants.COPYRIGHT_TITULAIRE in texte
     assert "aucune garantie" in texte
 
@@ -105,3 +105,33 @@ def test_la_fenetre_auteur_montre_le_portrait(qapp):
     fenetre = AProposAuteurDialog()
     assert fenetre.portrait is not None
     assert not fenetre.portrait.pixmap().isNull()
+
+
+def test_l_icone_est_trouvee_dans_les_donnees_de_l_exe(qapp, tmp_path,
+                                                       monkeypatch):
+    """Dans un exe PyInstaller, Budget.ico et auteur.png sont rangés dans le
+    dossier interne (sys._MEIPASS), pas à côté de l'exe : la fenêtre doit
+    les y trouver (défaut vu sur la copie d'essai, 18/11/2026)."""
+    import shutil
+    import sys
+    from pathlib import Path
+
+    from comptesbudget.ui import a_propos
+
+    racine = Path(a_propos.__file__).resolve().parent.parent.parent
+    interne = tmp_path / "interne"
+    interne.mkdir()
+    for nom in ("Budget.ico", "auteur.png"):
+        shutil.copy(racine / nom, interne / nom)
+    vide = tmp_path / "a_cote_de_l_exe"
+    vide.mkdir()
+    from comptesbudget import constants
+    monkeypatch.setattr(constants, "_app_dir", lambda: str(vide))
+    monkeypatch.setattr(sys, "_MEIPASS", str(interne), raising=False)
+
+    fenetre = a_propos.AProposDialog()
+    logos = [e for e in fenetre.findChildren(a_propos.QLabel)
+             if e.pixmap() is not None and not e.pixmap().isNull()]
+    assert len(logos) == 1                       # l'icône de l'appli
+    auteur = a_propos.AProposAuteurDialog()
+    assert auteur.portrait is not None

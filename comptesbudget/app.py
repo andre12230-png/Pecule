@@ -19,7 +19,7 @@ from .utils import (_app_dir, _data_dir, backup_db, BaseAbimee,
 from .database import Database
 from .labels import charger_alias
 from . import premier_theme
-from .constants import APP_VERSION, DB_PATH
+from .constants import APP_VERSION, DB_PATH, fichier_livre
 from .theme import (CLAIR, SOMBRE, T, TAILLE_NORMALE, TAILLES, choisir_theme,
                     enregistrer_taille, est_sombre, lire_taille, lire_theme)
 from .ui.main_window import MainWindow
@@ -395,8 +395,8 @@ def main():
     installer_traduction_qt(app)
 
     # Icône d'application (visible dans la barre des tâches Windows)
-    ico_path = os.path.join(_app_dir(), "Budget.ico")
-    if os.path.exists(ico_path):
+    ico_path = fichier_livre("Budget.ico")
+    if ico_path:
         app.setWindowIcon(QIcon(ico_path))
         # Sous Windows : associer l'AppUserModelID pour que l'icône
         # de la barre des tâches soit celle de l'app, pas de Python

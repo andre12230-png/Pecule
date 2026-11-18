@@ -1,4 +1,4 @@
-PECULE - version 1.42.25
+PECULE - version 1.42.26
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.28
 - Virement de compte à compte : le bouton « Virement » crée d'un coup la sortie et l'entrée, liées ; une correction ou une suppression suit sur l'autre compte.
