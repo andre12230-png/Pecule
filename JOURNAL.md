@@ -1,5 +1,12 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 18-11-2026 — Notice : la ligne « À propos » dit le département (1.42.28)
+
+**Fait.** Correction de texte dans la notice : la ligne « À propos » du tableau du menu dit aussi que la fenêtre de l'auteur montre le département (en plus du portrait et du pseudo public). Un test garde ce libellé. Suite complète : 1 235 tests passés, code de sortie 0 ; contrôle de livraison sans blocage, la ligne modifiée et son test relus à la main. Vérifié sur une copie d'essai : titre « Pécule — v1.42.28 », ligne lue dans la notice par UIAutomation.
+**Pourquoi.** Le texte de la notice ne décrivait pas tout ce que la fenêtre de l'auteur affiche.
+**Déployé chez André le 18-11** (1.42.28) : base identique (même SHA-256 avant et après), réserve `avant-1.42.28` seule (1.42.27 à la Corbeille de F:). Commit local `8102076`, rien poussé.
+**Reste.** Le pilote à l'écran signale la boîte « Échéances du mois » au démarrage : déjà notée le 18-11, elle ne vient pas de ce changement (à confirmer). Notice et Lisez-moi à relire avant la sortie du 01-12.
+
 ## 18-11-2026 — Bouton « Page du projet » dans « À propos » (1.42.27)
 
 **Fait.** La fenêtre « À propos de Pécule » n'écrit plus le lien du dépôt : une ligne de trois boutons (« À propos de l'auteur », « 🌐 Page du projet sur GitHub », « Fermer »), comme dans Recharges VE. La notice décrit la place du bouton « À propos » (à côté de « Quitter ») et le Lisez-moi porte la version 1.42.27. Suite complète : 1 234 tests passés, code de sortie 0 ; contrôle de livraison sans blocage. Vérifié sur une copie d'essai : titre, les trois boutons, portrait et lieu de l'auteur.
