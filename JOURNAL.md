@@ -4,7 +4,7 @@
 
 **Fait.** Le nouveau relevé d'exemple (sans marque UTF-8, en caractères simples) s'importe chez le testeur de PC Astuces, qui a mis la fiche en ligne le 18-11 : https://www.pcastuces.com/logitheque/pecule.htm. Fiche relue : version 1.41.28, application portable, Windows 10/11, import CSV/OFX/QIF et débit différé décrits correctement, aucune erreur trouvée.
 **Pourquoi.** La cause de l'échec d'import était le transport du fichier par mail, pas l'appli (voir l'entrée du 17-11).
-**Reste.** À la sortie du 01-12, prévenir PC Astuces pour que la fiche passe à la nouvelle version (brouillon de remerciement prêt, à envoyer par l'auteur). Rien poussé.
+**Reste.** À la sortie du 01-12, prévenir PC Astuces pour que la fiche passe à la nouvelle version (remerciement envoyé par l'auteur le 18-11). Rien poussé.
 
 ## 17-11-2026 — Relevé d'exemple : cause de l'échec chez le testeur trouvée
 
