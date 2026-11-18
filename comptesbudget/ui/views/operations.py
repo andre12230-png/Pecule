@@ -30,6 +30,7 @@ from ...export_csv import ecrire_csv_operations
 from ...recurring import echeances_decouvertes
 from ...recherche import correspond, mots_cherches, remplir_menu_champs
 
+from ...soldes_courants import calculer_soldes_courants, solde_final
 from ..flow_layout import FlowLayout
 from ..suites_saisie import appliquer_suites
 from ..models import (
@@ -178,7 +179,7 @@ class OperationsView(QWidget):
         v.addWidget(self.bandeau_annuler)
 
         # Tableau
-        self.model = TxTableModel()
+        self.model = TxTableModel(avec_solde=True)
         self.table = QTableView()
         self.table.setModel(self.model)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
@@ -209,6 +210,33 @@ class OperationsView(QWidget):
 
         v.addWidget(self.table)
         self.etat_vide = EtatVide(self.table)   # texte posé à chaque refresh
+
+        # Récapitulatif sous le tableau. Débit, Crédit et Total suivent les
+        # lignes affichées (filtres compris) ; les deux soldes sont ceux du
+        # compte entier. Rangés « en flux » comme les filtres : en moitié
+        # d'écran ils passent sur deux lignes au lieu d'élargir la fenêtre.
+        self.recap = QFrame()
+        self.recap.setObjectName("recapOperations")
+        recap_flux = FlowLayout(self.recap, marge=4, espacement=18)
+        self.lbl_debit = QLabel()
+        self.lbl_credit = QLabel()
+        self.lbl_total = QLabel()
+        self.lbl_banque = QLabel()
+        self.lbl_final = QLabel()
+        self.lbl_banque.setToolTip(
+            "Le solde de la banque : le solde de départ plus les opérations "
+            "pointées dont la date de valeur est passée. C'est celui du Bilan.")
+        self.lbl_final.setToolTip(
+            "Le solde de départ plus toutes les opérations du compte, pointées "
+            "ou non, y compris celles datées d'avance : le solde quand tout "
+            "sera passé en banque.")
+        self.lbl_total.setToolTip(
+            "Débit plus Crédit des lignes affichées (la période et les "
+            "filtres choisis comptent).")
+        for lbl in (self.lbl_debit, self.lbl_credit, self.lbl_total,
+                    self.lbl_banque, self.lbl_final):
+            recap_flux.addWidget(lbl)
+        v.addWidget(self.recap)
 
         # Raccourcis — portée limitée à cette vue : sans cela, ils resteraient
         # actifs depuis les autres onglets (la vue est masquée, pas détruite)
@@ -316,6 +344,20 @@ class OperationsView(QWidget):
             if col != voulue:
                 self.table.sortByColumn(voulue, entete.sortIndicatorOrder())
 
+        # Solde après chaque opération, calculé sur TOUTES les opérations du
+        # compte (pas sur les lignes filtrées) : un filtre ne doit pas changer
+        # le solde affiché en face d'une opération.
+        depart = self.db.get_setting("initial_balance", "0")
+        try:
+            depart = float(depart)
+        except ValueError:
+            depart = 0.0
+        date_depart = self.db.get_setting("initial_date", "2025-01-01")
+        soldes = calculer_soldes_courants(
+            self.transactions, depart, date_depart, self.date_mode)
+        for t in self.transactions:
+            t["solde_courant"] = soldes.get(t["id"])
+
         self.filtered = [t for t in self.transactions if keep(t)]
         # Ordre de base par date effective ; si l'utilisateur a choisi une
         # autre colonne en cliquant sur un en-tête, ce tri-là reprend la main.
@@ -351,6 +393,21 @@ class OperationsView(QWidget):
         if pointed:
             txt += f"   ✔ pointées : {fmt_euro(solde_p)}"
         self.lbl_count.setText(txt)
+
+        # Récapitulatif du bas
+        debit = sum(t.get("montant", 0) for t in self.filtered
+                    if t.get("montant", 0) < 0)
+        credit = sum(t.get("montant", 0) for t in self.filtered
+                     if t.get("montant", 0) > 0)
+        banque = self.db.soldes_compte(
+            self.db.compte_id, date.today().isoformat())["banque"]
+        self.lbl_debit.setText(f"<b>Débit :</b> {fmt_euro(debit)}")
+        self.lbl_credit.setText(f"<b>Crédit :</b> {fmt_euro(credit)}")
+        self.lbl_total.setText(f"<b>Total :</b> {fmt_euro(debit + credit)}")
+        self.lbl_banque.setText(f"<b>Solde en banque :</b> {fmt_euro(banque)}")
+        self.lbl_final.setText(
+            f"<b>Solde final :</b> "
+            f"{fmt_euro(solde_final(self.transactions, depart, date_depart))}")
 
     # ── Actions ─────────────────────────────────────────────────────
     def selected_tx_id(self) -> Optional[str]:

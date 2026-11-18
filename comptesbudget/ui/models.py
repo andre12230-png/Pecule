@@ -181,8 +181,10 @@ def colonnes_des_operations(table):
     100 px et la colonne Crédit sortait de la fenêtre (06-11-2026). Le texte
     plus long est coupé par « … » et se lit au survol. Leur largeur est
     recalculée à chaque remplissage (`ajuster_colonnes_texte`)."""
-    colonnes_sans_coupure(
-        table, au_contenu=(0, 1, 2, 7, 8), etirable=3)
+    au_contenu = (0, 1, 2, 7, 8)
+    if table.model() is not None and table.model().columnCount() > 9:
+        au_contenu += (9,)   # colonne Solde (onglet Opérations)
+    colonnes_sans_coupure(table, au_contenu=au_contenu, etirable=3)
     entete = table.horizontalHeader()
     for col in COLONNES_TEXTE:
         entete.setSectionResizeMode(col, QHeaderView.Interactive)
@@ -232,15 +234,21 @@ class TxTableModel(QStandardItemModel):
 
     HEADERS = ["P", "Date opér.", "Date valeur", "Libellé", "Catégorie",
                "Sous-catégorie", "Type", "Débit", "Crédit"]
+    # Onglet Opérations seulement : une colonne de plus, le solde du compte
+    # après chaque opération (Recherche et Catégories gardent leurs 9 colonnes).
+    HEADERS_SOLDE = HEADERS + ["Solde"]
+    COL_SOLDE = 9
 
     # Colonnes des deux dates, pour que les vues placent le tri initial sur
     # celle qui correspond au mode d'affichage choisi.
     COL_DATE_OP = 1
     COL_DATE_VALEUR = 2
 
-    def __init__(self, parent=None):
-        super().__init__(0, len(self.HEADERS), parent)
-        self.setHorizontalHeaderLabels(self.HEADERS)
+    def __init__(self, parent=None, avec_solde: bool = False):
+        self.avec_solde = avec_solde
+        entetes = self.HEADERS_SOLDE if avec_solde else self.HEADERS
+        super().__init__(0, len(entetes), parent)
+        self.setHorizontalHeaderLabels(entetes)
         self.horizontalHeaderItem(0).setToolTip(AIDE_POINTAGE)
         self.setSortRole(SORT_ROLE)
         self.tx_data = []  # liste des dicts en parallèle
@@ -276,6 +284,9 @@ class TxTableModel(QStandardItemModel):
             QStandardItem(fmt_euro(tx["montant"]) if tx.get("montant", 0) < 0 else ""),
             QStandardItem(fmt_euro(tx["montant"]) if tx.get("montant", 0) > 0 else ""),
         ]
+        solde = tx.get("solde_courant")   # None : exclue, ou avant le départ
+        if self.avec_solde:
+            items.append(QStandardItem("" if solde is None else fmt_euro(solde)))
         # Valeur de tri de chaque colonne : les dates au format ISO (triables
         # tels quels), les montants en nombre, le texte sans accents ni casse.
         montant = tx.get("montant", 0) or 0
@@ -290,6 +301,8 @@ class TxTableModel(QStandardItemModel):
             montant if montant < 0 else 0.0,   # colonne Débit
             montant if montant > 0 else 0.0,   # colonne Crédit
         ]
+        if self.avec_solde:
+            valeurs_tri.append(solde if solde is not None else float("-inf"))
         for it, tri in zip(items, valeurs_tri):
             it.setEditable(False)
             it.setData(tx["id"], Qt.UserRole)
@@ -347,5 +360,11 @@ class TxTableModel(QStandardItemModel):
         items[8].setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
         items[7].setForeground(QBrush(QColor(T["debit"])))
         items[8].setForeground(QBrush(QColor(T["credit"])))
+        if self.avec_solde:
+            items[9].setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            # Le signe ne porte pas seul le sens : le solde négatif est en
+            # plus coloré comme un débit.
+            if solde is not None and solde < 0:
+                items[9].setForeground(QBrush(QColor(T["debit"])))
 
         self.appendRow(items)
