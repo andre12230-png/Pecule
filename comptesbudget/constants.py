@@ -1074,7 +1074,9 @@ SYNC_VERSION = 3
 # 1.42.20 : Onglet Operations : colonne Solde (solde apres chaque operation)
 #           et recapitulatif sous le tableau (Debit, Credit, Total, Solde
 #           en banque, Solde final).
-APP_VERSION = "1.42.20"
+# 1.42.21 : La colonne Solde est aussi dans la liste imprimee et l'export CSV
+#           des Operations.
+APP_VERSION = "1.42.21"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
