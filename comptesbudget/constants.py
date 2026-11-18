@@ -1102,7 +1102,9 @@ SYNC_VERSION = 3
 # 1.42.27 : Fenetre « A propos de Pecule » : le lien du depot n'est plus
 #           ecrit ; un bouton « Page du projet sur GitHub » l'ouvre au clic,
 #           comme dans Recharges VE.
-APP_VERSION = "1.42.27"
+# 1.42.28 : Notice : la ligne « A propos » du tableau du menu dit que la
+#           fenetre de l'auteur montre aussi le departement (correction de texte).
+APP_VERSION = "1.42.28"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

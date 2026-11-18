@@ -149,3 +149,16 @@ def test_le_bouton_du_depot_ouvre_la_page_du_projet(qapp, monkeypatch):
     dialogue.bouton_depot.click()
     assert ouvertes == [constants.DEPOT_URL]
     assert constants.DEPOT_URL not in dialogue.texte_complet()
+
+
+def test_la_notice_dit_que_la_fenetre_de_l_auteur_montre_le_departement():
+    """La ligne « À propos » du tableau du menu décrit tout ce que la
+    fenêtre de l'auteur affiche : portrait, pseudo public et département."""
+    import re
+
+    from comptesbudget.ui.views import notice
+
+    source = open(notice.__file__, encoding="utf-8").read()
+    ligne = re.search(r"<tr><td>À propos</td><td>(.*?)</td></tr>", source).group(1)
+    assert "Page du projet sur GitHub" in ligne
+    assert "département" in ligne and "portrait" in ligne
