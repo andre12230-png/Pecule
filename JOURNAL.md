@@ -1,5 +1,12 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 18-11-2026 — Bouton « Page du projet » dans « À propos » (1.42.27)
+
+**Fait.** La fenêtre « À propos de Pécule » n'écrit plus le lien du dépôt : une ligne de trois boutons (« À propos de l'auteur », « 🌐 Page du projet sur GitHub », « Fermer »), comme dans Recharges VE. La notice décrit la place du bouton « À propos » (à côté de « Quitter ») et le Lisez-moi porte la version 1.42.27. Suite complète : 1 234 tests passés, code de sortie 0 ; contrôle de livraison sans blocage. Vérifié sur une copie d'essai : titre, les trois boutons, portrait et lieu de l'auteur.
+**Pourquoi.** Présentation identique à Recharges VE ; l'adresse n'est plus écrite en clair dans la fenêtre.
+**Déployé chez André le 18-11** (1.42.27) : base identique (même SHA-256 avant et après), réserve `avant-1.42.27`, réserve 1.42.26 à la Corbeille. Rien poussé.
+**Reste.** Le pilote à l'écran signale une boîte « Échéances du mois » au démarrage (déjà notée le 18-11) : cette modification ne touche pas à ce code, à confirmer. La décision sur `auteur.png` avant la sortie publique reste ouverte.
+
 ## 18-11-2026 — Icône, portrait et libellé « À propos » corrigés (1.42.26)
 
 **Fait.** Le fichier livré avec l'appli (icône, portrait de l'auteur) est cherché à côté du programme, sinon dans ses données internes (fonction `fichier_livre`) : dans l'exe, l'icône et le portrait manquaient. Le bouton du pied du menu s'appelle « À propos » sans émoji, pour tenir dans la largeur du menu. La fenêtre de l'auteur affiche aussi le lieu. La notice et deux tests sont adaptés ; le Lisez-moi dit désormais que le bouton, et non le numéro, ouvre la fenêtre. Suite complète : 1 233 tests passés, contrôle de livraison vert. Vérifié sur une copie d'essai : titre, bouton lisible en entier, icône, portrait, lieu.
