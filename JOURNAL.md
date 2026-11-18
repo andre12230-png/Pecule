@@ -4,7 +4,8 @@
 
 **Fait.** Un utilisateur de LCL (export « T_cpte_… », sans titres) ne pouvait pas importer son relevé de septembre-octobre. Cause : ses deux lignes de solde (première et dernière) n'ont que 4 colonnes (« date;solde;;compte »), alors que Pécule exigeait au moins 6 colonnes sur chaque ligne, donc refus de tout le fichier. Une ligne de solde est maintenant reconnue à sa forme (type vide, compte rempli, rien après) et écartée, qu'elle soit courte ou complétée de points-virgules. Deux tests ajoutés (valeurs inventées) : le premier échouait avant la correction ; le second garde le refus d'une ligne courte qui n'est pas un solde. Essai sur le vrai fichier en base jetable : 93 opérations, réimport sans doublon. 1 217 tests passés.
 **Pourquoi.** L'utilisateur avait trouvé un contournement en supprimant la colonne du compte dans un tableur : le tableur complète alors toutes les lignes à la même largeur, ce qui masquait le défaut. La cause est l'appli, pas son fichier.
-**Reste.** Pas dans la version installée ni publique : entrera dans la sortie du 01-12 (code gelé sur la 1.42.18 : décision d'André à prendre). Prévenir l'utilisateur à ce moment. Page « Mon relevé ne s'importe pas » : à compléter pour LCL.
+**Exe de test.** Numéro 1.42.19 (commit `7b4aad8`), construit dans `dist\Pecule`, correctif prouvé dans le PYZ ; André l'a essayé le 18-11 sur une base séparée : l'import du vrai fichier fonctionne. Pas déployé chez lui (installé : 1.42.18), rien poussé.
+**Reste.** Pas dans la version publique : entrera dans la sortie du 01-12 (code gelé sur la 1.42.18 : décision d'André à prendre). Prévenir l'utilisateur à ce moment. Page « Mon relevé ne s'importe pas » : à compléter pour LCL.
 
 ## 18-11-2026 — Pécule en ligne dans la logithèque de PC Astuces
 
