@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 19-11-2026 — Version Linux rétablie sur le site et le README
+
+**Fait.** Annulation du commit `aa74254` (retrait de Linux du 14-11) : bouton et section Linux du README, bouton « Télécharger pour Linux » et mentions du site, test `test_linux.py`. Le numéro du site (1.42.22) est gardé. 1 238 tests sur 1 238.
+**Pourquoi.** L'auteur annule le report : Windows et Linux sortent le même jour, le 01-12-2026.
+**Reste.** Rien n'est poussé. Les liens vers `Pecule-x86_64.AppImage` ne marcheront qu'une fois la release publiée avec ce fichier joint : ne pousser le site qu'avec elle. Contrôle avant livraison (`--publication`) à lancer avant la sortie.
+
 ## 19-11-2026 — Trois corrections de la version Linux reportées sur Windows
 
 **Fait.** Reportées depuis la 1.0.2 Linux : (1) Solde à date égale — le tableau départage les opérations de même date comme le calcul du Solde (date, autre date, identifiant), `ui/models.py` ; (2) fenêtre « Mise à jour » : `adjustSize()` après le message vert, la fin du texte n'est plus coupée ; (3) test du menu : comparaison avec et sans les petits boutons du pied, au lieu d'une limite fixe de 654 px qui dépendait des polices. Deux tests écrits d'abord, vus en échec, puis corrections. Suite complète : 1 238 tests sur 1 238.
