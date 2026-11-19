@@ -1,3 +1,11 @@
+> Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
+
+## 19-11-2026 — Dossier 1.42.28 pour la machine Linux ; portrait de l'auteur embarqué sous Linux
+
+**Fait.** En préparant le dossier, constaté que `outils/construire_linux.sh` n'embarquait pas `auteur.png`, ajouté au script Windows en 1.42.24 : l'AppImage aurait eu une fenêtre « À propos de l'auteur » sans portrait. Test d'abord (`test_linux_embarque_les_memes_fichiers_que_windows`, en échec avant : tout fichier `--add-data` de `Construire-Exe.bat` doit l'être aussi par le script Linux et recopié à côté du programme), puis correction. 1 236 tests sur 1 236. Archive du code 1.42.28 (sans aucune donnée, scripts en LF) et nouvelle consigne dans le dossier fixe `Pecule-Linux` du Bureau (zip et consigne 1.42.18 à la Corbeille).
+**Pourquoi.** Demande de l'auteur : mettre à jour le dossier Linux. La version Linux n'est plus publiée le 01-12 (report du 14-11) ; la machine Linux la garde pour l'usage et les essais.
+**Reste.** Transfert par LocalSend, construction et essai sur la machine Linux, compte rendu à rapporter.
+
 ## 19-11-2026 — Comparatif, pistes d'évolution et essai du clic droit sur une catégorie
 
 **Fait.** Comparaison de Pécule avec deux autres logiciels de comptes, puis deux idées notées pour après la sortie du 01-12 : pièces jointes aux opérations et objectifs d'épargne. Note de conception de l'import d'un classeur .xlsx (convertisseur réutilisant l'import CSV), non décidée. Constat : le Bilan a déjà barres sur 12 mois, camembert et courbe du solde. Essai sur une branche à part (`essai-clic-categorie`, dossier séparé, commit local, rien poussé) : un clic droit sur une ligne de « Dépenses par catégorie » du Bilan ouvre une fenêtre en lecture seule avec les mouvements de la catégorie sur la période (4 tests écrits d'abord, suite complète à 1 240 verts). Même jour, sur demande d'André : le clic droit ouvre directement la fenêtre, sans petit menu intermédiaire (5 tests, suite complète à 1 241 verts). Puis le même clic droit sur une ligne « N fois » de « Plus grosses dépenses » ouvre le détail des opérations regroupées (8 tests, suite complète à 1 244 verts). Puis le même clic droit sur « Sources de revenus » (9 tests, suite complète à 1 245 verts). Puis clic droit sur le bandeau « Encours carte bancaire » : détail des opérations carte annoncées et en cours (suite complète à 1 247 verts). Essai à la main sur une copie des données réelles : totaux égaux aux lignes, colonne « État » élargie. Puis le chiffre en gras de cette fenêtre devient le prochain prélèvement ; le total avec les échéances suivantes (paiements en plusieurs fois) passe en petit, parce qu'il prêtait à confusion (suite complète à 1 248 verts). Enfin, dans le titre du bandeau, le montant prévu au prochain prélèvement est écrit en grand, seul sur sa ligne : c'est le vrai chiffre à débiter (suite complète à 1 249 verts). Le bout droit du bandeau ne montre plus que les paiements en plusieurs fois, et rien s'il n'y en a pas ; la phrase du reste en fin de mois passe au survol (suite complète à 1 251 verts).
@@ -10,7 +18,6 @@
 **Fait.** Rapport sourcé comparant l’état local de Pécule avec Radinus et Comptes & Budget d’AlauxSoft; distinction entre versions, avantages propres, écarts et améliorations classées.
 **Pourquoi.** Identifier les points différenciants de Pécule et prioriser la fiabilité des imports avant la parité fonctionnelle.
 **Reste.** Aucun code modifié. Radinus est installé pour comparaison seulement; Comptes & Budget a été utilisé avant Pécule. Les pistes proposées restent à arbitrer.
-> Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
 ## 18-11-2026 — Notice : la ligne « À propos » dit le département (1.42.28)
 
