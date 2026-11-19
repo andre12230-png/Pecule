@@ -125,6 +125,12 @@
 **Pourquoi.** Gel du code le 20-11, sortie le 01-12 : préparer à l'avance les textes et les images.
 **Reste.** Notes à relire par l'auteur. Une ligne sur Linux dans la notice. Compte rendu de la machine Linux (1.42.17 et 1.42.18) jamais revenu. Le Bilan de la capture montre un bandeau rouge « Budget dépassé » (octobre complet du jeu inventé). Si une 1.42.19 est installée avant le gel, refaire ces textes. Rien poussé.
 
+## 19-11-2026 — Dossier Linux sous un nom fixe
+
+**Fait.** Dossier du Bureau `Pecule-Linux-1.42.18` renommé `Pecule-Linux` ; contenu inchangé (`CONSIGNE-pour-Claude-PC-LINUX.md`, `Pecule-sources-1.42.18.zip`).
+**Pourquoi.** Demande de l'auteur : ne plus changer le nom du dossier à chaque version. On remplacera désormais son contenu ; le zip garde son numéro.
+**Reste.** Rien.
+
 ## 13-11-2026 — Dossier 1.42.18 pour la machine Linux
 
 **Fait.** Nouveau dossier `Pecule-Linux-1.42.18` sur le Bureau : archive du code 1.42.18 (`git archive` de `87cace7`, 226 fichiers, aucune base, scripts `.sh` en LF, `APP_VERSION = "1.42.18"` et `tests/test_bouton_quitter.py` présents ; SHA-256 `3d0da5f6…e286`) ; 1 213 tests sur 1 213 sur la copie extraite, sous Windows. Consigne pour Claude sur PC-LINUX récrite : construire l'AppImage compatible, l'installer sous le nom fixe, regarder le bouton « Quitter » (emoji, menu sans défilement), essayer le bouton et Ctrl+Q, et rattraper le contrôle des contours sombres de la 1.42.17 s'il n'a pas été fait. Copie de la consigne dans `F:\Projets\livrables`.
