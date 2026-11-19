@@ -101,3 +101,6 @@ class MiseAJourDialog(QDialog):
         QDesktopServices.openUrl(QUrl(adresse))
         self.confirmation.setText(message)
         self.confirmation.show()
+        # Laisse la place au message : sans cela, la fenêtre gardait sa
+        # taille et la fin du texte était coupée (19-11-2026).
+        self.adjustSize()

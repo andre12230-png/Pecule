@@ -157,3 +157,19 @@ def test_linux_embarque_les_memes_fichiers_que_windows():
     for nom in fichiers:
         assert f'--add-data "$TRAVAIL/src/{nom}:."' in script, nom
         assert f'cp "$TRAVAIL/src/{nom}" "$TRAVAIL/dist/Pecule/{nom}"' in script, nom
+
+
+def test_mise_a_jour_texte_entier_apres_le_clic(qapp, monkeypatch):
+    """Vu à l'écran (19-11-2026) : après le clic, le message vert apparaissait
+    mais la fenêtre ne grandissait pas, et la fin du texte était coupée."""
+    from PySide6.QtGui import QDesktopServices
+    from comptesbudget.ui.mise_a_jour import MiseAJourDialog
+    monkeypatch.setattr(QDesktopServices, "openUrl",
+                        staticmethod(lambda url: True))
+    fenetre = MiseAJourDialog()
+    fenetre.show()
+    qapp.processEvents()
+    fenetre.btn_nouveautes.click()
+    qapp.processEvents()
+    assert fenetre.height() >= fenetre.sizeHint().height()
+    fenetre.close()

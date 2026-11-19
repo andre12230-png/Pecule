@@ -125,3 +125,37 @@ def test_compteur_du_haut_et_bulle_du_total(qapp, db):
     assert vue.lbl_count.text() == "2 opérations"
     aide = vue.lbl_total.toolTip()
     assert "date de valeur" in aide and "✔ pointées" in aide and "10,00" in aide
+
+
+# 19-11-2026 (relevé sous Linux, opérations d'un même jour) : à date égale,
+# le tableau gardait l'ordre de la base alors que le Solde était calculé dans
+# un autre ordre (date, autre date, identifiant). La colonne Solde ne se
+# lisait plus de ligne en ligne.
+def _soldes_lus_dans_l_ordre(qapp, mode):
+    from PySide6.QtCore import Qt
+    from comptesbudget.ui.models import TxTableModel
+
+    ops = [_op("m", "2026-11-10", -21.70, date="2026-11-08"),
+           _op("b", "2026-11-10", -826.96),
+           _op("z", "2026-11-10", -69.98, date="2026-11-09"),
+           _op("d", "2026-11-10", 1192.55),
+           _op("a", "2026-11-10", -831.01),
+           _op("x", "2026-11-09", -15.87)]
+    soldes = calculer_soldes_courants(ops, 1000.0, "2026-01-01", mode)
+    for t in ops:
+        t["solde_courant"] = soldes[t["id"]]
+    modele = TxTableModel(avec_solde=True)
+    modele.load(ops)
+    col = (TxTableModel.COL_DATE_VALEUR if mode == "valeur"
+           else TxTableModel.COL_DATE_OP)
+    modele.sort(col, Qt.DescendingOrder)
+    par_id = {t["id"]: t for t in ops}
+    return [par_id[modele.item(r, 0).data(Qt.UserRole)]
+            for r in range(modele.rowCount())]
+
+
+def test_a_date_egale_le_solde_se_lit_de_ligne_en_ligne(qapp):
+    for mode in ("valeur", "operation"):
+        lignes = _soldes_lus_dans_l_ordre(qapp, mode)
+        for haut, bas in zip(lignes, lignes[1:]):
+            assert round(haut["solde_courant"] - haut["montant"], 2) ==                 bas["solde_courant"], (mode, haut["id"], bas["id"])

@@ -12,12 +12,6 @@ from PySide6.QtWidgets import QPushButton, QScrollArea
 from comptesbudget.constants import APP_VERSION
 from comptesbudget.database import Database
 
-# Hauteur du contenu du menu de gauche mesurée en mode « offscreen » (celui
-# des tests) le 13/11/2026, avant l'ajout du bouton : 654 px (687 px avec les
-# vraies polices, pour 689 px utiles sur un portable 1366 × 768). Le bouton
-# ne doit pas la faire grandir.
-HAUTEUR_MENU_OFFSCREEN = 654
-
 
 def _fenetre(tmp_path):
     from comptesbudget.ui.main_window import MainWindow
@@ -66,10 +60,25 @@ def test_raccourci_ctrl_q(qapp, tmp_path, monkeypatch):
 
 
 def test_le_menu_ne_grandit_pas(qapp, tmp_path):
+    """Les petits boutons du pied (« À propos », « Quitter ») restent sur la
+    ligne de la version : ils ne font pas grandir le menu d'un vrai bouton.
+
+    19-11-2026 (relevé sous Linux) : la limite fixe de 654 px dépendait des
+    polices. On compare donc le menu avec et sans eux, en proportion d'un
+    bouton normal, quelles que soient les polices."""
     fenetre = _fenetre(tmp_path)
     fenetre.show()
     qapp.processEvents()
     menu = fenetre.centralWidget().findChild(QScrollArea).widget()
-    hauteur = menu.sizeHint().height()
+    normal = [b for b in menu.findChildren(QPushButton)
+              if b not in (fenetre.btn_a_propos, fenetre.btn_quitter)][0]
+    hauteur_bouton = normal.sizeHint().height()
+    avec = menu.sizeHint().height()
+    fenetre.btn_a_propos.hide()
+    fenetre.btn_quitter.hide()
+    qapp.processEvents()
+    sans = menu.sizeHint().height()
     fenetre.close()
-    assert hauteur <= HAUTEUR_MENU_OFFSCREEN, f"menu : {hauteur} px"
+    assert avec - sans < hauteur_bouton / 2, (
+        f"menu : {avec} px avec les boutons, {sans} px sans "
+        f"(bouton normal : {hauteur_bouton} px)")

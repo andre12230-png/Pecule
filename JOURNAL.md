@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 19-11-2026 — Trois corrections de la version Linux reportées sur Windows
+
+**Fait.** Reportées depuis la 1.0.2 Linux : (1) Solde à date égale — le tableau départage les opérations de même date comme le calcul du Solde (date, autre date, identifiant), `ui/models.py` ; (2) fenêtre « Mise à jour » : `adjustSize()` après le message vert, la fin du texte n'est plus coupée ; (3) test du menu : comparaison avec et sans les petits boutons du pied, au lieu d'une limite fixe de 654 px qui dépendait des polices. Deux tests écrits d'abord, vus en échec, puis corrections. Suite complète : 1 238 tests sur 1 238.
+**Pourquoi.** Bugs relevés à l'écran sous Linux, qui valent aussi pour Windows. Ne sont pas reportés : la numérotation Linux et le lien « versions Linux » du bouton « Mise à jour ».
+**Reste.** Rien de commité ni déployé : la version reste 1.42.28. Un nouveau numéro sera nécessaire avant la prochaine construction, puis le contrôle avant livraison.
+
 ## 19-11-2026 — Tout Pécule regroupé dans F:\Projets\Pecule
 
 **Fait.** Le code (`Comptes-Budget`), la branche d'essai `Pecule-multilangue`, `Pecule-Linux`, les deux anciens audits et `instagram-pecule` déplacés dans `F:\Projets\Pecule`. Branches d'essai rattachées par `git worktree repair` ; `git fsck` sans erreur, `main` propre. 45 chemins corrigés dans 21 fichiers vivants (contrôle avant livraison, pilote d'écran, routine d'import, réglages de Claude Code, charte, mémoire) ; les journaux et les anciens audits gardent l'ancien chemin. Suite complète : 1 236 tests sur 1 236 à la nouvelle place ; contrôle avant livraison lancé sur `F:\Projets\Pecule\Comptes-Budget` : tout OK sauf les deux « À VOIR » habituels (numéro déjà installé, boîte « Échéances du mois » du pilote).

@@ -290,10 +290,15 @@ class TxTableModel(QStandardItemModel):
         # Valeur de tri de chaque colonne : les dates au format ISO (triables
         # tels quels), les montants en nombre, le texte sans accents ni casse.
         montant = tx.get("montant", 0) or 0
+        # À date égale, les deux colonnes de date départagent les lignes comme
+        # le calcul du Solde (soldes_courants : date, autre date, identifiant).
+        # Sinon le tableau gardait l'ordre de la base et la colonne Solde ne se
+        # lisait plus de ligne en ligne (19-11-2026).
+        ident = str(tx.get("id", ""))
         valeurs_tri = [
             1 if pointee else 0,
-            date_op,
-            date_val,
+            f"{date_op}|{date_op}|{ident}",
+            f"{date_val}|{date_op}|{ident}",
             deaccent(tx.get("libelle", "")),
             deaccent(tx.get("categorie", "")),
             deaccent(tx.get("sous_cat", "")),
