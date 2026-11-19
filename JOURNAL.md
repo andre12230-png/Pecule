@@ -5,7 +5,7 @@
 **Fait.** Annulation du commit `aa74254` (retrait de Linux du 14-11) : bouton et section Linux du README, bouton « Télécharger pour Linux » et mentions du site, test `test_linux.py`. Le numéro du site (1.42.22) est gardé. 1 238 tests sur 1 238.
 **Pourquoi.** L'auteur annule le report : Windows et Linux sortent le même jour, le 01-12-2026.
 **Décision.** La version Linux est **publiée depuis PC-LINUX** le 01-12-2026 (AppImage construite et jointe à la release là-bas, nom fixe, avec son SHA-256) ; ce PC-ci publie le code, le site et la release Windows. Les corrections passent d'un poste à l'autre par compte rendu, le code ne s'envoie plus (consigne `Pecule-Linux` réécrite).
-**Envoi.** La nouvelle consigne `CONSIGNE-pour-Claude-PC-LINUX.md` (5,5 Ko) a été envoyée à PC-LINUX par LocalSend : « Terminé » affiché côté pc-bureau ; réception non vérifiée sur PC-LINUX. Attendu en retour : la réponse à la première étape (version affichée, état du code, ce qu'il faut pour publier).
+**Envoi.** La nouvelle consigne `CONSIGNE-pour-Claude-PC-LINUX.md` (5,5 Ko) a été envoyée à PC-LINUX par LocalSend : « Terminé » affiché côté pc-bureau ; réception sur PC-LINUX confirmée par l'auteur. Attendu en retour : la réponse à la première étape (version affichée, état du code, ce qu'il faut pour publier).
 **Reste.** Rien n'est poussé. À régler : l'accès GitHub de PC-LINUX (avec l'accord de l'auteur) et l'ordre des deux publications (qui crée la release, qui joint l'AppImage). Les liens vers `Pecule-x86_64.AppImage` ne marcheront qu'une fois la release publiée avec ce fichier joint : ne pousser le site qu'avec elle. Contrôle avant livraison (`--publication`) à lancer avant la sortie.
 
 ## 19-11-2026 — Trois corrections de la version Linux reportées sur Windows
