@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 19-11-2026 — Dossier Linux déplacé dans F:\Projets
+
+**Fait.** Dossier `Pecule-Linux` déplacé du Bureau vers `F:\Projets\Pecule-Linux` (copie, empreintes SHA-256 des deux fichiers identiques, puis original à la Corbeille). Contenu : consigne et `Pecule-sources-1.42.28.zip`.
+**Pourquoi.** Demande de l'auteur : le ranger avec les projets. C'est désormais sa place fixe.
+**Reste.** Rien.
+
 ## 19-11-2026 — Dossier 1.42.28 pour la machine Linux ; portrait de l'auteur embarqué sous Linux
 
 **Fait.** En préparant le dossier, constaté que `outils/construire_linux.sh` n'embarquait pas `auteur.png`, ajouté au script Windows en 1.42.24 : l'AppImage aurait eu une fenêtre « À propos de l'auteur » sans portrait. Test d'abord (`test_linux_embarque_les_memes_fichiers_que_windows`, en échec avant : tout fichier `--add-data` de `Construire-Exe.bat` doit l'être aussi par le script Linux et recopié à côté du programme), puis correction. 1 236 tests sur 1 236. Archive du code 1.42.28 (sans aucune donnée, scripts en LF) et nouvelle consigne dans le dossier fixe `Pecule-Linux` du Bureau (zip et consigne 1.42.18 à la Corbeille).
