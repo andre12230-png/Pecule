@@ -117,13 +117,7 @@ def test_un_seul_nom_pour_l_appimage():
     """Version Linux proposée au téléchargement (06-11-2026) : le bouton
     Mise à jour, le site, le README et le script de construction doivent
     tous parler du même fichier, sinon le lien de téléchargement mène à
-    une page d'erreur. La source du nom est APPIMAGE_URL.
-
-    14-11-2026 : la version Linux est reportée après la sortie du 01-12
-    (décision de l'auteur) ; le site et le README n'en parlent plus. Le
-    test ne demande donc plus le lien, mais vérifie que tout lien vers un
-    fichier .AppImage, s'il revient, porte bien ce nom."""
-    import re
+    une page d'erreur. La source du nom est APPIMAGE_URL."""
     from pathlib import Path
     racine = Path(__file__).resolve().parent.parent
     nom = constants.APPIMAGE_URL.rsplit("/", 1)[-1]
@@ -132,9 +126,8 @@ def test_un_seul_nom_pour_l_appimage():
     readme = (racine / "README.md").read_text(encoding="utf-8")
     script = (racine / "outils" / "construire_linux.sh").read_text(
         encoding="utf-8")
-    for texte in (site, readme):
-        for lien in re.findall(r"https://\S+?\.AppImage", texte):
-            assert lien == constants.APPIMAGE_URL
+    assert constants.APPIMAGE_URL in site
+    assert constants.APPIMAGE_URL in readme
     # Le script dépose un exemplaire sous ce nom fixe dans dist-linux/.
     assert '"$SORTIE/' + nom + '"' in script
 
