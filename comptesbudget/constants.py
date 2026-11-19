@@ -1104,7 +1104,12 @@ SYNC_VERSION = 3
 #           comme dans Recharges VE.
 # 1.42.28 : Notice : la ligne « A propos » du tableau du menu dit que la
 #           fenetre de l'auteur montre aussi le departement (correction de texte).
-APP_VERSION = "1.42.28"
+# 1.42.29 : Trois corrections venues de la version Linux : la colonne Solde
+#           se lit de ligne en ligne quand plusieurs operations ont la meme
+#           date ; la fenetre « Mise a jour » s'agrandit quand le message de
+#           confirmation apparait (la fin du texte n'est plus coupee) ; le
+#           test de hauteur du menu ne depend plus des polices.
+APP_VERSION = "1.42.29"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
