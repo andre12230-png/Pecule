@@ -7,6 +7,7 @@
 **Numéro.** 1.42.29 (dernier chiffre : correctifs sans nouvelle fonction), `constants.py` et `Lisez-moi.txt`. Notice relue : rien à changer. Contrôle avant livraison : 1 238 tests sur 1 238, ruff propre, seuls les « À VOIR » habituels (boîte « Échéances du mois » du pilote).
 **Déploiement.** Exe 1.42.29 installé chez l'auteur (Pécule fermé, ancien exe gardé en `Pecule.exe.avant-1.42.29`, `Lisez-moi.txt` copié) ; `_internal` copié par robocopy (code 1) ; empreinte de `comptes.db` identique avant et après ; exe installé identique à celui construit.
 **Ménage.** L'ancienne réserve `Pecule.exe.avant-1.42.28` (1.42.27) mise à la Corbeille, avec l'accord de l'auteur ; seule `avant-1.42.29` reste.
+**Pour Linux.** Compte rendu `COMPTE-RENDU-WINDOWS-1.42.29-pour-PC-LINUX.md` (dans `Pecule-Linux`) envoyé par LocalSend, reçu sur PC-LINUX.
 **Reste.** Rien n'est poussé.
 
 ## 19-11-2026 — Tout Pécule regroupé dans F:\Projets\Pecule
