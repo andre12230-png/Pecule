@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 19-11-2026 — Tout Pécule regroupé dans F:\Projets\Pecule
+
+**Fait.** Le code (`Comptes-Budget`), la branche d'essai `Pecule-multilangue`, `Pecule-Linux`, les deux anciens audits et `instagram-pecule` déplacés dans `F:\Projets\Pecule`. Branches d'essai rattachées par `git worktree repair` ; `git fsck` sans erreur, `main` propre. 45 chemins corrigés dans 21 fichiers vivants (contrôle avant livraison, pilote d'écran, routine d'import, réglages de Claude Code, charte, mémoire) ; les journaux et les anciens audits gardent l'ancien chemin. Suite complète : 1 236 tests sur 1 236 à la nouvelle place ; contrôle avant livraison lancé sur `F:\Projets\Pecule\Comptes-Budget` : tout OK sauf les deux « À VOIR » habituels (numéro déjà installé, boîte « Échéances du mois » du pilote).
+**Pourquoi.** Demande de l'auteur : voir d'un coup d'œil tout ce qui touche à Pécule. L'installation et la vraie base (`F:\budget-app\Pecule`) ne bougent pas.
+**Reste.** `Pecule-clic-categorie` est encore à `F:\Projets` (dossier tenu ouvert par l'appli) : à déplacer et rattacher. Un dossier `.git` vide et verrouillé reste à `F:\Projets\Comptes-Budget` : à mettre à la Corbeille quand l'appli le lâche. Ouvrir les prochaines séances dans le nouveau dossier.
+
 ## 19-11-2026 — Dossier Linux déplacé dans F:\Projets
 
 **Fait.** Dossier `Pecule-Linux` déplacé du Bureau vers `F:\Projets\Pecule-Linux` (copie, empreintes SHA-256 des deux fichiers identiques, puis original à la Corbeille). Contenu : consigne et `Pecule-sources-1.42.28.zip`.
