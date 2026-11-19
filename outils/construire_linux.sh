@@ -110,6 +110,7 @@ rm -rf build dist
     --windowed \
     --name "Pecule" \
     --add-data "$TRAVAIL/src/Budget.ico:." \
+    --add-data "$TRAVAIL/src/auteur.png:." \
     --collect-data spellchecker \
     --distpath "$TRAVAIL/dist" \
     --workpath "$TRAVAIL/build" \
@@ -119,8 +120,11 @@ if [ ! -x "$TRAVAIL/dist/Pecule/Pecule" ]; then
     echo "ERREUR : le programme n'a pas été produit."
     exit 1
 fi
-# L'appli cherche son icône à côté du programme (_app_dir) : on l'y met.
+# L'appli cherche son icône et le portrait de la fenêtre « À propos de
+# l'auteur » à côté du programme (_app_dir) : on les y met. Mêmes fichiers
+# que Construire-Exe.bat (test_linux_embarque_les_memes_fichiers_que_windows).
 cp "$TRAVAIL/src/Budget.ico" "$TRAVAIL/dist/Pecule/Budget.ico"
+cp "$TRAVAIL/src/auteur.png" "$TRAVAIL/dist/Pecule/auteur.png"
 
 echo
 echo "=== 6/7 : Emballage en AppImage ==="

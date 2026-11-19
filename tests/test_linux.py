@@ -137,3 +137,23 @@ def test_un_seul_nom_pour_l_appimage():
             assert lien == constants.APPIMAGE_URL
     # Le script dépose un exemplaire sous ce nom fixe dans dist-linux/.
     assert '"$SORTIE/' + nom + '"' in script
+
+
+def test_linux_embarque_les_memes_fichiers_que_windows():
+    """19-11-2026 : la 1.42.24 a ajouté le portrait de l'auteur (auteur.png),
+    embarqué dans l'exe Windows par Construire-Exe.bat (--add-data), mais
+    pas par le script Linux : la fenêtre « À propos de l'auteur » aurait été
+    sans portrait dans l'AppImage. Chaque fichier que Windows embarque doit
+    l'être aussi sous Linux, et recopié à côté du programme comme l'icône."""
+    import re
+    from pathlib import Path
+    racine = Path(__file__).resolve().parent.parent
+    bat = (racine / "Construire-Exe.bat").read_text(encoding="utf-8",
+                                                   errors="replace")
+    script = (racine / "outils" / "construire_linux.sh").read_text(
+        encoding="utf-8")
+    fichiers = re.findall(r'--add-data "%~dp0([^;"]+);\."', bat)
+    assert "auteur.png" in fichiers and "Budget.ico" in fichiers
+    for nom in fichiers:
+        assert f'--add-data "$TRAVAIL/src/{nom}:."' in script, nom
+        assert f'cp "$TRAVAIL/src/{nom}" "$TRAVAIL/dist/Pecule/{nom}"' in script, nom
