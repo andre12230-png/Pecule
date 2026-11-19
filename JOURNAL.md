@@ -5,7 +5,8 @@
 **Fait.** Reportées depuis la 1.0.2 Linux : (1) Solde à date égale — le tableau départage les opérations de même date comme le calcul du Solde (date, autre date, identifiant), `ui/models.py` ; (2) fenêtre « Mise à jour » : `adjustSize()` après le message vert, la fin du texte n'est plus coupée ; (3) test du menu : comparaison avec et sans les petits boutons du pied, au lieu d'une limite fixe de 654 px qui dépendait des polices. Deux tests écrits d'abord, vus en échec, puis corrections. Suite complète : 1 238 tests sur 1 238.
 **Pourquoi.** Bugs relevés à l'écran sous Linux, qui valent aussi pour Windows. Ne sont pas reportés : la numérotation Linux et le lien « versions Linux » du bouton « Mise à jour ».
 **Numéro.** 1.42.29 (dernier chiffre : correctifs sans nouvelle fonction), `constants.py` et `Lisez-moi.txt`. Notice relue : rien à changer. Contrôle avant livraison : 1 238 tests sur 1 238, ruff propre, seuls les « À VOIR » habituels (boîte « Échéances du mois » du pilote).
-**Reste.** Déployer chez l'auteur (exe construit, pas encore installé).
+**Déploiement.** Exe 1.42.29 installé chez l'auteur (Pécule fermé, ancien exe gardé en `Pecule.exe.avant-1.42.29`, `Lisez-moi.txt` copié) ; `_internal` copié par robocopy (code 1) ; empreinte de `comptes.db` identique avant et après ; exe installé identique à celui construit.
+**Reste.** Ménage : l'ancienne réserve `Pecule.exe.avant-1.42.28` (1.42.27) à proposer pour la Corbeille ; rien n'est poussé.
 
 ## 19-11-2026 — Tout Pécule regroupé dans F:\Projets\Pecule
 
