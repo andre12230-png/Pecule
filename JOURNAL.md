@@ -6,7 +6,8 @@
 **Pourquoi.** Bugs relevés à l'écran sous Linux, qui valent aussi pour Windows. Ne sont pas reportés : la numérotation Linux et le lien « versions Linux » du bouton « Mise à jour ».
 **Numéro.** 1.42.29 (dernier chiffre : correctifs sans nouvelle fonction), `constants.py` et `Lisez-moi.txt`. Notice relue : rien à changer. Contrôle avant livraison : 1 238 tests sur 1 238, ruff propre, seuls les « À VOIR » habituels (boîte « Échéances du mois » du pilote).
 **Déploiement.** Exe 1.42.29 installé chez l'auteur (Pécule fermé, ancien exe gardé en `Pecule.exe.avant-1.42.29`, `Lisez-moi.txt` copié) ; `_internal` copié par robocopy (code 1) ; empreinte de `comptes.db` identique avant et après ; exe installé identique à celui construit.
-**Reste.** Ménage : l'ancienne réserve `Pecule.exe.avant-1.42.28` (1.42.27) à proposer pour la Corbeille ; rien n'est poussé.
+**Ménage.** L'ancienne réserve `Pecule.exe.avant-1.42.28` (1.42.27) mise à la Corbeille, avec l'accord de l'auteur ; seule `avant-1.42.29` reste.
+**Reste.** Rien n'est poussé.
 
 ## 19-11-2026 — Tout Pécule regroupé dans F:\Projets\Pecule
 
