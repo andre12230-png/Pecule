@@ -345,7 +345,7 @@ class Database:
         le PREMIER de la liste.
 
         On ne rouvre volontairement PAS sur le dernier compte consulté
-        (demande d'André du 17/09/2026) : retrouver l'application sur un compte
+        (demande de l'auteur du 17/09/2026) : retrouver l'application sur un compte
         secondaire fait saisir ou importer au mauvais endroit — c'est arrivé le
         16/09/2026 avec un relevé entier importé dans le mauvais compte. Le
         compte du haut de la liste est le compte principal (« Compte courant »

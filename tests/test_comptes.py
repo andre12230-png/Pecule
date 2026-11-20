@@ -176,7 +176,7 @@ def test_solde_de_depart_par_compte(tmp_path):
 
 def test_ouvre_toujours_sur_le_premier_compte(tmp_path):
     """Au lancement, Pécule ouvre le compte du HAUT de la liste, jamais le
-    dernier consulté (demande d'André du 17/09/2026).
+    dernier consulté (demande de l'auteur du 17/09/2026).
 
     Rouvrir sur un compte secondaire fait saisir au mauvais endroit : c'est
     arrivé le 16/09/2026 avec un relevé importé dans le mauvais compte. Même

@@ -2,7 +2,7 @@
 # ==========================================================================
 #  Construit la version Linux de Pécule : un fichier AppImage.
 #
-#  Consigne d'André (06-11-2026) : tout ce qui touche à Linux se fait sur
+#  Consigne de l'auteur (06-11-2026) : tout ce qui touche à Linux se fait sur
 #  PC-LINUX. ATTENTION : ce script construit avec le Linux de la machine ;
 #  l'AppImage obtenue ne se lance que sur un Linux aussi récent qu'elle.
 #  C'est la construction de tous les jours, pour PC-LINUX lui-même.

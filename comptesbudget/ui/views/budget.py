@@ -129,7 +129,7 @@ class BudgetView(QWidget):
         txs = [dict(r) for r in self.db.list_tx()]
         # Dépensé par catégorie : achats moins remboursements (jamais sous
         # zéro) — un achat de 60 € remboursé 30 € a coûté 30 € (choix
-        # d'André après l'audit du 23/09/2026).
+        # de l'auteur après l'audit du 23/09/2026).
         spent = depense_nette_par_categorie(
             [t for t in txs if in_period(self._eff_date(t), self.period)])
 

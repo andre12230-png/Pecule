@@ -472,7 +472,7 @@ def test_budget_ignore_le_debit_differe(qapp, tmp_path, monkeypatch):
 
     Sinon le lot de la carte à débit différé, débité le 4, faisait déborder
     les budgets du mois suivant : le 07/09/2026, le bandeau du Bilan annonçait
-    « Restaurants & Sorties 147 % » pour un mois où André n'avait rien dépensé
+    « Restaurants & Sorties 147 % » pour un mois où l'auteur n'avait rien dépensé
     au restaurant — c'étaient ses additions d'août.
     """
     from comptesbudget.ui.views.bilan import BilanView

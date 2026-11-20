@@ -131,7 +131,7 @@ def backup_db(path: str = DB_PATH, keep: int = 10, dossier: str = None,
         # les sauvegardes datées. Dix copies de ce genre suffisaient à faire
         # supprimer, à chaque lancement, la sauvegarde du jour qui venait
         # d'être créée : plus aucune sauvegarde automatique, sans un mot.
-        # Constaté le 08/09/2026 sur l'installation d'André.
+        # Constaté le 08/09/2026 sur l'installation de l'auteur.
         baks = [f for f in os.listdir(bdir) if _EST_SAUVEGARDE_AUTO(f)]
         garder = sauvegardes_a_garder(baks, keep)
         for old in baks:
@@ -159,7 +159,7 @@ def depense_nette_par_categorie(txs: list[dict]) -> dict[str, float]:
     Budget, les budgets du rapport mensuel, le bandeau « Budget dépassé ».
     Les remboursements se classent dans la catégorie de l'achat ; ils
     étaient ignorés, et un achat de 60 € remboursé 30 € faisait dépasser un
-    budget de 50 € (choix d'André après l'audit du 23/09/2026). Les
+    budget de 50 € (choix de l'auteur après l'audit du 23/09/2026). Les
     opérations en « Transaction exclue » ne comptent pas."""
     net: dict[str, float] = {}
     for t in txs:
@@ -205,7 +205,7 @@ def plus_grosses_depenses(txs: list[dict], limite: int = 8) -> list[dict]:
     Deux dépenses au même libellé (majuscules et espaces en bout de texte
     mis à part) font une seule ligne avec leur total : deux passages au même
     magasin sur la période ne prennent plus deux places de la liste
-    (demande d'André du 10/10/2026). Le classement se fait sur ce total.
+    (demande de l'auteur du 10/10/2026). Le classement se fait sur ce total.
 
     Chaque ligne : libelle et categorie de sa plus grosse opération,
     montant (total, négatif), nb (nombre d'opérations) et date (celle de la

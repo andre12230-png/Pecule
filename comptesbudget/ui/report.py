@@ -28,7 +28,7 @@ def build_monthly_report_html(db: "Database", month: str) -> str:
 
     # « Épargne » (virement vers le livret…) n'est ni un revenu ni une
     # dépense : c'est de l'argent mis de côté, montré à part. Il faisait
-    # BAISSER le taux d'épargne (choix d'André après l'audit du 23/09/2026).
+    # BAISSER le taux d'épargne (choix de l'auteur après l'audit du 23/09/2026).
     analyse = [t for t in act if t.get("categorie") != "Épargne"]
     mis_de_cote = sum(t["montant"] for t in act
                       if t.get("categorie") == "Épargne")

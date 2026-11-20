@@ -1,4 +1,4 @@
-"""Deux choix d'André après l'audit du 23/09/2026.
+"""Deux choix de l'auteur après l'audit du 23/09/2026.
 
 1. Mettre de côté n'est pas dépenser. Un virement vers le livret, classé
    « Épargne », comptait comme une dépense : il faisait BAISSER le taux

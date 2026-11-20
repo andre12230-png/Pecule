@@ -1,6 +1,6 @@
 """« Plus grosses dépenses » : un même libellé sur une seule ligne.
 
-Demande d'André du 10/10/2026 : deux passages au même magasin sur la période
+Demande de l'auteur du 10/10/2026 : deux passages au même magasin sur la période
 (par exemple deux achats carte de septembre débités en octobre) prenaient
 deux lignes de la liste du Bilan. Ils n'en font plus qu'une, avec leur total,
 et la ligne dit « 2 fois » à la place de la date.

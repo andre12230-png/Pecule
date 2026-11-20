@@ -177,7 +177,7 @@ def type_operation(libelle: str, memo: str, trntype: str, montant: float,
     fait porter la dépense à la date du débit groupé, il ne faut pas le
     perdre. Sur un relevé de COMPTE au contraire, une somme reçue n'est
     jamais un paiement par carte — un « CB AMAZON » créditeur est un
-    remboursement, que l'usage d'André range en virement reçu."""
+    remboursement, que l'usage de l'auteur range en virement reçu."""
     if releve_carte:
         return "Carte bancaire"
 

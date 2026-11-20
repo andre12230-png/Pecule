@@ -9,7 +9,7 @@ Autres pièges de ce fichier :
   à prendre est « Date de l'opération (local) » ;
 - les dates portent une heure (« 2026-09-05 14:32:10 ») ;
 - « Statut » vaut « Exécuté » ou « En cours » : les premières sont passées
-  en banque (pointées), les secondes entrent non pointées (choix d'André du
+  en banque (pointées), les secondes entrent non pointées (choix de l'auteur du
   20/10/2026) et seront pointées au prochain import, une fois exécutées ;
 - le montant est « Montant total (TTC) », signé, à ne pas confondre avec
   les colonnes de TVA, « Débit », « Crédit » ou « Solde ».

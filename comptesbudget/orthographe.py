@@ -4,7 +4,7 @@ Le correcteur est FACULTATIF. Il s'appuie sur le module pyspellchecker
 (licence MIT, dictionnaire français intégré), qui exige Python 3.10 alors
 que Pécule promet de marcher dès Python 3.9. Sans ce module, le correcteur
 ne signale rien, ne propose rien et ne lève aucune erreur : la case Note
-fonctionne comme avant (décision d'André du 05-11-2026, option A).
+fonctionne comme avant (décision de l'auteur du 05-11-2026, option A).
 
 Ce que le correcteur ne vérifie jamais, pour ne pas souligner à tort :
 - les mots de moins de trois lettres ;

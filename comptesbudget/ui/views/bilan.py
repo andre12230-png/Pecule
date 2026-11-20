@@ -464,7 +464,7 @@ class BilanView(QWidget):
                 f"color:{T['avertissement']}; font-size:8pt")
             # Repli sur deux lignes, comme le titre : à quatre blocs, des
             # libellés d'un seul tenant imposeraient une fenêtre plus large
-            # que la moitié d'écran sur laquelle André travaille.
+            # que la moitié d'écran sur laquelle l'auteur travaille.
             lbl.setWordWrap(True)
             val = QLabel("—"); val.setStyleSheet(
                 f"color:{T['texte']}; font-size:12pt; font-weight:bold")
@@ -852,7 +852,7 @@ class BilanView(QWidget):
         """Part des achats du mois que la banque prélèvera APRÈS sa fin.
 
         C'est elle, et elle seule, qu'il faut retrancher du solde de fin de
-        mois : un achat prélevé avant la fin y est déjà compté. Chez André
+        mois : un achat prélevé avant la fin y est déjà compté. Chez l'auteur
         (lot le 4 du mois suivant), c'est la totalité des achats du mois ; au
         Crédit Agricole (lot le dernier jour ouvré, achats du 20 au 19), les
         achats de la fin du mois seulement."""
@@ -1662,7 +1662,7 @@ class BilanView(QWidget):
         # Analyses (taux d'épargne, graphiques, répartition) : sans la
         # catégorie « Épargne ». Mettre de côté n'est pas dépenser : le
         # virement vers le livret faisait BAISSER le taux d'épargne (choix
-        # d'André après l'audit du 23/09/2026). La tuile « Mouvement », qui
+        # de l'auteur après l'audit du 23/09/2026). La tuile « Mouvement », qui
         # dit ce qui a bougé sur le compte, garde tout.
         analyse = [t for t in active if t.get("categorie") != "Épargne"]
         # Revenus et dépenses NETS, comme le Budget : un remboursement se

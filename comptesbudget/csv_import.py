@@ -694,7 +694,7 @@ _QONTO_COLONNES = {
 }
 
 # Statut d'une opération passée en banque : elle entre pointée. « En cours »
-# (et tout statut inconnu) entre NON pointée — choix d'André du 20/10/2026 :
+# (et tout statut inconnu) entre NON pointée — choix de l'auteur du 20/10/2026 :
 # elle se voit tout de suite, et le prochain import la pointera une fois
 # exécutée (même date d'opération, même montant, même libellé : c'est un
 # doublon, que l'import pointe au lieu de le réimporter).
