@@ -1,4 +1,11 @@
-> Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
+> Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
+
+## 20-11-2026 — Prénom de l'auteur retiré avant la sortie du 01-12
+
+**Fait.** Le contrôle de livraison refuse désormais le prénom de l'auteur. (1) Dix-huit commentaires de code et de tests disent « choix de l'auteur », « Chez l'auteur »… ; l'identifiant Windows `andre.Pecule.1.0` de la barre des tâches ne change pas (le changer décrocherait l'icône épinglée) et devient une exception de la liste privée. (2) Le journal et son archive : 138 lignes, seul ce mot change. (3) Les dix messages de commit pas encore publiés (« 1.42.x déployée chez … ») réécrits en « chez l'auteur », sur `main` et les trois branches d'essai en une seule passe, après sauvegarde (quatre branches `sauvegarde-…-20-11-2026` et un fichier `pecule-avant-reecriture-20-11-2026.bundle` de 24,4 Mo, vérifié). Preuves : code des quatre branches identique au bit près, exactement ces dix lignes changées dans les messages, branches d'essai toujours rattachées à `main` (5, 8 et 0 commits propres, comme avant), modifications en cours de `Pecule-multilangue` intactes. (4) Les cinq messages déjà publics depuis le 01-11 restent tels quels (pas de push forcé). Contrôle avant livraison : 1 238 tests sur 1 238, confidentialité sans rien de suspect (217 fichiers, messages et auteurs des commits compris), ruff propre.
+**Pourquoi.** Pas de prénom dans le dépôt public ; sans cela, le contrôle de publication du 01-12 aurait bloqué. Le code gelé depuis le 14-11 ne change pas de fonctionnement : seuls des commentaires et des messages bougent.
+**Attention.** Les identifiants des commits locaux ont changé : ceux cités dans les entrées précédentes de ce journal ne se retrouvent plus que dans les branches de sauvegarde.
+**Reste.** Les cinq messages publics seront signalés à chaque `--publication` : à ignorer en connaissance de cause. Après la sortie du 01-12, branches et fichier de sauvegarde pourront partir à la Corbeille, avec l'accord de l'auteur.
 
 ## 20-11-2026 — Ventilation d'une opération : premières étapes sur la branche d'essai
 
