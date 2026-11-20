@@ -11,6 +11,7 @@
 Tests : 47 nouveaux, chacun vu en échec d'abord ; suite complète 1 285 sur 1 285. Fenêtre et liste vérifiées en image (thème clair, 1 280 px).
 **Pourquoi.** Idée rouverte le 20-11 (plusieurs utilisateurs la demandent), prévue pour la mise à jour de début janvier 2027 ; modèle A choisi (table séparée), qui garde l'import et les doublons intacts. La version du 01-12 n'est pas touchée.
 **Incidents.** Un BOM ajouté par PowerShell en tête de `ui/models.py` a fait échouer 17 tests qui relisent le code : retiré. La branche avait d'abord été ouverte dans `Comptes-Budget` lui-même ; remis sur `main`, la branche a désormais son dossier comme les autres essais.
+**Essai à l'écran.** La version de la branche a été ouverte pour l'auteur sur une **copie** de sa base (copiée en lecture seule dans un dossier temporaire, programme lancé avec ce dossier comme dossier des données). Il l'a essayée puis a dit « c'est bon ». Fenêtre fermée, copie et sa sauvegarde automatique mises à la Corbeille ; empreinte de la vraie base identique avant et après, sans table des parts.
 **Reste.** Montant d'une opération ventilée modifié (les parts ne suivent pas) ; « Annuler » une suppression ne remet pas les parts ; échange JSON, archivage, export CSV, Prévisionnel, Recherche ; Notice ; mode sombre de la fenêtre « Ventiler » à voir.
 
 ## 19-11-2026 — Version Linux rétablie sur le site et le README
