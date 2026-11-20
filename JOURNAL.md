@@ -1,5 +1,18 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites).
 
+## 20-11-2026 — Ventilation d'une opération : premières étapes sur la branche d'essai
+
+**Fait.** Branche `essai-ventilation` (dossier `F:\Projets\Pecule\Pecule-ventilation`), cinq commits, rien sur `main` :
+(1) table `parts_operation` ajoutée aux bases existantes sans toucher aux opérations ; l'opération « mère » garde montant, date et pointage ; somme des parts contrôlée au centime, au moins deux parts, jamais « Transaction exclue » ; pas de suppression en cascade (le bouton « Annuler » réécrit l'opération par INSERT OR REPLACE), les parts partent explicitement dans `delete_tx` ;
+(2) calculs par catégorie : `Database.deplier` remplace chaque opération ventilée par ses parts (même total) pour le Budget, les Catégories, le rapport mensuel et les calculs par catégorie du Bilan ; solde, mouvement et nombre d'opérations restent sur les opérations entières ;
+(3) fenêtre « Ventiler l'opération » (clic droit dans la liste des Opérations) : la première part se calcule toute seule (le reste du montant), « Enregistrer » grisé tant qu'il manque une catégorie ou que les parts dépassent, « Ne plus ventiler » après confirmation ;
+(4) liste des Opérations : « ✂ 2 catégories » (sans pastille), détail des parts au survol, filtre par catégorie qui trouve les parts ;
+(5) traitements en masse : les renommages (Recatégoriser, sous-catégories, nettoyage des noms) suivent les parts via `changer_classement` ; règles automatiques, nouvelle règle sur l'historique, Harmoniser et « Changer la catégorie » laissent les opérations ventilées de côté et le disent.
+Tests : 47 nouveaux, chacun vu en échec d'abord ; suite complète 1 285 sur 1 285. Fenêtre et liste vérifiées en image (thème clair, 1 280 px).
+**Pourquoi.** Idée rouverte le 20-11 (plusieurs utilisateurs la demandent), prévue pour la mise à jour de début janvier 2027 ; modèle A choisi (table séparée), qui garde l'import et les doublons intacts. La version du 01-12 n'est pas touchée.
+**Incidents.** Un BOM ajouté par PowerShell en tête de `ui/models.py` a fait échouer 17 tests qui relisent le code : retiré. La branche avait d'abord été ouverte dans `Comptes-Budget` lui-même ; remis sur `main`, la branche a désormais son dossier comme les autres essais.
+**Reste.** Montant d'une opération ventilée modifié (les parts ne suivent pas) ; « Annuler » une suppression ne remet pas les parts ; échange JSON, archivage, export CSV, Prévisionnel, Recherche ; Notice ; mode sombre de la fenêtre « Ventiler » à voir.
+
 ## 19-11-2026 — Version Linux rétablie sur le site et le README
 
 **Fait.** Annulation du commit `aa74254` (retrait de Linux du 14-11) : bouton et section Linux du README, bouton « Télécharger pour Linux » et mentions du site, test `test_linux.py`. Le numéro du site (1.42.22) est gardé. 1 238 tests sur 1 238.
