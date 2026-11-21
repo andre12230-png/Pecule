@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 21-11-2026 — Ventilation : « Annuler » une suppression remet aussi les parts
+
+**Fait.** Commit sur `essai-ventilation`, rien sur `main`. Les copies gardées pour le bandeau « ↩ Annuler » contenaient déjà les parts (clé `_parts`), mais `restaurer_tx` ne gardait que les colonnes des opérations : un ticket ventilé supprimé puis rétabli revenait sans sa répartition. `restaurer_tx` réécrit désormais les parts avec leurs identifiants, rangs, catégories, montants et notes d'origine ; l'autre côté d'un virement supprimé en même temps garde aussi les siennes (relues avant la suppression). Tests : 2 nouveaux (71 pour la ventilation), vus en échec d'abord, dont le parcours complet Supprimer → Annuler dans l'onglet Opérations ; suite complète 1 309 sur 1 309.
+**Pourquoi.** Point suivant le plus urgent de la ventilation, après le montant modifié.
+**Reste.** La suppression des doublons (sans « Annuler ») efface les parts avec l'opération, comme voulu. Échange JSON (les parts n'y voyagent pas), archivage, export CSV, Prévisionnel, Notice, mode sombre de la fenêtre « Ventiler ». Rien poussé, rien installé.
+
 ## 21-11-2026 — Ventilation : les parts suivent un montant modifié
 
 **Fait.** Commit sur `essai-ventilation`, rien sur `main`. `Database.update_tx` appelle `_ajuster_parts` dès que le montant change : tous les chemins y passent (fenêtre de modification, autre côté d'un virement, complétion d'une échéance à l'import). La première part prend la différence (100 = 70 + 30 corrigé à 110 donne 80 + 30) ; si elle changeait de signe ou tombait à zéro, toutes les parts sont ramenées en proportion, calcul en centimes, reste des arrondis à la plus grosse (25 donne 17,50 + 7,50) ; montant nul ou de l'autre signe : la ventilation est retirée. Les fenêtres de modification des Opérations, de la Recherche globale et des Catégories affichent « Ventilation ajustée » avec les parts changées (avant → après). Tests : 9 nouveaux (68 pour la ventilation), vus en échec d'abord ; suite complète 1 306 sur 1 306.
