@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 21-11-2026 — Ventilation : export CSV détaillé, archivage vérifié
+
+**Fait.** Commit sur `essai-ventilation`, rien sur `main`. Export CSV : toujours une ligne par opération, au montant total (les sommes et le Solde restent justes dans le tableur) ; une opération ventilée porte « Ventilée (2 catégories) » dans la colonne Catégorie et une dernière colonne « Ventilation » détaille ses parts (« Alimentation : -70,00 ; Maison — Entretien : -30,00 »). La colonne n'apparaît que si l'export compte une opération ventilée : sinon, format inchangé. Archivage : rien à corriger, archiver ne touche qu'à l'opération et ses parts la suivent (hors des calculs une fois archivée, visibles avec « Voir les archives », intactes au désarchivage) ; trois tests de garde l'assurent. Tests : 5 nouveaux (86 pour la ventilation) ; suite complète 1 324 sur 1 324.
+**Pourquoi.** L'export écrivait la catégorie d'avant la ventilation, sans trace des parts.
+**Reste.** Prévisionnel, Notice, mode sombre de la fenêtre « Ventiler ». Rien poussé, rien installé.
+
 ## 21-11-2026 — Ventilation : les parts voyagent dans l'export JSON
 
 **Fait.** Commit sur `essai-ventilation`, rien sur `main`. L'export gagne une partie `parts_operation` ({id de l'opération : [parts]}). À la fusion, une opération prise dans le fichier (plus récente) y prend aussi ses parts ; aucune part dans le fichier = plus ventilée. Pour que cela tienne, ventiler, « Ne plus ventiler » et renommer une part rendent l'opération « modifiée maintenant ». Une suppression venue du fichier retire aussi les parts. Le contrôle d'avant fusion refuse un fichier dont les parts sont mal formées ou ne font pas le montant de leur opération. Écriture des parts réunie dans `_ecrire_parts` (ventiler, « Annuler », fusion). Tests : 10 nouveaux (81 pour la ventilation), vus en échec d'abord ; suite complète 1 319 sur 1 319.
