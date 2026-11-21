@@ -3,8 +3,9 @@
 ## 21-11-2026 — Pièces jointes : paiement en plusieurs fois, débits groupés
 
 **Fait.** Sur `essai-pieces-jointes` (commit local, rien sur `main`). Essai de l'auteur sur une copie de sa base (24 factures d'un marchand en ligne) : 16 trouvées au montant exact, 8 non. Le rapprochement reconnaît maintenant trois autres cas. **Paiement en 3 ou 4 fois** : échéances égales au centime, la première à quelques jours de la facture, les suivantes à 20 à 40 jours d'écart, total entre le prix et le prix + 3,5 % (frais) ; une série incomplète n'est pas proposée ; la facture est jointe à chaque échéance. **Plusieurs factures du même jour payées par un seul débit** (somme au centime). **La date la plus proche l'emporte** quand deux factures de même montant visent une seule opération (avant, la première venue la prenait). Enfin, une facture **déjà jointe** (reconnue par son contenu, même renommée) n'est plus annoncée « aucune opération trouvée » : un 4 fois joint à la main à sa première échéance se complète, une facture entièrement jointe est dite « déjà jointe ». Résultat sur la copie : 21 sur 24 ; les 3 restantes sont payées avec un article dont la facture manque. Tests : 15 nouveaux (45 pour les pièces jointes) ; suite complète 1 284 sur 1 284. Les tests écrits d'abord avec les montants réels de l'essai ont été repassés en valeurs inventées et rondes avant le commit.
+**Essai à la main.** Fait dans la vraie fenêtre, sur la copie : bouton « Rapprocher des factures », dossier choisi, 21 cochées sur 24, « Joindre les factures cochées » ; 30 copies dans `pieces` (21 factures, dont 3 sur 4 échéances et 2 sur un même débit), 29 opérations avec 📎, visibles aussitôt dans la liste. Vraie base intacte.
 **Pourquoi.** Remarque de l'auteur : certaines factures sont payées en 4 fois.
-**Reste.** Comme l'entrée précédente : export JSON, Notice, essai à la main, report sur `main` après le 01-12. Rien poussé, rien installé.
+**Reste.** Export JSON, Notice, report sur `main` après le 01-12. Rien poussé, rien installé.
 
 ## 21-11-2026 — Pièces jointes : joindre une facture à une opération (branche d'essai)
 
