@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 21-11-2026 — Ventilation et Prévisionnel : diagnostic, rien à corriger
+
+**Fait.** Lecture du code du Prévisionnel sur `essai-ventilation`, sans modification. Ses calculs (occurrences à venir, totaux, découvert annoncé par le Bilan) et le rapprochement échéance ↔ opération portent sur les opérations entières, que la ventilation ne change pas. Une échéance prévue ventilée à la main garde ses parts quand l'import la complète (`update_tx` les ajuste au montant réel ; vérifié par le code et les tests, pas par un vrai import).
+**Décision.** Une opération récurrente ne peut pas porter de ventilation : « Générer les échéances du mois » crée chaque mois l'opération avec la seule catégorie de la récurrence. L'auteur choisit d'attendre un vrai besoin (« plus tard »). Le jour venu, la voie recommandée est une ventilation enregistrée dans la récurrence (nouvelle table : changement de structure à présenter avant).
+**Reste.** Mode sombre de la fenêtre « Ventiler », Notice. Rien poussé, rien installé.
+
 ## 21-11-2026 — Ventilation : export CSV détaillé, archivage vérifié
 
 **Fait.** Commit sur `essai-ventilation`, rien sur `main`. Export CSV : toujours une ligne par opération, au montant total (les sommes et le Solde restent justes dans le tableur) ; une opération ventilée porte « Ventilée (2 catégories) » dans la colonne Catégorie et une dernière colonne « Ventilation » détaille ses parts (« Alimentation : -70,00 ; Maison — Entretien : -30,00 »). La colonne n'apparaît que si l'export compte une opération ventilée : sinon, format inchangé. Archivage : rien à corriger, archiver ne touche qu'à l'opération et ses parts la suivent (hors des calculs une fois archivée, visibles avec « Voir les archives », intactes au désarchivage) ; trois tests de garde l'assurent. Tests : 5 nouveaux (86 pour la ventilation) ; suite complète 1 324 sur 1 324.
