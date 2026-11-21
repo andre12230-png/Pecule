@@ -1,5 +1,16 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 21-11-2026 — Ventilation : Recherche globale, parts dépliables, essai sur des tickets de caisse
+
+**Fait.** Trois commits sur `essai-ventilation`, rien sur `main` :
+(1) la Recherche globale montre « ✂ N catégories » et trouve une opération par la catégorie ou la sous-catégorie d'une de ses parts (`recherche.texte_cherche` les ajoute) ;
+(2) un clic sur « ▸ ✂ N catégories » montre les parts en lignes juste sous l'opération (« ▾ »), un second clic les cache, dans l'onglet Opérations et dans la Recherche globale (fonction commune `clic_deplie`). Les lignes des parts reprennent les valeurs de tri de l'opération : le tri de Qt, stable, les garde collées dessous quelle que soit la colonne. Elles ne se pointent pas et ne comptent qu'une fois dans la sélection, l'export CSV et l'impression ;
+(3) police bleu nuit et fond ivoire pour les parts.
+Tests : 12 nouveaux (59 pour la ventilation), chacun vu en échec d'abord ; suite complète 1 297 sur 1 297.
+**Essai sur données réelles.** Un outil privé, hors du dépôt, lit des tickets de caisse PDF et propose une ventilation par article (catégorie selon le taux de TVA et des mots-clés). Appliquée à une **copie** de la base de l'auteur, avec le code de la branche : 39 opérations ventilées, aucune refusée. L'auteur l'a parcourue à l'écran, a demandé la Recherche, le dépliage et la couleur, puis « c'est bon ». Copie mise à la Corbeille ; empreinte de la vraie base identique avant et après.
+**Pourquoi.** Voir la ventilation sur un vrai volume avant de la reporter sur `main` (début janvier 2027).
+**Reste.** Montant modifié d'une opération ventilée (le plus urgent), « Annuler » une suppression, échange JSON, archivage, export CSV (les parts n'y sont pas détaillées), Prévisionnel, Notice, mode sombre de la fenêtre « Ventiler ». Rien poussé, rien installé.
+
 ## 21-11-2026 — Ventilation : la branche d'essai suit main (prénom retiré)
 
 **Fait.** Point sur la branche `essai-ventilation` (dossier `Pecule-ventilation`) : ses 5 étapes faites, 47 tests de la ventilation au vert. Elle était partie d'un `main` antérieur au retrait du prénom de l'auteur : 19 lignes le portaient encore. `main` fusionné dans la branche, sans conflit ; les deux lignes écrites pour la ventilation dans `tests/test_ventilation.py` corrigées à la main. Plus aucune ligne avec le prénom, ni dans la branche ni dans `main`. Suite complète de la branche : 1 285 tests sur 1 285.
