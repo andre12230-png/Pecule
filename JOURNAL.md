@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 21-11-2026 — Ventilation : mode sombre de la fenêtre « Ventiler » vérifié
+
+**Fait.** Aperçus de la fenêtre avec le vrai thème, en clair et en sombre, parts justes puis parts qui dépassent le montant : textes lisibles, première part (calculée) distinguée par un fond un cran plus foncé, message d'erreur rouge clair, « Enregistrer » grisé. Toutes les couleurs viennent de la palette `T` : rien à corriger. Un test de garde refuse désormais toute couleur écrite en dur dans `_LignePart` et `VentilationDialog`. Suite complète 1 325 sur 1 325 (commit sur `essai-ventilation`).
+**Pourquoi.** Point resté ouvert depuis le 20-11.
+**Reste.** La Notice (expliquer la ventilation), puis le report sur `main` pour la mise à jour de début janvier 2027. Rien poussé, rien installé.
+
 ## 21-11-2026 — Ventilation et Prévisionnel : diagnostic, rien à corriger
 
 **Fait.** Lecture du code du Prévisionnel sur `essai-ventilation`, sans modification. Ses calculs (occurrences à venir, totaux, découvert annoncé par le Bilan) et le rapprochement échéance ↔ opération portent sur les opérations entières, que la ventilation ne change pas. Une échéance prévue ventilée à la main garde ses parts quand l'import la complète (`update_tx` les ajuste au montant réel ; vérifié par le code et les tests, pas par un vrai import).
