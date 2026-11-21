@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 21-11-2026 — Ventilation : les parts suivent un montant modifié
+
+**Fait.** Commit sur `essai-ventilation`, rien sur `main`. `Database.update_tx` appelle `_ajuster_parts` dès que le montant change : tous les chemins y passent (fenêtre de modification, autre côté d'un virement, complétion d'une échéance à l'import). La première part prend la différence (100 = 70 + 30 corrigé à 110 donne 80 + 30) ; si elle changeait de signe ou tombait à zéro, toutes les parts sont ramenées en proportion, calcul en centimes, reste des arrondis à la plus grosse (25 donne 17,50 + 7,50) ; montant nul ou de l'autre signe : la ventilation est retirée. Les fenêtres de modification des Opérations, de la Recherche globale et des Catégories affichent « Ventilation ajustée » avec les parts changées (avant → après). Tests : 9 nouveaux (68 pour la ventilation), vus en échec d'abord ; suite complète 1 306 sur 1 306.
+**Pourquoi.** Point le plus urgent de la ventilation : un montant corrigé laissait des parts dont la somme ne faisait plus le total, et les calculs par catégorie devenaient faux. La règle suit celle de la fenêtre « Ventiler », où la première part est toujours le reste.
+**Reste.** « Annuler » une suppression ne remet pas les parts ; échange JSON (les parts n'y voyagent pas), archivage, export CSV, Prévisionnel, Notice, mode sombre de la fenêtre « Ventiler ». Rien poussé, rien installé.
+
 ## 21-11-2026 — Ventilation : Recherche globale, parts dépliables, essai sur des tickets de caisse
 
 **Fait.** Trois commits sur `essai-ventilation`, rien sur `main` :
