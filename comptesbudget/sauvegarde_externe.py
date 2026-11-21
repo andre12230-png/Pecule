@@ -54,10 +54,14 @@ def instantane_sqlite(connexion: sqlite3.Connection, cible: Path) -> Path:
 
 
 def texte_lisezmoi(nom_appli: str, version: str, quand: datetime,
-                   fichiers: list[str], dossier_donnees: Path) -> str:
+                   fichiers: list[str], dossier_donnees: Path,
+                   dossiers: list[str] | None = None) -> str:
     """Le mode d'emploi déposé à côté des copies : sans lui, une sauvegarde
     retrouvée dans deux ans sur une clé ne dit pas quoi en faire."""
     liste = "\n".join(f"  - {nom}" for nom in fichiers)
+    # Dossiers entiers (ex. « pieces » : les factures jointes), recopiés avec
+    # tout leur contenu.
+    liste += "".join(f"\n  - {nom}  (dossier entier)" for nom in dossiers or [])
     return (
         f"Sauvegarde faite par {nom_appli} {version}\n"
         f"le {quand:%d/%m/%Y à %H:%M}.\n"
@@ -79,13 +83,19 @@ def texte_lisezmoi(nom_appli: str, version: str, quand: datetime,
 
 def sauvegarder(fichiers: list[Path | None], destination: Path,
                 dossier_donnees: Path, nom_appli: str, version: str,
-                maintenant: datetime | None = None) -> tuple[Path, list[str]]:
+                maintenant: datetime | None = None,
+                dossiers: list[Path | None] | None = None
+                ) -> tuple[Path, list[str]]:
     """Copie les fichiers existants dans un sous-dossier daté de
     `destination`, et vérifie chaque copie.
 
     Renvoie le dossier créé et la liste des fichiers copiés. Lève
     SauvegardeImpossible, avec un message compréhensible, si la sauvegarde
     ne peut pas être faite ou ne peut pas être garantie.
+
+    `dossiers` (facultatif) : dossiers recopiés en entier, dans le même
+    sous-dossier daté, avec la même vérification fichier par fichier. Un
+    dossier absent ou vide est ignoré.
     """
     quand = maintenant or datetime.now()
     destination = Path(destination)
@@ -113,12 +123,19 @@ def sauvegarder(fichiers: list[Path | None], destination: Path,
         n += 1
 
     noms = [f.name for f in presents]
+    # Dossiers à recopier : seulement ceux qui existent et contiennent des fichiers.
+    a_copier = [Path(d) for d in (dossiers or [])
+                if d and Path(d).is_dir()
+                and any(x.is_file() for x in Path(d).rglob("*"))]
     try:
         cible.mkdir(parents=True)
         for f in presents:
             shutil.copy2(f, cible / f.name)
+        for d in a_copier:
+            shutil.copytree(d, cible / d.name)
         (cible / "LISEZMOI.txt").write_text(
-            texte_lisezmoi(nom_appli, version, quand, noms, dossier_donnees),
+            texte_lisezmoi(nom_appli, version, quand, noms, dossier_donnees,
+                           [d.name for d in a_copier]),
             encoding="utf-8")
     except OSError as e:
         raise SauvegardeImpossible(
@@ -139,6 +156,21 @@ def sauvegarder(fichiers: list[Path | None], destination: Path,
                 f"La copie de {f.name} ne correspond pas à l'original : ne "
                 "comptez pas sur cette sauvegarde, et réessayez sur un autre "
                 "support.")
+    for d in a_copier:
+        for f in (x for x in d.rglob("*") if x.is_file()):
+            copie = cible / d.name / f.relative_to(d)
+            try:
+                identique = _empreinte(f) == _empreinte(copie)
+            except OSError as e:
+                raise SauvegardeImpossible(
+                    f"La copie de {f.name} n'a pas pu être vérifiée "
+                    f"({e.strerror or e}). Ne comptez pas sur cette "
+                    "sauvegarde, et réessayez.") from e
+            if not identique:
+                raise SauvegardeImpossible(
+                    f"La copie de {f.name} ne correspond pas à l'original : "
+                    "ne comptez pas sur cette sauvegarde, et réessayez sur un "
+                    "autre support.")
     return cible, noms
 
 

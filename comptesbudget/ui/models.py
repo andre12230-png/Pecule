@@ -277,7 +277,10 @@ class TxTableModel(QStandardItemModel):
             QStandardItem("✔" if pointee else ("⏳" if prevue else "○")),
             QStandardItem(fmt_date_fr(date_op)),
             QStandardItem(("⏱ " if is_deferred else "") + fmt_date_fr(date_val)),
-            QStandardItem(tx.get("libelle", "")),
+            # 📎 devant le libellé : une facture est jointe à cette opération
+            # (pas de colonne de plus, la fenêtre doit tenir en moitié d'écran).
+            QStandardItem(("📎 " if tx.get("a_pieces") else "")
+                          + tx.get("libelle", "")),
             QStandardItem(tx.get("categorie", "")),
             QStandardItem(tx.get("sous_cat", "")),
             QStandardItem(texte_type),
