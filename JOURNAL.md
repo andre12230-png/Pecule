@@ -1,5 +1,12 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 21-11-2026 — Ventilation : les parts voyagent dans l'export JSON
+
+**Fait.** Commit sur `essai-ventilation`, rien sur `main`. L'export gagne une partie `parts_operation` ({id de l'opération : [parts]}). À la fusion, une opération prise dans le fichier (plus récente) y prend aussi ses parts ; aucune part dans le fichier = plus ventilée. Pour que cela tienne, ventiler, « Ne plus ventiler » et renommer une part rendent l'opération « modifiée maintenant ». Une suppression venue du fichier retire aussi les parts. Le contrôle d'avant fusion refuse un fichier dont les parts sont mal formées ou ne font pas le montant de leur opération. Écriture des parts réunie dans `_ecrire_parts` (ventiler, « Annuler », fusion). Tests : 10 nouveaux (81 pour la ventilation), vus en échec d'abord ; suite complète 1 319 sur 1 319.
+**Compatibilité.** Un export d'avant (sans la partie) se fusionne comme avant et ne touche à aucune part. Un export de la branche lu par le code de `main` : contrôle sans remarque, opération reprise, parts ignorées (essai fait). `SYNC_VERSION` inchangé.
+**Pourquoi.** Sans cela, une restauration depuis un export JSON perdait toutes les ventilations.
+**Reste.** Archivage, export CSV (parts non détaillées), Prévisionnel, Notice, mode sombre de la fenêtre « Ventiler ». Rien poussé, rien installé.
+
 ## 21-11-2026 — Ventilation : « Annuler » une suppression remet aussi les parts
 
 **Fait.** Commit sur `essai-ventilation`, rien sur `main`. Les copies gardées pour le bandeau « ↩ Annuler » contenaient déjà les parts (clé `_parts`), mais `restaurer_tx` ne gardait que les colonnes des opérations : un ticket ventilé supprimé puis rétabli revenait sans sa répartition. `restaurer_tx` réécrit désormais les parts avec leurs identifiants, rangs, catégories, montants et notes d'origine ; l'autre côté d'un virement supprimé en même temps garde aussi les siennes (relues avant la suppression). Tests : 2 nouveaux (71 pour la ventilation), vus en échec d'abord, dont le parcours complet Supprimer → Annuler dans l'onglet Opérations ; suite complète 1 309 sur 1 309.
