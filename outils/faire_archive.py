@@ -70,7 +70,12 @@ def retirer_le_verrou(dossier):
 # dist/Pecule partaient sinon dans le .zip publié. À la racine, trois
 # fichiers nommés ; dans _internal, des fichiers de programme seulement.
 A_LA_RACINE = {"Pecule.exe", "Lisez-moi.txt", "Budget.ico"}
-DANS_INTERNAL = {".dll", ".pyd", ".qm", ".zip", ".ico"}
+# Types de fichiers de programme ajoutés depuis la 1.42.12 :
+#   .png  : le portrait de l'auteur (auteur.png, fenêtre « À propos de l'auteur ») ;
+#   .typed : le marqueur vide py.typed du paquet spellchecker ;
+#   .gz   : les dictionnaires du correcteur (spellchecker/resources/*.json.gz).
+# Aucun export, relevé ni base n'a ces extensions.
+DANS_INTERNAL = {".dll", ".pyd", ".qm", ".zip", ".ico", ".png", ".typed", ".gz"}
 
 
 def fichiers_inattendus(chemins):
