@@ -1,4 +1,4 @@
-# Pécule 1.42.22
+# Pécule 1.42.29
 
 ## Nouveau : Pécule pour Linux
 
@@ -27,4 +27,6 @@
 - L’export vers une autre installation emporte aussi les correspondances de libellés, les catégories masquées et l’encours carte, sans rien écraser. Fusionner un ancien export ne remplace plus les budgets plus récents d’un autre compte.
 - L’archivage prévient avant de changer le solde comptable ; les erreurs imprévues s’affichent en clair.
 - Thème sombre : les cases de saisie et les listes déroulantes ont un contour visible. En taille Grande, le contour des cases à cocher reste entier.
+- **Colonne Solde** : quand plusieurs opérations ont la même date, les lignes se lisent dans l’ordre du calcul du solde, de ligne en ligne.
+- **Fenêtre « Mise à jour »** : elle s’agrandit quand le message de confirmation apparaît ; la fin du texte n’est plus coupée.
 - Textes relus dans toute l’application et la notice (titres des boîtes, boutons qui disent l’action, mois à la française, accords) ; le filtre Type ne montre plus « Chèque » en double ; les colonnes Catégorie, Sous-catégorie et Type laissent plus de place au libellé.
