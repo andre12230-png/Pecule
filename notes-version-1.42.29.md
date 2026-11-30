@@ -1,9 +1,5 @@
 # Pécule 1.42.29
 
-## Nouveau : Pécule pour Linux
-
-- Pécule existe aussi pour **Linux**, en un seul fichier à télécharger (`Pecule-x86_64.AppImage`), sans installation. Il fonctionne sur Ubuntu 22.04, Linux Mint 21, Debian 12, Fedora 36 et les versions plus récentes. Mode d’emploi sur le site, partie « Sous Linux ».
-
 ## Nouveautés
 
 - **Solde dans les Opérations** : une colonne « Solde » donne le solde du compte après chaque opération (elle ne change pas quand on filtre), et un récapitulatif sous le tableau affiche Débit, Crédit, Total, Solde en banque (celui du Bilan) et Solde final (toutes les opérations, pointées ou non). La colonne est reprise dans la liste imprimée et dans l’export CSV.
