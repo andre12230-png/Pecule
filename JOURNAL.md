@@ -4,7 +4,7 @@
 
 **Fait.** PC-LINUX a d'abord noté le choix d'une AppImage jointe à la release Windows, puis le retour à une release Linux séparée, qui aurait laissé les liens `releases/latest/download/…` du site et du README sur une page d'erreur. L'auteur a tranché : pas de version Linux le 01-12. Le commit du 19-11 qui l'avait remise (`9fe1f86`) est défait : site et README sans AppImage ni « Linux » (numéro 1.42.29 gardé), notes de la 1.42.29 sans la section « Pécule pour Linux », test `test_un_seul_nom_pour_l_appimage` revenu à sa forme souple du 14-11. Commit `19cc167`. Page du site vérifiée : aucun lien AppImage, aucun « Linux », deux liens vers l'installeur Windows. Contrôle `--publication` : tests 1 238 sur 1 238, ruff propre ; restent bloquants le manifeste Scoop (prévu le jour J) et les 4 messages de commit déjà publics (décision du 29-11). Compte rendu `COMPTE-RENDU-WINDOWS-30-11-2026-sortie-linux-annulee.md` écrit pour PC-LINUX : ne rien publier, tout garder.
 **Pourquoi.** Faire simple la veille de la sortie, plutôt que de changer le site pour une release Linux séparée.
-**Reste.** Envoyer le compte rendu d'annulation à PC-LINUX. Date de la sortie Linux, et façon de la publier, à fixer par l'auteur.
+**Reste.** PC-LINUX était déjà prévenu par l'auteur : le compte rendu d'annulation reste dans le dossier Linux, non envoyé. Date de la sortie Linux, et façon de la publier, à fixer par l'auteur.
 
 ## 30-11-2026 — Compte rendu de contrôle pour PC-LINUX avant la sortie
 
