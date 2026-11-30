@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 30-11-2026 — Compte rendu de contrôle pour PC-LINUX avant la sortie
+
+**Fait.** Compte rendu `COMPTE-RENDU-WINDOWS-30-11-2026-controle-avant-sortie.md` écrit dans le dossier Linux, à envoyer par LocalSend. Il dit que Windows sort en 1.42.29 sans changement de fonctionnement depuis le compte rendu du 19-11, et demande à PC-LINUX huit contrôles sans rien modifier : version, état git, les trois corrections du 19-11, suite de tests, construction dans Ubuntu 22.04 (`construire_linux_compatible.sh`), portrait et dictionnaires dans l'AppImage, nom `Pecule-x86_64.AppImage`, de quoi publier. Seule correction proposée : retirer le prénom de l'auteur des commentaires et docstrings du code Linux, comme ici le 20-11.
+**Pourquoi.** S'assurer que la version Linux est prête avant la sortie commune du 01-12 ; le lien AppImage du site renvoie une erreur tant que le fichier n'est pas joint à la release.
+**Reste.** Recevoir la réponse de PC-LINUX. Le code de PC-LINUX n'a pas été vu d'ici.
+
 ## 29-11-2026 — Sortie du 01-12 préparée : versions, captures, exe et installeur
 
 **Fait.** Contrôle `--publication` relancé plusieurs fois. Versions alignées sur 1.42.29 (README, site, notes renommées en `notes-version-1.42.29.md`), commit `f985118`. Captures de la vitrine (`docs/media/promo_*.png`) refaites avec `outils/captures_promo.py` : elles affichaient encore 1.42.22, commit `293d136`. Garde de l'archive (`outils/faire_archive.py`) : `.png`, `.typed` et `.gz` ajoutés à `DANS_INTERNAL` (portrait de l'auteur, marqueur `py.typed`, dictionnaires du correcteur), commit `2f2dda3`. Exe 1.42.29 construit depuis `main`, lancé dans une copie d'essai (titre « Pécule - v1.42.29 »). Archive `Pecule-1.42.29-win64.zip` : 196 fichiers, zip testé, SHA-256 `c5528bd9…bc98`. Installeur `Pecule-Setup.exe` (Inno Setup 6.7.3) : SHA-256 `87d0c964…41d2e8`, non signé. Test d'installation silencieux dans un dossier d'essai : installation et désinstallation propres, registre et menu Démarrer nettoyés, base réelle inchangée. Tests 1238 sur 1238, ruff propre.
