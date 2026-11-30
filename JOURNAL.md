@@ -2,7 +2,7 @@
 
 ## 30-11-2026 — Compte rendu de contrôle pour PC-LINUX avant la sortie
 
-**Fait.** Compte rendu `COMPTE-RENDU-WINDOWS-30-11-2026-controle-avant-sortie.md` écrit dans le dossier Linux, à envoyer par LocalSend. Il dit que Windows sort en 1.42.29 sans changement de fonctionnement depuis le compte rendu du 19-11, et demande à PC-LINUX huit contrôles sans rien modifier : version, état git, les trois corrections du 19-11, suite de tests, construction dans Ubuntu 22.04 (`construire_linux_compatible.sh`), portrait et dictionnaires dans l'AppImage, nom `Pecule-x86_64.AppImage`, de quoi publier. Seule correction proposée : retirer le prénom de l'auteur des commentaires et docstrings du code Linux, comme ici le 20-11.
+**Fait.** Compte rendu `COMPTE-RENDU-WINDOWS-30-11-2026-controle-avant-sortie.md` écrit dans le dossier Linux, envoyé par LocalSend et reçu sur PC-LINUX le jour même. Il dit que Windows sort en 1.42.29 sans changement de fonctionnement depuis le compte rendu du 19-11, et demande à PC-LINUX huit contrôles sans rien modifier : version, état git, les trois corrections du 19-11, suite de tests, construction dans Ubuntu 22.04 (`construire_linux_compatible.sh`), portrait et dictionnaires dans l'AppImage, nom `Pecule-x86_64.AppImage`, de quoi publier. Seule correction proposée : retirer le prénom de l'auteur des commentaires et docstrings du code Linux, comme ici le 20-11.
 **Pourquoi.** S'assurer que la version Linux est prête avant la sortie commune du 01-12 ; le lien AppImage du site renvoie une erreur tant que le fichier n'est pas joint à la release.
 **Reste.** Recevoir la réponse de PC-LINUX. Le code de PC-LINUX n'a pas été vu d'ici.
 
