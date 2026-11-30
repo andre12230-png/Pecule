@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 30-11-2026 — Version Linux retirée de la sortie du 01-12
+
+**Fait.** PC-LINUX a d'abord noté le choix d'une AppImage jointe à la release Windows, puis le retour à une release Linux séparée, qui aurait laissé les liens `releases/latest/download/…` du site et du README sur une page d'erreur. L'auteur a tranché : pas de version Linux le 01-12. Le commit du 19-11 qui l'avait remise (`9fe1f86`) est défait : site et README sans AppImage ni « Linux » (numéro 1.42.29 gardé), notes de la 1.42.29 sans la section « Pécule pour Linux », test `test_un_seul_nom_pour_l_appimage` revenu à sa forme souple du 14-11. Commit `19cc167`. Page du site vérifiée : aucun lien AppImage, aucun « Linux », deux liens vers l'installeur Windows. Contrôle `--publication` : tests 1 238 sur 1 238, ruff propre ; restent bloquants le manifeste Scoop (prévu le jour J) et les 4 messages de commit déjà publics (décision du 29-11). Compte rendu `COMPTE-RENDU-WINDOWS-30-11-2026-sortie-linux-annulee.md` écrit pour PC-LINUX : ne rien publier, tout garder.
+**Pourquoi.** Faire simple la veille de la sortie, plutôt que de changer le site pour une release Linux séparée.
+**Reste.** Envoyer le compte rendu d'annulation à PC-LINUX. Date de la sortie Linux, et façon de la publier, à fixer par l'auteur.
+
 ## 30-11-2026 — Compte rendu de contrôle pour PC-LINUX avant la sortie
 
 **Fait.** Compte rendu `COMPTE-RENDU-WINDOWS-30-11-2026-controle-avant-sortie.md` écrit dans le dossier Linux, envoyé par LocalSend et reçu sur PC-LINUX le jour même. Il dit que Windows sort en 1.42.29 sans changement de fonctionnement depuis le compte rendu du 19-11, et demande à PC-LINUX huit contrôles sans rien modifier : version, état git, les trois corrections du 19-11, suite de tests, construction dans Ubuntu 22.04 (`construire_linux_compatible.sh`), portrait et dictionnaires dans l'AppImage, nom `Pecule-x86_64.AppImage`, de quoi publier. Seule correction proposée : retirer le prénom de l'auteur des commentaires et docstrings du code Linux, comme ici le 20-11.
