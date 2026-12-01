@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 01-12-2026 — Import : un frais « débit différé » n'est plus écarté
+
+**Fait.** À l'import, toute ligne contenant « débit différé » (ou « dépenses carte ») était écartée comme récapitulatif de la carte, sauf si elle contenait « cotisation » ou « fourniture ». Un frais de la banque comme « FRAIS … DEBIT DIFFERE » disparaissait donc sans un mot. « frais », « commission » et « retard » rejoignent les mots protégés (`MOTIFS_JAMAIS_RECAP`, `csv_import.py`). Test `test_import_garde_un_frais_qui_parle_de_debit_differe` (4 libellés inventés, vu en échec d'abord) : le frais est importé et le vrai récapitulatif du même relevé reste écarté. Suite complète : 1 242 tests sur 1 242 ; ruff (`--select F comptesbudget`) propre.
+**Pourquoi.** Défaut relevé par l'analyse critique du 25-11-2026, corrigé après la sortie comme décidé par l'auteur.
+**Reste.** Commit local seulement, ni exe ni push. Le reste de l'analyse critique : dernière opération QIF sans `^`, montant à trois décimales, versions de construction non figées.
+
 ## 01-12-2026 — Sortie publique de la 1.42.29
 
 **Fait.** Notes de la 1.42.29 complétées par les fenêtres « À propos de Pécule » et « À propos de l'auteur » (commit `cd05472`). Manifeste Scoop passé à 1.42.29, adresse et empreinte de l'archive (`d925193`). Manifestes Winget de la 1.42.29 créés à partir de ceux de la 1.41.28 (numéro, date, adresse, empreinte), exigés par `test_manifestes_distribution.py` (`27dcf5c`) ; `winget validate` les accepte. Contrôle `--publication` : 1 238 tests sur 1 238, ruff propre, numéro à ses 7 emplacements ; seul bloquant restant, les 4 anciens messages de commit déjà publics (décision du 29-11 : on les laisse). Push de `main`, release `v1.42.29` (ni brouillon ni préversion, « latest ») avec `Pecule-Setup.exe` et `Pecule-1.42.29-win64.zip`. Contrôles : les deux fichiers retéléchargés ont les empreintes attendues ; installation d'essai par Scoop (empreinte vérifiée par Scoop, 1.42.29) puis désinstallation ; site en ligne à 1.42.29, sans AppImage. Demande Winget ouverte : microsoft/winget-pkgs#493770.

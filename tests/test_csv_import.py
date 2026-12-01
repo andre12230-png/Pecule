@@ -740,6 +740,26 @@ def test_import_ca_garde_la_cotisation_de_carte(tmp_path):
     assert [dict(r)["montant"] for r in db.list_tx()] == [-50.00]
 
 
+@pytest.mark.parametrize("libelle", [
+    "FRAIS CARTE DEBIT DIFFERE",
+    "Commission sur débit différé",
+    "INTERETS DE RETARD DEBIT DIFFERE",
+    "FRAIS DEPENSES CARTE HORS ZONE EURO",
+])
+def test_import_garde_un_frais_qui_parle_de_debit_differe(tmp_path, libelle):
+    # Défaut relevé le 25-11-2026 : toute ligne contenant « débit différé »
+    # était écartée comme récapitulatif. Un vrai frais de la banque qui cite
+    # le débit différé disparaissait donc du relevé sans un mot.
+    db = Database(str(tmp_path / "t.db"))
+    p = _write(tmp_path, "frais.csv",
+               "Date;Libelle;Montant\n"
+               f"10/03/2026;{libelle};-10,00\n"
+               "04/03/2026;DEBIT DIFFERE N° ...1234;-500,00\n")
+    # Le frais est importé, le récapitulatif reste écarté.
+    assert import_csv(p, db) == (1, 0, 0, 0, 1, 0)
+    assert [dict(r)["montant"] for r in db.list_tx()] == [-10.00]
+
+
 # ── Le même relevé dans deux comptes différents (bug du 16/09/2026) ──
 #
 # L'identifiant d'une opération importée se fabriquait à partir de sa date,

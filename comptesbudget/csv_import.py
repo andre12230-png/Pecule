@@ -322,7 +322,12 @@ MOTIFS_RECAP_DEBIT_DIFFERE = ("debit differe", "debits differes",
 # International à débit différé » : elle contient donc, par accident, un motif
 # de la liste ci-dessus. Sans cette exception, ce vrai débit disparaissait du
 # relevé (la cotisation perdue sur un relevé Crédit Agricole, le 16/09/2026).
-MOTIFS_JAMAIS_RECAP = ("cotisation", "fourniture")
+# « frais », « commission » et « retard » (intérêts de retard) ajoutés le
+# 01-12-2026 : un frais de la banque qui cite le débit différé (« FRAIS …
+# DEBIT DIFFERE ») était, lui aussi, écarté sans un mot. Aucun récapitulatif
+# connu ne contient ces mots.
+MOTIFS_JAMAIS_RECAP = ("cotisation", "fourniture", "frais", "commission",
+                       "retard")
 
 
 def est_recap_debit_differe(libelle: str) -> bool:
