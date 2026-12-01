@@ -1115,7 +1115,10 @@ SYNC_VERSION = 3
 #           ou le bandeau Encours carte ouvre le detail de ses operations ;
 #           bandeau carte remanie. Un frais « debit differe » n'est plus
 #           ecarte a l'import.
-APP_VERSION = "1.42.30"
+# 1.42.31 : Factures jointes aux operations (clic droit « Joindre une
+#           facture », 📎 devant le libelle, bouton « Rapprocher des
+#           factures » qui propose les liens d'apres le nom des fichiers).
+APP_VERSION = "1.42.31"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
