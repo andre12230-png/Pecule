@@ -373,11 +373,13 @@ def test_bandeau_carte_allege(qapp, tmp_path):
                     pointee=0))
     vue = BilanView(d)
     vue.refresh()
+    # Depuis le 19-11-2026 (choix de l'auteur), le bout du bandeau ne montre que
+    # les paiements en plusieurs fois : la phrase « il reste… » est au survol.
     visible = vue.cb_detail.text()
-    assert "il reste" in visible or "il manque" in visible
     assert "Mois précédent" not in visible
-    assert "survol" in visible
-    assert "Mois précédent" in vue.cb_banner.toolTip()
+    bulle = vue.cb_banner.toolTip()
+    assert "il reste" in bulle or "il manque" in bulle
+    assert "Mois précédent" in bulle
 
 
 # ── Haut du Bilan allégé (relecture de design du 01/10/2026) ────────────
@@ -455,9 +457,10 @@ def test_encours_carte_sans_moins_zero(qapp, tmp_path):
     vue = BilanView(d)
     vue.refresh()
     assert vue.cb_banner.isVisibleTo(vue)
-    visible = vue.cb_detail.text()
-    assert "moins " + fmt_euro(0) not in visible
-    assert "il reste" in visible
+    # La phrase est au survol depuis le 19-11-2026 (choix de l'auteur).
+    bulle = vue.cb_banner.toolTip()
+    assert "moins " + fmt_euro(0) not in bulle
+    assert "il reste" in bulle
 
 
 # ── Un nom par chose────────────────────────────────────────────────────

@@ -23,7 +23,7 @@ from ...utils import (
     carte_a_debit_differe, couleur_categorie, de_mois_a_mois,
     depense_nette_par_categorie, est_paiement_carte,
     fmt_euro, fmt_euro_signe, fmt_date_fr, in_period, nom_mois_fr,
-    period_label, plus_grosses_depenses, regle_debit_differe,
+    period_label, plus_grosses_depenses, cle_libelle, regle_debit_differe,
     nets_par_categorie,
     revenus_et_depenses_nets,
 )
@@ -34,6 +34,7 @@ from ...recurring import echeances_du_mois
 from ...sauvegarde_externe import rappel_sauvegarde_externe
 from ..avis import CLE_PREMIERE_UTILISATION
 from ..models import EtatVide
+from ..mouvements_categorie import MouvementsCategorieDialog
 from ...constants import SEUIL_BUDGET_PROCHE
 from ...theme import T
 
@@ -61,8 +62,15 @@ class CatRowsWidget(QWidget):
     à l'autre — pastilles, libellés, pourcentages (ou dates) et montants se
     retrouvent tous sous les mêmes bords.
     """
+    # Émis par le clic droit « Voir les mouvements » (liste des dépenses).
+    categorie_demandee = Signal(str)
+
     def __init__(self, parent=None):
         super().__init__(parent)
+        # Le menu du clic droit n'existe que si la liste le demande : seules
+        # les « Dépenses par catégorie » portent des catégories.
+        self.menu_categories = False
+        self._libelles: list[str] = []
         self.lay = QGridLayout(self)
         self.lay.setContentsMargins(8, 6, 8, 6)
         self.lay.setHorizontalSpacing(8)
@@ -74,7 +82,9 @@ class CatRowsWidget(QWidget):
         self._nb_lignes = 0   # pour annuler l'étirement de la rangée du bas
 
     def set_items(self, items: list[tuple]):
-        """items = list of (label, amount, color, optional_pct_or_date)."""
+        """items = list of (label, amount, color, optional_pct_or_date,
+        optional_clé). La clé est ce que le clic droit demande (le libellé
+        par défaut ; vide = la ligne n'a pas de clic droit)."""
         # Reset
         while self.lay.count():
             it = self.lay.takeAt(0)
@@ -82,6 +92,7 @@ class CatRowsWidget(QWidget):
                 it.widget().deleteLater()
         self.lay.setRowStretch(self._nb_lignes, 0)
         self._nb_lignes = 0
+        self._libelles = [tup[4] if len(tup) > 4 else tup[0] for tup in items]
         if not items:
             # Pourquoi c'est vide (audit du 08/10/2026 : « — Aucune
             # donnée — »). Le conseil de période est sous le camembert voisin.
@@ -124,6 +135,30 @@ class CatRowsWidget(QWidget):
         # étirerait les lignes pour remplir la hauteur du cadre.
         self._nb_lignes = len(items)
         self.lay.setRowStretch(self._nb_lignes, 1)
+
+    def categorie_a(self, pos):
+        """La catégorie de la ligne sous `pos` (coordonnées de cette liste),
+        ou None si le point n'est sur aucune ligne."""
+        w = self.childAt(pos)
+        if w is None:
+            return None
+        i = self.lay.indexOf(w)
+        if i < 0:
+            return None
+        rangee = self.lay.getItemPosition(i)[0]
+        if 0 <= rangee < len(self._libelles):
+            return self._libelles[rangee]
+        return None
+
+    def contextMenuEvent(self, event):
+        if not self.menu_categories:
+            return super().contextMenuEvent(event)
+        categorie = self.categorie_a(event.pos())
+        if not categorie:
+            return
+        # Demande de l'auteur : le clic droit ouvre tout de suite la fenêtre de
+        # la catégorie, sans petit menu intermédiaire.
+        self.categorie_demandee.emit(categorie)
 
 
 # Abréviations françaises, sans point (usage des axes) : « Jun » et « Jul »
@@ -439,6 +474,15 @@ class BilanView(QWidget):
         # Style nommé (voir _make_panel) : sans cela, chaque étiquette du
         # bandeau se retrouvait encadrée, un QLabel étant lui aussi un QFrame.
         self.cb_banner.setObjectName("bandeauCarte")
+        # Clic droit : le détail des opérations carte derrière les chiffres.
+        # (Les étiquettes du bandeau laissent passer l'événement au cadre.)
+        self.cb_lignes: list[tuple] = []
+        self.cb_periode = ""
+        self.cb_principal = None
+        self.cb_note = ""
+        self.cb_banner.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.cb_banner.customContextMenuRequested.connect(
+            lambda _pos: self._voir_encours_carte())
         self.cb_banner.setStyleSheet(f"""
             QFrame#bandeauCarte {{
                      background: {T['info_fond']};
@@ -454,6 +498,8 @@ class BilanView(QWidget):
         # Repli sur deux lignes en fenêtre étroite (sinon le bandeau réclame
         # 1390 pixels de large et bloque le redimensionnement de la fenêtre).
         self.cb_title.setWordWrap(True)
+        # Texte enrichi : le montant prévu y est écrit plus grand.
+        self.cb_title.setTextFormat(Qt.RichText)
         cb_lay.addWidget(self.cb_title)
         cb_lay.addSpacing(10)
 
@@ -648,8 +694,14 @@ class BilanView(QWidget):
         # ── Ligne 3 : 3 listes ────────────────────────────────────────
         bot_row = QHBoxLayout(); bot_row.setSpacing(8)
         self.list_dep = CatRowsWidget()
+        self.list_dep.menu_categories = True
+        self.list_dep.categorie_demandee.connect(self._voir_mouvements)
         self.list_rev = CatRowsWidget()
+        self.list_rev.menu_categories = True
+        self.list_rev.categorie_demandee.connect(self._voir_mouvements)
         self.list_top = CatRowsWidget()
+        self.list_top.menu_categories = True
+        self.list_top.categorie_demandee.connect(self._voir_detail_libelle)
         bot_row.addWidget(_make_panel("Dépenses par catégorie", self.list_dep), 1)
         bot_row.addWidget(_make_panel("Sources de revenus", self.list_rev), 1)
         bot_row.addWidget(_make_panel("Plus grosses dépenses", self.list_top), 1)
@@ -759,6 +811,66 @@ class BilanView(QWidget):
         if self.date_mode == "valeur":
             return t.get("date_valeur") or t.get("date", "")
         return t.get("date", "")
+
+    def mouvements_categorie(self, categorie: str) -> list[dict]:
+        """Les opérations d'une catégorie sur la période affichée, de la plus
+        récente à la plus ancienne. Mêmes règles que les listes du Bilan :
+        les « Transactions exclues » n'y sont pas. Une opération ventilée y
+        figure par sa part, comme dans le Bilan (liste dépliée)."""
+        lignes = self.db.deplier([dict(r) for r in self.db.list_tx()])
+        lignes = [t for t in lignes
+                  if (t.get("categorie") or "Non classé") == categorie
+                  and t.get("categorie") != "Transaction exclue"
+                  and in_period(self._eff_date(t), self.period)]
+        lignes.sort(key=self._eff_date, reverse=True)
+        return lignes
+
+    @staticmethod
+    def _analyse(active: list[dict]) -> list[dict]:
+        """Les opérations des analyses (listes, graphiques) : sans « Épargne »."""
+        return [t for t in active if t.get("categorie") != "Épargne"]
+
+    def operations_du_libelle(self, libelle: str) -> list[dict]:
+        """Les dépenses qui forment une ligne de « Plus grosses dépenses » :
+        même période, mêmes exclusions et même regroupement que le cadre."""
+        cle = cle_libelle({"libelle": libelle})
+        # Liste dépliée, comme le cadre : une opération ventilée y est
+        # remplacée par ses parts.
+        lignes = self.db.deplier([dict(r) for r in self.db.list_tx()])
+        actives = [t for t in lignes
+                   if t.get("categorie") != "Transaction exclue"
+                   and in_period(self._eff_date(t), self.period)]
+        lignes = [t for t in self._analyse(actives)
+                  if t["montant"] < 0 and cle_libelle(t) == cle]
+        lignes.sort(key=self._eff_date, reverse=True)
+        return lignes
+
+    def _dialogue_detail_libelle(self, libelle: str) -> MouvementsCategorieDialog:
+        lignes = [(self._eff_date(t), t.get("libelle", ""), t["montant"])
+                  for t in self.operations_du_libelle(libelle)]
+        return MouvementsCategorieDialog(
+            libelle, period_label(self.period), lignes, self)
+
+    def _voir_detail_libelle(self, libelle: str):
+        self._dialogue_detail_libelle(libelle).exec()
+
+    def _dialogue_encours_carte(self) -> MouvementsCategorieDialog:
+        return MouvementsCategorieDialog(
+            "Encours de la carte bancaire", self.cb_periode,
+            list(self.cb_lignes), self, principal=self.cb_principal,
+            note=self.cb_note)
+
+    def _voir_encours_carte(self):
+        self._dialogue_encours_carte().exec()
+
+    def _dialogue_mouvements(self, categorie: str) -> MouvementsCategorieDialog:
+        lignes = [(self._eff_date(t), t.get("libelle", ""), t["montant"])
+                  for t in self.mouvements_categorie(categorie)]
+        return MouvementsCategorieDialog(
+            categorie, period_label(self.period), lignes, self)
+
+    def _voir_mouvements(self, categorie: str):
+        self._dialogue_mouvements(categorie).exec()
 
     def _date_banque(self, t: dict) -> str:
         """Date à laquelle la banque débite ou crédite réellement le compte :
@@ -966,13 +1078,45 @@ class BilanView(QWidget):
                 creux = (d, solde)
         return creux
 
-    def _poser_detail_carte(self, principal: str, complet: str):
+    @staticmethod
+    def _texte_plusieurs_fois(plus_tard: list[dict]) -> str:
+        """Les paiements en plusieurs fois : les achats carte prélevés après
+        le prochain prélèvement, regroupés par libellé, avec leurs dates de
+        prélèvement (JJ/MM). Chaîne vide s'il n'y en a pas."""
+        groupes: dict[str, list[dict]] = {}
+        for t in sorted((t for t in plus_tard if t["montant"] < 0),
+                        key=lambda t: t.get("date_valeur") or t.get("date", "")):
+            groupes.setdefault(cle_libelle(t), []).append(t)
+        if not groupes:
+            return ""
+        lignes = ["Paiements en plusieurs fois :"]
+        for ops in groupes.values():
+            libelle = (ops[0].get("libelle") or "—").strip()
+            montants = {round(t["montant"], 2) for t in ops}
+            if len(montants) == 1:
+                combien = f"{len(ops)} × {fmt_euro(abs(ops[0]['montant']))}"
+            else:
+                combien = (f"{len(ops)} échéances, "
+                           f"{fmt_euro(abs(sum(t['montant'] for t in ops)))}")
+            dates = ", ".join(
+                fmt_date_fr(t.get("date_valeur") or t.get("date", ""))[:5]
+                for t in ops)
+            lignes.append(f"{libelle} — {combien} ({dates})")
+        return "\n".join(lignes)
+
+    def _poser_detail_carte(self, principal: str, complet: str,
+                            visible: str = None):
         """Détail du bandeau Encours carte : à l'écran, la phrase qui compte
         (« il reste… ») ; le reste au survol du bandeau. Cinq lignes en
         petits caractères en faisaient l'élément le plus dense de l'écran
-        (choix de l'auteur du 01/10/2026). `cb_detail_complet` garde le tout."""
+        (choix de l'auteur du 01/10/2026). `cb_detail_complet` garde le tout.
+        `visible` impose le texte affiché (vide = rien d'affiché)."""
         self.cb_detail_complet = complet
-        self.cb_detail.setText(principal + "\nDétail au survol du bandeau.")
+        if visible is None:
+            self.cb_detail.setText(principal + "\nDétail au survol du bandeau.")
+        else:
+            self.cb_detail.setText(visible)
+        self.cb_detail.setVisible(bool(self.cb_detail.text()))
         # L'infobulle est portée par le bandeau seul : au survol de la phrase,
         # Qt remonte au bandeau. Posée aussi sur la phrase, elle prenait la
         # couleur orange de son texte (règle de style sans cible, 01/10/2026).
@@ -1148,6 +1292,44 @@ class BilanView(QWidget):
         self.cb_courant.setText(fmt_euro(somme_confirmes))
         self.cb_precedent.setText(fmt_euro(somme_en_cours))
         self.cb_total.setText(fmt_euro(total))
+        # Ce que montre le clic droit : les opérations des deux premiers
+        # blocs (annoncées par la banque, puis en cours), les plus récentes
+        # d'abord. Celles d'un prélèvement PLUS LOINTAIN (paiement en
+        # plusieurs fois) viennent en dernier, avec leur date de prélèvement :
+        # comptées avec le reste, elles faisaient prendre le total pour celui
+        # du prochain prélèvement (essai de l'auteur du 19-11-2026).
+        par_date = lambda t: t.get("date", "")
+        suivants = [t for t in en_cours
+                    if prochaine and dv(t)[:7] > prochaine[:7]]
+        en_cours_lot = [t for t in en_cours if t not in suivants]
+        self.cb_lignes = (
+            [(t.get("date", ""), t.get("libelle", ""), t["montant"],
+              "Annoncée par la banque")
+             for t in sorted(confirmes, key=par_date, reverse=True)]
+            + [(t.get("date", ""), t.get("libelle", ""), t["montant"],
+                "En cours")
+               for t in sorted(en_cours_lot, key=par_date, reverse=True)]
+            + [(t.get("date", ""), t.get("libelle", ""), t["montant"],
+                f"Prélèvement du {fmt_date_fr(dv(t))}")
+               for t in sorted(suivants, key=dv)])
+        self.cb_periode = (f"prélèvement du {fmt_date_fr(prochaine)}"
+                           if prochaine else "opérations en cours")
+        # Chiffre principal : le prochain prélèvement, celui du titre du
+        # bandeau. Le total de toutes les lignes passe en petit.
+        self.cb_principal = None
+        self.cb_note = ""
+        if prochaine:
+            prevu_lot = sum(t["montant"] for t in lot if t["montant"] < 0)
+            self.cb_principal = (
+                f"Prélevé le {fmt_date_fr(prochaine)}", prevu_lot)
+            tout = sum(t["montant"] for t in confirmes + en_cours)
+            if suivants or abs(tout - prevu_lot) > 0.005:
+                dates = sorted({dv(t) for t in suivants})
+                self.cb_note = (
+                    f"Toutes les lignes ci-dessus : {fmt_euro_signe(tout)}"
+                    + (" (avec les prélèvements du "
+                       + ", du ".join(fmt_date_fr(d) for d in dates) + ")"
+                       if dates else "") + ".")
 
         # ── Encours du mois affiché ───────────────────────────────────
         # Le bandeau suit la période choisie en haut (voir _mois_du_bandeau).
@@ -1201,6 +1383,12 @@ class BilanView(QWidget):
         self.cb_bloc1.setVisible(not consultation)
         self.cb_bloc2.setVisible(not consultation)
         if consultation:
+            self.cb_lignes = [
+                (t.get("date", ""), t.get("libelle", ""), t["montant"])
+                for t in sorted(achats_mois, key=lambda t: t.get("date", ""),
+                                reverse=True)]
+            self.cb_periode = period_label(mois)
+            self.cb_principal, self.cb_note = None, ""
             self.cb_total_lbl.setText("Achats de la carte sur ce mois")
             self.cb_total.setText(fmt_euro(encours_mois))
             self.cb_total.setStyleSheet(
@@ -1234,7 +1422,12 @@ class BilanView(QWidget):
             prevu = abs(sum(t["montant"] for t in lot if t["montant"] < 0))
             annonce = abs(sum(t["montant"] for t in confirmes
                               if t["montant"] < 0))
-            titre += (f" — {fmt_euro(prevu)} prévus le "
+            # Le montant prévu, en grand et seul sur sa ligne : c'est le vrai
+            # chiffre à débiter si tout est pointé en banque (demande de l'auteur
+            # du 19-11-2026). Même taille que les chiffres des blocs, dans la
+            # couleur du texte.
+            titre += (f"<br><span style='font-size:12pt; color:{T['texte']}'>"
+                      f"{fmt_euro(prevu)}</span><br>prévus le "
                       f"{fmt_date_fr(prochaine)}")
             if 0 < annonce < prevu:
                 titre += (f", dont {fmt_euro(annonce)} déjà annoncés "
@@ -1285,7 +1478,11 @@ class BilanView(QWidget):
             # cours » : il permet de rapprocher les deux écrans d'un coup d'œil.
             detail += ("\nSolde incluant les opérations carte en cours : "
                        + fmt_euro(solde_compte + somme_en_cours))
-        self._poser_detail_carte(principal, detail)
+        # Au bout du bandeau, seulement les paiements en plusieurs fois, et
+        # rien s'il n'y en a pas : la phrase « il manque / il reste » passe au
+        # survol (demande de l'auteur du 19-11-2026).
+        self._poser_detail_carte(principal, detail,
+                                 visible=self._texte_plusieurs_fois(plus_tard))
 
         # Masquer le bandeau s'il n'y a rien à montrer
         self.cb_banner.setVisible(bool(pending) or bool(achats_mois))
@@ -1670,11 +1867,13 @@ class BilanView(QWidget):
         # virement vers le livret faisait BAISSER le taux d'épargne (choix
         # de l'auteur après l'audit du 23/09/2026). La tuile « Mouvement », qui
         # dit ce qui a bougé sur le compte, garde tout.
+        # Ces analyses comptent PAR CATÉGORIE : elles lisent la liste dépliée
+        # (une opération ventilée y est remplacée par ses parts).
         all_active_d = [t for t in deplie
                         if t.get("categorie") != "Transaction exclue"]
-        analyse = [t for t in all_active_d
-                   if in_period(self._eff_date(t), self.period)
-                   and t.get("categorie") != "Épargne"]
+        analyse = self._analyse(
+            [t for t in all_active_d
+             if in_period(self._eff_date(t), self.period)])
         # Revenus et dépenses NETS, comme le Budget : un remboursement se
         # déduit des dépenses de sa catégorie au lieu de compter comme un
         # revenu (audit du 14/10/2026, A04). La tuile « Mouvement » garde
@@ -1833,8 +2032,10 @@ class BilanView(QWidget):
         for d in plus_grosses_depenses(analyse, 8):
             sub = (f"{d['nb']} fois" if d["nb"] > 1
                    else fmt_date_fr(d["date"])[:5])  # "JJ/MM"
+            # Clic droit seulement sur une ligne regroupée (« N fois »).
             top_items.append((d["libelle"][:40], d["montant"],
-                              couleur_categorie(d["categorie"]), sub))
+                              couleur_categorie(d["categorie"]), sub,
+                              d["libelle"] if d["nb"] > 1 else ""))
         self.list_top.set_items(top_items)
 
     def _mois_du_graphique(self, actives: list[dict]) -> list[str]:

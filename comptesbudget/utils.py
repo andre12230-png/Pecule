@@ -199,6 +199,13 @@ def revenus_et_depenses_nets(txs: list[dict]) -> tuple[float, float]:
     return revenus, depenses
 
 
+def cle_libelle(t: dict) -> str:
+    """Clé de regroupement d'une opération par libellé (majuscules et
+    espaces en bout de texte mis à part) : la règle de « Plus grosses
+    dépenses », partagée avec la fenêtre de détail d'une ligne regroupée."""
+    return (t.get("libelle") or "—").strip().casefold()
+
+
 def plus_grosses_depenses(txs: list[dict], limite: int = 8) -> list[dict]:
     """Les plus grosses dépenses des opérations données, un libellé par ligne.
 
@@ -216,7 +223,7 @@ def plus_grosses_depenses(txs: list[dict], limite: int = 8) -> list[dict]:
     for t in sorted((t for t in txs if t["montant"] < 0),
                     key=lambda t: t["montant"]):
         libelle = (t.get("libelle") or "—").strip()
-        cle = libelle.casefold()
+        cle = cle_libelle(t)
         if cle not in groupes:
             groupes[cle] = {"libelle": libelle,
                             "categorie": t.get("categorie", ""),

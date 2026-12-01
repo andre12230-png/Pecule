@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 01-12-2026 — Ventilation et clic droit du Bilan reportés sur `main`
+
+**Fait.** Deux branches d'essai fusionnées dans `main`, en local : `essai-ventilation` (commit `d2dd7b2`), puis `essai-clic-categorie` (commit `b2b9e52`). Un seul conflit, dans `ui/views/bilan.py` : les analyses par catégorie lisent la liste dépliée et passent par le filtre commun `_analyse`. Les fenêtres du clic droit (catégorie, sources de revenus, plus grosses dépenses) lisent aussi la liste dépliée : une opération ventilée y figure par ses parts, et le total reste égal à la ligne du Bilan (3 tests écrits d'abord, en échec, puis corrigés). Suite complète : 1 330 sur 1 330 après la ventilation, 1 349 sur 1 349 après le clic droit ; `ruff --select F` sans erreur. Base d'essai créée avec le code d'avant (3 opérations), ouverte avec le nouveau : la table `parts_operation` se crée, les opérations restent intactes, des parts enregistrées sont relues après réouverture.
+**Pourquoi.** Préparer la mise à jour de janvier 2027 ; choix de l'auteur : seulement les deux branches prêtes.
+**Reste.** `essai-pieces-jointes` reste à part : Notice, export et fusion JSON, sauvegarde du jour, 📎 dans la Recherche, module commun `sauvegarde_externe.py` ; à son report, conflits connus dans `ui/models.py` et `ui/views/operations.py`. Essai à la main de la version de janvier. Rien poussé, aucun exe, branches et dossiers d'essai gardés.
+
 ## 01-12-2026 — Import : un frais « débit différé » n'est plus écarté
 
 **Fait.** À l'import, toute ligne contenant « débit différé » (ou « dépenses carte ») était écartée comme récapitulatif de la carte, sauf si elle contenait « cotisation » ou « fourniture ». Un frais de la banque comme « FRAIS … DEBIT DIFFERE » disparaissait donc sans un mot. « frais », « commission » et « retard » rejoignent les mots protégés (`MOTIFS_JAMAIS_RECAP`, `csv_import.py`). Test `test_import_garde_un_frais_qui_parle_de_debit_differe` (4 libellés inventés, vu en échec d'abord) : le frais est importé et le vrai récapitulatif du même relevé reste écarté. Suite complète : 1 242 tests sur 1 242 ; ruff (`--select F comptesbudget`) propre.
