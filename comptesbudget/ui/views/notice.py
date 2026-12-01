@@ -431,6 +431,35 @@ opération.</p>
 une échéance créée par <b>« Générer les échéances du mois »</b> arrive avec la
 seule catégorie de la récurrence, à ventiler ensuite si besoin.</p>
 
+<h3>📎 Joindre une facture à une opération</h3>
+<p>Pour garder la facture ou le ticket d'un achat avec son opération, faites un
+<b>clic droit</b> sur l'opération, puis <b>« 📎 Joindre une facture… »</b>, et
+choisissez le fichier : un <b>PDF</b> ou une <b>image</b> (png, jpg). Pécule en
+garde une <b>copie</b> dans ses données (dossier <code>pieces\\</code>, à côté
+de <code>comptes.db</code>) : votre fichier d'origine n'est ni déplacé ni
+modifié. Une opération peut avoir plusieurs factures ; la même facture jointe
+deux fois à la même opération n'est gardée qu'une fois.</p>
+<p><b>Dans la liste.</b> Une opération qui a une facture porte un
+<b>📎</b> devant son libellé. Son clic droit propose alors
+<b>« 📄 Ouvrir… »</b> (la facture s'ouvre avec le programme habituel de votre
+ordinateur) et <b>« ✖ Retirer… »</b> : retirer efface seulement la copie de
+Pécule, jamais votre fichier d'origine.</p>
+<p><b>Rapprocher tout un dossier.</b> Le bouton
+<b>« 📎 Rapprocher des factures »</b>, en haut de l'onglet Opérations, relie
+d'un coup les factures d'un dossier aux opérations du compte affiché. Pécule
+lit la <b>date</b> et le <b>montant</b> dans le <b>nom</b> de chaque fichier,
+par exemple <code>Boutique_2026-03-01_120,00EUR.pdf</code> (il n'ouvre pas les
+fichiers), puis cherche une opération de même montant, de quelques jours avant
+la date de la facture jusqu'à un mois après. Il reconnaît aussi un achat
+<b>payé en 3 ou 4 fois</b> (frais compris) et un <b>seul débit</b> qui paie
+plusieurs factures du même jour. Rien n'est joint sans votre coche : quand
+plusieurs opérations conviennent, vous choisissez dans la liste. Une facture
+sans proposition se joint à la main, par le clic droit. Une facture déjà jointe
+est reconnue, même renommée.</p>
+<p><b>Suppression.</b> Une opération supprimée garde ses factures tant que
+<b>« ↩ Annuler la suppression »</b> reste possible ; leurs copies sont
+effacées au lancement suivant de Pécule.</p>
+
 <h3>🎯 Budget</h3>
 <p>Définissez un budget mensuel par catégorie. Les barres de progression
 deviennent vertes (&lt; 85 %), oranges (&lt; 100 %) ou rouges (dépassement)
@@ -1048,6 +1077,11 @@ comment la remettre en service : fermer Pécule, recopier
 <code>comptes.db</code> à sa place, relancer. Faites-le de temps en temps, par
 exemple après chaque import de relevé : au-delà de 30 jours sans sauvegarde
 externe, un bandeau du Bilan vous le rappelle, avec un lien qui la lance.</p>
+<p><b>Factures jointes.</b> Les copies de vos factures vivent dans le
+sous-dossier <code>pieces\\</code>, à côté de <code>comptes.db</code>. La
+<b>sauvegarde externe</b> les emporte avec la base ; la sauvegarde automatique
+du jour et l'export vers une autre installation, pour l'instant, ne copient que
+la base : gardez vos fichiers d'origine.</p>
 <p><b>Transférer ou fusionner deux installations.</b> Dans
 <code>⚙️ Paramètres</code>, partie « Avancé » : <code>Exporter vers une autre
 installation</code> écrit un export complet (un fichier <code>.json</code>),
