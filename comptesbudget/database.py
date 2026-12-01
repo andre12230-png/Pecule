@@ -1,12 +1,15 @@
 """Accès à la base de données SQLite."""
 import json
 import os
+import shutil
 import sqlite3
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Optional
 
+from . import pieces
 from .constants import CATEGORIES_DEFAUT, CATEGORIES_NON_MASQUABLES, DB_PATH
 from .recurring import dates_sautees
 from .utils import _now_iso
@@ -195,6 +198,20 @@ class Database:
             key   TEXT PRIMARY KEY,
             value TEXT NOT NULL
         );
+
+        -- Pièces jointes (factures, tickets) liées à une opération. Le fichier
+        -- lui-même est COPIÉ dans le dossier « pieces » à côté de la base ;
+        -- `fichier` est son nom dans ce dossier (jamais un chemin complet).
+        CREATE TABLE IF NOT EXISTS pieces_jointes (
+            id         TEXT PRIMARY KEY,
+            tx_id      TEXT NOT NULL,
+            nom        TEXT NOT NULL,        -- nom d'origine, affiché
+            fichier    TEXT NOT NULL,        -- nom de la copie dans « pieces »
+            empreinte  TEXT NOT NULL DEFAULT '',
+            ajoute_le  TEXT NOT NULL DEFAULT '',
+            updated_at TEXT
+        );
+        CREATE INDEX IF NOT EXISTS idx_pieces_tx ON pieces_jointes(tx_id);
 
         -- Pierres tombales : suppressions à propager lors de la synchronisation.
         CREATE TABLE IF NOT EXISTS deletions (
@@ -967,6 +984,106 @@ class Database:
         # voir _migrate_parts).
         self.conn.execute("DELETE FROM parts_operation WHERE tx_id = ?", (tx_id,))
         self._commit()
+
+    # ── Pièces jointes (factures) ───────────────────────────────────
+    def dossier_pieces(self) -> Path:
+        """Dossier des copies de factures, à côté du fichier de base."""
+        return Path(self.path).resolve().parent / "pieces"
+
+    def pieces_de(self, tx_id: str) -> list[sqlite3.Row]:
+        """Pièces jointes d'une opération, de la plus ancienne à la plus récente."""
+        return list(self.conn.execute(
+            "SELECT * FROM pieces_jointes WHERE tx_id = ? "
+            "ORDER BY ajoute_le, id", (tx_id,)))
+
+    def tx_ids_avec_pieces(self) -> set[str]:
+        """Identifiants des opérations qui ont au moins une pièce jointe."""
+        return {r[0] for r in self.conn.execute(
+            "SELECT DISTINCT tx_id FROM pieces_jointes")}
+
+    def empreintes_jointes(self) -> dict[str, set[str]]:
+        """{empreinte d'un fichier : opérations où il est joint}. Sert à
+        reconnaître une facture déjà jointe, même renommée ou déplacée."""
+        res: dict[str, set[str]] = {}
+        for r in self.conn.execute(
+                "SELECT empreinte, tx_id FROM pieces_jointes "
+                "WHERE empreinte != ''"):
+            res.setdefault(r["empreinte"], set()).add(r["tx_id"])
+        return res
+
+    def chemin_piece(self, piece) -> Path:
+        """Chemin de la copie d'une pièce. Refuse tout nom qui sortirait du
+        dossier « pieces » (une base trafiquée ne doit pas faire ouvrir ou
+        effacer un autre fichier). Le fichier peut manquer : à l'appelant de
+        le tester."""
+        dossier = self.dossier_pieces().resolve()
+        chemin = (dossier / str(piece["fichier"])).resolve()
+        if chemin.parent != dossier:
+            raise ValueError("Nom de pièce jointe invalide.")
+        return chemin
+
+    def ajouter_piece(self, tx_id: str, source) -> str:
+        """Joint une facture à une opération : copie le fichier dans « pieces »
+        et enregistre le lien. Rend l'identifiant de la pièce.
+
+        L'original n'est jamais déplacé ni modifié. Le même fichier (même
+        contenu) joint deux fois à la même opération n'est gardé qu'une fois.
+        Lève FileNotFoundError (fichier absent) ou ValueError (format refusé)."""
+        source = Path(source)
+        if not source.is_file():
+            raise FileNotFoundError(str(source))
+        if not pieces.extension_acceptee(source):
+            raise ValueError(
+                "Format non accepté : joignez un PDF ou une image "
+                "(png, jpg).")
+        empreinte = pieces.empreinte(source)
+        for p in self.pieces_de(tx_id):
+            if p["empreinte"] == empreinte:
+                return p["id"]
+        piece_id = str(uuid.uuid4())
+        nom = pieces.nom_sur(source.name)
+        fichier = f"{piece_id[:8]}_{nom}"
+        dossier = self.dossier_pieces()
+        dossier.mkdir(parents=True, exist_ok=True)
+        copie = dossier / fichier
+        shutil.copy2(source, copie)
+        try:
+            self.conn.execute(
+                "INSERT INTO pieces_jointes (id, tx_id, nom, fichier, "
+                "empreinte, ajoute_le, updated_at) VALUES (?,?,?,?,?,?,?)",
+                (piece_id, tx_id, nom, fichier, empreinte, _now_iso(),
+                 _now_iso()))
+            self._commit()
+        except BaseException:
+            copie.unlink(missing_ok=True)       # pas de copie sans lien
+            raise
+        return piece_id
+
+    def retirer_piece(self, piece_id: str):
+        """Détache une facture de son opération : la ligne et SA COPIE sont
+        effacées ; le fichier d'origine, lui, n'est jamais touché."""
+        row = self.conn.execute(
+            "SELECT * FROM pieces_jointes WHERE id = ?", (piece_id,)).fetchone()
+        if row is None:
+            return
+        self.conn.execute("DELETE FROM pieces_jointes WHERE id = ?", (piece_id,))
+        self._commit()
+        try:
+            self.chemin_piece(row).unlink(missing_ok=True)
+        except (ValueError, OSError):
+            pass
+
+    def purger_pieces_orphelines(self) -> int:
+        """Efface les pièces dont l'opération n'existe plus. Rend leur nombre.
+
+        Supprimer une opération ne touche pas à ses pièces, pour que « Annuler »
+        puisse tout rendre ; ce nettoyage est lancé plus tard, à l'ouverture."""
+        orphelines = list(self.conn.execute(
+            "SELECT p.id FROM pieces_jointes p "
+            "LEFT JOIN transactions t ON t.id = p.tx_id WHERE t.id IS NULL"))
+        for r in orphelines:
+            self.retirer_piece(r["id"])
+        return len(orphelines)
 
     # ── Virement de compte à compte ─────────────────────────────────
     def creer_virement(self, de: str, vers: str, date_iso: str, montant: float,

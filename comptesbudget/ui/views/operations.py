@@ -42,6 +42,7 @@ from ..dialogs import (
     signaler_cote_protege, signaler_parts_ajustees,
 )
 from ..widgets import confirmer
+from ..dialogs_pieces import RapprocherFacturesDialog
 
 class OperationsView(QWidget):
     tx_changed = Signal()  # émis quand une transaction est ajoutée/modifiée/supprimée
@@ -83,6 +84,14 @@ class OperationsView(QWidget):
             "dans un fichier CSV qui s'ouvre dans Excel ou LibreOffice.")
         self.btn_export.clicked.connect(self.exporter_csv)
         toolbar.addWidget(self.btn_export)
+
+        self.btn_factures = QPushButton("📎 Rapprocher des factures")
+        self.btn_factures.setToolTip(
+            "Choisissez un dossier de factures (PDF ou images) : Pécule lit la "
+            "date et le montant dans le nom de chaque fichier, propose "
+            "l'opération qui correspond, et joint celles que vous cochez.")
+        self.btn_factures.clicked.connect(self.rapprocher_factures)
+        toolbar.addWidget(self.btn_factures)
 
         self.search = QLineEdit()
         # Texte court, qui tient dans le champ ; le détail est dans
@@ -266,6 +275,11 @@ class OperationsView(QWidget):
         cats = sorted(
             {t.get("categorie") for t in self.transactions if t.get("categorie")}
             | {p["categorie"] for lst in parts.values() for p in lst})
+        # Les opérations qui ont une facture jointe portent un 📎 (le champ
+        # « a_pieces » n'est pas en base : il sert seulement à l'affichage).
+        avec_pieces = self.db.tx_ids_avec_pieces()
+        for t in self.transactions:
+            t["a_pieces"] = t["id"] in avec_pieces
         current = self.cat_filter.currentText()
         self.cat_filter.blockSignals(True)
         self.cat_filter.clear()
@@ -560,11 +574,93 @@ class OperationsView(QWidget):
             # R\u00e9partir un ticket entre plusieurs cat\u00e9gories (branche d'essai).
             menu.addAction("\u2702 Ventiler entre plusieurs cat\u00e9gories\u2026",
                            self.ventiler_selection)
+            # Factures jointes (pi\u00e8ces) : joindre, ouvrir, retirer.
+            menu.addSeparator()
+            menu.addAction("\U0001f4ce Joindre une facture\u2026",
+                           self.joindre_facture)
+            for piece in self.db.pieces_de(ids[0]):
+                menu.addAction(f"\U0001f4c4 Ouvrir \u00ab {piece['nom']} \u00bb",
+                               lambda p=piece: self.ouvrir_facture(p))
+            for piece in self.db.pieces_de(ids[0]):
+                menu.addAction(f"\u2716 Retirer \u00ab {piece['nom']} \u00bb\u2026",
+                               lambda p=piece: self.retirer_facture(p))
+            menu.addSeparator()
         de_quoi = "de cette op\u00e9ration" if n == 1 else f"de ces {n} op\u00e9rations"
         menu.addAction(f"\U0001f3f7 Changer la cat\u00e9gorie {de_quoi}\u2026",
                        self.recategoriser_selection)
         menu.addAction(f"\U0001f5d1 Supprimer {quoi}", self.delete_selected)
         return menu
+
+    # ── Factures jointes ────────────────────────────────────────────
+    def _dossier_depart_factures(self) -> str:
+        """Dernier dossier de factures utilisé, sinon « Documents »."""
+        return (getattr(self, "_dossier_factures", "")
+                or QStandardPaths.writableLocation(
+                    QStandardPaths.DocumentsLocation))
+
+    def joindre_facture(self):
+        """Clic droit « Joindre une facture… » : copie le fichier choisi dans
+        les données de Pécule et le relie à l'opération sélectionnée."""
+        ids = self.selected_tx_ids()
+        if len(ids) != 1:
+            return
+        chemin, _ = QFileDialog.getOpenFileName(
+            self, "Choisissez la facture à joindre",
+            self._dossier_depart_factures(),
+            "Factures (*.pdf *.png *.jpg *.jpeg)")
+        if not chemin:
+            return                       # l'utilisateur a renoncé
+        self._dossier_factures = os.path.dirname(chemin)
+        try:
+            self.db.ajouter_piece(ids[0], chemin)
+        except (OSError, ValueError) as e:
+            QMessageBox.warning(self, "Facture non jointe", erreur_en_clair(e))
+            return
+        self.reload_from_db()
+
+    def ouvrir_facture(self, piece):
+        """Ouvre la copie de la facture avec le programme choisi par Windows
+        (lecteur de PDF, visionneuse d'images) : aucun accès réseau."""
+        try:
+            chemin = self.db.chemin_piece(piece)
+        except ValueError as e:
+            QMessageBox.warning(self, "Facture introuvable", erreur_en_clair(e))
+            return
+        if not chemin.is_file():
+            QMessageBox.warning(
+                self, "Facture introuvable",
+                f"Le fichier « {piece['nom']} » n'est plus dans le dossier "
+                f"des factures de Pécule :\n{chemin.parent}\n\n"
+                "Retirez cette facture, puis joignez-la de nouveau.")
+            return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(chemin)))
+
+    def retirer_facture(self, piece):
+        """Détache la facture de l'opération. Seule la copie de Pécule est
+        effacée : le fichier d'origine reste où il est."""
+        if not confirmer(
+                self, "Retirer la facture",
+                f"Retirer « {piece['nom']} » de cette opération ?\n\n"
+                "Seule la copie gardée par Pécule est effacée : votre "
+                "fichier d'origine n'est pas touché.",
+                "Retirer la facture", garder="Garder", danger=True):
+            return
+        self.db.retirer_piece(piece["id"])
+        self.reload_from_db()
+
+    def rapprocher_factures(self):
+        """Bouton « Rapprocher des factures » : choisir un dossier, puis
+        cocher les liens proposés (voir dialogs_pieces)."""
+        dossier = QFileDialog.getExistingDirectory(
+            self, "Choisissez le dossier qui contient les factures",
+            self._dossier_depart_factures())
+        if not dossier:
+            return
+        self._dossier_factures = dossier
+        dlg = RapprocherFacturesDialog(self, self.db, dossier)
+        dlg.exec()
+        if dlg.nb_jointes:
+            self.reload_from_db()
 
     def recategoriser_selection(self):
         """Clic droit \u00ab Changer la cat\u00e9gorie\u2026 \u00bb : une seule question pour

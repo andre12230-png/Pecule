@@ -122,6 +122,13 @@ class MainWindow(QMainWindow):
     def __init__(self, db: Database):
         super().__init__()
         self.db = db
+        # Factures dont l'opération a été supprimée (et non annulée) : on les
+        # efface à l'ouverture, pas au moment de la suppression, pour que le
+        # bouton « Annuler » puisse tout rendre.
+        try:
+            self.db.purger_pieces_orphelines()
+        except (OSError, sqlite3.Error):
+            pass                    # un nettoyage raté ne doit pas bloquer
         self.setWindowTitle(f"Pécule — v{APP_VERSION}")
         self.resize(1280, 800)
 
@@ -1753,9 +1760,12 @@ class MainWindow(QMainWindow):
         try:
             with tempfile.TemporaryDirectory() as tmp:
                 instant = instantane_sqlite(self.db.conn, Path(tmp) / base.name)
+                # Les factures jointes (dossier « pieces ») partent aussi
+                # sur la clé : la base seule ne les contient pas.
                 cible, copies = sauvegarder(
                     [instant], Path(choisi), base.parent, "Pécule",
-                    constants.APP_VERSION)
+                    constants.APP_VERSION,
+                    dossiers=[self.db.dossier_pieces()])
         except (SauvegardeImpossible, sqlite3.Error) as e:
             QMessageBox.warning(self, "Sauvegarde impossible",
                                 erreur_en_clair(e))
