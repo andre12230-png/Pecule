@@ -12,6 +12,8 @@
 - Les **règles** lisent aussi les informations du relevé : un remboursement se distingue d’un versement qui porte le même libellé.
 - Budget : « Ajouter un budget… » pour une catégorie absente du tableau, « Modifier le budget… » pour la ligne choisie.
 - Petit bouton **« 🚪 Quitter »** en bas du menu de gauche, et raccourci Ctrl+Q.
+- **Fenêtre « À propos de Pécule »**, ouverte par le bouton « À propos » en bas du menu de gauche : numéro de version, licence libre MIT, absence de garantie, et un bouton « 🌐 Page du projet sur GitHub ».
+- **Fenêtre « À propos de l'auteur »**, ouverte depuis la précédente : qui a écrit Pécule, et d'où.
 
 ## Corrections
 
