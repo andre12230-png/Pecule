@@ -1109,7 +1109,13 @@ SYNC_VERSION = 3
 #           date ; la fenetre « Mise a jour » s'agrandit quand le message de
 #           confirmation apparait (la fin du texte n'est plus coupee) ; le
 #           test de hauteur du menu ne depend plus des polices.
-APP_VERSION = "1.42.29"
+# 1.42.30 : Ventilation d'une operation entre plusieurs categories (clic
+#           droit « Ventiler »). Bilan : un clic droit sur une categorie, une
+#           source de revenus, une ligne regroupee des plus grosses depenses
+#           ou le bandeau Encours carte ouvre le detail de ses operations ;
+#           bandeau carte remanie. Un frais « debit differe » n'est plus
+#           ecarte a l'import.
+APP_VERSION = "1.42.30"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

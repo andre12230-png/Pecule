@@ -303,6 +303,14 @@ grosses dépenses ».
 Dans cette dernière, plusieurs dépenses au même libellé tiennent sur une seule
 ligne, avec leur total : elle indique alors « 2 fois » (ou plus) à la place de
 la date.</p>
+<p><b>Voir le détail d'une ligne : clic droit.</b> Un clic droit sur une ligne de
+« Dépenses par catégorie » ou de « Sources de revenus » ouvre aussitôt une petite
+fenêtre avec les opérations de cette catégorie sur la période affichée (date,
+libellé, montant) et leur total, égal au montant de la ligne. Même geste sur une
+ligne « 2 fois » (ou plus) de « Plus grosses dépenses » : la fenêtre liste les
+dépenses regroupées. Une opération ventilée y figure par sa part, comme dans le
+Bilan. Ces fenêtres se lisent seulement : pour corriger une opération, passez par
+l'onglet Opérations.</p>
 <p>La tuile <b>« 💼 Solde bancaire réel (pointé) »</b> donne le solde réel du compte :
 solde initial + les seules opérations <i>pointées</i> (vérifiées sur le relevé). Il est
 <b>toujours calculé en date de valeur</b>, quel que soit le sélecteur « Date » en haut de
@@ -678,16 +686,23 @@ chiffres de votre espace bancaire, pour pouvoir les comparer directement :</p>
   <li><b>Total des achats à débiter</b> — ce qu'il reste à payer par la carte,
       toutes échéances confondues.</li>
 </ul>
-<p><b>Ce que le mois laisse, en toutes lettres.</b> À droite des chiffres, une
-phrase dit ce que votre compte aura en fin de mois une fois tout payé, moins
-les achats déjà passés à la carte : « Solde prévu fin de mois 250,00 € moins
-200,00 € déjà passés à la carte — il reste 50,00 € », ou « il manque 400,00 € ».
-Tant qu'aucun achat du mois n'est passé à la carte, elle dit simplement « À la
-fin du mois, il reste 250,00 € ».
-Elle se met à jour dès qu'une dépense est enregistrée, modifiée ou supprimée.
-<b>Le reste du détail apparaît au survol du bandeau</b> : nombre d'opérations
-du prélèvement, tendance « à ce rythme » (à partir du 10 du mois), bilan du
-mois précédent, solde incluant les opérations carte en cours.</p>
+<p>Le <b>titre du bandeau</b> donne en grand le montant prévu au prochain
+prélèvement de la carte. <b>Au bout du bandeau</b> ne figurent que les
+<b>paiements en plusieurs fois</b>, avec leurs échéances (« Boutique — 3 ×
+50,00 € (04/01, 04/02, 04/03) ») ; s'il n'y en a pas, rien ne s'y affiche.</p>
+<p><b>Ce que le mois laisse, au survol du bandeau.</b> Une phrase dit ce que
+votre compte aura en fin de mois une fois tout payé, moins les achats déjà
+passés à la carte : « Solde prévu fin de mois 250,00 € moins 200,00 € déjà
+passés à la carte — il reste 50,00 € », ou « il manque 400,00 € ». Tant
+qu'aucun achat du mois n'est passé à la carte, elle dit simplement « À la fin
+du mois, il reste 250,00 € ». Le même survol donne le reste du détail : nombre
+d'opérations du prélèvement, tendance « à ce rythme » (à partir du 10 du mois),
+bilan du mois précédent, solde incluant les opérations carte en cours. Tout se
+met à jour dès qu'une dépense est enregistrée, modifiée ou supprimée.</p>
+<p><b>Clic droit sur le bandeau</b> : une fenêtre liste les opérations carte,
+« Annoncée par la banque » puis « En cours » ; le total du prochain prélèvement
+y est en gras. Les échéances suivantes d'un paiement en plusieurs fois viennent
+en dernier, avec leur date de prélèvement, et leur total à part, en petit.</p>
 <p><b>Pourquoi une phrase et non un chiffre.</b> Un quatrième bloc, « Reste
 pour la carte », affichait ce montant jusqu'à la version 1.30.7. Il ne
 descendait jamais sous zéro : un mois qui finissait dans le rouge montrait
