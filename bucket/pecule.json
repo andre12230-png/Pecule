@@ -1,12 +1,12 @@
 {
-    "version": "1.41.28",
+    "version": "1.42.29",
     "description": "Application gratuite et en français pour gérer ses comptes et son budget personnels (Windows 10/11). Données 100 % locales, open source.",
     "homepage": "https://andre12230-png.github.io/Pecule/",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/andre12230-png/Pecule/releases/download/v1.41.28/Pecule-1.41.28-win64.zip",
-            "hash": "23564909236d674f29de20d7cb53ff97e2f1366ab09a8909d0a6c35f9030bb7c"
+            "url": "https://github.com/andre12230-png/Pecule/releases/download/v1.42.29/Pecule-1.42.29-win64.zip",
+            "hash": "c5528bd94b54df8ca5b4f17e1889b93eb104436fe5a06aa2a76e628d9327bc98"
         }
     },
     "extract_dir": "Pecule",
