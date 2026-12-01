@@ -34,11 +34,12 @@ from ...soldes_courants import calculer_soldes_courants, solde_final
 from ..flow_layout import FlowLayout
 from ..suites_saisie import appliquer_suites
 from ..models import (
-    EtatVide, TxTableModel, charger_en_conservant_le_tri,
-    colonnes_des_operations,
+    PART_ROLE, EtatVide, TxTableModel, charger_en_conservant_le_tri,
+    clic_deplie, colonnes_des_operations,
 )
 from ..dialogs import (
-    CategorieEnMasseDialog, TxDialog, VirementDialog, signaler_cote_protege,
+    CategorieEnMasseDialog, TxDialog, VentilationDialog, VirementDialog,
+    signaler_cote_protege, signaler_parts_ajustees,
 )
 from ..widgets import confirmer
 
@@ -180,6 +181,8 @@ class OperationsView(QWidget):
 
         # Tableau
         self.model = TxTableModel(avec_solde=True)
+        # Un clic sur « ▸ ✂ 2 catégories » montre les parts dessous.
+        self.model.depliable = True
         self.table = QTableView()
         self.table.setModel(self.model)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
@@ -252,8 +255,17 @@ class OperationsView(QWidget):
             self._oublier_suppression()
         self.btn_virement.setVisible(len(self.db.list_comptes()) > 1)
         self.transactions = [dict(r) for r in self.db.list_tx()]
-        # Catégories disponibles
-        cats = sorted(set(t.get("categorie") for t in self.transactions if t.get("categorie")))
+        # Opérations ventilées : leurs parts voyagent avec elles sous la clé
+        # « _parts » (le soulignement la tient à l'écart des écritures).
+        parts = self.db.parts_par_operation()
+        for t in self.transactions:
+            if t["id"] in parts:
+                t["_parts"] = parts[t["id"]]
+        # Catégories disponibles, celles des parts comprises : filtrer sur
+        # « Maison » doit retrouver un ticket dont une part y est rangée.
+        cats = sorted(
+            {t.get("categorie") for t in self.transactions if t.get("categorie")}
+            | {p["categorie"] for lst in parts.values() for p in lst})
         current = self.cat_filter.currentText()
         self.cat_filter.blockSignals(True)
         self.cat_filter.clear()
@@ -310,7 +322,9 @@ class OperationsView(QWidget):
                 return False
             if not correspond(t, words, champ):
                 return False
-            if cat and cat != "Toutes" and t.get("categorie") != cat:
+            if (cat and cat != "Toutes" and t.get("categorie") != cat
+                    and not any(p["categorie"] == cat
+                                for p in t.get("_parts", ()))):
                 return False
             if (opt and opt != "Tous"
                     and type_affiche((t.get("type") or "").strip()) != opt):
@@ -423,7 +437,11 @@ class OperationsView(QWidget):
         ops = []
         for r in range(self.model.rowCount()):
             item = self.model.item(r, 0)
-            t = par_id.get(item.data(Qt.UserRole)) if item is not None else None
+            # Les lignes des parts (opération dépliée) ne sont pas des
+            # opérations : sinon le ticket sortirait trois fois dans le CSV.
+            if item is None or item.data(PART_ROLE):
+                continue
+            t = par_id.get(item.data(Qt.UserRole))
             if t is not None:
                 ops.append(t)
         return ops
@@ -476,7 +494,10 @@ class OperationsView(QWidget):
         ids = []
         for r in lignes:
             item = self.model.item(r, 0)
-            if item is not None and item.data(Qt.UserRole):
+            # Une ligne de part désigne son opération : celle-ci ne compte
+            # qu'une fois, même si l'opération et ses parts sont sélectionnées.
+            if (item is not None and item.data(Qt.UserRole)
+                    and item.data(Qt.UserRole) not in ids):
                 ids.append(item.data(Qt.UserRole))
         return ids
 
@@ -536,6 +557,9 @@ class OperationsView(QWidget):
             # Deux achats le m\u00eame jour au m\u00eame endroit (05/11/2026) :
             # une nouvelle op\u00e9ration d\u00e9j\u00e0 remplie, \u00e0 ajuster puis enregistrer.
             menu.addAction("\U0001f4cb Dupliquer\u2026", self.dupliquer_selection)
+            # R\u00e9partir un ticket entre plusieurs cat\u00e9gories (branche d'essai).
+            menu.addAction("\u2702 Ventiler entre plusieurs cat\u00e9gories\u2026",
+                           self.ventiler_selection)
         de_quoi = "de cette op\u00e9ration" if n == 1 else f"de ces {n} op\u00e9rations"
         menu.addAction(f"\U0001f3f7 Changer la cat\u00e9gorie {de_quoi}\u2026",
                        self.recategoriser_selection)
@@ -568,21 +592,58 @@ class OperationsView(QWidget):
         if categorie:
             self.appliquer_categorie(ids, categorie, sous_cat)
 
+    def ventiler_selection(self):
+        """Clic droit « Ventiler… » : répartit l'opération choisie entre
+        plusieurs catégories. L'opération elle-même (montant, date, pointage)
+        ne change pas ; ses parts sont enregistrées à côté."""
+        tx_id = self.selected_tx_id()
+        tx = next((t for t in self.transactions if t["id"] == tx_id), None)
+        if tx is None:
+            return
+        dlg = VentilationDialog(self, tx, self.db.parts_de(tx_id),
+                                self.db.categories_proposees(), self.transactions)
+        dlg.enregistreur = lambda parts: self.db.enregistrer_parts(tx_id, parts)
+        if dlg.exec() == QDialog.Accepted:
+            self.reload_from_db()
+            self.tx_changed.emit()
+
     def appliquer_categorie(self, ids: list[str], categorie: str, sous_cat: str):
         """Range les op\u00e9rations d\u00e9sign\u00e9es dans la cat\u00e9gorie donn\u00e9e. Les r\u00e8gles
-        auto ne sont pas touch\u00e9es : seules ces op\u00e9rations-l\u00e0 changent."""
+        auto ne sont pas touch\u00e9es : seules ces op\u00e9rations-l\u00e0 changent.
+
+        Les opérations ventilées sont laissées de côté (leurs parts ont été
+        réparties à la main), et un message le dit."""
+        ventilees = self.db.ids_ventilees() & set(ids)
         with self.db.batch():
             for tx_id in ids:
+                if tx_id in ventilees:
+                    continue
                 self.db.update_tx(tx_id, {"categorie": categorie,
                                           "sous_cat": sous_cat})
         self.reload_from_db()
         self.tx_changed.emit()
+        if ventilees:
+            n = len(ventilees)
+            QMessageBox.information(
+                self, "Opérations ventilées inchangées",
+                f"{pluriel(n, 'opération ventilée', 'opérations ventilées')} "
+                f"entre plusieurs catégories {accorde(n, 'garde', 'gardent')} "
+                f"{accorde(n, 'ses', 'leurs')} parts. Pour {accorde(n, 'la', 'les')} "
+                "changer : clic droit › Ventiler…")
 
     def handle_click(self, index):
-        """Clic sur la colonne P → bascule le pointage."""
-        if index.column() != 0:
+        """Clic sur la colonne P → bascule le pointage. Clic sur la catégorie
+        d'une opération ventilée → montre ou cache ses parts."""
+        if clic_deplie(self.table, self.model, index, self.filtered):
             return
-        tx_id = self.model.item(index.row(), 0).data(Qt.UserRole)
+        item = self.model.item(index.row(), 0)
+        if item is None:
+            return
+        tx_id = item.data(Qt.UserRole)
+        est_part = bool(item.data(PART_ROLE))
+        # Une ligne de part ne se pointe pas : c'est l'opération qui se pointe.
+        if index.column() != 0 or est_part:
+            return
         if not tx_id:
             return
         self.db.toggle_pointee(tx_id)
@@ -683,6 +744,9 @@ class OperationsView(QWidget):
         tx = next((t for t in self.transactions if t["id"] == tx_id), None)
         if not tx:
             return
+        # Parts d'une opération ventilée avant la modification : si le
+        # montant change, on dira comment elles ont suivi.
+        parts_avant = self.db.parts_de(tx_id)
         cats = self.db.categories_proposees()
         dlg = TxDialog(self, tx, cats, self.transactions)
         saisie = {}
@@ -698,6 +762,7 @@ class OperationsView(QWidget):
         if dlg.exec() != QDialog.Accepted or not saisie:
             return
         signaler_cote_protege(self, saisie["etat"])
+        signaler_parts_ajustees(self, parts_avant, self.db.parts_de(tx_id))
         self._suites_de_saisie(saisie["v"], saisie["v_db"])
         self.reload_from_db()
         self.tx_changed.emit()
@@ -735,8 +800,12 @@ class OperationsView(QWidget):
             return
         # Copie complète des lignes AVANT de les effacer : c'est ce que le
         # bouton « Annuler » remettra en place.
+        # Les parts d'une opération ventilée sont dans la copie (clé
+        # « _parts ») ; celles de l'autre côté d'un virement sont relues ici.
         par_id = {t["id"]: dict(t) for t in self.transactions}
         copies = [par_id[i] for i in ids if i in par_id]
+        for l in a_retirer:
+            l["_parts"] = self.db.parts_de(l["id"])
         avant = [dict(t) for t in self.db.list_tx()]
         with self.db.batch():
             for tx_id in ids:

@@ -148,15 +148,20 @@ class SubcategoriesView(QWidget):
         self._index.clear()
         self._totals.clear()
         cats_seen: set[str] = set()
-        for r in self.db.list_tx():
-            d = dict(r)
+        # Liste dépliée : les sous-catégories des parts d'une opération
+        # ventilée se voient et se renomment comme les autres. L'index garde
+        # la LIGNE (part ou opération), que changer_classement sait écrire.
+        self._lignes: dict[str, dict] = {}
+        for d in self.db.list_tx_deplie():
             cat = (d.get("categorie") or "").strip() or "Non classé"
             sub = (d.get("sous_cat") or "").strip()
             cats_seen.add(cat)
             if not sub:
                 continue
             key = (cat, sub)
-            self._index.setdefault(key, []).append(d["id"])
+            ident = f"part:{d['part_id']}" if d.get("part_de") else d["id"]
+            self._lignes[ident] = d
+            self._index.setdefault(key, []).append(ident)
             self._totals[key] = self._totals.get(key, 0.0) + float(d.get("montant", 0))
         self._cats_seen = sorted(cats_seen)
 
@@ -292,7 +297,7 @@ class SubcategoriesView(QWidget):
 
         with self.db.batch():
             for tx_id in tx_ids:
-                self.db.update_tx(tx_id, {"sous_cat": new_name})
+                self.db.changer_classement(self._lignes[tx_id], {"sous_cat": new_name})
         self.refresh()
         self.sub_changed.emit()
 
@@ -323,7 +328,7 @@ class SubcategoriesView(QWidget):
             return
         with self.db.batch():
             for tx_id in tx_ids:
-                self.db.update_tx(tx_id, {"sous_cat": ""})
+                self.db.changer_classement(self._lignes[tx_id], {"sous_cat": ""})
         self.refresh()
         self.sub_changed.emit()
 
@@ -378,7 +383,7 @@ class SubcategoriesView(QWidget):
                     if v == target:
                         continue
                     for tx_id in self._index.get((cat, v), []):
-                        self.db.update_tx(tx_id, {"sous_cat": target})
+                        self.db.changer_classement(self._lignes[tx_id], {"sous_cat": target})
                         n_updated += 1
         QMessageBox.information(
             self, "Nettoyage terminé",

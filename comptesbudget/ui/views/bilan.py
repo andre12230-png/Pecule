@@ -1639,7 +1639,13 @@ class BilanView(QWidget):
 
     def refresh(self):
         txs = [dict(r) for r in self.db.list_tx()]
-        self._refresh_budget_alert(txs)
+        # Deux listes : `txs` garde les opérations entières, comme le relevé
+        # (solde, mouvement, entrées et sorties, nombre d'opérations) ;
+        # `deplie` remplace chaque opération ventilée par ses parts, pour ce
+        # qui se compte PAR CATÉGORIE (taux d'épargne, répartition, barres,
+        # plus grosses dépenses, alerte de budget). Les deux ont le même total.
+        deplie = self.db.deplier(txs)
+        self._refresh_budget_alert(deplie)
         self._refresh_solde_depart_alert()
         self._refresh_hors_solde_alert(txs)
         self._refresh_sauvegarde_alert()
@@ -1664,7 +1670,11 @@ class BilanView(QWidget):
         # virement vers le livret faisait BAISSER le taux d'épargne (choix
         # de l'auteur après l'audit du 23/09/2026). La tuile « Mouvement », qui
         # dit ce qui a bougé sur le compte, garde tout.
-        analyse = [t for t in active if t.get("categorie") != "Épargne"]
+        all_active_d = [t for t in deplie
+                        if t.get("categorie") != "Transaction exclue"]
+        analyse = [t for t in all_active_d
+                   if in_period(self._eff_date(t), self.period)
+                   and t.get("categorie") != "Épargne"]
         # Revenus et dépenses NETS, comme le Budget : un remboursement se
         # déduit des dépenses de sa catégorie au lieu de compter comme un
         # revenu (audit du 14/10/2026, A04). La tuile « Mouvement » garde
@@ -1764,7 +1774,7 @@ class BilanView(QWidget):
         # ── Graphique en barres : douze mois ──────────────────────────
         # Il reçoit TOUTES les opérations, pas celles de la période : sur un
         # mois affiché, il ne dessinait qu'une seule barre.
-        self._refresh_bar_chart([t for t in all_active
+        self._refresh_bar_chart([t for t in all_active_d
                                  if t.get("categorie") != "Épargne"])
         # La courbe du solde, elle, garde l'Épargne : un virement vers le
         # livret fait bien baisser le solde du compte.

@@ -112,6 +112,10 @@ def lignes_affichees(vue) -> list[dict]:
     modele = vue.model
     lignes = []
     for r in range(modele.rowCount()):
+        # Les lignes des parts d'une opération dépliée ne s'impriment pas :
+        # l'opération y figure déjà, une seule fois.
+        if modele.item(r, 0).data(Qt.UserRole + 2):   # PART_ROLE (models)
+            continue
         t = par_id.get(modele.item(r, 0).data(Qt.UserRole))
         if t is not None:
             lignes.append(t)

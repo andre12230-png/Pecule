@@ -21,7 +21,9 @@ MOIS_FR = ["", "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet",
 def build_monthly_report_html(db: "Database", month: str) -> str:
     """Construit le rapport du mois `month` (AAAA-MM) en HTML compatible
     QTextDocument (sous-ensemble limité : tableaux simples, couleurs)."""
-    txs = [dict(r) for r in db.list_tx()]
+    # Opérations ventilées dépliées en leurs parts : le rapport range un
+    # ticket de 100 € dans ses catégories (70 € ici, 30 € là).
+    txs = db.list_tx_deplie()
     eff = lambda t: t.get("date_valeur") or t.get("date") or ""
     act = [t for t in txs if t.get("categorie") != "Transaction exclue"
            and (t.get("date") or "").startswith(month)]

@@ -12,6 +12,7 @@ Réglé pour un Excel français, qui ouvre le fichier d'un double-clic :
 """
 import csv
 
+from .accords import pluriel
 from .constants import type_affiche
 from .utils import fmt_date_fr
 
@@ -50,17 +51,31 @@ def ecrire_csv_operations(chemin: str, operations: list[dict]) -> int:
     une opération qui ne compte pas dans le solde. Sans solde, le format
     reste celui d'avant."""
     avec_solde = any("solde_courant" in t for t in operations)
+    # Opération ventilée (parts sous la clé « _parts ») : toujours UNE ligne,
+    # au montant total, pour que les sommes et le Solde restent justes dans
+    # le tableur ; la Catégorie dit « Ventilée (2 catégories) » et une
+    # dernière colonne « Ventilation » détaille les parts. Cette colonne
+    # n'apparaît que si l'export compte au moins une opération ventilée.
+    avec_parts = any(t.get("_parts") for t in operations)
     with open(chemin, "w", encoding="utf-8-sig", newline="") as f:
         ecrivain = csv.writer(f, delimiter=";", lineterminator="\r\n")
-        ecrivain.writerow(ENTETES + (['Solde'] if avec_solde else []))
+        ecrivain.writerow(ENTETES + (['Solde'] if avec_solde else [])
+                          + (['Ventilation'] if avec_parts else []))
         for t in operations:
             montant = t.get("montant") or 0
+            parts = t.get("_parts") or []
+            if parts:
+                n = len(dict.fromkeys(p["categorie"] for p in parts))
+                categorie = f"Ventilée ({pluriel(n, 'catégorie', 'catégories')})"
+                sous_cat = ""
+            else:
+                categorie, sous_cat = t.get("categorie"), t.get("sous_cat")
             ecrivain.writerow([
                 fmt_date_fr(t.get("date", "")),
                 fmt_date_fr(t.get("date_valeur") or t.get("date", "")),
                 _texte(t.get("libelle")),
-                _texte(t.get("categorie")),
-                _texte(t.get("sous_cat")),
+                _texte(categorie),
+                _texte(sous_cat),
                 # Le type comme à l'écran : « Prélèvement », pas la valeur
                 # enregistrée « Prelevement » (contrôle du 04/11/2026).
                 _texte(type_affiche((t.get("type") or "").strip())),
@@ -71,5 +86,13 @@ def ecrire_csv_operations(chemin: str, operations: list[dict]) -> int:
                 "oui" if t.get("pointee") else "non",
             ] + ([_montant(t["solde_courant"])
                   if t.get("solde_courant") is not None else ""]
-                 if avec_solde else []))
+                 if avec_solde else [])
+              + ([_texte(_detail_parts(parts))] if avec_parts else []))
     return len(operations)
+
+
+def _detail_parts(parts: list[dict]) -> str:
+    """« Alimentation : -70,00 ; Maison — Entretien : -30,00 »."""
+    return " ; ".join(
+        p["categorie"] + (f" — {p['sous_cat']}" if p.get("sous_cat") else "")
+        + f" : {_montant(p['montant'])}" for p in parts)

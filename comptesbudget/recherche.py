@@ -54,6 +54,9 @@ def texte_cherche(t: dict, champ: str = "tout", globale: bool = False) -> str:
         if globale:
             parts += [t.get("categorie", ""), t.get("sous_cat", ""),
                       t.get("type", "")]
+            # Opération ventilée : les catégories de ses parts aussi.
+            for p in t.get("_parts", ()):
+                parts += [p.get("categorie", ""), p.get("sous_cat", "")]
         parts += [t.get("date", ""), fmt_date_fr(t.get("date", "")),
                   f"{m:.2f}", f"{m:.2f}".replace(".", ","), f"{m:g}"]
     return deaccent(" ".join(p or "" for p in parts))

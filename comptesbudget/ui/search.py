@@ -18,9 +18,10 @@ from ..recherche import (
 )
 
 from .models import (
-    TxTableModel, charger_en_conservant_le_tri, colonnes_des_operations,
+    PART_ROLE, TxTableModel, charger_en_conservant_le_tri, clic_deplie,
+    colonnes_des_operations,
 )
-from .dialogs import TxDialog, signaler_cote_protege
+from .dialogs import TxDialog, signaler_cote_protege, signaler_parts_ajustees
 from .impression import FenetreApercu, html_operations
 from .suites_saisie import appliquer_suites
 
@@ -64,6 +65,10 @@ class GlobalSearchDialog(QDialog):
         v.addLayout(row)
 
         self.model = TxTableModel()
+        # Comme dans l'onglet Opérations : un clic sur « ▸ ✂ 2 catégories »
+        # montre les parts de l'opération ventilée, un second les cache.
+        self.model.depliable = True
+        self._affichees = []
         self.table = QTableView()
         self.table.setModel(self.model)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
@@ -71,6 +76,7 @@ class GlobalSearchDialog(QDialog):
         self.table.verticalHeader().setVisible(False)
         self.table.setAlternatingRowColors(True)
         self.table.doubleClicked.connect(self._edit_tx)
+        self.table.clicked.connect(self._clic)
         # Entrée sur la liste ouvre aussi l'opération, comme dans l'onglet
         # Opérations (audit indépendant du 04-11-2026, U02 : avant, seule la
         # souris le permettait). Filtre d'événements plutôt que raccourci :
@@ -137,6 +143,13 @@ class GlobalSearchDialog(QDialog):
 
     def _reindex(self):
         self._rows = [dict(r) for r in self.db.list_tx()]
+        # Opérations ventilées : leurs parts sous la clé « _parts », comme
+        # dans la liste des Opérations (le tableau affiche « ✂ 2 catégories »
+        # et la recherche trouve aussi les catégories des parts).
+        parts = self.db.parts_par_operation()
+        for t in self._rows:
+            if t["id"] in parts:
+                t["_parts"] = parts[t["id"]]
         # Le texte où chercher est préparé une fois par champ, pas à chaque
         # lettre tapée : l'historique peut compter des milliers d'opérations.
         self._textes = {
@@ -157,6 +170,7 @@ class GlobalSearchDialog(QDialog):
         res.sort(key=lambda t: t.get("date", ""), reverse=True)
         self._resultats = res
         shown = res[:self.LIMITE]
+        self._affichees = shown
         charger_en_conservant_le_tri(self.table, self.model, shown)
         self.b_modifier.setEnabled(self.table.currentIndex().isValid())
         total = sum(t.get("montant", 0) for t in res)
@@ -182,6 +196,10 @@ class GlobalSearchDialog(QDialog):
             texte += " — tapez pour filtrer"
         self.lbl.setText(texte)
 
+    def _clic(self, index):
+        """Clic sur la catégorie d'une opération ventilée : déplie ou replie."""
+        clic_deplie(self.table, self.model, index, self._affichees)
+
     def _edit_tx(self, index):
         if not index.isValid():
             return
@@ -191,6 +209,9 @@ class GlobalSearchDialog(QDialog):
         row = next((dict(r) for r in self.db.list_tx() if r["id"] == tx_id), None)
         if not row:
             return
+        # Parts d'une opération ventilée avant la modification : si le
+        # montant change, on dira comment elles ont suivi.
+        parts_avant = self.db.parts_de(tx_id)
         cats = self.db.categories_proposees()
         all_tx = [dict(r) for r in self.db.list_tx()]
         dlg = TxDialog(self, row, cats, all_tx)
@@ -207,6 +228,7 @@ class GlobalSearchDialog(QDialog):
         if dlg.exec() != QDialog.Accepted or not etat:
             return
         signaler_cote_protege(self, etat["lien"])
+        signaler_parts_ajustees(self, parts_avant, self.db.parts_de(tx_id))
         # « Mémoriser » et « Opération récurrente » : comme depuis
         # Opérations (audit U01 ; avant, ignorées ici sans un mot).
         appliquer_suites(self, self.db, etat["v"], etat["v_db"])
@@ -230,6 +252,9 @@ class ApercuRecherche(FenetreApercu):
         modele = recherche.model
         lignes = []
         for r in range(modele.rowCount()):
+            # Les lignes des parts (opération dépliée) ne s'impriment pas.
+            if modele.item(r, 0).data(PART_ROLE):
+                continue
             t = par_id.get(modele.item(r, 0).data(Qt.UserRole))
             if t is not None:
                 lignes.append(t)

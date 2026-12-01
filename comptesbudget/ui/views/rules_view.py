@@ -195,9 +195,18 @@ class RulesView(QWidget):
         # les catégories corrigées à la main). Seules les « Non classé »
         # reçoivent la catégorie de la règle.
         gardees = 0
+        # Opérations ventilées : laissées de côté, leurs parts ont été
+        # réparties à la main entre plusieurs catégories.
+        ventilees = self.db.ids_ventilees()
+        n_ventilees = 0
         with self.db.batch():
             for tx in txs:
                 ok, fields = apply_rules_to_tx(tx, rules)
+                if tx["id"] in ventilees:
+                    if ok and (fields.get("categorie") != tx.get("categorie")
+                               or fields.get("sous_cat") != tx.get("sous_cat")):
+                        n_ventilees += 1
+                    continue
                 if ok and (fields.get("categorie") != tx.get("categorie")
                            or fields.get("sous_cat") != tx.get("sous_cat")):
                     if tx.get("categorie") not in ("", "Non classé"):
@@ -212,5 +221,10 @@ class RulesView(QWidget):
                     f"{accorde(gardees, 'déjà classée a gardé', 'déjà classées ont gardé')} "
                     f"{accorde(gardees, 'sa', 'leur')} catégorie : le bouton ne remplace jamais un classement "
                     f"existant. Pour en changer une, modifiez-la dans Opérations.")
+        if n_ventilees:
+            msg += (f"\n\n{pluriel(n_ventilees, 'opération ventilée', 'opérations ventilées')} "
+                    f"entre plusieurs catégories {accorde(n_ventilees, 'garde', 'gardent')} "
+                    f"{accorde(n_ventilees, 'ses', 'leurs')} parts : les règles n'y "
+                    "touchent pas.")
         QMessageBox.information(self, "Appliquer les règles", msg)
         self.rules_changed.emit()

@@ -380,6 +380,49 @@ par exemple), le formulaire d'une <b>nouvelle</b> opération propose un bouton
 <b>« Enregistrer et nouvelle »</b> : il enregistre, puis rouvre une fenêtre
 vide. La liste se met à jour au fur et à mesure.</p>
 
+<h3>✂ Ventiler une opération entre plusieurs catégories</h3>
+<p>Un ticket de supermarché mêle souvent des courses, des produits d'entretien
+et un cadeau. Pour le répartir, faites un <b>clic droit</b> sur l'opération,
+puis <b>« ✂ Ventiler entre plusieurs catégories… »</b>. Choisissez la
+catégorie et le montant de chaque part, à partir de la deuxième : la première
+prend automatiquement <b>le reste du montant</b>. Il faut au moins deux parts,
+et leur somme doit faire le montant de l'opération au centime près
+(« Enregistrer » reste grisé sinon). Une part ne peut pas être une
+« Transaction exclue » : c'est l'opération entière qu'on exclut.</p>
+<p><b>Ce qui change, et ce qui ne change pas.</b> L'opération garde son montant,
+sa date et son pointage : le <b>Solde</b>, le pointage et le rapprochement avec
+le relevé ne bougent pas. Le <b>Budget</b>, l'onglet Catégories, le Bilan et le
+rapport mensuel comptent, eux, chaque part dans sa catégorie : un ticket de
+100&nbsp;€ ventilé en 70&nbsp;€ d'Alimentation et 30&nbsp;€ d'entretien ne
+compte que 70&nbsp;€ dans le budget Alimentation.</p>
+<p><b>Dans la liste.</b> Une opération ventilée porte, dans la colonne
+Catégorie, une étiquette sur fond bleuté : <b>« ▸ ✂ 2 catégories »</b>. Un
+<b>clic</b> sur cette étiquette montre les parts juste en dessous (écrites en
+bleu) ; un second clic les cache. Le survol donne le détail des parts. Le
+filtre <b>Catégorie</b> et la <b>Recherche globale</b> retrouvent l'opération
+par la catégorie de n'importe laquelle de ses parts.</p>
+<p><b>Modifier ou annuler.</b> Pour changer les parts, refaites
+clic droit › Ventiler… ; le bouton <b>« Ne plus ventiler »</b> rend à
+l'opération sa catégorie unique. Si vous corrigez le <b>montant</b> d'une
+opération ventilée, ses parts suivent : la première prend la différence (ou,
+si elle tombait à zéro, toutes les parts sont ajustées en proportion), et un
+message <b>« Ventilation ajustée »</b> le dit. Un montant mis à zéro ou passé
+de l'autre côté (une dépense devenue une entrée) retire la ventilation. Une
+opération ventilée supprimée par erreur revient avec ses parts par
+<b>« ↩ Annuler la suppression »</b>.</p>
+<p><b>Traitements en masse.</b> Renommer une catégorie ou une sous-catégorie
+renomme aussi les parts. En revanche, les règles auto, l'harmonisation et
+« Changer la catégorie » sur une sélection laissent de côté les opérations
+ventilées (un message le signale) : leurs parts ont été réparties à la main.</p>
+<p><b>Exports.</b> L'export CSV garde une ligne par opération, au montant
+total ; une opération ventilée y porte « Ventilée (2 catégories) » et une
+dernière colonne <b>Ventilation</b> en donne le détail.
+<b>« Exporter vers une autre installation »</b> emporte les parts avec leur
+opération.</p>
+<p><b>Limite.</b> Une opération récurrente du Prévisionnel ne se ventile pas :
+une échéance créée par <b>« Générer les échéances du mois »</b> arrive avec la
+seule catégorie de la récurrence, à ventiler ensuite si besoin.</p>
+
 <h3>🎯 Budget</h3>
 <p>Définissez un budget mensuel par catégorie. Les barres de progression
 deviennent vertes (&lt; 85 %), oranges (&lt; 100 %) ou rouges (dépassement)

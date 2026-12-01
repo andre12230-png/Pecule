@@ -24,7 +24,10 @@ from ..models import (
     SORT_ROLE, EtatVide, TxTableModel, cellule_categorie, charger_en_conservant_le_tri,
     colonnes_des_operations, colonnes_sans_coupure,
 )
-from ..dialogs import CategoriesMasqueesDialog, TxDialog, signaler_cote_protege
+from ..dialogs import (
+    CategoriesMasqueesDialog, TxDialog, signaler_cote_protege,
+    signaler_parts_ajustees,
+)
 from ..suites_saisie import appliquer_suites
 from ..widgets import confirmer, demander_choix
 
@@ -165,7 +168,9 @@ class CategoriesView(QWidget):
         self.info_date.setText(texte)
 
     def refresh(self):
-        toutes = [dict(r) for r in self.db.list_tx()]
+        # Ventilations dépliées : un ticket ventilé apparaît dans chacune de
+        # ses catégories, pour le montant de sa part.
+        toutes = self.db.list_tx_deplie()
         self._maj_info_date(toutes)
         txs = [t for t in toutes if in_period(self._eff_date(t), self.period)]
         by_cat = {}
@@ -210,7 +215,7 @@ class CategoriesView(QWidget):
         if not cat:
             return
         self.current_cat = cat
-        txs = [t for t in (dict(r) for r in self.db.list_tx())
+        txs = [t for t in self.db.list_tx_deplie()
                if t.get("categorie") == cat
                and in_period(self._eff_date(t), self.period)]
         self._show_cat(cat, txs)
@@ -231,6 +236,9 @@ class CategoriesView(QWidget):
         row = next((dict(r) for r in self.db.list_tx() if r["id"] == tx_id), None)
         if not row:
             return
+        # Parts d'une opération ventilée avant la modification : si le
+        # montant change, on dira comment elles ont suivi.
+        parts_avant = self.db.parts_de(tx_id)
         cats = self.db.categories_proposees()
         all_tx = [dict(r) for r in self.db.list_tx()]
         dlg = TxDialog(self, row, cats, all_tx)
@@ -247,6 +255,7 @@ class CategoriesView(QWidget):
         if dlg.exec() != QDialog.Accepted or not etat:
             return
         signaler_cote_protege(self, etat["lien"])
+        signaler_parts_ajustees(self, parts_avant, self.db.parts_de(tx_id))
         # « Mémoriser » et « Opération récurrente » : comme depuis
         # Opérations (audit U01 ; avant, ignorées ici sans un mot).
         appliquer_suites(self, self.db, etat["v"], etat["v_db"])
@@ -266,7 +275,9 @@ class CategoriesView(QWidget):
         # Le bouton agit sur ce que l'écran montre : la catégorie POUR LA
         # PÉRIODE affichée. Auparavant il déplaçait toute la base, y compris
         # des opérations invisibles à l'écran.
-        affected = [t for t in (dict(r) for r in self.db.list_tx())
+        # Liste dépliée : les parts rangées dans cette catégorie déménagent
+        # aussi (sinon une part resterait seule sous l'ancien nom).
+        affected = [t for t in self.db.list_tx_deplie()
                     if t["categorie"] == self.current_cat
                     and in_period(self._eff_date(t), self.period)]
         if not affected:
@@ -282,7 +293,7 @@ class CategoriesView(QWidget):
             return
         with self.db.batch():
             for t in affected:
-                self.db.update_tx(t["id"], {"categorie": new_cat.strip()})
+                self.db.changer_classement(t, {"categorie": new_cat.strip()})
         self.current_cat = new_cat.strip()
         self.refresh()
         self.cat_changed.emit()

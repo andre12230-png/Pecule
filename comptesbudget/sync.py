@@ -42,7 +42,18 @@ def db_snapshot(db: "Database") -> dict:
         # Les préférences propres à un poste (thème, taille du texte, compte
         # affiché, rappels) n'y sont PAS : elles restent sur ce poste.
         "reglages_partages": _reglages_partages(db),
+        # Opérations ventilées (21-11-2026) : {id de l'opération: [parts]}.
+        # Partie nouvelle : les versions d'avant l'ignorent, et un fichier
+        # d'avant, qui ne l'a pas, ne touche à aucune part.
+        "parts_operation": _parts_exportees(db),
     }
+
+
+def _parts_exportees(db: "Database") -> dict:
+    """Les parts de chaque opération ventilée, dans leur ordre."""
+    champs = ("id", "categorie", "sous_cat", "montant", "note", "updated_at")
+    return {tx_id: [{c: p.get(c) for c in champs} for p in parts]
+            for tx_id, parts in db.parts_par_operation().items()}
 
 
 def _reglages_partages(db: "Database") -> dict:
@@ -88,7 +99,8 @@ def read_sync_file(path: str = SYNC_PATH) -> Optional[dict]:
 # Les deux noms sous lesquels Pécule a signé ses exports.
 APPS_RECONNUES = ("pecule.py", "comptes_budget.py")
 LISTES = ("comptes", "transactions", "rules", "recurring", "deletions")
-OBJETS = ("budgets", "budgets_par_compte", "settings", "reglages_partages")
+OBJETS = ("budgets", "budgets_par_compte", "settings", "reglages_partages",
+          "parts_operation")
 
 
 def verifier_export(data, comptes_locaux: Optional[set] = None) -> Optional[str]:
@@ -258,7 +270,31 @@ def _verifier_valeurs(data: dict) -> Optional[str]:
     if not _vide(reglages.get("initial_date")) \
             and not _est_date(reglages.get("initial_date")):
         return "Le fichier est abîmé : la date de départ est illisible."
-    return _verifier_reglages_partages(data.get("reglages_partages") or {})
+    return (_verifier_reglages_partages(data.get("reglages_partages") or {})
+            or _verifier_parts(data))
+
+
+def _verifier_parts(data: dict) -> Optional[str]:
+    """La partie « parts_operation » : chaque liste de parts doit être bien
+    formée et faire, au centime près, le montant de son opération (quand
+    celle-ci est dans le fichier). Rien n'est écrit si ce n'est pas le cas."""
+    abime = "Le fichier est abîmé (partie « parts_operation »)."
+    montants = {t.get("id"): t.get("montant")
+                for t in data.get("transactions") or []}
+    for tx_id, parts in (data.get("parts_operation") or {}).items():
+        if not isinstance(parts, list) or len(parts) == 1:
+            return abime
+        for p in parts:
+            if (not isinstance(p, dict) or not _est_montant(p.get("montant"))
+                    or not isinstance(p.get("categorie"), str)
+                    or p.get("categorie") == "Transaction exclue"):
+                return abime
+        if parts and tx_id in montants and _est_montant(montants[tx_id]):
+            somme = sum(round(float(p["montant"]) * 100) for p in parts)
+            if somme != round(float(montants[tx_id]) * 100):
+                return ("Le fichier est abîmé : les parts d'une opération "
+                        "ventilée ne font pas son montant.")
+    return None
 
 
 def _verifier_reglages_partages(partage: dict) -> Optional[str]:
@@ -360,6 +396,7 @@ def _fusionner(db: "Database", remote: dict, stats: dict) -> None:
     del_map = db.deletion_map()
 
     # 1) Enregistrements distants → upsert si plus récents
+    appliquees: list[str] = []          # opérations prises dans le fichier
     for entity in ("transactions", "rules", "recurring"):
         for rec in remote.get(entity, []) or []:
             rid = rec.get("id")
@@ -377,6 +414,17 @@ def _fusionner(db: "Database", remote: dict, stats: dict) -> None:
                 db.upsert_synced(entity, {**_en_nombres(entity, rec),
                                           "updated_at": ts})
                 stats["applied"] += 1
+                if entity == "transactions":
+                    appliquees.append(rid)
+
+    # 1 bis) Parts des opérations ventilées : une opération prise dans le
+    #    fichier y prend aussi ses parts (aucune = plus ventilée). Un fichier
+    #    sans la partie « parts_operation » (d'avant le 21-11-2026) ne
+    #    touche à aucune part.
+    if "parts_operation" in remote:
+        parts_fichier = remote.get("parts_operation") or {}
+        for rid in appliquees:
+            db._ecrire_parts(rid, parts_fichier.get(rid) or [])
 
     # 2) Pierres tombales distantes
     for d in remote.get("deletions", []) or []:

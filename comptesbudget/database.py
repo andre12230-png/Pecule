@@ -211,6 +211,163 @@ class Database:
         self._migrate_archives()
         self._migrate_sautees()
         self._migrate_virement()
+        self._migrate_parts()
+
+    # ── Ventilation d'une opération (branche d'essai, 20-11-2026) ────
+    # Une opération « mère » (par exemple un ticket de 100 €) peut être
+    # répartie entre plusieurs catégories (70 € Alimentation, 30 € Maison).
+    # La mère ne change pas : elle garde son montant total, sa date, son
+    # pointage, et c'est toujours elle qui est comparée aux relevés à
+    # l'import (pas de doublon possible). Les parts vivent à côté, dans
+    # leur propre table.
+    #
+    # Pas de clé étrangère « ON DELETE CASCADE » vers transactions : le
+    # bouton « Annuler » d'une suppression réécrit l'opération par INSERT OR
+    # REPLACE, ce qui effacerait ses parts sans prévenir. Les parts sont donc
+    # supprimées explicitement, dans delete_tx.
+
+    def _migrate_parts(self):
+        """Ajoute la table des parts aux bases qui ne l'ont pas encore. Les
+        opérations existantes ne sont pas touchées : aucune n'est ventilée."""
+        self.conn.executescript("""
+        CREATE TABLE IF NOT EXISTS parts_operation (
+            id         TEXT PRIMARY KEY,
+            tx_id      TEXT NOT NULL,          -- l'opération mère
+            rang       INTEGER NOT NULL,       -- ordre d'affichage (0, 1, 2…)
+            categorie  TEXT NOT NULL DEFAULT 'Non classé',
+            sous_cat   TEXT NOT NULL DEFAULT '',
+            montant    REAL NOT NULL,          -- même signe que la mère
+            note       TEXT NOT NULL DEFAULT '',
+            updated_at TEXT
+        );
+        CREATE INDEX IF NOT EXISTS idx_parts_tx ON parts_operation(tx_id);
+        """)
+        self.conn.commit()
+
+    def parts_de(self, tx_id: str) -> list[dict]:
+        """Les parts d'une opération, dans l'ordre ; liste vide si elle
+        n'est pas ventilée."""
+        return [dict(r) for r in self.conn.execute(
+            "SELECT * FROM parts_operation WHERE tx_id = ? ORDER BY rang",
+            (tx_id,))]
+
+    def ids_ventilees(self) -> set[str]:
+        """Identifiants de toutes les opérations ventilées."""
+        return {r[0] for r in self.conn.execute(
+            "SELECT DISTINCT tx_id FROM parts_operation")}
+
+    def parts_par_operation(self) -> dict[str, list[dict]]:
+        """Toutes les parts, rangées par opération : {tx_id: [parts]}."""
+        parts: dict[str, list[dict]] = {}
+        for r in self.conn.execute(
+                "SELECT * FROM parts_operation ORDER BY tx_id, rang"):
+            parts.setdefault(r["tx_id"], []).append(dict(r))
+        return parts
+
+    def deplier(self, txs: list[dict]) -> list[dict]:
+        """Rend la liste `txs` où chaque opération ventilée est remplacée par
+        ses parts. Sert aux calculs PAR CATÉGORIE (Budget, Catégories,
+        Bilan, rapport) ; le total de la liste ne change pas.
+
+        Une part est une copie de sa mère (même date, même libellé, même
+        identifiant : un double-clic ouvre l'opération entière) dont la
+        catégorie, la sous-catégorie et le montant sont ceux de la part.
+        La clé « part_de » la signale."""
+        parts = self.parts_par_operation()
+        if not parts:
+            return list(txs)
+        resultat = []
+        for t in txs:
+            for p in parts.get(t["id"], ()):
+                resultat.append({**t, "categorie": p["categorie"],
+                                 "sous_cat": p["sous_cat"],
+                                 "montant": p["montant"], "part_de": t["id"],
+                                 "part_id": p["id"]})
+            if t["id"] not in parts:
+                resultat.append(t)
+        return resultat
+
+    def changer_classement(self, ligne: dict, fields: dict):
+        """Change la catégorie et/ou la sous-catégorie d'une ligne de la liste
+        dépliée : la part si c'en est une, l'opération sinon.
+
+        Sert aux RENOMMAGES en masse (Recatégoriser, sous-catégories,
+        nettoyage des noms), qui doivent atteindre les parts aussi. Sur une
+        part, seuls la catégorie et la sous-catégorie changent : un montant
+        casserait la somme, et une part ne peut pas être exclue."""
+        if not ligne.get("part_de"):
+            self.update_tx(ligne["id"], fields)
+            return
+        if set(fields) - {"categorie", "sous_cat"}:
+            raise ValueError("Seules la catégorie et la sous-catégorie d'une "
+                             "part peuvent changer ici.")
+        if fields.get("categorie") == "Transaction exclue":
+            raise ValueError("Une part ne peut pas être une « Transaction "
+                             "exclue » : excluez l'opération entière.")
+        sets = ", ".join(f"{k} = :{k}" for k in fields)
+        self.conn.execute(
+            f"UPDATE parts_operation SET {sets}, updated_at = :maj WHERE id = :id",
+            {**fields, "maj": _now_iso(), "id": ligne["part_id"]})
+        self._operation_modifiee(ligne["part_de"])
+        self._commit()
+
+    def list_tx_deplie(self) -> list[dict]:
+        """Les opérations de list_tx, ventilations dépliées en parts."""
+        return self.deplier([dict(r) for r in self.list_tx()])
+
+    def enregistrer_parts(self, tx_id: str, parts: list[dict]):
+        """Remplace les parts d'une opération par `parts`.
+
+        Chaque part est un dictionnaire {categorie, sous_cat, montant, note}.
+        Une liste vide annule la ventilation. Refusé (ValueError, rien
+        n'est écrit) si l'opération n'existe pas, s'il n'y a qu'une part, ou
+        si la somme des parts ne fait pas le montant de l'opération au
+        centime près."""
+        mere = self.conn.execute("SELECT montant FROM transactions WHERE id = ?",
+                                 (tx_id,)).fetchone()
+        if mere is None:
+            raise ValueError("Opération introuvable.")
+        if len(parts) == 1:
+            raise ValueError("Une ventilation compte au moins deux parts.")
+        if any(p.get("categorie") == "Transaction exclue" for p in parts):
+            # Exclure retire l'opération du solde : cela vaut pour toute
+            # l'opération, jamais pour une part.
+            raise ValueError("Une part ne peut pas être une « Transaction "
+                             "exclue » : excluez l'opération entière.")
+        if parts:
+            # Comparaison en centimes : 0,1 + 0,2 ne fait pas exactement 0,3
+            # pour l'ordinateur.
+            somme = sum(round(p["montant"] * 100) for p in parts)
+            if somme != round(mere["montant"] * 100):
+                raise ValueError(
+                    "La somme des parts doit être égale au montant de l'opération.")
+        with self.batch():
+            self._ecrire_parts(tx_id, [{k: v for k, v in p.items() if k != "id"}
+                                       for p in parts])
+            self._operation_modifiee(tx_id)
+
+    def _ecrire_parts(self, tx_id: str, parts: list[dict]) -> None:
+        """Remplace les parts d'une opération, sans contrôle (l'appelant a
+        vérifié). Une part qui porte déjà un identifiant le garde (retour
+        d'« Annuler », fusion d'un export) ; sinon elle en reçoit un neuf."""
+        maintenant = _now_iso()
+        self.conn.execute("DELETE FROM parts_operation WHERE tx_id = ?", (tx_id,))
+        for rang, p in enumerate(parts):
+            self.conn.execute(
+                "INSERT OR REPLACE INTO parts_operation (id, tx_id, rang, "
+                "categorie, sous_cat, montant, note, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (p.get("id") or str(uuid.uuid4()), tx_id, rang,
+                 p.get("categorie") or "Non classé", p.get("sous_cat") or "",
+                 float(p["montant"]), p.get("note") or "",
+                 p.get("updated_at") or maintenant))
+
+    def _operation_modifiee(self, tx_id: str) -> None:
+        """L'opération passe pour modifiée maintenant. Une opération et ses
+        parts voyagent ensemble dans l'export JSON : sans cela, une
+        ventilation faite après un export ne gagnerait jamais la fusion."""
+        self.conn.execute("UPDATE transactions SET updated_at = ? WHERE id = ?",
+                          (_now_iso(), tx_id))
 
     def _migrate_virement(self):
         """Ajoute la colonne « virement_lie » aux bases d'avant le virement de
@@ -756,11 +913,59 @@ class Database:
         sets = ", ".join(f"{k} = :{k}" for k in fields)
         fields["id"] = tx_id
         self.conn.execute(f"UPDATE transactions SET {sets} WHERE id = :id", fields)
+        # Montant changé (fenêtre, virement lié, import) : les parts d'une
+        # opération ventilée suivent, sinon leur somme ne ferait plus le total.
+        if "montant" in fields:
+            self._ajuster_parts(tx_id, fields["montant"])
         self._commit()
+
+    def _ajuster_parts(self, tx_id: str, montant: float) -> None:
+        """Remet la somme des parts au nouveau montant de l'opération.
+
+        - La première part prend la différence, comme dans la fenêtre
+          « Ventiler », où elle est toujours le reste.
+        - Si elle changeait alors de signe ou tombait à zéro, toutes les
+          parts sont ramenées en proportion (le reste des arrondis va à la
+          plus grosse).
+        - Montant nul ou de l'autre signe : une ventilation n'a plus de sens,
+          elle est retirée (l'opération garde sa propre catégorie)."""
+        parts = self.parts_de(tx_id)
+        if not parts:
+            return
+        cible = round((montant or 0) * 100)            # en centimes
+        cents = [round(p["montant"] * 100) for p in parts]
+        somme = sum(cents)
+        if cible == somme:
+            return
+        if cible == 0 or (cible > 0) != (somme > 0):
+            self.conn.execute("DELETE FROM parts_operation WHERE tx_id = ?",
+                              (tx_id,))
+            return
+        premiere = cents[0] + (cible - somme)
+        if premiere != 0 and (premiere > 0) == (cible > 0):
+            nouveaux = [premiere] + cents[1:]
+        else:
+            nouveaux = [round(c * cible / somme) for c in cents]
+            grosse = max(range(len(nouveaux)), key=lambda i: abs(nouveaux[i]))
+            nouveaux[grosse] += cible - sum(nouveaux)
+            if any(c == 0 for c in nouveaux):
+                # Une part réduite à rien : plus de ventilation possible.
+                self.conn.execute("DELETE FROM parts_operation WHERE tx_id = ?",
+                                  (tx_id,))
+                return
+        maintenant = _now_iso()
+        for p, c in zip(parts, nouveaux):
+            if c != round(p["montant"] * 100):
+                self.conn.execute(
+                    "UPDATE parts_operation SET montant = ?, updated_at = ? "
+                    "WHERE id = ?", (c / 100, maintenant, p["id"]))
 
     def delete_tx(self, tx_id: str):
         self._record_deletion("transactions", tx_id)
         self.conn.execute("DELETE FROM transactions WHERE id = ?", (tx_id,))
+        # Les parts partent avec leur opération (pas de cascade automatique,
+        # voir _migrate_parts).
+        self.conn.execute("DELETE FROM parts_operation WHERE tx_id = ?", (tx_id,))
         self._commit()
 
     # ── Virement de compte à compte ─────────────────────────────────
@@ -847,6 +1052,10 @@ class Database:
                 f"INSERT OR REPLACE INTO transactions ({noms}) VALUES ({marques})",
                 valeurs)
             self._clear_deletion("transactions", t["id"])
+            # Opération ventilée : ses parts, relues avant la suppression
+            # (clé « _parts »), reviennent telles quelles, mêmes identifiants.
+            if t.get("_parts"):
+                self._ecrire_parts(t["id"], t["_parts"])
         self._commit()
 
     def toggle_pointee(self, tx_id: str):
@@ -1218,6 +1427,9 @@ class Database:
 
     def delete_synced(self, entity: str, id_: str, deleted_at: str):
         self.conn.execute(f"DELETE FROM {entity} WHERE id = ?", (id_,))
+        if entity == "transactions":
+            self.conn.execute("DELETE FROM parts_operation WHERE tx_id = ?",
+                              (id_,))
         self._record_deletion(entity, id_, deleted_at)
 
     def replace_budgets(self, budgets: dict, updated_at: str):

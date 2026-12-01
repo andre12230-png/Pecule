@@ -164,6 +164,35 @@ def signaler_cote_protege(parent, etat: str) -> None:
             "s'accorder, corrigez-le sur ce compte-là.")
 
 
+def message_parts_ajustees(avant: list[dict], apres: list[dict]) -> str:
+    """Ce que le nouveau montant a fait aux parts d'une opération ventilée
+    (voir Database._ajuster_parts) ; "" si rien n'a changé."""
+    if not avant:
+        return ""
+    if not apres:
+        return ("Avec ce montant, l'opération ne peut plus être partagée "
+                "entre plusieurs catégories : sa ventilation est retirée. "
+                "Elle reprend sa propre catégorie.")
+    lignes = []
+    for p, q in zip(avant, apres):
+        if round(p["montant"] * 100) != round(q["montant"] * 100):
+            nom = p["categorie"] + (f" — {p['sous_cat']}" if p.get("sous_cat") else "")
+            lignes.append(f"• {nom} : {fmt_euro(p['montant'])} → "
+                          f"{fmt_euro(q['montant'])}")
+    if not lignes:
+        return ""
+    return ("Le montant a changé : les parts de la ventilation ont suivi.\n\n"
+            + "\n".join(lignes)
+            + "\n\nPour les répartir autrement : clic droit › Ventiler…")
+
+
+def signaler_parts_ajustees(parent, avant: list[dict], apres: list[dict]) -> None:
+    """Après une modification : dit comment les parts ont suivi le montant."""
+    texte = message_parts_ajustees(avant, apres)
+    if texte:
+        QMessageBox.information(parent, "Ventilation ajustée", texte)
+
+
 class VirementDialog(SaisieProtegee, QDialog):
     """Virement de compte à compte : un seul formulaire, deux opérations."""
 
@@ -925,6 +954,263 @@ class CategorieEnMasseDialog(QDialog):
     def values(self) -> tuple[str, str]:
         """(catégorie, sous-catégorie), sans espaces autour."""
         return self.cat.currentText().strip(), self.sous_cat.currentText().strip()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Ventilation d'une opération en plusieurs catégories (branche d'essai)
+# ─────────────────────────────────────────────────────────────────────────────
+
+class _LignePart:
+    """Une ligne de la fenêtre de ventilation : catégorie, sous-catégorie,
+    montant (en positif : le sens est celui de l'opération), bouton ✕."""
+
+    def __init__(self, categories: list[str]):
+        self.widget = QWidget()
+        lay = QHBoxLayout(self.widget)
+        lay.setContentsMargins(0, 0, 0, 0)
+        self.cat = QComboBox()
+        self.cat.setEditable(True)
+        garder_la_frappe(self.cat)
+        self.cat.addItems(categories)
+        self.cat.setCurrentText("")
+        self.cat.lineEdit().setPlaceholderText("Catégorie")
+        self.sous_cat = QComboBox()
+        self.sous_cat.setEditable(True)
+        garder_la_frappe(self.sous_cat)
+        self.sous_cat.lineEdit().setMaxLength(80)
+        self.sous_cat.setInsertPolicy(QComboBox.NoInsert)
+        self.sous_cat.lineEdit().setPlaceholderText("Sous-catégorie (facultative)")
+        self.montant = MontantSpinBox()
+        self.montant.setRange(0.0, 1_000_000.0)
+        self.montant.setDecimals(2)
+        self.montant.setSuffix(" €")
+        self.montant.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        self.montant.setMinimumWidth(120)
+        self.btn_retirer = QPushButton("✕")
+        self.btn_retirer.setFixedWidth(32)
+        self.btn_retirer.setToolTip("Retirer cette part")
+        # Caché sur la première ligne, il garde sa place : les colonnes des
+        # lignes restent alignées.
+        politique = self.btn_retirer.sizePolicy()
+        politique.setRetainSizeWhenHidden(True)
+        self.btn_retirer.setSizePolicy(politique)
+        lay.addWidget(self.cat, 3)
+        lay.addWidget(self.sous_cat, 3)
+        lay.addWidget(self.montant, 2)
+        lay.addWidget(self.btn_retirer)
+
+
+class VentilationDialog(SaisieProtegee, QDialog):
+    """Répartit une opération entre plusieurs catégories (un ticket de
+    100 € : 70 € Alimentation, 30 € Maison).
+
+    La PREMIÈRE part se calcule toute seule : c'est le reste du montant une
+    fois les autres parts saisies. La somme est donc toujours juste, sans
+    calcul à faire. On saisit les montants en positif, le sens (débit ou
+    crédit) est celui de l'opération. `values()` rend les parts signées,
+    prêtes pour Database.enregistrer_parts ; une liste vide si l'on a choisi
+    « Ne plus ventiler »."""
+
+    def __init__(self, parent, tx: dict, parts: list[dict],
+                 categories: list[str], all_transactions: list[dict] = None):
+        super().__init__(parent)
+        self.setWindowTitle("Ventiler l'opération")
+        self.setMinimumWidth(620)
+        self.tx = tx
+        self._signe = -1 if (tx.get("montant") or 0) < 0 else 1
+        self._total_centimes = round(abs(tx.get("montant") or 0) * 100)
+        self._vider = False
+        self._categories = sorted(set(categories or CATEGORIES_DEFAUT)
+                                  - {"Transaction exclue"})
+        self._sc_par_cat, self._sc_toutes = sous_categories_connues(
+            all_transactions or [])
+
+        layout = QVBoxLayout(self)
+        entete = QLabel(
+            f"<b>{_echapper(tx.get('libelle') or '—')}</b> — "
+            f"{fmt_date_fr(tx.get('date') or '')} — "
+            f"{fmt_euro(tx.get('montant') or 0)}")
+        entete.setWordWrap(True)
+        layout.addWidget(entete)
+        aide = QLabel(
+            "Répartissez cette opération entre plusieurs catégories. Saisissez "
+            "les parts à partir de la deuxième : la première prend "
+            "automatiquement le reste du montant. Le solde et le pointage ne "
+            "changent pas. Le Budget, les Catégories et le Bilan comptent "
+            "chaque part dans sa catégorie.")
+        aide.setWordWrap(True)
+        aide.setStyleSheet(f"color: {T['texte_discret']}")
+        layout.addWidget(aide)
+
+        self._zone = QVBoxLayout()
+        self._zone.setSpacing(4)
+        layout.addLayout(self._zone)
+        self.lignes: list[_LignePart] = []
+
+        self.btn_ajouter = QPushButton("➕ Ajouter une part")
+        self.btn_ajouter.setToolTip("Ajoute une ligne pour une catégorie de plus.")
+        self.btn_ajouter.clicked.connect(lambda: self._ajouter_ligne())
+        ligne_ajout = QHBoxLayout()
+        ligne_ajout.addWidget(self.btn_ajouter)
+        ligne_ajout.addStretch(1)
+        layout.addLayout(ligne_ajout)
+
+        self.lbl_reste = QLabel()
+        self.lbl_reste.setWordWrap(True)
+        layout.addWidget(self.lbl_reste)
+
+        self.btns = boutons_enregistrer_annuler()
+        self.btn_ok = self.btns.button(QDialogButtonBox.Ok)
+        self.btns.accepted.connect(self.accept)
+        self.btns.rejected.connect(self.reject)
+        self.btn_ne_plus_ventiler = self.btns.addButton(
+            "Ne plus ventiler", QDialogButtonBox.ResetRole)
+        self.btn_ne_plus_ventiler.setToolTip(
+            "Efface les parts : l'opération retrouve sa seule catégorie.")
+        self.btn_ne_plus_ventiler.clicked.connect(self._ne_plus_ventiler)
+        self.btn_ne_plus_ventiler.setVisible(bool(parts))
+        layout.addWidget(self.btns)
+
+        # Pré-remplissage : les parts déjà enregistrées, sinon deux lignes,
+        # la première dans la catégorie de l'opération.
+        if parts:
+            for p in parts:
+                self._ajouter_ligne(p.get("categorie", ""), p.get("sous_cat", ""),
+                                    abs(p.get("montant") or 0))
+        else:
+            self._ajouter_ligne(tx.get("categorie", ""), tx.get("sous_cat", ""))
+            self._ajouter_ligne()
+        self._maj()
+        self._photographier_saisie()
+
+    # ── Lignes ─────────────────────────────────────────────────────
+    def _ajouter_ligne(self, categorie: str = "", sous_cat: str = "",
+                       montant: float = 0.0):
+        ligne = _LignePart(self._categories)
+        premiere = not self.lignes
+        if premiere:
+            # Calculée : le reste du montant, jamais saisie.
+            ligne.montant.setReadOnly(True)
+            ligne.montant.setButtonSymbols(MontantSpinBox.NoButtons)
+            ligne.montant.setToolTip(
+                "Calculée : le montant de l'opération moins les autres parts.")
+            # Fond ivoire et non blanc : le blanc dit « on tape ici ».
+            ligne.montant.setStyleSheet(
+                f"QDoubleSpinBox {{ background: {T['carte']}; }}")
+            ligne.montant.setFocusPolicy(Qt.NoFocus)
+        ligne.cat.currentTextChanged.connect(
+            lambda texte, l=ligne: self._categorie_changee(l, texte))
+        ligne.sous_cat.currentTextChanged.connect(lambda _t: self._maj())
+        ligne.montant.valueChanged.connect(lambda _v: self._maj())
+        ligne.btn_retirer.clicked.connect(lambda _c=False, l=ligne: self._retirer(l))
+        ligne.cat.setCurrentText(categorie)
+        self._categorie_changee(ligne, categorie)
+        ligne.sous_cat.setCurrentText(sous_cat)
+        if not premiere:
+            ligne.montant.setValue(montant)
+        self.lignes.append(ligne)
+        self._zone.addWidget(ligne.widget)
+        if not premiere and getattr(self, "_saisie_initiale", None) is not None:
+            ligne.cat.setFocus()
+        self._maj()
+
+    def _retirer(self, ligne: _LignePart):
+        if ligne is self.lignes[0] or len(self.lignes) <= 2:
+            return
+        self.lignes.remove(ligne)
+        self._zone.removeWidget(ligne.widget)
+        ligne.widget.deleteLater()
+        self._maj()
+
+    def _categorie_changee(self, ligne: _LignePart, texte: str):
+        """Les sous-catégories proposées suivent la catégorie choisie."""
+        saisie = ligne.sous_cat.currentText()
+        ligne.sous_cat.blockSignals(True)
+        ligne.sous_cat.clear()
+        ligne.sous_cat.addItems(self._sc_par_cat.get(texte.strip(), self._sc_toutes))
+        ligne.sous_cat.setCurrentText(saisie)
+        ligne.sous_cat.blockSignals(False)
+        self._maj()
+
+    # ── Calcul du reste et validation ──────────────────────────────
+    def _reste_centimes(self) -> int:
+        autres = sum(round(l.montant.value() * 100) for l in self.lignes[1:])
+        return self._total_centimes - autres
+
+    def _maj(self):
+        if not self.lignes or not hasattr(self, "btn_ok"):
+            return
+        reste = self._reste_centimes()
+        premiere = self.lignes[0].montant
+        premiere.blockSignals(True)
+        premiere.setValue(max(reste, 0) / 100)
+        premiere.blockSignals(False)
+        for l in self.lignes:
+            l.btn_retirer.setEnabled(l is not self.lignes[0] and len(self.lignes) > 2)
+            l.btn_retirer.setVisible(l is not self.lignes[0])
+
+        manque_cat = any(not l.cat.currentText().strip() for l in self.lignes)
+        part_vide = any(round(l.montant.value() * 100) <= 0 for l in self.lignes[1:])
+        if reste <= 0:
+            texte = ("Les autres parts dépassent le montant de l'opération "
+                     f"({fmt_euro(self._total_centimes / 100)}) : réduisez-les.")
+            couleur = T["debit"]
+        elif manque_cat:
+            texte = "Choisissez une catégorie pour chaque part."
+            couleur = T["texte_discret"]
+        elif part_vide:
+            texte = "Indiquez le montant de chaque part, à partir de la deuxième."
+            couleur = T["texte_discret"]
+        else:
+            texte = (f"Première part : le reste du montant, "
+                     f"{fmt_euro(reste / 100)}.")
+            couleur = T["texte_discret"]
+        self.lbl_reste.setText(texte)
+        self.lbl_reste.setStyleSheet(f"color: {couleur}")
+        self.btn_ok.setEnabled(reste > 0 and not manque_cat and not part_vide)
+
+    def values(self) -> list[dict]:
+        if self._vider:
+            return []
+        parts = []
+        for i, l in enumerate(self.lignes):
+            centimes = (self._reste_centimes() if i == 0
+                        else round(l.montant.value() * 100))
+            parts.append({"categorie": l.cat.currentText().strip(),
+                          "sous_cat": l.sous_cat.currentText().strip(),
+                          "montant": self._signe * centimes / 100})
+        return parts
+
+    # ── Boutons ────────────────────────────────────────────────────
+    def _ne_plus_ventiler(self):
+        categorie = self.tx.get("categorie") or "Non classé"
+        if not confirmer(
+                self, "Ne plus ventiler",
+                f"Les parts seront effacées : l'opération comptera de nouveau "
+                f"en entier dans « {categorie} ». Vous pourrez la ventiler "
+                "de nouveau ensuite.",
+                action="Ne plus ventiler", garder="Garder les parts"):
+            return
+        self._vider = True
+        self.accept()
+        self._vider = False
+
+    def accept(self):
+        # Les garde-fous de la base (somme, « Transaction exclue ») sont
+        # aussi ceux de la fenêtre ; s'ils refusaient tout de même, la
+        # fenêtre reste ouverte avec la saisie.
+        try:
+            SaisieProtegee.accept(self)
+        except ValueError as e:
+            QMessageBox.warning(self, "Ventilation non enregistrée",
+                                erreur_en_clair(e))
+
+
+def _echapper(texte: str) -> str:
+    """Un libellé de relevé peut contenir « < » ou « & » : on l'écrit tel
+    quel dans un texte mis en forme."""
+    return (texte.replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;"))
 
 
 # ─────────────────────────────────────────────────────────────────────────────

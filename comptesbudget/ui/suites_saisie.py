@@ -142,7 +142,12 @@ def creer_regle(parent, db, v: dict) -> int:
     cible = [dict(rr) for rr in db.list_rules()
              if rr["pattern"].lower() == pattern.lower()]
     a_changer = []
+    # Les opérations ventilées entre plusieurs catégories ne sont pas
+    # reclassées : leurs parts ont été réparties à la main.
+    ventilees = db.ids_ventilees()
     for tx in (dict(t) for t in db.list_tx()):
+        if tx["id"] in ventilees:
+            continue
         ok, fields = apply_rules_to_tx(tx, cible)
         if ok and (fields.get("categorie") != tx.get("categorie")
                    or fields.get("sous_cat") != tx.get("sous_cat")):

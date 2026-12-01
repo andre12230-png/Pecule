@@ -86,6 +86,38 @@ def texte_rejets(rejets: list) -> tuple[str, str]:
     return "\n".join(lignes), "\n".join(detail)
 
 
+def changements_de_nettoyage(lignes: list[dict]) -> list[tuple[dict, str, str]]:
+    """« Nettoyer les catégories » : (ligne, ancien nom, nom normalisé) pour
+    chaque ligne dont la catégorie a un nom plus ancien ou mal écrit.
+
+    `lignes` est la liste dépliée : les parts d'une opération ventilée sont
+    renommées comme les autres opérations."""
+    changes = []
+    for t in lignes:
+        canon = canonical_cat(t.get("categorie", ""))
+        if canon and canon != t.get("categorie"):
+            changes.append((t, t["categorie"], canon))
+    return changes
+
+
+def suggestions_harmonisation(db) -> list[tuple[dict, str]]:
+    """« Harmoniser » : (opération, catégorie suggérée d'après le libellé).
+
+    Les opérations ventilées sont laissées de côté : leurs parts ont été
+    réparties à la main, et changer la catégorie de l'opération entière
+    n'aurait aucun effet visible."""
+    ventilees = db.ids_ventilees()
+    suggestions: list[tuple[dict, str]] = []
+    for t in (dict(r) for r in db.list_tx()):
+        if t.get("categorie") == "Transaction exclue" or t["id"] in ventilees:
+            continue
+        suggested = suggest_category(t.get("libelle", ""), t.get("sous_cat", ""),
+                                     t.get("montant"))
+        if suggested and suggested != t.get("categorie"):
+            suggestions.append((t, suggested))
+    return suggestions
+
+
 class MainWindow(QMainWindow):
     def __init__(self, db: Database):
         super().__init__()
@@ -911,12 +943,7 @@ class MainWindow(QMainWindow):
         self._import_files(paths)
 
     def action_clean_cats(self):
-        txs = [dict(r) for r in self.db.list_tx()]
-        changes = []
-        for t in txs:
-            canon = canonical_cat(t.get("categorie", ""))
-            if canon and canon != t.get("categorie"):
-                changes.append((t["id"], t["categorie"], canon))
+        changes = changements_de_nettoyage(self.db.list_tx_deplie())
         if not changes:
             QMessageBox.information(self, "Catégories déjà en ordre",
                 "Toutes les catégories sont déjà normalisées.")
@@ -933,8 +960,8 @@ class MainWindow(QMainWindow):
                          action="Nettoyer"):
             return
         with self.db.batch():
-            for tx_id, _, to in changes:
-                self.db.update_tx(tx_id, {"categorie": to})
+            for ligne, _, to in changes:
+                self.db.changer_classement(ligne, {"categorie": to})
         n = len(changes)
         QMessageBox.information(self, "Catégories nettoyées",
             f"{pluriel(n, 'catégorie', 'catégories')} "
@@ -1439,15 +1466,7 @@ class MainWindow(QMainWindow):
 
     def action_harmonize(self):
         """Propose des recatégorisations d'après les libellés (HARMONIZE_RULES)."""
-        txs = [dict(r) for r in self.db.list_tx()]
-        suggestions: list[tuple[dict, str]] = []
-        for t in txs:
-            if t.get("categorie") == "Transaction exclue":
-                continue
-            suggested = suggest_category(t.get("libelle", ""), t.get("sous_cat", ""),
-                                         t.get("montant"))
-            if suggested and suggested != t.get("categorie"):
-                suggestions.append((t, suggested))
+        suggestions = suggestions_harmonisation(self.db)
         if not suggestions:
             QMessageBox.information(self, "Catégories déjà cohérentes",
                 "Aucune suggestion : toutes les catégories sont déjà cohérentes.")

@@ -126,7 +126,8 @@ class BudgetView(QWidget):
 
     def refresh(self):
         budgets = self.db.list_budgets()
-        txs = [dict(r) for r in self.db.list_tx()]
+        # Ventilations dépliées : chaque part compte dans sa catégorie.
+        txs = self.db.list_tx_deplie()
         # Dépensé par catégorie : achats moins remboursements (jamais sous
         # zéro) — un achat de 60 € remboursé 30 € a coûté 30 € (choix
         # de l'auteur après l'audit du 23/09/2026).
