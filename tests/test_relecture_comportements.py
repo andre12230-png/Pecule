@@ -706,6 +706,16 @@ def test_periode_vide_conseille_de_changer_de_periode(qapp, tmp_path):
         assert not any("Importez" in p for p in phrases), nom
 
 
+def test_budget_vide_nomme_le_bouton_tel_qu_il_apparait(qapp, tmp_path):
+    """Le Budget vide citait « ✏️ Définir / modifier le budget », un bouton
+    qui s'appelle en réalité « ➕ Ajouter un budget… » (relevé le 03/12/2026).
+    La phrase doit nommer le bouton exactement comme à l'écran."""
+    from comptesbudget.ui.views.budget import TEXTE_PERIODE_VIDE, BudgetView
+    vue = BudgetView(Database(str(tmp_path / "vide.db")))
+    assert vue.btn_ajouter.text() in TEXTE_PERIODE_VIDE
+    assert "Définir" not in TEXTE_PERIODE_VIDE
+
+
 def test_base_vide_invite_a_importer_un_releve(qapp, tmp_path):
     """Analyse du 16/10/2026 : sur une base neuve (nouvel utilisateur), le
     graphique des dépenses et les autres états vides conseillaient de

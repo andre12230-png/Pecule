@@ -24,8 +24,8 @@ from ..models import (
 # Tableau vide alors que le compte a des opérations hors de la période.
 TEXTE_PERIODE_VIDE = (
     "Aucun budget ni dépense sur cette période.\nPour fixer un budget "
-    "mensuel à une catégorie : « ✏️ Définir / modifier le budget », "
-    "en haut ; ou choisissez une autre période avec les flèches ‹ ›.")
+    "mensuel à une catégorie : « ➕ Ajouter un budget… », en haut ; "
+    "ou choisissez une autre période avec les flèches ‹ ›.")
 from ..widgets import demander_choix, demander_montant
 
 class BudgetView(QWidget):
