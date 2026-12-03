@@ -1939,6 +1939,42 @@ def test_menu_de_gauche_aussi_large_que_dans_les_autres_applis(qapp, tmp_path):
     assert menu.widget().width() == 212
 
 
+def test_menu_de_gauche_entier_quand_sa_barre_de_defilement_apparait(
+        qapp, tmp_path):
+    """Analyse du 16/10/2026 : dans une fenêtre basse (ou en taille de
+    police « Grande »), la barre de défilement verticale du menu prenait
+    ~14 px sur ses 212 : le menu était rogné à droite. Le cadre doit
+    s'élargir de la barre quand elle paraît, et reprendre 212 px ensuite."""
+    from PySide6.QtWidgets import QScrollArea
+    from comptesbudget.ui.main_window import MainWindow
+
+    db = Database(str(tmp_path / "barre.db"))
+    db.set_setting("initial_balance", "0")
+    fenetre = MainWindow(db)
+    menu = fenetre.centralWidget().findChild(QScrollArea)
+    barre = menu.verticalScrollBar()
+    try:
+        fenetre.show()
+        # Fenêtre basse : le menu ne tient plus, sa barre apparaît.
+        fenetre.setMinimumHeight(0)
+        fenetre.resize(1280, 400)
+        for _ in range(5):
+            qapp.processEvents()
+        assert barre.isVisible(), "la barre aurait dû apparaître"
+        # Toute la largeur du menu reste visible, à côté de la barre.
+        assert menu.viewport().width() >= menu.widget().width(), (
+            f"menu rogné : {menu.viewport().width()} px visibles "
+            f"sur {menu.widget().width()}")
+        # Fenêtre haute : plus de barre, le cadre reprend 212 px.
+        fenetre.resize(1280, 1400)
+        for _ in range(5):
+            qapp.processEvents()
+        assert not barre.isVisible()
+        assert menu.width() == 212
+    finally:
+        fenetre.close()
+
+
 def test_nom_de_l_appli_en_tete_du_menu_de_gauche(qapp, tmp_path):
     """Comme le Photovoltaïque et Recharges VE : le nom de l'appli, accentué,
     ouvre le menu de gauche (harmonisé le 11/10/2026)."""

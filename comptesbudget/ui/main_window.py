@@ -509,6 +509,22 @@ class MainWindow(QMainWindow):
         menu_defilant.setFrameShape(QFrame.NoFrame)
         menu_defilant.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         menu_defilant.setFixedWidth(menu.width())
+
+        # Quand la barre de défilement paraît (fenêtre basse, police
+        # « Grande »), elle prenait sa place DANS les 212 px : le menu était
+        # rogné d'environ 14 px à droite (analyse du 16/10/2026). Le cadre
+        # s'élargit donc de la largeur de la barre tant qu'elle est là, et
+        # reprend 212 px quand elle s'en va. La barre paraît dès que sa plage
+        # de défilement n'est plus nulle : on suit ce signal.
+        barre = menu_defilant.verticalScrollBar()
+
+        def ajuster_largeur_du_menu(_minimum, maximum):
+            largeur = menu.width()
+            if maximum > 0:
+                largeur += barre.sizeHint().width()
+            menu_defilant.setFixedWidth(largeur)
+
+        barre.rangeChanged.connect(ajuster_largeur_du_menu)
         root.addWidget(menu_defilant)
         root.addWidget(right, 1)
         self.setCentralWidget(central)

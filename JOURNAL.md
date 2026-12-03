@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 03-12-2026 — Menu de gauche entier quand sa barre de défilement apparaît
+
+**Fait.** Défaut relevé par l'analyse du 16-10-2026 : dans une fenêtre basse (ou en taille « Grande »), la barre de défilement verticale du menu prenait sa place dans les 212 px du cadre, et le menu était rogné de 14 px à droite. Le cadre suit maintenant la barre (`rangeChanged`, dans `ui/main_window.py`) : 212 + largeur de la barre tant qu'elle est là, 212 px sinon. Test écrit d'abord : `test_menu_de_gauche_entier_quand_sa_barre_de_defilement_apparait` (`tests/test_ui_smoke.py`), échec avant (198 px visibles sur 212), réussite après. Suite complète : 1433 passés. Essai en vraie fenêtre (vraies polices), sur une copie de base dans un dossier d'essai : 212 px visibles sur 212 en clair et en sombre (fenêtre de 500 px de haut), en taille Grande et en normale à 1280 × 689 ; largeur minimale de la fenêtre 1188 px (1193 en Grande), sous 1280. Captures avant / après prises, gardées hors du dépôt. Commit local, rien poussé, pas de nouvel exe.
+**Pourquoi.** Le bord droit des boutons était coupé sur un portable ou en grande police ; élargir le cadre seulement quand la barre est là garde 212 px sur un grand écran, comme le veut la charte.
+**Reste.** Le Photovoltaïque et Recharges VE construisent leur menu de la même façon (cadre de largeur fixe) : même défaut probable, non mesuré, non corrigé. Prochain exe : numéro de version et journal de version de `constants.py` à compléter.
+
 ## 03-12-2026 — 1.42.32 installée chez l'auteur (période au choix, saisie enchaînée, imports)
 
 **Fait.** Avec l'accord de l'auteur. Pécule était fermé. Copie `comptes-avant-1.42.32.db` posée dans `sauvegardes\` (empreinte identique à la base), ancien exe gardé sous `Pecule.exe.avant-1.42.32`, nouvel exe copié, `_internal` recopié (robocopy code 3 : fichiers copiés et anciens retirés). Base identique après la copie (empreinte SHA-256). Premier lancement : titre « v1.42.32 », fermeture normale ; mêmes nombres d'opérations, total, parts de ventilation et factures jointes avant et après.
