@@ -50,7 +50,9 @@ LARGEUR = 1668
 # fenêtre (984 px), sous laquelle Qt refuse de descendre.
 # 1200 depuis le 02/10/2026 : avec le bandeau « Budget dépassé », les trois
 # listes du bas (dépenses, revenus, plus grosses dépenses) étaient coupées.
-HAUTEUR_BILAN = 1200
+# 1400 depuis le 02/12/2026 : à 1200, ces trois listes étaient encore coupées
+# sous le bord de la capture.
+HAUTEUR_BILAN = 1400
 HAUTEUR_AUTRES = 984
 GRAINE = 20260809                     # captures reproductibles
 
