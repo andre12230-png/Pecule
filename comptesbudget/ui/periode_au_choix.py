@@ -14,7 +14,7 @@ from typing import Optional
 
 from PySide6.QtCore import QDate
 from PySide6.QtWidgets import (
-    QDateEdit, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel,
+    QDateEdit, QDialog, QDialogButtonBox, QFormLayout, QGridLayout, QLabel,
     QPushButton, QVBoxLayout,
 )
 
@@ -25,6 +25,8 @@ from .dialogs import calendrier_lisible
 # « 30 derniers jours » : demandé par un utilisateur le 03-12-2026.
 TRENTE_JOURS = "30 derniers jours"
 TROIS_MOIS = "3 derniers mois"
+# « Trimestre précédent » : demandé le 03-12-2026.
+TRIMESTRE_PRECEDENT = "Trimestre précédent"
 DEBUT_ANNEE = "Depuis le début de l'année"
 DEBUT_MOIS = "Depuis le 1er du mois affiché"
 
@@ -51,15 +53,33 @@ def _reculer_de_trois_mois(jour: date) -> date:
     return date(annee, mois, min(jour.day, dernier))
 
 
+def _trimestre_precedent(jour: date) -> tuple:
+    """Le trimestre civil entier avant celui de `jour` : le 03/12/2026
+    donne du 01/07/2026 au 30/09/2026 ; en janvier, d'octobre à décembre de
+    l'année d'avant."""
+    # Premier mois du trimestre en cours : 1, 4, 7 ou 10.
+    debut_en_cours = (jour.month - 1) // 3 * 3 + 1
+    mois = debut_en_cours - 3
+    annee = jour.year
+    if mois < 1:              # trimestre de janvier : on recule d'une année
+        mois += 12
+        annee -= 1
+    dernier_mois = mois + 2
+    dernier_jour = calendar.monthrange(annee, dernier_mois)[1]
+    return date(annee, mois, 1), date(annee, dernier_mois, dernier_jour)
+
+
 def raccourcis(aujourd_hui: date, period: str) -> dict:
     """Les raccourcis proposés : {libellé: (début, fin)}, tous jusqu'à
-    aujourd'hui. `period` est celle de la barre du haut (« all », « 2026 »
+    aujourd'hui sauf « Trimestre précédent », qui finit avec ce trimestre.
+    `period` est celle de la barre du haut (« all », « 2026 »
     ou « 2026-10 ») : « Depuis le 1er du mois affiché » n'existe que si la
     barre montre un mois."""
     r = {
         # 30 jours, aujourd'hui compris : du 04/11 au 03/12.
         TRENTE_JOURS: (aujourd_hui - timedelta(days=29), aujourd_hui),
         TROIS_MOIS: (_reculer_de_trois_mois(aujourd_hui), aujourd_hui),
+        TRIMESTRE_PRECEDENT: _trimestre_precedent(aujourd_hui),
         DEBUT_ANNEE: (date(aujourd_hui.year, 1, 1), aujourd_hui),
     }
     if len(period) == 7:      # « AAAA-MM » : un mois est affiché en haut
@@ -73,7 +93,7 @@ def _qdate(d: date) -> QDate:
 
 
 class PeriodeAuChoixDialog(QDialog):
-    """Deux dates (« Du », « Au ») avec calendrier, et quatre raccourcis.
+    """Deux dates (« Du », « Au ») avec calendrier, et cinq raccourcis.
 
     `period` : la période de la barre du haut (pour le raccourci « mois
     affiché ») ; `actuelle` : la période au choix déjà active, en dates ISO,
@@ -95,15 +115,18 @@ class PeriodeAuChoixDialog(QDialog):
         v.addWidget(explication)
 
         # Raccourcis : un clic remplit les deux dates (on peut les retoucher).
-        ligne = QHBoxLayout()
-        for libelle, (d1, d2) in raccourcis(aujourd_hui, period).items():
+        # Rangés par trois : sur une seule rangée, cinq boutons rendaient la
+        # fenêtre plus large que les 1280 px de la charte.
+        grille = QGridLayout()
+        for i, (libelle, (d1, d2)) in enumerate(
+                raccourcis(aujourd_hui, period).items()):
             bouton = QPushButton(libelle)
             bouton.setAutoDefault(False)     # Entrée valide, ne choisit pas
             bouton.clicked.connect(
                 lambda _=False, a=d1, b=d2: self._remplir(a, b))
-            ligne.addWidget(bouton)
-        ligne.addStretch(1)
-        v.addLayout(ligne)
+            grille.addWidget(bouton, i // 3, i % 3)
+        grille.setColumnStretch(3, 1)        # le reste de la largeur à droite
+        v.addLayout(grille)
 
         form = QFormLayout()
         self.debut = QDateEdit()

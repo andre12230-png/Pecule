@@ -232,6 +232,35 @@ def test_raccourcis():
     assert "Depuis le 1er du mois affiché" not in raccourcis(jour, "2026")
 
 
+def test_trimestre_precedent():
+    """Le trimestre civil entier avant celui d'aujourd'hui (demandé le
+    03-12-2026)."""
+    from comptesbudget.ui.periode_au_choix import raccourcis
+    cle = "Trimestre précédent"
+    # Décembre : le trimestre précédent va de juillet à septembre.
+    assert raccourcis(date(2026, 12, 3), "all")[cle] == \
+        (date(2026, 7, 1), date(2026, 9, 30))
+    assert raccourcis(date(2026, 12, 31), "2026")[cle] == \
+        (date(2026, 7, 1), date(2026, 9, 30))
+    # Janvier : on recule d'une année, d'octobre à décembre.
+    assert raccourcis(date(2027, 1, 15), "all")[cle] == \
+        (date(2026, 10, 1), date(2026, 12, 31))
+    # Premier jour d'un trimestre : le précédent, pas le trimestre en cours.
+    assert raccourcis(date(2026, 4, 1), "all")[cle] == \
+        (date(2026, 1, 1), date(2026, 3, 31))
+    # Fin de juin : 30 jours, pas 31.
+    assert raccourcis(date(2026, 8, 20), "all")[cle] == \
+        (date(2026, 4, 1), date(2026, 6, 30))
+
+
+def test_la_fenetre_tient_dans_1280_pixels(qapp):
+    """Charte : jamais plus large que 1280 px. Avec cinq raccourcis sur une
+    seule rangée, elle en demandait près de 1400 (03-12-2026)."""
+    from comptesbudget.ui.periode_au_choix import PeriodeAuChoixDialog
+    dlg = PeriodeAuChoixDialog(None, "2026-11", aujourd_hui=date(2026, 12, 3))
+    assert dlg.sizeHint().width() <= 1280
+
+
 def test_la_fenetre_part_de_la_periode_choisie(qapp):
     from PySide6.QtCore import QDate
     from comptesbudget.ui.periode_au_choix import PeriodeAuChoixDialog

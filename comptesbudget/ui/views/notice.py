@@ -371,7 +371,9 @@ lignes affichées et la part des lignes pointées.</p>
 filtres, affiche les opérations entre deux dates de votre choix, à cheval sur
 plusieurs mois — pratique pour retrouver un virement ou un chèque passé en banque deux
 ou trois mois plus tard. Choisissez les deux dates (elles sont comprises dans la
-période), ou un raccourci : <b>30 derniers jours</b>, <b>3 derniers mois</b>, <b>Depuis le début de
+période), ou un raccourci : <b>30 derniers jours</b>, <b>3 derniers mois</b>, <b>Trimestre
+précédent</b> (le trimestre entier avant celui en cours : en décembre, de
+juillet à septembre), <b>Depuis le début de
 l'année</b>, <b>Depuis le 1er du mois affiché</b>. Une ligne jaune
 « Période au choix : du … au … » rappelle alors au-dessus de la liste que la
 barre du haut ne commande plus cet onglet ; le Bilan, le Budget et les
