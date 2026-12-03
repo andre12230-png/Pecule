@@ -4,7 +4,7 @@
 
 **Fait.** Avec l'accord de l'auteur. Pécule était fermé. Copie `comptes-avant-1.42.32.db` posée dans `sauvegardes\` (empreinte identique à la base), ancien exe gardé sous `Pecule.exe.avant-1.42.32`, nouvel exe copié, `_internal` recopié (robocopy code 3 : fichiers copiés et anciens retirés). Base identique après la copie (empreinte SHA-256). Premier lancement : titre « v1.42.32 », fermeture normale ; mêmes nombres d'opérations, total, parts de ventilation et factures jointes avant et après.
 **Pourquoi.** Demande de l'auteur, une fois l'exe reconstruit avec les corrections d'import.
-**Reste.** Quatre anciens exe dans le dossier d'usage (`avant-1.42.29` à `avant-1.42.32`) : les trois plus anciens peuvent partir à la Corbeille, avec l'accord de l'auteur. Essai à la main de la période au choix et d'un import. Rien poussé.
+**Reste.** Avec l'accord de l'auteur, les trois plus anciens exe (`avant-1.42.29`, `avant-1.42.30`, `avant-1.42.31`) sont partis à la Corbeille le même jour ; seul `Pecule.exe.avant-1.42.32` reste comme filet. Essai à la main de la période au choix et d'un import. Rien poussé.
 
 ## 03-12-2026 — Imports : dernière opération QIF gardée, montants « 1,250 » signalés
 
