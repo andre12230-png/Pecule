@@ -362,6 +362,20 @@ pointées ou datées d'avance : le solde quand tout sera passé en banque. La co
 <b>Solde</b> figure aussi dans la liste imprimée et dans l'export CSV. Le compteur d'en haut ne
 donne que le nombre d'opérations : survolez <b>Total</b> pour lire le mouvement des
 lignes affichées et la part des lignes pointées.</p>
+<p><b>Période au choix</b> : le bouton <b>📅 Du … au …</b>, dans la rangée des
+filtres, affiche les opérations entre deux dates de votre choix, à cheval sur
+plusieurs mois — pratique pour retrouver un virement ou un chèque passé en banque deux
+ou trois mois plus tard. Choisissez les deux dates (elles sont comprises dans la
+période), ou un raccourci : <b>3 derniers mois</b>, <b>Depuis le début de
+l'année</b>, <b>Depuis le 1er du mois affiché</b>. Une ligne jaune
+« Période au choix : du … au … » rappelle alors au-dessus de la liste que la
+barre du haut ne commande plus cet onglet ; le Bilan, le Budget et les
+Catégories, eux, la suivent toujours. Les autres filtres s'ajoutent à la
+période, la date utilisée suit le sélecteur <b>Date</b> (opération ou valeur),
+et l'export CSV comme l'impression « Opérations affichées » reprennent la même
+période. Le filtre <b>Non pointées</b> montre toujours toutes les non pointées.
+Cliquez sur <b>✕ Revenir à la barre du haut</b> pour en sortir ; Pécule ne
+retient pas cette période d'un lancement à l'autre.</p>
 <p><b>Numéro de chèque</b> : choisissez le type <b>Chèque</b> dans le formulaire,
 un champ <b>N° de chèque</b> apparaît. Le numéro s'affiche ensuite dans la
 colonne <b>Type</b> (« Chèque n° 1234567 ») et se retrouve par la recherche.
@@ -618,7 +632,9 @@ Le tri choisi est conservé quand vous changez de filtre ou de période.</p>
 
 <h2>4. Période et mode date</h2>
 <p>La barre <b>Période</b> en haut de la fenêtre filtre tous les onglets, sauf
-Prévisionnel : elle y est grisée, et le dit au survol. Les sous-catégories et
+Prévisionnel : elle y est grisée, et le dit au survol. Seule exception : une
+<b>période au choix</b> (bouton <b>📅 Du … au …</b>) posée dans l'onglet
+Opérations y remplace la barre jusqu'à ce que vous reveniez à celle-ci. Les sous-catégories et
 les règles automatiques valent pour tout l'historique.
 Elle se lit <b>‹ année mois ›</b> : le menu de gauche choisit l'année (ou
 « Toute la période », tout l'historique), celui de droite le mois dans cette
@@ -1004,6 +1020,8 @@ imprimer, réglez d'abord l'écran :</p>
 <ul>
   <li><b>un mois</b> ou <b>une année</b> : choisissez-les dans la période en
       haut de la fenêtre (« Toute l'année » pour l'année entière) ;</li>
+  <li><b>d'une date à une autre</b> : bouton <b>📅 Du … au …</b> de l'onglet
+      Opérations ;</li>
   <li><b>les opérations non pointées</b> : filtre <b>Pointage</b> sur « Non
       pointées ». Comme à l'écran, elles sont prises sur toute la période ;</li>
   <li>les autres filtres (catégorie, type, sens, recherche et son menu

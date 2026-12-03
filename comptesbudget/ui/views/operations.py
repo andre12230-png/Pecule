@@ -43,6 +43,7 @@ from ..dialogs import (
 )
 from ..widgets import confirmer
 from ..dialogs_pieces import RapprocherFacturesDialog
+from ..periode_au_choix import PeriodeAuChoixDialog, erreur_periode
 
 class OperationsView(QWidget):
     tx_changed = Signal()  # émis quand une transaction est ajoutée/modifiée/supprimée
@@ -52,8 +53,13 @@ class OperationsView(QWidget):
         self.db = db
         self.transactions: list[dict] = []
         self.filtered: list[dict] = []
-        self.period = "all"
+        self.period = "all"        # période de la barre du haut
         self.date_mode = "valeur"  # "operation" ou "valeur"
+        # Période au choix (03-12-2026) : (début, fin) en dates ISO, bornes
+        # comprises, ou None. Tant qu'elle est posée, elle remplace la
+        # période de la barre du haut pour cet onglet seulement. Gardée en
+        # mémoire seulement : chaque lancement repart de la barre du haut.
+        self.periode_choisie: Optional[tuple] = None
 
         v = QVBoxLayout(self)
         v.setContentsMargins(8, 8, 8, 8)
@@ -152,6 +158,17 @@ class OperationsView(QWidget):
         self.pt_filter.currentTextChanged.connect(self.refresh)
         ajouter_filtre("Pointage :", self.pt_filter)
 
+        # Période au choix (demande d'un utilisateur, 24-11-2026) : pour
+        # voir d'un coup « du 01/10 à aujourd'hui », à cheval sur plusieurs
+        # mois, sans toucher aux autres onglets.
+        self.btn_periode = QPushButton("📅 Du … au …")
+        self.btn_periode.setToolTip(
+            "Affiche les opérations entre deux dates de votre choix, par "
+            "exemple du 01/10 à aujourd'hui. Seul cet onglet change : le "
+            "Bilan, le Budget et les Catégories suivent la barre du haut.")
+        self.btn_periode.clicked.connect(self.ouvrir_periode_au_choix)
+        toolbar.addWidget(self.btn_periode)
+
         # Compteur à droite, hors du flux des filtres : il reste collé au
         # bord droit, les filtres se replient sous lui si la place manque.
         self.lbl_count = QLabel("0 opération")
@@ -159,6 +176,32 @@ class OperationsView(QWidget):
         barre.addWidget(self.lbl_count, 0, Qt.AlignVCenter)
 
         v.addLayout(barre)
+
+        # Ligne « Période au choix » : bandeau d'information jaune de la
+        # charte, bien visible, pour qu'on ne prenne pas cette liste pour
+        # celle du mois choisi en haut.
+        self.bandeau_periode = QFrame()
+        self.bandeau_periode.setObjectName("bandeauPeriode")
+        self.bandeau_periode.setStyleSheet(
+            f"QFrame#bandeauPeriode {{ background:{T['info_fond']}; "
+            f"border:1px solid {T['info_cadre']}; border-radius:4px; }}"
+            f"QLabel {{ color:{T['texte']}; }}")
+        ligne_periode = QHBoxLayout(self.bandeau_periode)
+        ligne_periode.setContentsMargins(10, 4, 6, 4)
+        self.lbl_periode = QLabel()
+        ligne_periode.addWidget(self.lbl_periode)
+        btn_modifier = QPushButton("📅 Changer les dates…")
+        btn_modifier.clicked.connect(self.ouvrir_periode_au_choix)
+        ligne_periode.addWidget(btn_modifier)
+        ligne_periode.addStretch(1)
+        self.btn_revenir = QPushButton("✕ Revenir à la barre du haut")
+        self.btn_revenir.setToolTip(
+            "Quitte la période au choix : l'onglet Opérations suit de nouveau "
+            "la période choisie dans la barre du haut.")
+        self.btn_revenir.clicked.connect(self.revenir_barre_du_haut)
+        ligne_periode.addWidget(self.btn_revenir)
+        self.bandeau_periode.setVisible(False)
+        v.addWidget(self.bandeau_periode)
 
         # Bandeau « Annuler » après une suppression (28/09/2026). Il reste
         # affiché jusqu'à ce qu'on le ferme, qu'on supprime autre chose ou
@@ -314,6 +357,44 @@ class OperationsView(QWidget):
             return t.get("date_valeur") or t.get("date", "")
         return t.get("date", "")
 
+    # ── Période au choix ────────────────────────────────────────────
+    def ouvrir_periode_au_choix(self):
+        """Bouton « 📅 Du … au … » : demande les deux dates."""
+        dlg = PeriodeAuChoixDialog(self, self.period,
+                                   actuelle=self.periode_choisie)
+        if dlg.exec() == QDialog.Accepted:
+            self.choisir_periode(*dlg.valeurs())
+
+    def choisir_periode(self, debut: str, fin: str) -> bool:
+        """Affiche les opérations du `debut` au `fin` (ISO, compris).
+        Refuse une fin avant le début (rien ne change) : renvoie False."""
+        if erreur_periode(date.fromisoformat(debut), date.fromisoformat(fin)):
+            return False
+        self.periode_choisie = (debut, fin)
+        self.lbl_periode.setText(
+            f"<b>Période au choix :</b> du {fmt_date_fr(debut)} "
+            f"au {fmt_date_fr(fin)}")
+        self.bandeau_periode.setVisible(True)
+        self.refresh()
+        return True
+
+    def revenir_barre_du_haut(self):
+        """Bouton « ✕ Revenir à la barre du haut »."""
+        self.periode_choisie = None
+        self.bandeau_periode.setVisible(False)
+        self.refresh()
+
+    def _dans_la_periode(self, t: dict) -> bool:
+        """L'opération tombe-t-elle dans la période affichée ? Celle au
+        choix si elle est posée, sinon celle de la barre du haut. La date
+        comparée suit le mode « date d'opération / date de valeur »."""
+        d = self._eff_date(t)
+        if self.periode_choisie:
+            # Dates ISO : l'ordre alphabétique est celui du calendrier.
+            debut, fin = self.periode_choisie
+            return bool(d) and debut <= d[:10] <= fin
+        return in_period(d, self.period)
+
     def refresh(self):
         # Recherche : mêmes règles que la Recherche globale (module
         # recherche) — sans accents, chaque mot requis, montants (45,30 /
@@ -332,7 +413,7 @@ class OperationsView(QWidget):
         toutes_periodes = (pt == "Non pointées")
 
         def keep(t: dict) -> bool:
-            if not toutes_periodes and not in_period(self._eff_date(t), self.period):
+            if not toutes_periodes and not self._dans_la_periode(t):
                 return False
             if not correspond(t, words, champ):
                 return False
@@ -399,6 +480,9 @@ class OperationsView(QWidget):
             vide = ("Aucune opération ne correspond aux filtres choisis.\n"
                     "Remettez « Toutes » ou « Tous » dans les menus, ou "
                     "videz la recherche.")
+        elif self.periode_choisie:
+            vide = ("Aucune opération sur cette période.\nChangez les dates "
+                    "(📅 Changer les dates…), ou revenez à la barre du haut.")
         else:
             vide = ("Aucune opération sur cette période.\nChoisissez une "
                     "autre période en haut, ou « Toute la période ».")
@@ -415,6 +499,11 @@ class OperationsView(QWidget):
         if toutes_periodes:
             # Sinon on croirait que le mois choisi contient toutes ces lignes.
             txt = "toute la période — " + txt
+        elif self.periode_choisie:
+            # Le compteur cite la période au choix : la liste ne suit plus
+            # la barre du haut, il faut pouvoir le lire sans chercher.
+            txt += (f" du {fmt_date_fr(self.periode_choisie[0])} "
+                    f"au {fmt_date_fr(self.periode_choisie[1])}")
         aide = (f"Mouvement ({mode_lbl}) : Débit plus Crédit des lignes "
                 f"affichées, la période et les filtres choisis comptant.")
         if pointed:

@@ -128,8 +128,15 @@ def criteres_operations(vue) -> list[str]:
     pointage = vue.pt_filter.currentText()
     # « Non pointées » ne s'arrête pas au mois affiché (voir
     # OperationsView.refresh) : la feuille le dit.
-    periode = ("Toute la période" if pointage == "Non pointées"
-               else period_label(vue.period))
+    choisie = getattr(vue, "periode_choisie", None)
+    if pointage == "Non pointées":
+        periode = "Toute la période"
+    elif choisie:
+        # Période au choix de l'onglet (bouton « 📅 Du … au … »).
+        periode = (f"Du {fmt_date_fr(choisie[0])} "
+                   f"au {fmt_date_fr(choisie[1])}")
+    else:
+        periode = period_label(vue.period)
     criteres = [f"Période : {periode}"]
     if pointage not in ("", "Toutes"):
         criteres.append(f"Pointage : {pointage}")
