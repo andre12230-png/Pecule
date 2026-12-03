@@ -17,7 +17,15 @@ from ...utils import (
     deaccent, depense_nette_par_categorie, fmt_euro, fmt_euro_signe, in_period,
 )
 from ...database import Database
-from ..models import EtatVide, cellule_categorie, colonnes_sans_coupure
+from ..models import (
+    TEXTE_AUCUNE_OPERATION, EtatVide, cellule_categorie, colonnes_sans_coupure,
+)
+
+# Tableau vide alors que le compte a des opérations hors de la période.
+TEXTE_PERIODE_VIDE = (
+    "Aucun budget ni dépense sur cette période.\nPour fixer un budget "
+    "mensuel à une catégorie : « ✏️ Définir / modifier le budget », "
+    "en haut ; ou choisissez une autre période avec les flèches ‹ ›.")
 from ..widgets import demander_choix, demander_montant
 
 class BudgetView(QWidget):
@@ -93,11 +101,8 @@ class BudgetView(QWidget):
         colonnes_sans_coupure(self.table, au_contenu=(1, 2, 4), etirable=3,
                               largeurs={0: 220})
         v.addWidget(self.table)
-        self.etat_vide = EtatVide(
-            self.table,
-            "Aucun budget ni dépense sur cette période.\nPour fixer un budget "
-            "mensuel à une catégorie : « ✏️ Définir / modifier le budget », "
-            "en haut ; ou choisissez une autre période avec les flèches ‹ ›.")
+        # Texte posé à chaque refresh : base vide ou période vide.
+        self.etat_vide = EtatVide(self.table, TEXTE_PERIODE_VIDE)
 
 
     def _eff_date(self, t: dict) -> str:
@@ -128,6 +133,10 @@ class BudgetView(QWidget):
         budgets = self.db.list_budgets()
         # Ventilations dépliées : chaque part compte dans sa catégorie.
         txs = self.db.list_tx_deplie()
+        # Compte sans aucune opération : inviter à importer, pas à changer
+        # de période (analyse du 16/10/2026).
+        self.etat_vide.changer_texte(
+            TEXTE_AUCUNE_OPERATION if not txs else TEXTE_PERIODE_VIDE)
         # Dépensé par catégorie : achats moins remboursements (jamais sous
         # zéro) — un achat de 60 € remboursé 30 € a coûté 30 € (choix
         # de l'auteur après l'audit du 23/09/2026).

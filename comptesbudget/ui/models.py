@@ -98,6 +98,15 @@ def cocher_tout(modele, cochee: bool, colonne: int = 0):
             it.setCheckState(Qt.Checked if cochee else Qt.Unchecked)
 
 
+# Phrase des états vides quand le compte n'a encore AUCUNE opération (base
+# neuve, nouvel utilisateur) : aucune période n'afficherait rien, il faut
+# donc inviter à importer un relevé plutôt qu'à changer de période
+# (analyse du 16/10/2026). Le bouton est nommé tel qu'il apparaît à gauche.
+TEXTE_AUCUNE_OPERATION = (
+    "Aucune opération pour l'instant.\nImportez le relevé téléchargé chez "
+    "votre banque (📥 Importer un relevé, à gauche).")
+
+
 class EtatVide(QObject):
     """Phrase centrée, en gris discret, posée sur un tableau (ou un graphique)
     vide : elle dit pourquoi il est vide et comment commencer, au lieu d'une

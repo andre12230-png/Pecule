@@ -1716,6 +1716,12 @@ class MainWindow(QMainWindow):
         if not self.ops_view.filtered:
             QMessageBox.information(
                 self, "Imprimer les opérations",
+                # Compte sans aucune opération : importer, pas changer de
+                # période (analyse du 16/10/2026).
+                "Aucune opération pour l'instant : il n'y a rien à imprimer."
+                "\nImportez le relevé téléchargé chez votre banque "
+                "(📥 Importer un relevé, à gauche)."
+                if not self.ops_view.transactions else
                 "Aucune opération n'est affichée dans l'onglet Opérations : "
                 "il n'y a rien à imprimer.\nChoisissez une autre période en "
                 "haut, ou remettez « Toutes » ou « Tous » dans ses filtres.")

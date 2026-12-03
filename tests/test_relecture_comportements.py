@@ -689,10 +689,49 @@ def test_pas_de_cadre_vide_sur_une_base_neuve(qapp, tmp_path):
 def test_periode_vide_conseille_de_changer_de_periode(qapp, tmp_path):
     """Audit du 08/10/2026 : Catégories, Budget et le camembert du Bilan
     disaient « Aucune … sur cette période » sans dire quoi faire. Ils
-    conseillent désormais de changer de période (flèches ‹ ›)."""
-    vues = _vues_rafraichies(Database(str(tmp_path / "vide.db")))
+    conseillent désormais de changer de période (flèches ‹ ›) — quand des
+    opérations existent, mais hors de la période affichée."""
+    base = Database(str(tmp_path / "ancienne.db"))
+    # Une seule opération, bien avant la période affichée (le mois en cours).
+    base.insert_tx(_tx(id="vieille", date="2020-01-15",
+                       date_valeur="2020-01-15", montant=-25.0))
+    vues = _vues_rafraichies(base)
     for nom in ("Catégories", "Budget", "Bilan"):
-        assert any("‹ ›" in p for p in _phrases_visibles(vues[nom])), nom
+        # Une période précise (le mois en cours), comme la barre du haut.
+        vues[nom].period = date.today().strftime("%Y-%m")
+        vues[nom].refresh()
+        phrases = _phrases_visibles(vues[nom])
+        assert any("‹ ›" in p for p in phrases), nom
+        # Pas d'invitation à importer : la base sert déjà.
+        assert not any("Importez" in p for p in phrases), nom
+
+
+def test_base_vide_invite_a_importer_un_releve(qapp, tmp_path):
+    """Analyse du 16/10/2026 : sur une base neuve (nouvel utilisateur), le
+    graphique des dépenses et les autres états vides conseillaient de
+    changer de période avec les flèches ‹ › — aucune période n'aurait rien
+    montré. Ils invitent désormais à importer un relevé, bouton nommé."""
+    vues = _vues_rafraichies(Database(str(tmp_path / "vide.db")))
+    for nom in ("Catégories", "Budget", "Bilan", "Opérations"):
+        phrases = _phrases_visibles(vues[nom])
+        assert any("📥 Importer un relevé" in p for p in phrases), nom
+        assert not any("‹ ›" in p for p in phrases), nom
+        assert not any("autre période" in p for p in phrases), nom
+
+
+def test_impression_sur_base_vide_invite_a_importer(qapp, tmp_path,
+                                                     monkeypatch):
+    """Même défaut dans le message « rien à imprimer » de l'impression des
+    opérations : base vide → importer, pas changer de période."""
+    from PySide6.QtWidgets import QMessageBox
+    from comptesbudget.ui.main_window import MainWindow
+    messages = []
+    monkeypatch.setattr(QMessageBox, "information",
+                        lambda parent, titre, texte, *a: messages.append(texte))
+    w = MainWindow(Database(str(tmp_path / "vide.db")))
+    w.action_imprimer_operations()
+    assert messages and "📥 Importer un relevé" in messages[-1]
+    assert "autre période" not in messages[-1]
 
 
 def test_les_listes_du_bilan_disent_pourquoi(qapp, tmp_path):

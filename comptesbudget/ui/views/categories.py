@@ -21,7 +21,7 @@ from ...utils import (
 from ...database import Database
 
 from ..models import (
-    SORT_ROLE, EtatVide, TxTableModel, cellule_categorie, charger_en_conservant_le_tri,
+    SORT_ROLE, TEXTE_AUCUNE_OPERATION, EtatVide, TxTableModel, cellule_categorie, charger_en_conservant_le_tri,
     colonnes_des_operations, colonnes_sans_coupure,
 )
 from ..dialogs import (
@@ -29,6 +29,10 @@ from ..dialogs import (
     signaler_parts_ajustees,
 )
 from ..suites_saisie import appliquer_suites
+
+# Tableau vide alors que le compte a des opérations hors de la période.
+TEXTE_PERIODE_VIDE = ("Aucune opération sur cette période.\nChoisissez "
+                      "une autre période avec les flèches ‹ › en haut.")
 from ..widgets import confirmer, demander_choix
 
 class CategoriesView(QWidget):
@@ -68,11 +72,9 @@ class CategoriesView(QWidget):
         # à 1280 px, le total était coupé (« -16 » pour -161,75 €).
         colonnes_sans_coupure(self.cats_table, au_contenu=(1, 2), etirable=0)
         lv.addWidget(self.cats_table)
-        self.etat_vide_cats = EtatVide(
-            # Pourquoi, et quoi faire (audit du 08/10/2026).
-            self.cats_table, "Aucune opération sur cette période.\nChoisissez "
-            "une autre période avec les flèches ‹ › en haut, ou importez un "
-            "relevé (📥 Importer un relevé, à gauche).")
+        # Pourquoi, et quoi faire (audit du 08/10/2026) : texte posé à
+        # chaque refresh, selon que le compte est vide ou la période seule.
+        self.etat_vide_cats = EtatVide(self.cats_table, TEXTE_PERIODE_VIDE)
         # Les 17 catégories livrées d'origine sont proposées même si l'on
         # ne s'en sert jamais. Ce bouton permet d'écarter celles qui ne
         # servent pas — sans rien supprimer.
@@ -172,6 +174,10 @@ class CategoriesView(QWidget):
         # ses catégories, pour le montant de sa part.
         toutes = self.db.list_tx_deplie()
         self._maj_info_date(toutes)
+        # Compte sans aucune opération : importer, pas changer de période
+        # (analyse du 16/10/2026).
+        self.etat_vide_cats.changer_texte(
+            TEXTE_AUCUNE_OPERATION if not toutes else TEXTE_PERIODE_VIDE)
         txs = [t for t in toutes if in_period(self._eff_date(t), self.period)]
         by_cat = {}
         for t in txs:

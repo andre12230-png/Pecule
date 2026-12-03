@@ -33,7 +33,11 @@ from ...labels import clean_libelle
 from ...recurring import echeances_du_mois
 from ...sauvegarde_externe import rappel_sauvegarde_externe
 from ..avis import CLE_PREMIERE_UTILISATION
-from ..models import EtatVide
+from ..models import EtatVide, TEXTE_AUCUNE_OPERATION
+
+# Camembert vide alors que le compte a des opérations ailleurs dans le temps.
+TEXTE_PERIODE_VIDE = ("Aucune dépense sur cette période.\nChoisissez une "
+                      "autre période avec les flèches ‹ › en haut.")
 from ..mouvements_categorie import MouvementsCategorieDialog
 from ...constants import SEUIL_BUDGET_PROCHE
 from ...theme import T
@@ -660,9 +664,9 @@ class BilanView(QWidget):
         pie_view.setMinimumHeight(240)
         mid_row.addWidget(_make_panel("Répartition des dépenses", pie_view), 2)
         self.pie_view = pie_view
+        # Texte posé à chaque refresh (base vide ou période vide).
         self.etat_camembert = EtatVide(
-            pie_view, "Aucune dépense sur cette période.\nChoisissez une "
-            "autre période avec les flèches ‹ › en haut.", suivre_modele=False)
+            pie_view, TEXTE_PERIODE_VIDE, suivre_modele=False)
 
         main.addLayout(mid_row, 1)
 
@@ -2002,7 +2006,9 @@ class BilanView(QWidget):
         self._legende_sans_coupure()
         # Graphiques vides : une phrase plutôt que des axes « … ».
         # Le graphique vide est masqué : ses axes passaient sous la phrase.
-        self.etat_camembert.montrer(not by_cat)
+        # Compte sans aucune opération : importer, pas changer de période.
+        self.etat_camembert.montrer(
+            not by_cat, TEXTE_AUCUNE_OPERATION if not txs else TEXTE_PERIODE_VIDE)
         self.etat_barres.montrer(not all_active)
         self.etat_courbe.montrer(not all_active)
         self.bar_chart.setVisible(bool(all_active))
