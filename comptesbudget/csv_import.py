@@ -9,7 +9,7 @@ from collections import Counter
 from datetime import date, timedelta
 from typing import NamedTuple, Optional
 
-from .utils import (canonical_cat, deaccent, est_paiement_carte,
+from .utils import (canonical_cat, deaccent, est_paiement_carte, fmt_euro,
                     suggest_category)
 from .labels import build_libelle_profiles, clean_libelle
 from .recurring import _meme_operation, _recurring_norm_label
@@ -36,19 +36,45 @@ class ResultatImport(_Compteurs):
     pas un septième compteur, et rien de ce qui lit les six ne change."""
 
     rejets: tuple = ()
+    # Lignes dont un montant à trois chiffres après le séparateur a été lu
+    # comme des milliers (« 1,250 » → 1 250 €) : importées, mais à vérifier
+    # (analyse critique du 25-11-2026). Même forme que `rejets`.
+    milliers: tuple = ()
 
-    def __new__(cls, *compteurs, rejets=()):
+    def __new__(cls, *compteurs, rejets=(), milliers=()):
         resultat = super().__new__(cls, *compteurs)
         resultat.rejets = tuple(rejets)
+        resultat.milliers = tuple(milliers)
         return resultat
 
-    def avec_rejets_lecture(self, illisibles: int, rejets) -> "ResultatImport":
-        """Ajoute les lignes écartées dès la lecture du fichier (OFX, QIF),
-        avant le traitement commun."""
+    def avec_rejets_lecture(self, illisibles: int, rejets,
+                            milliers=()) -> "ResultatImport":
+        """Ajoute les lignes écartées (et celles lues en milliers) dès la
+        lecture du fichier (OFX, QIF), avant le traitement commun."""
         return ResultatImport(
             self.importees, self.doublons, self.illisibles + illisibles,
             self.pointees, self.recaps, self.rapprochees,
-            rejets=tuple(rejets) + self.rejets)
+            rejets=tuple(rejets) + self.rejets,
+            milliers=tuple(milliers) + self.milliers)
+
+def lu_en_milliers(s: str) -> bool:
+    """Vrai si `lire_montant` lit ce montant comme des milliers alors qu'il
+    pourrait s'agir de décimales : un seul séparateur, suivi d'exactement
+    trois chiffres (« 1,250 » → 1 250 €, et non 1,25 €).
+
+    La règle de lecture ne change pas (« 1.250 » veut souvent dire 1 250 €),
+    mais l'import le signale pour que l'utilisateur vérifie (analyse
+    critique du 25-11-2026). « 1.250.000 » ou « 1.250,00 », sans ambiguïté,
+    ne sont pas signalés."""
+    if not s:
+        return False
+    t = re.sub(r"[\s\xa0 €]", "", s).replace("−", "-")
+    t = t.strip("()").strip("+-")
+    if t.count(".") + t.count(",") != 1:
+        return False
+    entier, _sep, decimales = t.replace(",", ".").partition(".")
+    return entier.isdigit() and decimales.isdigit() and len(decimales) == 3
+
 
 def lire_montant(s: str) -> Optional[float]:
     """Lit un montant, qu'il soit écrit à la française ou à l'anglaise.
@@ -1044,7 +1070,8 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
     skipped = 0
     illisibles = 0   # lignes écartées : date ou montant impossible à lire
     rejets: list[str] = []   # leur description, pour les retrouver (U04)
-    pointees = 0     # opérations existantes pointées d'après le relevé
+    milliers: list[str] = []  # montants « 1,250 » lus 1 250 € : à vérifier
+    pointees = 0    # opérations existantes pointées d'après le relevé
     recaps = 0       # récapitulatifs de débit différé écartés
     rapprochees = 0  # échéances prévues rattachées à leur ligne du relevé
     # Date du prélèvement du lot carte en cours de lecture (Crédit Agricole),
@@ -1115,6 +1142,14 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
                 cols, "montant illisible" if montant_ecrit(cols)
                 else "aucun montant"))
             continue
+
+        # Montant à trois chiffres après le séparateur (« 1,250 ») : lu comme
+        # des milliers. La ligne est importée, mais signalée dans le compte
+        # rendu pour que l'utilisateur vérifie (analyse critique du 25-11).
+        if any(lu_en_milliers(cols[i]) for i in (iMontant, iDebit, iCredit)
+               if 0 <= i < len(cols)):
+            milliers.append(_decrire_rejet(
+                cols, f"lu comme {fmt_euro(montant)}"))
 
         # ID stable, indépendant de la position dans le fichier. Le suffixe
         # d'occurrence distingue d'éventuelles opérations réellement identiques
@@ -1329,4 +1364,4 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
         db.set_setting(_cle_lot_annonce(db), json.dumps(lot))
 
     return ResultatImport(imported, skipped, illisibles, pointees, recaps,
-                          rapprochees, rejets=rejets)
+                          rapprochees, rejets=rejets, milliers=milliers)

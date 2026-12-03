@@ -32,7 +32,9 @@ from typing import NamedTuple, Optional
 # L'import CSV fournit le décodage de fichier (UTF-8 / Windows-1252) et le
 # moteur d'import proprement dit : le QIF s'appuie sur les deux.
 from .csv_import import (ResultatImport, _decode_csv, _toutes_illisibles,
-                         decrire_rejet, import_csv_text, lire_montant)
+                         decrire_rejet, import_csv_text, lire_montant,
+                         lu_en_milliers)
+from .utils import fmt_euro
 from .database import Database
 
 
@@ -168,14 +170,17 @@ def _categorie_et_sous(valeur: str) -> tuple[str, str, str]:
     return v, "", ""
 
 
-def lire_qif(text: str, rejets: Optional[list] = None
+def lire_qif(text: str, rejets: Optional[list] = None,
+             milliers: Optional[list] = None
              ) -> tuple[list[OperationQif], list[str], int]:
     """Lit le contenu d'un fichier QIF.
 
     Retourne (opérations, comptes rencontrés, nombre d'opérations écartées).
     Une opération est écartée quand sa date ou son montant sont illisibles :
     mieux vaut la signaler que l'enregistrer avec une valeur fausse.
-    Si `rejets` est donnée, chaque opération écartée y est décrite (U04)."""
+    Si `rejets` est donnée, chaque opération écartée y est décrite (U04).
+    Si `milliers` est donnée, chaque montant « 1,250 » lu comme des milliers
+    y est décrit, pour être signalé (analyse critique du 25-11-2026)."""
     brutes = []            # champs bruts, l'ordre jour/mois n'est pas tranché
     comptes = []           # comptes portant réellement des opérations
     dans_comptes = False   # sommes-nous dans un bloc « !Account » ?
@@ -221,6 +226,14 @@ def lire_qif(text: str, rejets: Optional[list] = None
             # sachant pas découper une opération.
             champs[code] = valeur
 
+    # Fichier qui ne se termine pas par « ^ » : la dernière opération restait
+    # en attente et se perdait sans un mot (analyse critique du 25-11-2026).
+    # On la garde comme si la marque de fin était là.
+    if dans_operations and champs:
+        brutes.append((compte_courant, champs))
+        if compte_courant and compte_courant not in comptes:
+            comptes.append(compte_courant)
+
     # L'ordre jour/mois se décide sur l'ensemble du fichier, pas ligne à ligne.
     composantes = [_composantes_date(c.get("D", "")) for _cpt, c in brutes]
     jour_d_abord = jour_en_premier([c for c in composantes if c])
@@ -240,6 +253,12 @@ def lire_qif(text: str, rejets: Optional[list] = None
                     "date illisible" if d_fr is None
                     else "montant illisible"))
             continue
+        brut = champs.get("T") or champs.get("U") or ""
+        if milliers is not None and lu_en_milliers(brut):
+            milliers.append(decrire_rejet(
+                champs.get("D", ""), brut,
+                champs.get("P") or champs.get("M") or "",
+                f"lu comme {fmt_euro(montant)}"))
         cat, sous, note = _categorie_et_sous(champs.get("L", ""))
         memo = champs.get("M", "").strip()
         libelle = (champs.get("P", "").strip() or memo
@@ -312,7 +331,8 @@ def import_qif(path: str, db: Database) -> ResultatImport:
 def import_qif_text(text: str, db: Database) -> ResultatImport:
     """Cœur de l'import QIF, séparé pour pouvoir être testé sans fichier."""
     rejets: list[str] = []
-    operations, comptes, illisibles = lire_qif(text, rejets)
+    milliers: list[str] = []
+    operations, comptes, illisibles = lire_qif(text, rejets, milliers)
 
     # Un import va dans le compte ouvert. Mélanger deux comptes du fichier
     # dans ce seul compte fausserait le solde, le budget et le prévisionnel :
@@ -338,4 +358,6 @@ def import_qif_text(text: str, db: Database) -> ResultatImport:
     resultat = import_csv_text(qif_vers_csv(operations), db)
     # Les opérations QIF écartées faute de date ou de montant s'ajoutent à
     # celles que l'import CSV a lui-même refusées.
-    return resultat.avec_rejets_lecture(illisibles, rejets)
+    # Le CSV intermédiaire écrit « 1250.00 » : les montants lus en milliers
+    # ne se voient qu'ici, à la lecture du QIF.
+    return resultat.avec_rejets_lecture(illisibles, rejets, milliers)

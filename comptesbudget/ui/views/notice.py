@@ -152,7 +152,9 @@ Cette notice vous guide à travers les principales fonctionnalités.</p>
       écartées et signalées, jamais enregistrées à 0&nbsp;€ : le compte rendu les cite
       telles qu'écrites dans le fichier, avec la raison du refus (les cinq premières dans le
       message, toutes derrière le bouton <b>« Afficher les détails… »</b>, d'où l'on peut les
-      copier). Un très long relevé, même de plusieurs dizaines de milliers de lignes, s'importe
+      copier). Un montant écrit avec trois chiffres après la virgule ou le point
+      (« 1,250 ») est lu comme des milliers (1&nbsp;250&nbsp;€) : la ligne est importée,
+      mais le compte rendu la cite pour que vous la vérifiiez. Un très long relevé, même de plusieurs dizaines de milliers de lignes, s'importe
       d'un bloc. Une saisie à la main que la banque passe un autre jour (une échéance
       prévue le 4 et prélevée le 5, par exemple) est reconnue si le montant est exactement
       le même, à quatre jours près, hors carte, et sans hésitation possible : la ligne du

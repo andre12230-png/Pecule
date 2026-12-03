@@ -65,6 +65,26 @@ from .mise_a_jour import MiseAJourDialog
 REJETS_DANS_LE_MESSAGE = 5
 
 
+def texte_milliers(milliers: list) -> str:
+    """Paragraphe du compte rendu sur les montants lus comme des milliers
+    (« 1,250 » → 1 250 €). `milliers` : liste de (fichier, description).
+    Ces lignes sont importées ; on demande seulement de les vérifier
+    (analyse critique du 25-11-2026)."""
+    if not milliers:
+        return ""
+    n = len(milliers)
+    lignes = [f"  • {d}" for _f, d in milliers[:REJETS_DANS_LE_MESSAGE]]
+    reste = n - REJETS_DANS_LE_MESSAGE
+    if reste > 0:
+        lignes.append(f"  • … et {pluriel(reste, 'autre', 'autres')}.")
+    return (f"⚠ {pluriel(n, 'montant', 'montants')} à trois chiffres après "
+            f"la virgule {accorde(n, 'a été lu', 'ont été lus')} comme des "
+            "milliers (« 1,250 » compte pour 1 250 €) :\n"
+            + "\n".join(lignes)
+            + "\nVérifiez-les dans le relevé. S'il s'agissait de centimes, "
+            "corrigez le montant de l'opération.")
+
+
 def texte_rejets(rejets: list) -> tuple[str, str]:
     """(résumé, détail) des lignes écartées d'un import, chacune décrite
     telle qu'écrite dans son fichier. `rejets` : liste de (fichier,
@@ -727,6 +747,7 @@ class MainWindow(QMainWindow):
         annules = []
         alertes = []
         rejets = []          # (fichier, description) des lignes écartées
+        milliers = []        # (fichier, description) des montants lus en milliers
         total_imp = 0
         total_skip = 0
         total_bad = 0
@@ -758,6 +779,8 @@ class MainWindow(QMainWindow):
                 imp, skip, bad, pt, recap, rappr = res[:6]
                 rejets.extend((os.path.basename(p), r)
                               for r in getattr(res, "rejets", ()))
+                milliers.extend((os.path.basename(p), m)
+                                for m in getattr(res, "milliers", ()))
                 total_imp += imp
                 total_skip += skip
                 total_bad += bad
@@ -805,6 +828,8 @@ class MainWindow(QMainWindow):
             resume = texte_rejets(rejets)[0]
             if resume:
                 msg += "\n" + resume
+        if milliers:
+            msg += "\n\n" + texte_milliers(milliers)
         if alertes:
             msg += "\n\n⚠ À vérifier :\n  • " + "\n  • ".join(alertes)
         for nom in annules:
