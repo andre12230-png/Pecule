@@ -1,12 +1,24 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 03-12-2026 — Période au choix dans l'onglet Opérations ; version 1.42.32 construite
+
+**Fait.** Bouton « 📅 Du … au … » dans la rangée des filtres de l'onglet Opérations : une petite fenêtre avec deux dates (calendrier, JJ/MM/AAAA) et trois raccourcis (3 derniers mois, depuis le début de l'année, depuis le 1er du mois affiché) ; une date « Au » avant la date « Du » est refusée, avec un message dans la fenêtre. Une fois validée, une ligne jaune « Période au choix : du … au … » s'affiche au-dessus de la liste, avec « ✕ Revenir à la barre du haut » ; tant qu'elle est là, la barre du haut ne commande plus cet onglet (Bilan, Budget et Catégories la suivent toujours). Les autres filtres s'ajoutent, la date suit le mode opération / valeur, « Non pointées » garde toutes les périodes, le compteur cite la période, l'export CSV et l'impression « Opérations affichées » suivent, le solde de chaque ligne ne change pas. Rien n'est retenu d'un lancement à l'autre ; la base n'est pas touchée. Nouveau module `comptesbudget/ui/periode_au_choix.py`, 15 tests dans `tests/test_periode_au_choix.py` (15 échecs avant le code, 15 réussites après). Suite complète : 1414 passés. Essai dans la vraie fenêtre sur une copie de la base de l'auteur, en clair et en sombre ; largeur minimale de la fenêtre : 1174 px (moins de 1280). Paragraphe ajouté à la notice (onglet Opérations, période, impression). Numéro 1.42.32. Commits locaux, rien poussé.
+**Pourquoi.** Demande d'un utilisateur du 24-11-2026 (virements et chèques à cheval sur deux ou trois mois). L'auteur a choisi le 03-12 une période propre à l'onglet Opérations plutôt que dans la barre du haut, parce que le Bilan et le Budget raisonnent en mois entiers.
+**Reste.** Exe 1.42.32 construit, à déployer chez l'auteur seulement après son accord. Rien n'est vérifié à la main par un clic réel dans la fenêtre de dates (essai piloté par programme). À dire à l'utilisateur à la sortie de janvier.
+
+## 03-12-2026 — Barre d'espace : vérification en fin de séance, rien de nouveau à corriger
+
+**Fait.** Une autre séance avait noté « rien de corrigé » : c'était faux, la correction était déjà dans `main` (commit 4dad22c). Vérifié : le test échoue sur le code d'avant (2 échecs) et passe sur le code actuel (2 réussites). Suite complète : 1398 passés. Aucun code modifié, rien commité ni poussé.
+**Pourquoi.** Demande de correction ; le travail était déjà fait, la vérification a suffi.
+**Reste.** Confirmer à la main sur un vrai écran avant la sortie de janvier (ligne ajoutée dans Notion).
+
 ## 03-12-2026 — Barre d'espace dans Catégorie et Sous-catégorie : bug corrigé
 
 **Fait.** Correction dans `garder_la_frappe` (`comptesbudget/ui/dialogs.py`) : la fonction comparait la frappe rognée (sans espaces en bout), donc une espace tapée en fin de mot était effacée aussitôt. Elle compare maintenant la frappe telle quelle. Le bug touchait aussi les autres fenêtres qui utilisent cette fonction (recurrence, règle, reclassement en masse). Test `tests/test_espace_categories.py` : passait de 2 échecs à 2 réussites. Suite complète : 1398 passés, 0 échoué.
 
 **Signalement d'un utilisateur (03-12) : dans « Nouvelle opération », la barre d'espace ne s'écrit pas dans les champs Catégorie et Sous-catégorie. Reproduit par le test `tests/test_espace_categories.py` (deux tests, simulent la frappe au clavier : « Petits frais » dans Catégorie, « Petit outil 2 » dans Sous-catégorie). Lancé avec `py -m pytest` : 2 échecs sur 2 ; l'échec est bien « Petitsfrais » au lieu de « Petits frais » (l'espace disparaît, pas d'erreur d'import). Aucune correction faite.
 **Pourquoi.** Règle : tout bug se reproduit d'abord par un test qui échoue. Pistes écartées pendant la recherche : le complétiseur de la case (le bug persiste sans lui) ; un simple QLineEdit et un QComboBox nu acceptent bien l'espace, donc le problème vient de la fenêtre `TxDialog` elle-même. Cause trouvée : `garder_la_frappe`, voir ci-dessus. Le test simule la frappe avec QTest, non sur un vrai écran.
-**Reste.** Confirmer à la main sur un vrai écran (version 1.42.31 ou plus récente) avant la sortie. L'utilisateur a confirmé la bonne version : le bug existe dans la 1.42.29 publique. Réponse à l'utilisateur : mail déjà envoyé par l'auteur. Rien commité ni poussé.
+**Reste.** Confirmer à la main sur un vrai écran (version 1.42.31 ou plus récente) avant la sortie. L'utilisateur a confirmé la bonne version : le bug existe dans la 1.42.29 publique. Réponse à l'utilisateur : mail déjà envoyé par l'auteur. Commité en local (4dad22c), rien poussé (rectifié le 03-12-2026 : l'entrée disait « rien commité »).
 
 ## 01-12-2026 — Retours d'utilisateurs après la 1.42.29 : priorités de janvier
 

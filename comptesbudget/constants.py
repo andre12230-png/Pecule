@@ -1118,7 +1118,11 @@ SYNC_VERSION = 3
 # 1.42.31 : Factures jointes aux operations (clic droit « Joindre une
 #           facture », 📎 devant le libelle, bouton « Rapprocher des
 #           factures » qui propose les liens d'apres le nom des fichiers).
-APP_VERSION = "1.42.31"
+# 1.42.32 : Periode au choix dans l'onglet Operations (bouton « Du ... au
+#           ... ») : les operations entre deux dates, a cheval sur plusieurs
+#           mois ; l'export CSV et l'impression suivent. Barre d'espace de
+#           nouveau acceptee dans Categorie et Sous-categorie.
+APP_VERSION = "1.42.32"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
