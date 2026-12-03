@@ -1124,7 +1124,12 @@ SYNC_VERSION = 3
 #           nouveau acceptee dans Categorie et Sous-categorie. « Enregistrer
 #           et nouvelle » garde la date saisie ; changer de compte garde la
 #           periode si elle existe dans l'autre compte.
-APP_VERSION = "1.42.32"
+# 1.42.33 : Raccourci « Trimestre precedent » dans la periode au choix.
+#           Menu de gauche entier quand sa barre de defilement apparait.
+#           Base sans operation : les onglets invitent a importer un releve.
+#           Imports : derniere operation QIF gardee, montants « 1,250 »
+#           signales.
+APP_VERSION = "1.42.33"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
