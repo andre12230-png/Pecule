@@ -1121,7 +1121,9 @@ SYNC_VERSION = 3
 # 1.42.32 : Periode au choix dans l'onglet Operations (bouton « Du ... au
 #           ... ») : les operations entre deux dates, a cheval sur plusieurs
 #           mois ; l'export CSV et l'impression suivent. Barre d'espace de
-#           nouveau acceptee dans Categorie et Sous-categorie.
+#           nouveau acceptee dans Categorie et Sous-categorie. « Enregistrer
+#           et nouvelle » garde la date saisie ; changer de compte garde la
+#           periode si elle existe dans l'autre compte.
 APP_VERSION = "1.42.32"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale

@@ -258,7 +258,10 @@ Tant que vous n'en avez qu'un, rien ne change à l'écran.</p>
       comptes. Le compte choisi commande
       <b>tout l'écran</b> : bilan, opérations, budget, prévisionnel, rapport
       mensuel et recherche. Le nom du compte est rappelé dans le titre de la
-      fenêtre, pour ne jamais s'y tromper.</li>
+      fenêtre, pour ne jamais s'y tromper. La période choisie en haut est
+      gardée si l'autre compte a des opérations à cette date (pratique pour
+      comparer un même mois sur deux comptes) ; sinon, Pécule revient au mois
+      en cours.</li>
   <li><b>Voir tous les comptes d'un coup</b> : bouton
       <code>📊 Tous les comptes</code>, juste à droite de la liste. Il donne, pour
       chaque compte, le solde <b>en banque</b> (opérations pointées, comme le
@@ -366,7 +369,7 @@ lignes affichées et la part des lignes pointées.</p>
 filtres, affiche les opérations entre deux dates de votre choix, à cheval sur
 plusieurs mois — pratique pour retrouver un virement ou un chèque passé en banque deux
 ou trois mois plus tard. Choisissez les deux dates (elles sont comprises dans la
-période), ou un raccourci : <b>3 derniers mois</b>, <b>Depuis le début de
+période), ou un raccourci : <b>30 derniers jours</b>, <b>3 derniers mois</b>, <b>Depuis le début de
 l'année</b>, <b>Depuis le 1er du mois affiché</b>. Une ligne jaune
 « Période au choix : du … au … » rappelle alors au-dessus de la liste que la
 barre du haut ne commande plus cet onglet ; le Bilan, le Budget et les
@@ -400,7 +403,9 @@ ensuite. Vous restez libre de répondre oui.</p>
 <p>Pour saisir plusieurs opérations à la suite (un relevé recopié à la main,
 par exemple), le formulaire d'une <b>nouvelle</b> opération propose un bouton
 <b>« Enregistrer et nouvelle »</b> : il enregistre, puis rouvre une fenêtre
-vide. La liste se met à jour au fur et à mesure.</p>
+vide, déjà placée à la date de l'opération que vous venez d'enregistrer
+(un nouveau clic sur « Nouvelle » repart de la date du jour). La liste se met
+à jour au fur et à mesure.</p>
 
 <h3>✂ Ventiler une opération entre plusieurs catégories</h3>
 <p>Un ticket de supermarché mêle souvent des courses, des produits d'entretien

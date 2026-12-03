@@ -9,7 +9,7 @@ en mois entiers. Cette période au choix est donc propre à l'onglet
 Opérations : cette fenêtre ne fait que choisir les deux dates.
 """
 import calendar
-from datetime import date
+from datetime import date, timedelta
 from typing import Optional
 
 from PySide6.QtCore import QDate
@@ -21,7 +21,9 @@ from PySide6.QtWidgets import (
 from ..theme import T
 from .dialogs import calendrier_lisible
 
-# Libellés des trois raccourcis, dans l'ordre où ils s'affichent.
+# Libellés des raccourcis, dans l'ordre où ils s'affichent.
+# « 30 derniers jours » : demandé par un utilisateur le 03-12-2026.
+TRENTE_JOURS = "30 derniers jours"
 TROIS_MOIS = "3 derniers mois"
 DEBUT_ANNEE = "Depuis le début de l'année"
 DEBUT_MOIS = "Depuis le 1er du mois affiché"
@@ -55,6 +57,8 @@ def raccourcis(aujourd_hui: date, period: str) -> dict:
     ou « 2026-10 ») : « Depuis le 1er du mois affiché » n'existe que si la
     barre montre un mois."""
     r = {
+        # 30 jours, aujourd'hui compris : du 04/11 au 03/12.
+        TRENTE_JOURS: (aujourd_hui - timedelta(days=29), aujourd_hui),
         TROIS_MOIS: (_reculer_de_trois_mois(aujourd_hui), aujourd_hui),
         DEBUT_ANNEE: (date(aujourd_hui.year, 1, 1), aujourd_hui),
     }
@@ -69,7 +73,7 @@ def _qdate(d: date) -> QDate:
 
 
 class PeriodeAuChoixDialog(QDialog):
-    """Deux dates (« Du », « Au ») avec calendrier, et trois raccourcis.
+    """Deux dates (« Du », « Au ») avec calendrier, et quatre raccourcis.
 
     `period` : la période de la barre du haut (pour le raccourci « mois
     affiché ») ; `actuelle` : la période au choix déjà active, en dates ISO,

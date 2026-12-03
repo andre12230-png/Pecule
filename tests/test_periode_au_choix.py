@@ -219,6 +219,9 @@ def test_raccourcis():
     from comptesbudget.ui.periode_au_choix import raccourcis
     jour = date(2026, 12, 3)
     r = raccourcis(jour, "2026-10")
+    # 30 derniers jours, aujourd'hui compris (demandé le 03-12-2026).
+    assert r["30 derniers jours"] == (date(2026, 11, 4), jour)
+    assert list(r)[0] == "30 derniers jours"
     assert r["3 derniers mois"] == (date(2026, 9, 3), jour)
     assert r["Depuis le début de l'année"] == (date(2026, 1, 1), jour)
     assert r["Depuis le 1er du mois affiché"] == (date(2026, 10, 1), jour)

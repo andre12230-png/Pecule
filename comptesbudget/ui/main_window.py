@@ -612,9 +612,11 @@ class MainWindow(QMainWindow):
         if not cid or cid == self.db.compte_id:
             return
         self.db.set_compte_courant(cid)
-        # Les périodes disponibles changent avec le compte : on repart du
-        # mois en cours plutôt que de garder une période qui n'existe pas.
-        self.period_bar.reset_selection()
+        # Les périodes disponibles changent avec le compte : la période
+        # affichée est gardée si elle existe dans ce compte (demande d'un
+        # utilisateur, 03-12-2026), sinon on repart du mois en cours.
+        self.period_bar.garder_si_possible(
+            [dict(r) for r in self.db.list_tx()])
         self.refresh_all()
         self.statusBar().showMessage(
             f"Compte affiché : {self.db.nom_compte()}", 5000)

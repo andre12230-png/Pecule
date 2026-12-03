@@ -280,12 +280,18 @@ class TxDialog(SaisieProtegee, QDialog):
     def __init__(self, parent=None, tx: Optional[dict] = None,
                  categories: list[str] = None,
                  all_transactions: list[dict] = None,
-                 modele: Optional[dict] = None):
+                 modele: Optional[dict] = None,
+                 date_proposee: Optional[str] = None):
         """`modele` (05/11/2026, « Dupliquer… ») : une opération existante
         dont la NOUVELLE opération reprend date, montant, libellé, type,
         catégorie et note. Ni le pointage, ni le numéro de chèque, ni la
         référence bancaire ne sont recopiés : la copie n'a pas encore été
-        vérifiée sur le relevé. Ignoré si `tx` est donné (modification)."""
+        vérifiée sur le relevé. Ignoré si `tx` est donné (modification).
+
+        `date_proposee` (03-12-2026) : date ISO de départ d'une nouvelle
+        opération vide, à la place de la date du jour. « Enregistrer et
+        nouvelle » y met la date de l'opération qu'on vient d'enregistrer :
+        on saisit souvent un relevé passé, ligne après ligne."""
         super().__init__(parent)
         self.setWindowTitle("Modifier l'opération" if tx else "Nouvelle opération")
         self.tx = tx
@@ -569,8 +575,13 @@ class TxDialog(SaisieProtegee, QDialog):
             self.prevue.setChecked(bool(tx.get("prevue"))
                                    and not tx.get("pointee"))
         elif not modele:
-            self.date_edit.setDate(QDate.currentDate())
-            self.date_val.setDate(QDate.currentDate())
+            depart = QDate.currentDate()
+            if date_proposee:
+                proposee = QDate.fromString(date_proposee[:10], "yyyy-MM-dd")
+                if proposee.isValid():
+                    depart = proposee
+            self.date_edit.setDate(depart)
+            self.date_val.setDate(depart)
 
         # ── Date de valeur automatique (carte à débit différé) ────────
         # Branché APRÈS le pré-remplissage pour ne pas écraser les valeurs

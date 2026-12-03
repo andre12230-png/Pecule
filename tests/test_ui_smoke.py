@@ -2464,7 +2464,8 @@ def test_enregistrer_et_nouvelle_enchaine_les_saisies(qapp, tmp_path,
     saisies = []
 
     class FausseFenetre:
-        def __init__(self, parent, tx, cats, all_tx, modele=None):
+        def __init__(self, parent, tx, cats, all_tx, modele=None,
+                     date_proposee=None):
             self.enchainer = len(saisies) == 0   # la 1re enchaîne, pas la 2e
 
         def exec(self):

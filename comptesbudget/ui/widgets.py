@@ -535,6 +535,17 @@ class PeriodBar(QWidget):
         if not nb and self.archives_check.isChecked():
             self.archives_check.setChecked(False)
 
+    def garder_si_possible(self, transactions: list[dict]):
+        """Changement de compte (03-12-2026) : la période affichée reste si
+        elle existe aussi dans le nouveau compte (comparer juin sur deux
+        comptes sans le rechoisir) ; sinon, retour au placement de départ."""
+        avant = self._transactions
+        self._transactions = list(transactions)
+        valide = self._periode_valide(self._current, self.current_date_mode())
+        self._transactions = avant
+        if not valide:
+            self.reset_selection()
+
     def reset_selection(self):
         """Repart du mois en cours au prochain remplissage. Sert quand on
         change de compte : les périodes disponibles ne sont plus les mêmes."""

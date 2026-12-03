@@ -843,8 +843,17 @@ class OperationsView(QWidget):
         fenêtre relance le tour de boucle : on rouvre une fenêtre vide, avec
         la liste des catégories reconstruite (celle qu'on vient de créer y
         figure) et le tableau déjà rafraîchi."""
+        # Date de l'opération précédente de l'enchaînement : la fenêtre
+        # suivante part de là (signalé le 03-12-2026 : on saisit souvent un
+        # relevé passé, et la date revenait chaque fois au jour même). Un
+        # nouveau clic sur « Nouvelle » repart de la date du jour.
+        self._enchainer_saisies(None)
+
+    def _enchainer_saisies(self, date_depart):
+        """La boucle de saisie, partie de `date_depart` (ou du jour)."""
+        self._date_enchainee = date_depart
         while True:
-            if not self._add_tx_une_fois():
+            if not self._add_tx_une_fois(date_proposee=self._date_enchainee):
                 return
 
     def dupliquer_selection(self):
@@ -857,13 +866,16 @@ class OperationsView(QWidget):
             return
         # « Enregistrer et nouvelle » enchaîne ensuite sur des fenêtres vides.
         if self._add_tx_une_fois(modele):
-            self.add_tx()
+            self._enchainer_saisies(self._date_enchainee)
 
-    def _add_tx_une_fois(self, modele: Optional[dict] = None) -> bool:
+    def _add_tx_une_fois(self, modele: Optional[dict] = None,
+                         date_proposee: Optional[str] = None) -> bool:
         """Un seul passage. Renvoie True s'il faut enchaîner une saisie.
-        `modele` : opération à recopier (« Dupliquer… »)."""
+        `modele` : opération à recopier (« Dupliquer… ») ; `date_proposee` :
+        date de départ d'une fenêtre vide (enchaînement)."""
         cats = self.db.categories_proposees()
-        dlg = TxDialog(self, None, cats, self.transactions, modele=modele)
+        dlg = TxDialog(self, None, cats, self.transactions, modele=modele,
+                       date_proposee=date_proposee)
         saisie = {}
 
         def enregistrer(v):
@@ -887,6 +899,8 @@ class OperationsView(QWidget):
         self._suites_de_saisie(saisie["v"], saisie["v_db"])
         self.reload_from_db()
         self.tx_changed.emit()
+        # Retenue pour la fenêtre suivante si l'on enchaîne (voir add_tx).
+        self._date_enchainee = saisie["v_db"].get("date") or None
         return bool(getattr(dlg, "enchainer", False))
 
     def _suites_de_saisie(self, v: dict, v_db: dict):
