@@ -80,8 +80,11 @@ def garder_la_frappe(combo: QComboBox):
         frappe["texte"] = texte
 
     def retablir(texte: str):
-        tape = frappe["texte"].strip()
-        if tape and texte != tape and texte.strip().casefold() == tape.casefold():
+        # On compare avec la frappe NON rognée : une espace tapée en fin de
+        # mot (« Petits ») doit rester, sinon elle est effacée aussitôt.
+        tape = frappe["texte"]
+        mot = tape.strip()
+        if mot and texte != tape and texte.strip().casefold() == mot.casefold():
             edition.setText(tape)
 
     edition.textEdited.connect(noter)       # seulement ce que tape la personne
