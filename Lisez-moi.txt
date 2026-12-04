@@ -161,7 +161,7 @@ FONCTIONS
   n'entre pas dans le solde : il est censé être déjà compris dedans).
   Il propose alors de reculer la date sans changer le solde du jour.
 - Plusieurs comptes : le compte affiché se choisit au début de la rangée
-  d'onglets ; le bouton « Tous les comptes », à côté, donne le solde de chacun,
+  d'onglets ; le bouton « Soldes des comptes », à côté, donne le solde de chacun,
   puis le total.
 - Virement entre deux comptes : le bouton « Virement » de l'onglet Opérations
   crée d'un coup la sortie et l'entrée, liées. L'import des relevés les

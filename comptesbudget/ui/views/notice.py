@@ -267,12 +267,14 @@ Tant que vous n'en avez qu'un, rien ne change à l'écran.</p>
       gardée si l'autre compte a des opérations à cette date (pratique pour
       comparer un même mois sur deux comptes) ; sinon, Pécule revient au mois
       en cours.</li>
-  <li><b>Voir tous les comptes d'un coup</b> : bouton
-      <code>📊 Tous les comptes</code>, juste à droite de la liste. Il donne, pour
+  <li><b>Les soldes de tous les comptes</b> : bouton
+      <code>📊 Soldes des comptes</code>, juste à droite de la liste. Il donne, pour
       chaque compte, le solde <b>en banque</b> (opérations pointées, comme le
       Bilan), ce qui n'est <b>pas encore pointé</b>, et le <b>solde
       comptable</b> qui réunit les deux — puis le <b>total</b> de tous les
-      comptes. Un double-clic sur un compte l'affiche.</li>
+      comptes. Un double-clic sur un compte l'affiche. Le reste de l'écran
+      (Bilan, Opérations, Budget…) montre toujours un seul compte à la
+      fois : celui choisi dans la liste.</li>
   <li><b>Ce qui est propre à chaque compte</b> : les opérations, les budgets,
       le prévisionnel et le solde de départ.</li>
   <li><b>Ce qui est commun à tous les comptes</b> : les règles automatiques,

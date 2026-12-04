@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 04-12-2026 — Bouton « Soldes des comptes » (ex « Tous les comptes »)
+
+**Fait.** Le bouton à droite de la liste « Compte » s'appelle désormais « 📊 Soldes des comptes », et la fenêtre qu'il ouvre porte le même titre (avant : « Tous mes comptes »). Son infobulle précise que l'écran reste sur le compte choisi. Notice intégrée, Lisez-moi et README suivent ; la notice ajoute que le reste de l'écran montre toujours un seul compte à la fois. Tests modifiés d'abord (`test_relecture_comportements.py` pour le nom du bouton, `test_recapitulatif.py` pour le titre de la fenêtre) : 2 échecs avant, réussite après. Suite complète : 1456 passés sur 1456. Pas de nouveau numéro : rien construit ni installé.
+**Pourquoi.** Un utilisateur s'attendait à ce que « Tous les comptes » fasse passer tout l'écran à l'ensemble de ses comptes ; le bouton n'ouvre que les soldes. Choix de l'auteur : corriger le nom tout de suite plutôt que d'attendre une vue réunie.
+**Reste.** Une vraie vue de tous les comptes réunis (et le classement des comptes par genre) n'existe pas : gros chantier, à décider par l'auteur. Le changement partira avec la prochaine sortie.
+
 ## 04-12-2026 — 1.42.37 : sous-catégorie de la première part sur la ligne mère
 
 **Fait.** Demande de l'auteur : la colonne Sous-catégorie d'une opération ventilée était vide. Elle montre maintenant celle de la première part (la part qui prend le reste du montant), avec une bulle qui le dit ; la colonne Catégorie garde « ✂ N catégories ». Une première part sans sous-catégorie laisse la case vide. Notice complétée (« Dans la liste »). Tests écrits d'abord dans `tests/test_ventilation.py` : 1 échec avant (case vide), réussite après ; un second garde qu'on ne revient pas à la sous-catégorie d'avant la ventilation. Suite complète : 1456 passés sur 1456. Numéro 1.42.37.

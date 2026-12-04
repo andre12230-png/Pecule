@@ -239,7 +239,7 @@ fichier. Une liste **Compte** apparaît au début de la rangée d'onglets dès
 qu'il existe au moins deux comptes ; le compte choisi commande tout l'écran
 (bilan, opérations, budget, prévisionnel, rapport, recherche). Le bouton
 **🏦 Mes comptes** permet d'en ajouter, d'en renommer et d'en supprimer. Le
-bouton **📊 Tous les comptes**, à côté, donne, compte par compte, le solde en banque, le
+bouton **📊 Soldes des comptes**, à côté, donne, compte par compte, le solde en banque, le
 non pointé, le solde comptable et la date du dernier pointage, puis le total.
 
 | | Propre à chaque compte | Commun à tous les comptes |
@@ -434,7 +434,7 @@ comptesbudget/
     ├── report.py            Rapport du mois (HTML)
     ├── impression.py        « Imprimer… » : aperçu commun, opérations, Bilan
     ├── search.py            Recherche globale (Ctrl+F)
-    ├── recapitulatif.py     « Tous les comptes » : soldes côte à côte et total
+    ├── recapitulatif.py     « Soldes des comptes » : soldes côte à côte et total
     ├── avis.py              « Votre avis » : le questionnaire, dans le navigateur
     ├── mise_a_jour.py       « Mise à jour » : la page de la dernière version
     ├── main_window.py       MainWindow : assemble onglets et menu d'actions

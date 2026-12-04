@@ -264,10 +264,13 @@ class MainWindow(QMainWindow):
             "opérations, budgets et prévisionnel.")
         self.compte_combo.currentIndexChanged.connect(self.on_compte_changed)
         coin.addWidget(self.compte_combo)
-        # Les soldes de tous les comptes et leur total.
-        self.btn_recap = QPushButton("📊 Tous les comptes")
+        # Les soldes de tous les comptes et leur total. Nommé « Soldes des
+        # comptes » : « Tous les comptes » laissait croire que l'écran
+        # allait réunir tous les comptes (retour d'un utilisateur, 04-12-2026).
+        self.btn_recap = QPushButton("📊 Soldes des comptes")
         self.btn_recap.setToolTip(
-            "Tous les comptes : leurs soldes côte à côte, et leur total")
+            "Le solde de chaque compte côte à côte, et leur total "
+            "(l'écran, lui, reste sur le compte choisi)")
         self.btn_recap.setAutoDefault(False)
         self.btn_recap.clicked.connect(self.action_recap_comptes)
         coin.addWidget(self.btn_recap)

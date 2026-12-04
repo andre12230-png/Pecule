@@ -1,4 +1,4 @@
-"""Tests du récapitulatif « Tous les comptes ».
+"""Tests du récapitulatif « Soldes des comptes ».
 
 Une exigence tient tout le reste : un compte doit afficher dans le
 récapitulatif EXACTEMENT le solde de son Bilan. Deux chiffres différents pour
@@ -111,6 +111,9 @@ def test_dialogue_une_ligne_par_compte_et_un_total(qapp, db):
     from comptesbudget.utils import fmt_euro
 
     dlg = RecapComptesDialog(db, aujourdhui="2026-09-11")
+    # Même nom que le bouton : la fenêtre donne les soldes, elle ne réunit
+    # pas les comptes (un utilisateur l'avait compris ainsi, 04-12-2026).
+    assert dlg.windowTitle() == "Soldes des comptes"
     t = dlg.table
     assert t.rowCount() == 3                      # 2 comptes + total
     assert t.item(2, 0).text() == "Total"

@@ -1,4 +1,4 @@
-"""« Tous les comptes » : les soldes de chaque compte côte à côte, et leur
+"""« Soldes des comptes » : les soldes de chaque compte côte à côte, et leur
 total.
 
 Pécule affiche un compte à la fois. Pour savoir où l'on en est « en tout »,
@@ -40,7 +40,7 @@ class RecapComptesDialog(QDialog):
         self.aujourdhui = aujourdhui or date.today().isoformat()
         # Compte à afficher en quittant (None : ne rien changer).
         self.compte_choisi = None
-        self.setWindowTitle("Tous mes comptes")
+        self.setWindowTitle("Soldes des comptes")
         self.setMinimumWidth(640)
 
         lay = QVBoxLayout(self)

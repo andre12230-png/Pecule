@@ -316,7 +316,7 @@ def test_choix_du_compte_au_debut_des_onglets(qapp, db):
     assert coin is not None and coin.isAncestorOf(w.compte_combo)
     assert w.tabs.cornerWidget(Qt.TopRightCorner) is None
     assert not menu.isAncestorOf(w.compte_combo)
-    assert w.btn_recap.text() == "📊 Tous les comptes"
+    assert w.btn_recap.text() == "📊 Soldes des comptes"
     assert coin.isHidden()                       # un seul compte
     db.add_compte("Livret", 0.0, "2026-01-01")
     w.refresh_all()
