@@ -3,7 +3,7 @@
 import sqlite3
 from typing import Optional
 
-from PySide6.QtCore import Qt, QDate
+from PySide6.QtCore import Qt, QDate, QEvent, QObject
 from PySide6.QtGui import QColor, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QWidget, QHBoxLayout, QVBoxLayout,
@@ -58,6 +58,44 @@ def calendrier_lisible(case: QDateEdit) -> None:
         forme = calendrier.weekdayTextFormat(jour)
         forme.setForeground(QColor(T["debit"]))
         calendrier.setWeekdayTextFormat(jour, forme)
+
+
+# « Aucune date de fin » : la case garde la plus petite date permise, et
+# l'affiche en « (aucune) ».
+SANS_DATE_DE_FIN = QDate(1900, 1, 1)
+
+
+class _CalendrierSurAujourdhui(QObject):
+    """Quand le calendrier d'une case vide s'ouvre, l'amène sur le mois en
+    cours. Sans cela, il s'ouvrait en janvier 1900, la date qui veut dire
+    « aucune » : il fallait remonter plus de cent vingt ans (signalé par un
+    utilisateur le 04/12/2026). On change seulement le mois montré : la
+    date de la case reste « (aucune) » tant qu'on ne clique pas un jour."""
+
+    def __init__(self, case: QDateEdit):
+        super().__init__(case)
+        self.case = case
+
+    def eventFilter(self, objet, evenement):
+        if (evenement.type() == QEvent.Show
+                and self.case.date() == self.case.minimumDate()):
+            aujourd_hui = QDate.currentDate()
+            objet.setCurrentPage(aujourd_hui.year(), aujourd_hui.month())
+        return False
+
+
+def case_date_de_fin() -> QDateEdit:
+    """Case « Date de fin » d'une récurrence : « (aucune) » au départ, et un
+    calendrier qui s'ouvre sur le mois en cours tant qu'elle est vide."""
+    case = QDateEdit()
+    case.setCalendarPopup(True)
+    calendrier_lisible(case)
+    case.setDisplayFormat("dd/MM/yyyy")
+    case.setSpecialValueText("(aucune)")
+    case.setMinimumDate(SANS_DATE_DE_FIN)
+    case.setDate(SANS_DATE_DE_FIN)
+    case.calendarWidget().installEventFilter(_CalendrierSurAujourdhui(case))
+    return case
 
 
 def garder_la_frappe(combo: QComboBox):
@@ -511,12 +549,7 @@ class TxDialog(SaisieProtegee, QDialog):
         self.rec_day.setRange(1, 31); self.rec_day.setValue(1)
 
         self.rec_end_lbl = QLabel("Date de fin :")
-        self.rec_end = QDateEdit(); self.rec_end.setCalendarPopup(True)
-        calendrier_lisible(self.rec_end)
-        self.rec_end.setDisplayFormat("dd/MM/yyyy")
-        self.rec_end.setSpecialValueText("(aucune)")
-        self.rec_end.setMinimumDate(QDate(1900, 1, 1))
-        self.rec_end.setDate(QDate(1900, 1, 1))
+        self.rec_end = case_date_de_fin()
 
         self._rec_rows = []
         for lbl, w in [
@@ -855,7 +888,7 @@ class TxDialog(SaisieProtegee, QDialog):
         dv = self.date_val.date().toString("yyyy-MM-dd")
         # Champs récurrent
         rec_end = self.rec_end.date()
-        rec_end_str = rec_end.toString("yyyy-MM-dd") if rec_end > QDate(1900, 1, 1) else None
+        rec_end_str = rec_end.toString("yyyy-MM-dd") if rec_end > SANS_DATE_DE_FIN else None
         valeurs = {
             "date":        d,
             "date_valeur": dv,
@@ -1958,12 +1991,7 @@ class RecurringDialog(SaisieProtegee, QDialog):
             self.start_date.dateChanged.connect(
                 lambda d: self.day_of_month.setValue(d.day()))
 
-        self.end_date = QDateEdit(); self.end_date.setCalendarPopup(True)
-        calendrier_lisible(self.end_date)
-        self.end_date.setDisplayFormat("dd/MM/yyyy")
-        self.end_date.setSpecialValueText("(aucune)")
-        self.end_date.setMinimumDate(QDate(1900, 1, 1))
-        self.end_date.setDate(QDate(1900, 1, 1))  # → "aucune"
+        self.end_date = case_date_de_fin()
         layout.addRow("Date de fin :", self.end_date)
 
         self.actif = QCheckBox("Actif")
@@ -2029,7 +2057,7 @@ class RecurringDialog(SaisieProtegee, QDialog):
         m = self.montant.value()
         if self.rb_debit.isChecked(): m = -m
         ed_qdate = self.end_date.date()
-        ed_str = ed_qdate.toString("yyyy-MM-dd") if ed_qdate > QDate(1900, 1, 1) else None
+        ed_str = ed_qdate.toString("yyyy-MM-dd") if ed_qdate > SANS_DATE_DE_FIN else None
         return {
             "libelle":      self.libelle.text().strip(),
             "montant":      m,
