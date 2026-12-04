@@ -2,9 +2,9 @@
 
 ## 04-12-2026 — Bouton « Soldes des comptes » (ex « Tous les comptes »)
 
-**Fait.** Le bouton à droite de la liste « Compte » s'appelle désormais « 📊 Soldes des comptes », et la fenêtre qu'il ouvre porte le même titre (avant : « Tous mes comptes »). Son infobulle précise que l'écran reste sur le compte choisi. Notice intégrée, Lisez-moi et README suivent ; la notice ajoute que le reste de l'écran montre toujours un seul compte à la fois. Tests modifiés d'abord (`test_relecture_comportements.py` pour le nom du bouton, `test_recapitulatif.py` pour le titre de la fenêtre) : 2 échecs avant, réussite après. Suite complète : 1456 passés sur 1456. Pas de nouveau numéro : rien construit ni installé.
+**Fait.** Le bouton à droite de la liste « Compte » s'appelle désormais « 📊 Soldes des comptes », et la fenêtre qu'il ouvre porte le même titre (avant : « Tous mes comptes »). Son infobulle précise que l'écran reste sur le compte choisi. Notice intégrée, Lisez-moi et README suivent ; la notice ajoute que le reste de l'écran montre toujours un seul compte à la fois. Tests modifiés d'abord (`test_relecture_comportements.py` pour le nom du bouton, `test_recapitulatif.py` pour le titre de la fenêtre) : 2 échecs avant, réussite après. Suite complète : 1456 passés sur 1456. Parti dans la 1.42.38, construite juste après pour un autre sujet ; vérifié dans l'exe installé (le nouveau nom est dans les modules `main_window` et `recapitulatif`, l'ancien n'y est plus) puis dans la vraie fenêtre : le bouton s'affiche sous son nouveau nom et ouvre la fenêtre « Soldes des comptes ».
 **Pourquoi.** Un utilisateur s'attendait à ce que « Tous les comptes » fasse passer tout l'écran à l'ensemble de ses comptes ; le bouton n'ouvre que les soldes. Choix de l'auteur : corriger le nom tout de suite plutôt que d'attendre une vue réunie.
-**Reste.** Une vraie vue de tous les comptes réunis (et le classement des comptes par genre) n'existe pas : gros chantier, à décider par l'auteur. Le changement partira avec la prochaine sortie.
+**Reste.** Une vraie vue de tous les comptes réunis (et le classement des comptes par genre) n'existe pas : gros chantier, à décider par l'auteur. Le changement partira avec la prochaine sortie publique.
 
 ## 04-12-2026 — 1.42.38 : sans sous-catégorie sur la première part, celle de l'opération
 
