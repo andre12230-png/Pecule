@@ -4,7 +4,9 @@
 
 **Fait.** Demande de l'auteur : il voulait compléter la sous-catégorie d'une part en cliquant sur sa ligne « ↳ part » dans Opérations. Le double-clic ouvrait la fiche de l'opération entière, qui n'a qu'une sous-catégorie. Désormais, un double-clic sur une part ouvre la fenêtre « Ventiler l'opération », le curseur dans la sous-catégorie de cette part (`OperationsView._rang_de_la_part`, paramètre `rang` de `ventiler_selection`). La ligne mère ouvre toujours sa fiche. Infobulle des parts et notice (liste des gestes, paragraphe « Modifier ou annuler ») mises à jour. Tests écrits d'abord dans `tests/test_ventilation.py` : 2 échecs avant (la fiche s'ouvrait), réussite après ; un troisième garde le double-clic sur la ligne mère. Suite complète : 1454 passés sur 1454. Numéro 1.42.36.
 **Pourquoi.** Le tableau ne se modifie jamais en place (règle commune des applis : on modifie par une fenêtre) ; écrire dans les cases du tableau a été écarté, une seule exception dans les trois applis et le risque de changer une ligne sans le vouloir.
-**Reste.** Déploiement chez l'auteur : voir l'entrée suivante.
+**Reste.** Rien sur le code.
+
+**Installée chez l'auteur le même jour.** Contrôle avant livraison : un seul « À VOIR » accepté (invite « Échéances du mois » du pilote, déjà connue) ; 1454 tests sur 1454. Exe construit sans le .bat ; `_rang_de_la_part` et `rang` retrouvés dans le module `operations` de l'exe. Pécule était fermé ; copie `comptes-avant-1.42.36-2026-12-04.db` dans `sauvegardes\`, ancien exe gardé sous `Pecule.exe.avant-1.42.36`, `_internal` recopié (robocopy code 1), base identique avant et après (SHA-256). Essai dans la vraie fenêtre : double-clic sur une part d'une opération ventilée → « Ventiler l'opération » s'ouvre, curseur dans la sous-catégorie de cette part ; Annuler ferme sans question, parts inchangées. Laissé ouvert. Deux anciens exe restent (`avant-1.42.35` et `avant-1.42.36`) : ménage à proposer.
 
 ## 04-12-2026 — 1.42.35 installée chez l'auteur : calendrier de la date de fin
 
