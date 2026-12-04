@@ -173,6 +173,9 @@ Cette notice vous guide à travers les principales fonctionnalités.</p>
       libellé</b> : « CARREFOUR » part en Alimentation, « EDF » en Logement… Ce que vous avez
       décidé passe d'abord — catégorie fournie par la banque, vos règles, vos habitudes — et
       ce classement automatique ne comble que ce qui resterait « Non classé ».
+      Un envoi <b>Wero</b> (« ENVOI WERO JEAN EXEMPLE ») s'affiche sous le seul nom du
+      destinataire (« JEAN EXEMPLE ») ; le libellé complet de la banque reste le libellé
+      d'origine, que lisent vos règles et la recherche.
       La ligne récapitulative du <b>débit différé</b> de la carte
       (« DEBIT DIFFERE… », « CUMUL DES DEBITS DIFFERES », « DEPENSES CARTE… » au
       <b>Crédit&nbsp;Agricole</b>) n'est <b>jamais importée</b> : elle

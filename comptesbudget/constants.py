@@ -1129,7 +1129,9 @@ SYNC_VERSION = 3
 #           Base sans operation : les onglets invitent a importer un releve.
 #           Imports : derniere operation QIF gardee, montants « 1,250 »
 #           signales.
-APP_VERSION = "1.42.33"
+# 1.42.34 : Import : « ENVOI WERO » retire du libelle affiche, le libelle
+#           de la banque reste le libelle d'origine.
+APP_VERSION = "1.42.34"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
