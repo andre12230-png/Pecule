@@ -1163,3 +1163,56 @@ def test_la_notice_explique_la_ventilation(qapp, tmp_path):
                  "Exporter vers une autre installation",
                  "Générer les échéances du mois"):
         assert idee in NOTICE_HTML, idee
+
+
+# ── Double-clic sur une ligne de part (demande de l'auteur, 04-12-2026) ──────
+# Il voulait compléter la sous-catégorie d'une part : le double-clic ouvrait
+# la fiche de l'opération entière, qui n'a qu'une sous-catégorie. Il ouvre
+# désormais la ventilation, le curseur dans la sous-catégorie de cette part.
+
+def _fenetres_ouvertes(monkeypatch):
+    """Remplace l'ouverture des deux fenêtres : on note laquelle s'ouvre (et
+    ce qui a le curseur) sans rien afficher ni enregistrer."""
+    from PySide6.QtWidgets import QDialog
+    from comptesbudget.ui.views import operations
+    ouvertes = []
+
+    def noter(self):
+        ouvertes.append((type(self).__name__, self))
+        return QDialog.Rejected
+    monkeypatch.setattr(operations.VentilationDialog, "exec", noter)
+    monkeypatch.setattr(operations.TxDialog, "exec", noter)
+    return ouvertes
+
+
+def test_double_clic_sur_une_part_ouvre_la_ventilation(qapp, tmp_path, monkeypatch):
+    _db, v = _vue_trois(tmp_path)
+    _cliquer_categorie(v, "tx1")
+    ouvertes = _fenetres_ouvertes(monkeypatch)
+    # Deuxième part (Maison — Entretien), dans la colonne Sous-catégorie.
+    v.table.setCurrentIndex(v.model.index(_ligne_de(v, "tx1") + 2, 5))
+    v.edit_selected()
+    assert [nom for nom, _d in ouvertes] == ["VentilationDialog"]
+    dlg = ouvertes[0][1]
+    assert dlg.focusWidget() is dlg.lignes[1].sous_cat
+
+
+def test_double_clic_sur_la_premiere_part(qapp, tmp_path, monkeypatch):
+    _db, v = _vue_trois(tmp_path)
+    _cliquer_categorie(v, "tx1")
+    ouvertes = _fenetres_ouvertes(monkeypatch)
+    v.table.setCurrentIndex(v.model.index(_ligne_de(v, "tx1") + 1, 3))
+    v.edit_selected()
+    dlg = ouvertes[0][1]
+    assert dlg.focusWidget() is dlg.lignes[0].sous_cat
+
+
+def test_double_clic_sur_l_operation_ventilee_ouvre_toujours_sa_fiche(
+        qapp, tmp_path, monkeypatch):
+    """La ligne mère garde son comportement : la fiche (date, montant…)."""
+    _db, v = _vue_trois(tmp_path)
+    _cliquer_categorie(v, "tx1")
+    ouvertes = _fenetres_ouvertes(monkeypatch)
+    v.table.setCurrentIndex(v.model.index(_ligne_de(v, "tx1"), 3))
+    v.edit_selected()
+    assert [nom for nom, _d in ouvertes] == ["TxDialog"]

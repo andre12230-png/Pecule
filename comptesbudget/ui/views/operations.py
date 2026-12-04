@@ -777,16 +777,20 @@ class OperationsView(QWidget):
         if categorie:
             self.appliquer_categorie(ids, categorie, sous_cat)
 
-    def ventiler_selection(self):
+    def ventiler_selection(self, rang: Optional[int] = None):
         """Clic droit « Ventiler… » : répartit l'opération choisie entre
         plusieurs catégories. L'opération elle-même (montant, date, pointage)
-        ne change pas ; ses parts sont enregistrées à côté."""
+        ne change pas ; ses parts sont enregistrées à côté.
+        `rang` : la part double-cliquée, dont la sous-catégorie reçoit le
+        curseur."""
         tx_id = self.selected_tx_id()
         tx = next((t for t in self.transactions if t["id"] == tx_id), None)
         if tx is None:
             return
         dlg = VentilationDialog(self, tx, self.db.parts_de(tx_id),
                                 self.db.categories_proposees(), self.transactions)
+        if rang is not None and rang < len(dlg.lignes):
+            dlg.lignes[rang].sous_cat.setFocus()
         dlg.enregistreur = lambda parts: self.db.enregistrer_parts(tx_id, parts)
         if dlg.exec() == QDialog.Accepted:
             self.reload_from_db()
@@ -936,9 +940,34 @@ class OperationsView(QWidget):
                 f"« {self.db.nom_compte(v['vers'])} » est enregistré sur ces "
                 "deux comptes.")
 
+    def _rang_de_la_part(self) -> Optional[int]:
+        """Si la ligne choisie est une part (« ↳ part »), son rang parmi les
+        parts de son opération (0 = la première) ; None sinon. Les parts
+        suivent toujours leur opération dans le tableau, dans l'ordre."""
+        idx = self.table.currentIndex()
+        if not idx.isValid():
+            return None
+        ligne = idx.row()
+        item = self.model.item(ligne, 0)
+        if item is None or not item.data(PART_ROLE):
+            return None
+        rang = 0
+        while ligne - rang - 1 >= 0 and self.model.item(
+                ligne - rang - 1, 0).data(PART_ROLE):
+            rang += 1
+        return rang
+
     def edit_selected(self):
         tx_id = self.selected_tx_id()
         if not tx_id:
+            return
+        # Double-clic sur une ligne « ↳ part » : on veut changer CETTE part
+        # (sa sous-catégorie, le plus souvent). La fiche de l'opération n'a
+        # qu'une sous-catégorie : on ouvre la ventilation à la place
+        # (demande de l'auteur, 04-12-2026).
+        rang = self._rang_de_la_part()
+        if rang is not None:
+            self.ventiler_selection(rang)
             return
         tx = next((t for t in self.transactions if t["id"] == tx_id), None)
         if not tx:

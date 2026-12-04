@@ -398,7 +398,7 @@ vous demande de confirmer. Une recette saisie du mauvais côté fausse le solde 
 <b>deux fois</b> son montant : c'est l'erreur la plus difficile à retrouver
 ensuite. Vous restez libre de répondre oui.</p>
 <ul>
-  <li><b>Double-clic</b> sur une ligne → ouvre le formulaire de modification</li>
+  <li><b>Double-clic</b> sur une ligne → ouvre le formulaire de modification (sur une part d'opération ventilée : la fenêtre de ventilation)</li>
   <li><b>Touche <kbd>Entrée</kbd></b> → modifie l'opération sélectionnée</li>
   <li><b>Touche <kbd>Suppr</kbd></b> → supprime l'opération sélectionnée</li>
   <li><b>Touche <kbd>Inser</kbd></b> → nouvelle opération</li>
@@ -436,7 +436,9 @@ bleu) ; un second clic les cache. Le survol donne le détail des parts. Le
 filtre <b>Catégorie</b> et la <b>Recherche globale</b> retrouvent l'opération
 par la catégorie de n'importe laquelle de ses parts.</p>
 <p><b>Modifier ou annuler.</b> Pour changer les parts, refaites
-clic droit › Ventiler… ; le bouton <b>« Ne plus ventiler »</b> rend à
+clic droit › Ventiler…, ou faites un <b>double-clic sur une part</b> affichée
+en bleu : la même fenêtre s'ouvre, prête à recevoir la sous-catégorie de
+cette part. Le bouton <b>« Ne plus ventiler »</b> rend à
 l'opération sa catégorie unique. Si vous corrigez le <b>montant</b> d'une
 opération ventilée, ses parts suivent : la première prend la différence (ou,
 si elle tombait à zéro, toutes les parts sont ajustées en proportion), et un

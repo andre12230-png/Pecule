@@ -349,7 +349,7 @@ class TxTableModel(QStandardItemModel):
                 it.setBackground(fond)
                 if c == 4:
                     it.setToolTip("Une part de l'opération au-dessus.\n"
-                                  "Clic droit › Ventiler… pour la modifier.")
+                                  "Double-clic (ou clic droit › Ventiler…) pour la modifier.")
                 items.append(it)
             self.appendRow(items)
 
