@@ -1135,7 +1135,9 @@ SYNC_VERSION = 3
 #           mois en cours (il partait de janvier 1900).
 # 1.42.36 : Double-clic sur une ligne de part : ouvre la ventilation, le
 #           curseur dans la sous-categorie de cette part.
-APP_VERSION = "1.42.36"
+# 1.42.37 : Operation ventilee : la colonne Sous-categorie montre celle de
+#           la premiere part.
+APP_VERSION = "1.42.37"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

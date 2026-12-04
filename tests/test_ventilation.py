@@ -1216,3 +1216,30 @@ def test_double_clic_sur_l_operation_ventilee_ouvre_toujours_sa_fiche(
     v.table.setCurrentIndex(v.model.index(_ligne_de(v, "tx1"), 3))
     v.edit_selected()
     assert [nom for nom, _d in ouvertes] == ["TxDialog"]
+
+
+# ── Sous-catégorie de la ligne mère (demande de l'auteur, 04-12-2026) ────────
+# La colonne Sous-catégorie d'une opération ventilée était vide. Elle montre
+# celle de la PREMIÈRE part (celle qui prend le reste du montant), toujours
+# à jour avec les parts, et non la sous-catégorie d'avant la ventilation.
+
+def _vue_mere(tmp_path, parts):
+    db = Database(str(tmp_path / "t.db"))
+    db.insert_tx(_tx(sous_cat="Ancienne sous-catégorie"))
+    db.enregistrer_parts("tx1", parts)
+    v = _vue_operations(db)
+    return v, v.model.item(_ligne_de(v, "tx1"), 5)
+
+
+def test_ligne_mere_montre_la_sous_categorie_de_la_premiere_part(qapp, tmp_path):
+    _v, cellule = _vue_mere(tmp_path, [
+        {"categorie": "Alimentation", "sous_cat": "Hyper", "montant": -70.0},
+        {"categorie": "Maison", "sous_cat": "Entretien", "montant": -30.0}])
+    assert cellule.text() == "Hyper"
+    assert "première part" in cellule.toolTip()
+
+
+def test_premiere_part_sans_sous_categorie_cellule_vide(qapp, tmp_path):
+    """Pas de retour à la sous-catégorie d'avant la ventilation."""
+    _v, cellule = _vue_mere(tmp_path, _parts_70_30())
+    assert cellule.text() == ""

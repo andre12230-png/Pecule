@@ -373,7 +373,10 @@ class TxTableModel(QStandardItemModel):
         if parts:
             n_cats = len(dict.fromkeys(p["categorie"] for p in parts))
             texte_cat = "✂ " + pluriel(n_cats, "catégorie", "catégories")
-            texte_sc = ""
+            # Sous-catégorie de la PREMIÈRE part (celle qui prend le reste du
+            # montant) : toujours à jour avec les parts, contrairement à
+            # celle d'avant la ventilation (demande de l'auteur, 04-12-2026).
+            texte_sc = parts[0].get("sous_cat", "") or ""
             # Flèche : ▸ replié, ▾ déplié (seulement là où le clic déplie).
             if self.depliable:
                 fleche = "▾ " if tx.get("id") in self.deplies else "▸ "
@@ -449,6 +452,11 @@ class TxTableModel(QStandardItemModel):
                                 + ("\n\nClic : montrer ou cacher les parts."
                                    if self.depliable else "")
                                 + "\n\nClic droit › Ventiler… pour modifier.")
+            if items[5].text():
+                items[5].setToolTip(
+                    f"{items[5].text()}\n\n"
+                    f"Sous-catégorie de la première part ({parts[0]['categorie']}).\n"
+                    "Les autres parts sont au survol de la colonne Catégorie.")
 
         # Couleur P
         if pointee:
@@ -483,9 +491,9 @@ class TxTableModel(QStandardItemModel):
         # Libellé, catégorie et sous-catégorie peuvent être coupés par « … »
         # (colonnes plafonnées) : leur texte entier au survol.
         for col in (3, 4, 5):
-            # La catégorie d'une opération ventilée a déjà sa bulle, plus
-            # complète (le détail des parts).
-            if items[col].text() and not (col == 4 and parts):
+            # Catégorie et sous-catégorie d'une opération ventilée ont déjà
+            # leur bulle, plus complète (le détail des parts, la première part).
+            if items[col].text() and not (col in (4, 5) and parts):
                 items[col].setToolTip(items[col].text())
 
         # Pastille de la couleur de la catégorie, devant son nom (qui garde la

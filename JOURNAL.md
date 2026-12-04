@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 04-12-2026 — 1.42.37 : sous-catégorie de la première part sur la ligne mère
+
+**Fait.** Demande de l'auteur : la colonne Sous-catégorie d'une opération ventilée était vide. Elle montre maintenant celle de la première part (la part qui prend le reste du montant), avec une bulle qui le dit ; la colonne Catégorie garde « ✂ N catégories ». Une première part sans sous-catégorie laisse la case vide. Notice complétée (« Dans la liste »). Tests écrits d'abord dans `tests/test_ventilation.py` : 1 échec avant (case vide), réussite après ; un second garde qu'on ne revient pas à la sous-catégorie d'avant la ventilation. Suite complète : 1456 passés sur 1456. Numéro 1.42.37.
+**Pourquoi.** Choix de l'auteur entre deux options (04-12-2026) : la première part, toujours à jour avec les parts, plutôt que la sous-catégorie gardée d'avant la ventilation, que Pécule ne met pas à jour quand les parts changent.
+**Reste.** Installation chez l'auteur : voir ci-dessous.
+
 ## 04-12-2026 — 1.42.36 : double-clic sur une part, la ventilation s'ouvre
 
 **Fait.** Demande de l'auteur : il voulait compléter la sous-catégorie d'une part en cliquant sur sa ligne « ↳ part » dans Opérations. Le double-clic ouvrait la fiche de l'opération entière, qui n'a qu'une sous-catégorie. Désormais, un double-clic sur une part ouvre la fenêtre « Ventiler l'opération », le curseur dans la sous-catégorie de cette part (`OperationsView._rang_de_la_part`, paramètre `rang` de `ventiler_selection`). La ligne mère ouvre toujours sa fiche. Infobulle des parts et notice (liste des gestes, paragraphe « Modifier ou annuler ») mises à jour. Tests écrits d'abord dans `tests/test_ventilation.py` : 2 échecs avant (la fiche s'ouvrait), réussite après ; un troisième garde le double-clic sur la ligne mère. Suite complète : 1454 passés sur 1454. Numéro 1.42.36.

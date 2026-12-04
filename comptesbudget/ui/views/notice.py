@@ -432,7 +432,8 @@ compte que 70&nbsp;€ dans le budget Alimentation.</p>
 <p><b>Dans la liste.</b> Une opération ventilée porte, dans la colonne
 Catégorie, une étiquette sur fond bleuté : <b>« ▸ ✂ 2 catégories »</b>. Un
 <b>clic</b> sur cette étiquette montre les parts juste en dessous (écrites en
-bleu) ; un second clic les cache. Le survol donne le détail des parts. Le
+bleu) ; un second clic les cache. Le survol donne le détail des parts. La
+colonne Sous-catégorie montre celle de la <b>première part</b>. Le
 filtre <b>Catégorie</b> et la <b>Recherche globale</b> retrouvent l'opération
 par la catégorie de n'importe laquelle de ses parts.</p>
 <p><b>Modifier ou annuler.</b> Pour changer les parts, refaites
