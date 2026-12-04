@@ -377,6 +377,11 @@ class TxTableModel(QStandardItemModel):
             # montant) : toujours à jour avec les parts, contrairement à
             # celle d'avant la ventilation (demande de l'auteur, 04-12-2026).
             texte_sc = parts[0].get("sous_cat", "") or ""
+            # Première part sans sous-catégorie : celle de l'opération
+            # elle-même (un ticket de supermarché reste « Hyper/supermarche »).
+            sc_de_l_operation = not texte_sc and bool(tx.get("sous_cat"))
+            if sc_de_l_operation:
+                texte_sc = tx.get("sous_cat", "")
             # Flèche : ▸ replié, ▾ déplié (seulement là où le clic déplie).
             if self.depliable:
                 fleche = "▾ " if tx.get("id") in self.deplies else "▸ "
@@ -453,9 +458,13 @@ class TxTableModel(QStandardItemModel):
                                    if self.depliable else "")
                                 + "\n\nClic droit › Ventiler… pour modifier.")
             if items[5].text():
+                origine = (
+                    "Sous-catégorie de l'opération (la première part, "
+                    f"{parts[0]['categorie']}, n'en a pas)."
+                    if sc_de_l_operation else
+                    f"Sous-catégorie de la première part ({parts[0]['categorie']}).")
                 items[5].setToolTip(
-                    f"{items[5].text()}\n\n"
-                    f"Sous-catégorie de la première part ({parts[0]['categorie']}).\n"
+                    f"{items[5].text()}\n\n{origine}\n"
                     "Les autres parts sont au survol de la colonne Catégorie.")
 
         # Couleur P

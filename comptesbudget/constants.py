@@ -1137,7 +1137,9 @@ SYNC_VERSION = 3
 #           curseur dans la sous-categorie de cette part.
 # 1.42.37 : Operation ventilee : la colonne Sous-categorie montre celle de
 #           la premiere part.
-APP_VERSION = "1.42.37"
+# 1.42.38 : Premiere part sans sous-categorie : la ligne montre celle de
+#           l'operation.
+APP_VERSION = "1.42.38"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

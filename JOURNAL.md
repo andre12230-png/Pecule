@@ -6,6 +6,12 @@
 **Pourquoi.** Un utilisateur s'attendait à ce que « Tous les comptes » fasse passer tout l'écran à l'ensemble de ses comptes ; le bouton n'ouvre que les soldes. Choix de l'auteur : corriger le nom tout de suite plutôt que d'attendre une vue réunie.
 **Reste.** Une vraie vue de tous les comptes réunis (et le classement des comptes par genre) n'existe pas : gros chantier, à décider par l'auteur. Le changement partira avec la prochaine sortie.
 
+## 04-12-2026 — 1.42.38 : sans sous-catégorie sur la première part, celle de l'opération
+
+**Fait.** Demande de l'auteur : sur ses tickets de supermarché ventilés dont la première part n'a pas de sous-catégorie (6 sur 98 chez lui, Soin de soi, Animaux…), la ligne mère restait vide. Elle montre désormais la sous-catégorie de l'opération elle-même, avec une bulle qui le dit ; vide seulement si ni la part ni l'opération n'en ont. Le test de la 1.42.37 qui exigeait une case vide est remplacé (la règle a changé, à la demande de l'auteur) ; nouveau test d'abord : 1 échec avant, réussite après. Notice complétée. Suite complète : 1457 passés sur 1457. Numéro 1.42.38.
+**Pourquoi.** Pour l'auteur, la ligne mère décrit l'achat (un supermarché), les parts décrivent son contenu. La sous-catégorie de la première part reste prioritaire (décision du jour même) ; celle de l'opération n'est qu'un repli.
+**Reste.** Voir l'installation ci-dessous.
+
 ## 04-12-2026 — 1.42.37 : sous-catégorie de la première part sur la ligne mère
 
 **Fait.** Demande de l'auteur : la colonne Sous-catégorie d'une opération ventilée était vide. Elle montre maintenant celle de la première part (la part qui prend le reste du montant), avec une bulle qui le dit ; la colonne Catégorie garde « ✂ N catégories ». Une première part sans sous-catégorie laisse la case vide. Notice complétée (« Dans la liste »). Tests écrits d'abord dans `tests/test_ventilation.py` : 1 échec avant (case vide), réussite après ; un second garde qu'on ne revient pas à la sous-catégorie d'avant la ventilation. Suite complète : 1456 passés sur 1456. Numéro 1.42.37.

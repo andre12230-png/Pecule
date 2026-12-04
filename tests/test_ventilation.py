@@ -1239,7 +1239,19 @@ def test_ligne_mere_montre_la_sous_categorie_de_la_premiere_part(qapp, tmp_path)
     assert "première part" in cellule.toolTip()
 
 
-def test_premiere_part_sans_sous_categorie_cellule_vide(qapp, tmp_path):
-    """Pas de retour à la sous-catégorie d'avant la ventilation."""
+def test_premiere_part_sans_sous_categorie_reprend_celle_de_l_operation(
+        qapp, tmp_path):
+    """Première part sans sous-catégorie : celle de l'opération elle-même
+    (un ticket de supermarché reste « Hyper/supermarche »), bulle qui le dit
+    (demande de l'auteur, 04-12-2026)."""
     _v, cellule = _vue_mere(tmp_path, _parts_70_30())
-    assert cellule.text() == ""
+    assert cellule.text() == "Ancienne sous-catégorie"
+    assert "de l'opération" in cellule.toolTip()
+
+
+def test_ni_part_ni_operation_cellule_vide(qapp, tmp_path):
+    db = Database(str(tmp_path / "t.db"))
+    db.insert_tx(_tx())                      # opération sans sous-catégorie
+    db.enregistrer_parts("tx1", _parts_70_30())
+    v = _vue_operations(db)
+    assert v.model.item(_ligne_de(v, "tx1"), 5).text() == ""
