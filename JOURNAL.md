@@ -4,7 +4,8 @@
 
 **Fait.** Demande de l'auteur : la colonne Sous-catégorie d'une opération ventilée était vide. Elle montre maintenant celle de la première part (la part qui prend le reste du montant), avec une bulle qui le dit ; la colonne Catégorie garde « ✂ N catégories ». Une première part sans sous-catégorie laisse la case vide. Notice complétée (« Dans la liste »). Tests écrits d'abord dans `tests/test_ventilation.py` : 1 échec avant (case vide), réussite après ; un second garde qu'on ne revient pas à la sous-catégorie d'avant la ventilation. Suite complète : 1456 passés sur 1456. Numéro 1.42.37.
 **Pourquoi.** Choix de l'auteur entre deux options (04-12-2026) : la première part, toujours à jour avec les parts, plutôt que la sous-catégorie gardée d'avant la ventilation, que Pécule ne met pas à jour quand les parts changent.
-**Reste.** Installation chez l'auteur : voir ci-dessous.
+**Installée chez l'auteur le même jour.** Contrôle avant livraison : un seul « À VOIR » accepté (invite « Échéances du mois » du pilote) ; 1456 tests sur 1456. Exe construit sans le .bat ; le texte de la nouvelle bulle retrouvé dans le module `models` de l'exe. Pécule était fermé ; copie `comptes-avant-1.42.37-2026-12-04.db`, ancien exe gardé sous `Pecule.exe.avant-1.42.37`, `_internal` recopié (robocopy code 1), base identique avant et après (SHA-256). Vu dans la vraie fenêtre : la ligne d'une opération ventilée montre la sous-catégorie de sa première part, bulle comprise. Laissé ouvert.
+**Reste.** Deux anciens exe (`avant-1.42.36` et `avant-1.42.37`) : ménage à proposer.
 
 ## 04-12-2026 — 1.42.36 : double-clic sur une part, la ventilation s'ouvre
 
