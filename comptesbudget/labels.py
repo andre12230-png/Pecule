@@ -53,6 +53,24 @@ def charger_alias(alias: Optional[dict]) -> None:
             _ALIAS[cle] = valeur
 
 
+# « ENVOI WERO » en tête d'un libellé de banque, majuscules ou non, espaces
+# multiples tolérés. Seul l'envoi est visé : un virement Wero reçu n'est pas
+# touché.
+_PREFIXE_WERO = re.compile(r"^\s*envoi\s+wero\s+", re.IGNORECASE)
+
+
+def sans_prefixe_wero(libelle: str) -> str:
+    """Retire « ENVOI WERO » du début d'un libellé : « ENVOI WERO JEAN
+    EXEMPLE » devient « JEAN EXEMPLE », le nom du destinataire.
+
+    Ne sert qu'au libellé AFFICHÉ, à l'import : le libellé d'origine de la
+    banque est gardé dans libelle_op, que lisent les règles, la recherche et
+    la détection des doublons. Ne rend jamais un libellé vide."""
+    s = libelle or ""
+    reste = _PREFIXE_WERO.sub("", s).strip()
+    return reste if reste and reste != s.strip() else s.strip()
+
+
 def _smart_titlecase(s: str) -> str:
     """Met un libellé en casse « propre » (Titre) tout en conservant les
     sigles connus ou les courtes suites de consonnes (SFR, EDF, BPCE…), et

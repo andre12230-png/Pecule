@@ -11,7 +11,7 @@ from typing import NamedTuple, Optional
 
 from .utils import (canonical_cat, deaccent, est_paiement_carte, fmt_euro,
                     suggest_category)
-from .labels import build_libelle_profiles, clean_libelle
+from .labels import build_libelle_profiles, clean_libelle, sans_prefixe_wero
 from .recurring import _meme_operation, _recurring_norm_label
 from .rules import apply_rules_to_tx
 from .database import Database
@@ -1313,7 +1313,9 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
             "id": tx_id,
             "date": d_iso,
             "date_valeur": dv_iso or d_iso,
-            "libelle": libelle,
+            # Envoi Wero : on n'affiche que le nom du destinataire ; le
+            # libellé de la banque reste entier dans libelle_op.
+            "libelle": sans_prefixe_wero(libelle),
             "libelle_op": libelle_origine,
             "reference": ref,
             "type": tp,
