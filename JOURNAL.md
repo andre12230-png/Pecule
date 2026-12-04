@@ -4,7 +4,7 @@
 
 **Fait.** À la demande de l'auteur. Numéro 1.42.35 (commit local 8207645). Contrôle avant livraison : aucun blocage ; trois « À VOIR » acceptés (entrée de journal écrite ensuite, notice qui ne décrit pas cette case, invite « Échéances du mois » du pilote déjà connue) ; 1451 tests passés sur 1451. Exe construit sans le .bat ; `case_date_de_fin`, `_CalendrierSurAujourdhui` et `SANS_DATE_DE_FIN` retrouvés dans le module `dialogs` de l'exe. Déploiement : Pécule était fermé ; copie `comptes-avant-1.42.35-2026-12-04.db` dans `sauvegardes\` (même empreinte que la base), ancien exe gardé sous `Pecule.exe.avant-1.42.35`, `_internal` recopié (robocopy code 1). Base identique avant et après (SHA-256). Relancé : titre « Pécule — v1.42.35 — Compte courant ». Essai dans la vraie fenêtre : Prévisionnel › Nouvelle opération récurrente › flèche de « Date de fin » : le calendrier s'ouvre sur décembre 2026, la case reste « (aucune) » ; Annuler ferme sans question ; base toujours identique. Laissé ouvert.
 **Pourquoi.** Demande de l'auteur, le jour même de la correction.
-**Reste.** `Pecule.exe.avant-1.42.34` et `Pecule.exe.avant-1.42.35` sont tous deux dans le dossier d'installation : un seul filet suffit, ménage à proposer à l'auteur. Fenêtre de saisie d'une opération (case « Opération récurrente ») pas essayée à la main, seulement par les tests.
+**Reste.** Avec l'accord de l'auteur, `Pecule.exe.avant-1.42.34` est parti à la Corbeille le même jour ; seul `Pecule.exe.avant-1.42.35` reste comme filet. Fenêtre de saisie d'une opération (case « Opération récurrente ») pas essayée à la main, seulement par les tests.
 
 ## 04-12-2026 — Date de fin d'une récurrence : le calendrier s'ouvre sur le mois en cours
 
