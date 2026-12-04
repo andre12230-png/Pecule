@@ -4,7 +4,7 @@
 
 **Fait.** À la demande de l'auteur. Notice (§ import) et `Lisez-moi.txt` complétés d'une phrase sur les envois Wero ; numéro 1.42.34 (commit local 0e1cf68). Contrôle avant livraison : aucun blocage ; quatre « À VOIR » acceptés (code alors non commité, journal, notice relue, invite « Échéances du mois » du pilote déjà connue) ; 1447 tests passés sur 1447. Exe construit sans le .bat ; `sans_prefixe_wero` retrouvée dans les modules `csv_import` et `labels` de l'exe. Déploiement : Pécule fermé proprement (CloseMainWindow), copie `comptes-avant-1.42.34-2026-12-04.db` dans `sauvegardes\` (même empreinte que la base), ancien exe gardé sous `Pecule.exe.avant-1.42.34`, `_internal` recopié (robocopy code 1). Base identique avant et après (SHA-256). Relancé : titre « Pécule — v1.42.34 », laissé ouvert.
 **Pourquoi.** Demande de l'auteur, le jour même du changement.
-**Reste.** Pas encore d'import réel d'un envoi Wero avec cet exe : à regarder au prochain relevé. `Pecule.exe.avant-1.42.33` reste à côté : deux anciens exe au lieu d'un, ménage à proposer à l'auteur.
+**Reste.** Pas encore d'import réel d'un envoi Wero avec cet exe : à regarder au prochain relevé. Avec l'accord de l'auteur, `Pecule.exe.avant-1.42.33` est parti à la Corbeille le même jour ; seul `Pecule.exe.avant-1.42.34` reste comme filet.
 
 ## 04-12-2026 — Envois Wero : seul le nom du destinataire s'affiche
 
