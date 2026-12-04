@@ -1131,7 +1131,9 @@ SYNC_VERSION = 3
 #           signales.
 # 1.42.34 : Import : « ENVOI WERO » retire du libelle affiche, le libelle
 #           de la banque reste le libelle d'origine.
-APP_VERSION = "1.42.34"
+# 1.42.35 : Date de fin d'une recurrence : le calendrier s'ouvre sur le
+#           mois en cours (il partait de janvier 1900).
+APP_VERSION = "1.42.35"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
