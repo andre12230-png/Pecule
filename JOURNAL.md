@@ -11,7 +11,8 @@
 **Fait.** Demande de l'auteur : sur ses tickets de supermarché ventilés dont la première part n'a pas de sous-catégorie, la ligne mère restait vide. Elle montre désormais la sous-catégorie de l'opération elle-même, avec une bulle qui le dit ; vide seulement si ni la part ni l'opération n'en ont. Le test de la 1.42.37 qui exigeait une case vide est remplacé (la règle a changé, à la demande de l'auteur) ; nouveau test d'abord : 1 échec avant, réussite après. Notice complétée. Suite complète : 1457 passés sur 1457. Numéro 1.42.38.
 **Pourquoi.** Pour l'auteur, la ligne mère décrit l'achat (un supermarché), les parts décrivent son contenu. La sous-catégorie de la première part reste prioritaire (décision du jour même) ; celle de l'opération n'est qu'un repli.
 **Installé chez l'auteur** (exe construit, correctif retrouvé dans l'exe, base identique avant et après, bulle vérifiée à l'écran). Dans sa base seulement, et à sa demande : les opérations ventilées de supermarché sans aucune sous-catégorie reçoivent « Hyper/supermarche » (essai sur une copie, sauvegarde avant ; total et parts inchangés, intégrité ok).
-**Reste.** Ancien exe `avant-1.42.37` à proposer pour la Corbeille. Sortie publique avec la version de début janvier.
+Ancien exe `avant-1.42.37` à la Corbeille (accord de l'auteur) ; seul `avant-1.42.38` reste.
+**Reste.** Sortie publique avec la version de début janvier.
 
 ## 04-12-2026 — 1.42.37 : sous-catégorie de la première part sur la ligne mère
 
