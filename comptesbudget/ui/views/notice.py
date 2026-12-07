@@ -319,7 +319,12 @@ fenêtre avec les opérations de cette catégorie sur la période affichée (dat
 libellé, montant) et leur total, égal au montant de la ligne. Même geste sur une
 ligne « 2 fois » (ou plus) de « Plus grosses dépenses » : la fenêtre liste les
 dépenses regroupées. Une opération ventilée y figure par sa part, comme dans le
-Bilan. Ces fenêtres se lisent seulement : pour corriger une opération, passez par
+Bilan. Pour retrouver une ligne dans l'onglet Opérations, son libellé précise
+entre parenthèses le montant du ticket entier quand la ligne n'en est qu'une part
+(« part de -150,00 € »), et la date d'achat quand la colonne Date montre un autre
+jour : avec le sélecteur « Date » sur valeur, c'est le jour où la banque prélève
+un achat fait à la carte à débit différé (« achat du 17/11/2026 »). Ces fenêtres
+se lisent seulement : pour corriger une opération, passez par
 l'onglet Opérations.</p>
 <p>La tuile <b>« 💼 Solde bancaire réel (pointé) »</b> donne le solde réel du compte :
 solde initial + les seules opérations <i>pointées</i> (vérifiées sur le relevé). Il est

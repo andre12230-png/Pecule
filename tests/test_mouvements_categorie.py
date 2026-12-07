@@ -323,3 +323,54 @@ def test_plus_grosses_depenses_avec_une_operation_ventilee(qapp, tmp_path):
     v = _ticket_ventile(tmp_path)
     lignes = v.operations_du_libelle("HYPER")
     assert sorted(t["montant"] for t in lignes) == [-70.0, -30.0]
+
+
+# --- Lignes qu'on ne retrouve pas dans les Opérations (07-12-2026) ----------
+# L'auteur voyait « 04/12/2026 Lidl -2,98 € » dans la fenêtre et ne trouvait
+# rien de tel dans la liste des Opérations : c'était la part d'un ticket de
+# -151,45 € acheté le 17/11 et prélevé le 04/12 (carte à débit différé). La
+# fenêtre doit dire d'où vient la ligne : date d'achat et montant du ticket.
+
+def _texte_libelle(d, libelle):
+    lignes = [d.table.item(i, 1).text() for i in range(d.table.rowCount())]
+    return next(t for t in lignes if t.startswith(libelle))
+
+
+def test_une_part_ventilee_dit_le_montant_de_son_ticket(qapp, tmp_path):
+    v = _ticket_ventile(tmp_path)
+    d = v._dialogue_mouvements("Maison")
+    texte = _texte_libelle(d, "HYPER")
+    assert "part de -100,00" in texte.replace("\xa0", " ").replace(" ", " ")
+    # Le montant de la ligne reste celui de la part, et le total aussi.
+    assert "-30,00" in d.table.item(0, 2).text()
+    assert "30,00" in d.total.text()
+    # Une opération non ventilée garde son libellé tel quel.
+    d = v._dialogue_mouvements("Courses")
+    assert _texte_libelle(d, "LIDL") == "LIDL"
+
+
+def test_un_achat_carte_preleve_plus_tard_dit_sa_date_d_achat(
+        qapp, tmp_path):
+    from datetime import timedelta
+    from comptesbudget.utils import fmt_date_fr
+    achat = (date.today().replace(day=1) - timedelta(days=10)).isoformat()
+    t = _tx("cb", -12.0, "MAGASIN EXEMPLE")
+    t.update(type="Carte bancaire", date=achat, date_valeur=JOUR)
+    v = _bilan(tmp_path, [t, _tx("p", -5.0, "PRELEVEMENT EXEMPLE")])
+    assert v.date_mode == "valeur"
+    d = v._dialogue_mouvements("Courses")
+    assert f"achat du {fmt_date_fr(achat)}" in _texte_libelle(
+        d, "MAGASIN EXEMPLE")
+    # Même date d'achat et de valeur : rien n'est ajouté.
+    assert _texte_libelle(d, "PRELEVEMENT EXEMPLE") == "PRELEVEMENT EXEMPLE"
+    # Une petite note explique la colonne Date.
+    assert d.note.isVisibleTo(d) and "prélève" in d.note.text()
+
+
+def test_le_detail_des_plus_grosses_depenses_dit_aussi_la_part(
+        qapp, tmp_path):
+    v = _ticket_ventile(tmp_path)
+    d = v._dialogue_detail_libelle("HYPER")
+    textes = [d.table.item(i, 1).text() for i in range(d.table.rowCount())]
+    assert all("part de -100,00" in t.replace("\xa0", " ").replace(" ", " ")
+               for t in textes)

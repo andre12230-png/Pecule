@@ -821,7 +821,7 @@ class BilanView(QWidget):
         récente à la plus ancienne. Mêmes règles que les listes du Bilan :
         les « Transactions exclues » n'y sont pas. Une opération ventilée y
         figure par sa part, comme dans le Bilan (liste dépliée)."""
-        lignes = self.db.deplier([dict(r) for r in self.db.list_tx()])
+        lignes = self._depliee_avec_meres()
         lignes = [t for t in lignes
                   if (t.get("categorie") or "Non classé") == categorie
                   and t.get("categorie") != "Transaction exclue"
@@ -840,7 +840,7 @@ class BilanView(QWidget):
         cle = cle_libelle({"libelle": libelle})
         # Liste dépliée, comme le cadre : une opération ventilée y est
         # remplacée par ses parts.
-        lignes = self.db.deplier([dict(r) for r in self.db.list_tx()])
+        lignes = self._depliee_avec_meres()
         actives = [t for t in lignes
                    if t.get("categorie") != "Transaction exclue"
                    and in_period(self._eff_date(t), self.period)]
@@ -849,11 +849,55 @@ class BilanView(QWidget):
         lignes.sort(key=self._eff_date, reverse=True)
         return lignes
 
+    def _depliee_avec_meres(self) -> list[dict]:
+        """La liste dépliée (une opération ventilée remplacée par ses parts),
+        où chaque part garde aussi le montant de son opération entière
+        (« montant_mere ») : les fenêtres de détail l'affichent pour qu'on
+        retrouve le ticket dans la liste des Opérations."""
+        txs = [dict(r) for r in self.db.list_tx()]
+        meres = {t["id"]: t["montant"] for t in txs}
+        lignes = self.db.deplier(txs)
+        for t in lignes:
+            if t.get("part_de"):
+                t["montant_mere"] = meres.get(t["part_de"])
+        return lignes
+
+    def _libelle_detail(self, t: dict) -> str:
+        """Le libellé d'une ligne des fenêtres de détail, complété de ce qui
+        permet de la retrouver dans la liste des Opérations (demande de
+        l'auteur du 07-12-2026) :
+        - la date d'achat, quand la colonne Date montre un autre jour (date
+          de valeur d'un achat à la carte à débit différé) ;
+        - le montant du ticket entier, quand la ligne n'en est qu'une part.
+        Exemple : « Lidl (achat du 17/11/2026, part de -151,45 €) »."""
+        precisions = []
+        achat = t.get("date", "")
+        if achat and self._eff_date(t) != achat:
+            precisions.append(f"achat du {fmt_date_fr(achat)}")
+        if t.get("part_de") and t.get("montant_mere") is not None:
+            precisions.append(f"part de {fmt_euro_signe(t['montant_mere'])}")
+        libelle = t.get("libelle", "")
+        if not precisions:
+            return libelle
+        return f"{libelle} ({', '.join(precisions)})"
+
+    def _lignes_detail(self, txs: list[dict]) -> tuple[list, str]:
+        """Les lignes (date, libellé complété, montant) d'une fenêtre de
+        détail, et la petite note à afficher dessous quand la colonne Date
+        montre des jours de prélèvement différents des jours d'achat."""
+        lignes = [(self._eff_date(t), self._libelle_detail(t), t["montant"])
+                  for t in txs]
+        note = ""
+        if any(self._eff_date(t) != t.get("date", "") for t in txs):
+            note = ("Date : jour où la banque prélève ou crédite le compte "
+                    "(sélecteur « Date » sur valeur). La liste des Opérations "
+                    "range ces lignes à leur date d'achat.")
+        return lignes, note
+
     def _dialogue_detail_libelle(self, libelle: str) -> MouvementsCategorieDialog:
-        lignes = [(self._eff_date(t), t.get("libelle", ""), t["montant"])
-                  for t in self.operations_du_libelle(libelle)]
+        lignes, note = self._lignes_detail(self.operations_du_libelle(libelle))
         return MouvementsCategorieDialog(
-            libelle, period_label(self.period), lignes, self)
+            libelle, period_label(self.period), lignes, self, note=note)
 
     def _voir_detail_libelle(self, libelle: str):
         self._dialogue_detail_libelle(libelle).exec()
@@ -868,10 +912,9 @@ class BilanView(QWidget):
         self._dialogue_encours_carte().exec()
 
     def _dialogue_mouvements(self, categorie: str) -> MouvementsCategorieDialog:
-        lignes = [(self._eff_date(t), t.get("libelle", ""), t["montant"])
-                  for t in self.mouvements_categorie(categorie)]
+        lignes, note = self._lignes_detail(self.mouvements_categorie(categorie))
         return MouvementsCategorieDialog(
-            categorie, period_label(self.period), lignes, self)
+            categorie, period_label(self.period), lignes, self, note=note)
 
     def _voir_mouvements(self, categorie: str):
         self._dialogue_mouvements(categorie).exec()
