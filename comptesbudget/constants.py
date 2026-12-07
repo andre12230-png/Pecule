@@ -1139,7 +1139,9 @@ SYNC_VERSION = 3
 #           la premiere part.
 # 1.42.38 : Premiere part sans sous-categorie : la ligne montre celle de
 #           l'operation.
-APP_VERSION = "1.42.38"
+# 1.42.39 : Fenetre du clic droit du Bilan : le libelle dit la date d'achat
+#           et le montant du ticket d'une part.
+APP_VERSION = "1.42.39"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

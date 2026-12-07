@@ -4,7 +4,8 @@
 
 **Fait.** Dans les fenêtres ouvertes par le clic droit du Bilan (« Dépenses par catégorie », « Sources de revenus », lignes regroupées de « Plus grosses dépenses »), le libellé précise entre parenthèses ce qui permet de retrouver la ligne dans l'onglet Opérations : le montant du ticket entier quand la ligne n'est qu'une part d'une opération ventilée (« part de … »), et la date d'achat quand la colonne Date montre un autre jour (sélecteur « Date » sur valeur, achat à la carte à débit différé : « achat du … »). Une petite note sous le total explique alors la colonne Date. Montants et totaux inchangés. Notice intégrée complétée. Trois tests écrits d'abord (`test_mouvements_categorie.py`), en échec avant, verts après ; suite complète : 1460 passés sur 1460. Vu dans la vraie fenêtre, ouverte sur une copie de la base de l'auteur : les deux lignes concernées portent leurs précisions, le total ne bouge pas, rien n'est coupé.
 **Pourquoi.** L'auteur voyait dans cette fenêtre une petite ligne Lidl datée du jour du prélèvement et ne la trouvait pas dans les Opérations : c'était la part d'un gros ticket acheté deux semaines plus tôt. Les données et le calcul étaient justes ; c'est l'affichage qui égarait.
-**Reste.** Pas encore dans un exe : partira avec la prochaine version construite (installée chez l'auteur) puis avec la sortie de janvier.
+**Version.** 1.42.39, construite pour être installée chez l'auteur (contrôle avant livraison : 1460 tests sur 1460, confidentialité et numéro en ordre).
+**Reste.** Partira avec la sortie de janvier.
 
 ## 04-12-2026 — Bouton « Soldes des comptes » (ex « Tous les comptes »)
 
