@@ -186,7 +186,10 @@ def test_lire_nom_inconnu():
 # ── Suggestions ──────────────────────────────────────────────────
 
 def _op(id_, date, montant):
-    return {"id": id_, "date": date, "montant": montant}
+    # Les factures de ces tests s'appellent « Amazon_… » : depuis le
+    # 08-12-2026, le rapprochement ne propose que les opérations dont le
+    # libellé porte le magasin (voir test_rapprochement_magasin.py).
+    return {"id": id_, "date": date, "montant": montant, "libelle": "AMAZON"}
 
 
 def test_suggestion_meme_montant_date_proche():
@@ -285,8 +288,8 @@ def test_paiement_en_4_fois_avec_frais(tmp_path):
 def test_paiement_en_3_fois(tmp_path):
     ops = [_op("e1", "2026-03-02", -40.0), _op("e2", "2026-04-02", -40.0),
            _op("e3", "2026-05-02", -40.0)]
-    _pdf(tmp_path, "Boutique_2026-03-01_120,00EUR.pdf")
-    assert _rapprocher(tmp_path, ops)["Boutique_2026-03-01_120,00EUR.pdf"] == [
+    _pdf(tmp_path, "Amazon_2026-03-01_120,00EUR.pdf")
+    assert _rapprocher(tmp_path, ops)["Amazon_2026-03-01_120,00EUR.pdf"] == [
         ["e1", "e2", "e3"]]
 
 

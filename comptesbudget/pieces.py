@@ -10,6 +10,7 @@ from __future__ import annotations   # « dict | None » sous Python 3.9
 
 import hashlib
 import re
+import unicodedata
 from datetime import date, datetime
 from pathlib import Path
 
@@ -27,6 +28,75 @@ _NOM = re.compile(
     r"(?:_\d{1,2}h\d{2})?"                     # heure éventuelle (tickets Lidl)
     r"_(?P<montant>\d+(?:[.,]\d{1,2})?)EUR",   # montant, virgule ou point
     re.IGNORECASE)
+
+
+# ── Nom du magasin (décision de l'auteur du 08-12-2026) ─────────────
+# Le début du nom du fichier, avant la date, dit souvent le magasin
+# (« Leclerc_2026-11-03_45,20EUR.pdf »). Quand il le dit, seules les
+# opérations dont le libellé contient ce nom sont proposées : une facture
+# Leclerc ne va plus sur un prélèvement Verisure du même montant.
+
+# Mots qui ne disent pas le magasin : un fichier « Facture_2026-… » garde le
+# rapprochement par date et montant seuls.
+MOTS_GENERIQUES = {
+    "facture", "factures", "ticket", "tickets", "caisse", "recu", "recus",
+    "invoice", "receipt", "commande", "achat", "achats", "bon", "scan",
+    "document", "piece", "justificatif", "releve", "copie", "de", "du", "des",
+    "la", "le", "les", "n",
+}
+# Mots trop courts pour être sûrs (« E » de E-Leclerc, « Q8 ») : ignorés.
+LONGUEUR_MIN = 3
+# Enseignes que certaines banques abrègent dans le libellé.
+EQUIVALENCES = {
+    "amazon": ("amzn",),
+}
+
+
+def _mots(texte) -> list[str]:
+    """Mots en minuscules, sans accents, coupés sur tout ce qui n'est pas une
+    lettre ou un chiffre (« E.LECLERC » → « e », « leclerc »)."""
+    sans_accents = unicodedata.normalize("NFKD", str(texte))
+    sans_accents = "".join(c for c in sans_accents
+                           if not unicodedata.combining(c))
+    return re.findall(r"[a-z0-9]+", sans_accents.lower())
+
+
+def lire_magasin(nom: str):
+    """Mots du magasin lus dans le nom d'un fichier de facture, ou None.
+
+    Seul compte ce qui précède la date ; les mots génériques (« Facture »,
+    « Ticket »…), les nombres et les mots de moins de trois lettres sont
+    écartés. None : pas de filtre, le rapprochement se fait comme avant."""
+    m = _NOM.search(str(nom))
+    if not m:
+        return None
+    mots = [w for w in _mots(str(nom)[:m.start()])
+            if len(w) >= LONGUEUR_MIN and not w.isdigit()
+            and w not in MOTS_GENERIQUES]
+    return mots or None
+
+
+def libelle_du_magasin(op, magasin) -> bool:
+    """L'opération porte-t-elle le nom du magasin ? Chaque mot du magasin doit
+    commencer un mot du libellé affiché ou du libellé de la banque
+    (« amazon » trouve « AMAZONPAYMENTS »). Sans magasin : toujours oui."""
+    if not magasin:
+        return True
+    libelle = f"{_cle(op, 'libelle')} {_cle(op, 'libelle_op')}"
+    mots_op = _mots(libelle)
+    for w in magasin:
+        formes = (w,) + EQUIVALENCES.get(w, ())
+        if not any(m.startswith(f) for m in mots_op for f in formes):
+            return False
+    return True
+
+
+def _cle(op, cle) -> str:
+    """op[cle] pour un dict comme pour une ligne de base, ou ""."""
+    try:
+        return op[cle] or ""
+    except (KeyError, IndexError):
+        return ""
 
 
 def extension_acceptee(chemin) -> bool:
@@ -209,7 +279,13 @@ def rapprocher_dossier(dossier, operations, deja, jointes=None) -> list[dict]:
     # 1. Montant exact. Les factures qui n'ont qu'un candidat le prennent,
     #    la plus proche en date d'abord : deux factures de même montant ne
     #    se disputent plus la ligne au bénéfice de la première venue.
-    cands = {f: suggerer(lu[0], lu[1], operations, prises)
+    # Opérations possibles pour chaque facture : celles du magasin, s'il est
+    # lu dans le nom du fichier ; sinon toutes, comme avant.
+    magasins = {f: lire_magasin(f.name) for f, _ in lisibles}
+    ops_de = {f: [op for op in operations
+                  if libelle_du_magasin(op, magasins[f])]
+              for f, _ in lisibles}
+    cands = {f: suggerer(lu[0], lu[1], ops_de[f], prises)
              for f, lu in lisibles}
     seules = sorted(((abs(_ecart(c[0], lu[0])), f) for f, lu in lisibles
                      if len(c := cands[f]) == 1), key=lambda t: t[0])
@@ -241,7 +317,10 @@ def rapprocher_dossier(dossier, operations, deja, jointes=None) -> list[dict]:
                 if any(props[f] for f, _ in combo):
                     continue
                 somme = sum(_centimes(lu[1]) for _, lu in combo)
+                # Le débit doit porter le magasin de CHACUNE des factures.
                 debits = [op for op in operations if op["id"] not in prises
+                          and all(libelle_du_magasin(op, magasins[g])
+                                  for g, _ in combo)
                           and _debit(op) == somme
                           and (e := _ecart(op, jour)) is not None
                           and -JOURS_AVANT <= e <= JOURS_APRES]
@@ -258,7 +337,7 @@ def rapprocher_dossier(dossier, operations, deja, jointes=None) -> list[dict]:
     for f, lu in lisibles:
         if props[f]:
             continue
-        serie = chercher_echeances(lu[0], lu[1], operations, prises)
+        serie = chercher_echeances(lu[0], lu[1], ops_de[f], prises)
         if serie:
             prises.update(op["id"] for op in serie["operations"])
             props[f] = [serie]

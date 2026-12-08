@@ -489,15 +489,21 @@ d'un coup les factures d'un dossier aux opérations du compte affiché. Pécule
 lit la <b>date</b> et le <b>montant</b> dans le <b>nom</b> de chaque fichier,
 par exemple <code>Boutique_2026-03-01_120,00EUR.pdf</code> (il n'ouvre pas les
 fichiers), puis cherche une opération de même montant, de quelques jours avant
-la date de la facture jusqu'à un mois après. Il reconnaît aussi un achat
+la date de la facture jusqu'à un mois après. Le début du nom, avant la date,
+désigne le <b>magasin</b> : seules les opérations dont le libellé (celui
+affiché, ou celui de la banque) contient ce nom sont proposées, sans tenir
+compte des accents ni des majuscules. Une facture Boutique ne va donc pas sur
+un prélèvement d'un autre organisme du même montant. Un début de nom qui ne
+désigne pas un magasin (« Facture », « Ticket », « Reçu »…) est ignoré. Il reconnaît aussi un achat
 <b>payé en 3 ou 4 fois</b> (frais compris) et un <b>seul débit</b> qui paie
 plusieurs factures du même jour. Rien n'est joint sans votre coche : quand
 plusieurs opérations conviennent, vous choisissez dans la liste. Une facture
 sans proposition se joint à la main, par le clic droit. Une facture déjà jointe
 est reconnue, même renommée.</p>
 <p><b>Suppression.</b> Une opération supprimée garde ses factures tant que
-<b>« ↩ Annuler la suppression »</b> reste possible ; leurs copies sont
-effacées au lancement suivant de Pécule.</p>
+<b>« ↩ Annuler la suppression »</b> reste possible ; au lancement suivant de
+Pécule, leurs copies partent dans la réserve <code>pieces\\retirees\\</code>,
+où elles attendent environ 13 mois (voir « Sauvegarde des données »).</p>
 
 <h3>🎯 Budget</h3>
 <p>Définissez un budget mensuel par catégorie. Les barres de progression
