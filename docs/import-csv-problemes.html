@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mon relevé bancaire CSV ne s'importe pas — causes et solutions | Pécule</title>
-<meta name="description" content="En-tête CSV introuvable, dates refusées, montants illisibles, accents cassés, fichier Excel au lieu d'un CSV : les causes fréquentes d'un import de relevé bancaire qui échoue, et comment les corriger.">
+<meta name="description" content="En-tête CSV introuvable, relevé LCL refusé, dates refusées, montants illisibles, accents cassés, fichier Excel au lieu d'un CSV : les causes fréquentes d'un import de relevé bancaire qui échoue, et comment les corriger.">
 <link rel="canonical" href="https://andre12230-png.github.io/Pecule/import-csv-problemes.html">
 
 <meta property="og:type" content="article">
@@ -90,6 +90,27 @@
     <pre>Date;Libelle;Montant</pre>
     Les accents et les majuscules n'ont aucune importance, et vous pouvez conserver
     les autres colonnes.</div>
+    <p>Une exception : le relevé CSV de <strong>LCL</strong>, qui n'a jamais de
+    ligne de titres, est reconnu tel quel. N'y ajoutez rien (voir le cas suivant).</p>
+  </div>
+
+  <div class="cas">
+    <h3>Relevé LCL : le fichier « T_cpte_… » est refusé</h3>
+    <p class="quoi">Le relevé CSV téléchargé chez LCL (son nom commence par
+    <code>T_cpte_</code>) est refusé avec un message qui commence par « Aucune
+    ligne de ce fichier ne nomme les colonnes ».</p>
+    <p>Ce relevé n'a pas de ligne de titres : ses colonnes sont toujours dans le même
+    ordre, et sa première et sa dernière ligne donnent le solde du compte au début et
+    à la fin de la période. Pécule le reconnaît à cette forme : il prend le libellé
+    dans la colonne des débits ou dans celle des crédits, garde le type d'opération
+    et la catégorie donnés par la banque, et écarte les deux lignes de solde, qui ne
+    sont pas des opérations.</p>
+    <p>Les versions <strong>antérieures à la 1.41.28</strong> refusaient ce fichier.
+    Avant la <strong>1.42.29</strong>, il l'était encore quand ses lignes de solde
+    sont plus courtes que les autres, ce que LCL fait parfois.</p>
+    <div class="sol"><strong>La solution :</strong> mettez Pécule à jour (1.42.29 ou
+    plus récente), puis importez le fichier <strong>tel que téléchargé</strong>, sans
+    le retoucher dans un tableur ni lui ajouter de ligne de titres.</div>
   </div>
 
   <div class="cas">
