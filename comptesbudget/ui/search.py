@@ -147,9 +147,13 @@ class GlobalSearchDialog(QDialog):
         # dans la liste des Opérations (le tableau affiche « ✂ 2 catégories »
         # et la recherche trouve aussi les catégories des parts).
         parts = self.db.parts_par_operation()
+        # Factures jointes : 📎 devant le libellé, comme dans la liste des
+        # Opérations (le champ « a_pieces » sert seulement à l'affichage).
+        avec_pieces = self.db.tx_ids_avec_pieces()
         for t in self._rows:
             if t["id"] in parts:
                 t["_parts"] = parts[t["id"]]
+            t["a_pieces"] = t["id"] in avec_pieces
         # Le texte où chercher est préparé une fois par champ, pas à chaque
         # lettre tapée : l'historique peut compter des milliers d'opérations.
         self._textes = {

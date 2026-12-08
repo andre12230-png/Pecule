@@ -477,10 +477,12 @@ de <code>comptes.db</code>) : votre fichier d'origine n'est ni déplacé ni
 modifié. Une opération peut avoir plusieurs factures ; la même facture jointe
 deux fois à la même opération n'est gardée qu'une fois.</p>
 <p><b>Dans la liste.</b> Une opération qui a une facture porte un
-<b>📎</b> devant son libellé. Son clic droit propose alors
-<b>« 📄 Ouvrir… »</b> (la facture s'ouvre avec le programme habituel de votre
-ordinateur) et <b>« ✖ Retirer… »</b> : retirer efface seulement la copie de
-Pécule, jamais votre fichier d'origine.</p>
+<b>📎</b> devant son libellé, dans l'onglet Opérations comme dans la
+<b>Recherche globale</b>. Son clic droit, dans l'onglet Opérations, propose
+alors <b>« 📄 Ouvrir… »</b> (la facture s'ouvre avec le programme habituel de
+votre ordinateur) et <b>« ✖ Retirer… »</b> : retirer ne touche jamais votre
+fichier d'origine ; la copie de Pécule est effacée au bout d'environ 13 mois
+(voir « Sauvegarde des données »).</p>
 <p><b>Rapprocher tout un dossier.</b> Le bouton
 <b>« 📎 Rapprocher des factures »</b>, en haut de l'onglet Opérations, relie
 d'un coup les factures d'un dossier aux opérations du compte affiché. Pécule

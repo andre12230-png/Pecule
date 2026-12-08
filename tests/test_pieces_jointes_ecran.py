@@ -257,3 +257,40 @@ def test_operation_ventilee_et_jointe_montre_les_deux(qapp, tmp_path):
     intitules = _intitules(vue)
     assert any("Ventiler" in t for t in intitules)
     assert any("Ouvrir" in t and "facture.pdf" in t for t in intitules)
+
+
+# ── Recherche globale (🔍) ───────────────────────────────────────
+
+def _libelles_recherche(dlg):
+    # Colonnes : pointage, date, date de valeur, LIBELLÉ (la 4e, indice 3).
+    return [dlg.model.item(r, 3).text() for r in range(dlg.model.rowCount())]
+
+
+def test_la_recherche_montre_le_trombone_des_operations_jointes(qapp, tmp_path):
+    """Comme dans l'onglet Opérations : 📎 devant le libellé d'une opération
+    qui a une facture jointe, rien devant les autres."""
+    from comptesbudget.ui.search import GlobalSearchDialog
+    db, _vue_ops = _vue(tmp_path, _tx(id="a", libelle="AMAZON"),
+                        _tx(id="b", libelle="BOULANGERIE",
+                            libelle_op="BOULANGERIE", montant=-5.0))
+    db.ajouter_piece("a", _pdf(tmp_path))
+    dlg = GlobalSearchDialog(None, db)
+    assert sorted(_libelles_recherche(dlg)) == ["BOULANGERIE", "📎 AMAZON"]
+    # Le trombone ne gêne pas la recherche par libellé.
+    dlg.edit.setText("amazon")
+    assert _libelles_recherche(dlg) == ["📎 AMAZON"]
+
+
+def test_la_recherche_met_le_trombone_a_jour_apres_modification(qapp, tmp_path,
+                                                                 monkeypatch):
+    """Après « Modifier… » depuis la Recherche, la liste est relue : une
+    facture retirée entre-temps fait disparaître le 📎."""
+    from comptesbudget.ui.search import GlobalSearchDialog
+    db, _vue_ops = _vue(tmp_path, _tx(id="a", libelle="AMAZON"))
+    pid = db.ajouter_piece("a", _pdf(tmp_path))
+    dlg = GlobalSearchDialog(None, db)
+    assert _libelles_recherche(dlg) == ["📎 AMAZON"]
+    db.retirer_piece(pid)
+    dlg._reindex()
+    dlg._search()
+    assert _libelles_recherche(dlg) == ["AMAZON"]
