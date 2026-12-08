@@ -4,7 +4,7 @@
 
 **Fait.** À la demande de l'auteur, une seule version pour les trois changements du jour (entrées ci-dessous) : réserve de 13 mois des copies retirées avec export et fusion des factures, 📎 dans la Recherche globale, nom du magasin dans le rapprochement. Numéro 1.42.40 (commit local b7f2419). Contrôle avant livraison : aucun blocage, 1493 tests sur 1493, confidentialité et numéro en ordre ; deux « À VOIR » acceptés (cette entrée, écrite ensuite ; l'invite « Échéances du mois » du pilote, déjà connue). Exe construit sans le .bat ; `remettre_pieces_de_la_reserve`, `_pieces_exportees`, `tx_ids_avec_pieces` (Recherche) et `lire_magasin` retrouvés dans les modules de l'exe. Déploiement : Pécule était fermé ; copie `comptes-avant-1.42.40-2026-12-08.db` dans `sauvegardes\` (même empreinte que la base), ancien exe gardé sous `Pecule.exe.avant-1.42.40`, `_internal` recopié (robocopy code 1). Base identique avant et après (SHA-256). Relancé : titre « Pécule — v1.42.40 — Compte courant », dossier des factures intact, aucune réserve créée (pas de facture orpheline). Laissé ouvert.
 **Pourquoi.** Demande de l'auteur, le jour même des changements.
-**Reste.** Essai avec de vrais clics : export puis fusion, retrait d'une facture, 📎 dans la Recherche, « Rapprocher des factures ». Deux anciens exe en réserve (`avant-1.42.39` et `avant-1.42.40`) : le premier est à proposer à la Corbeille.
+**Reste.** Essai avec de vrais clics : export puis fusion, retrait d'une facture, 📎 dans la Recherche, « Rapprocher des factures ». Avec l'accord de l'auteur, `Pecule.exe.avant-1.42.39` est parti à la Corbeille le même jour ; seul `Pecule.exe.avant-1.42.40` reste comme filet.
 
 ## 08-12-2026 — Rapprocher des factures : le nom du magasin filtre les propositions
 
