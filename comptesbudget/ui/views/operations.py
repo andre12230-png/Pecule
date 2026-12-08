@@ -725,13 +725,15 @@ class OperationsView(QWidget):
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(chemin)))
 
     def retirer_facture(self, piece):
-        """Détache la facture de l'opération. Seule la copie de Pécule est
-        effacée : le fichier d'origine reste où il est."""
+        """Détache la facture de l'opération. La copie de Pécule part dans
+        la réserve (effacée au bout d'environ 13 mois) : le fichier
+        d'origine reste où il est."""
         if not confirmer(
                 self, "Retirer la facture",
                 f"Retirer « {piece['nom']} » de cette opération ?\n\n"
-                "Seule la copie gardée par Pécule est effacée : votre "
-                "fichier d'origine n'est pas touché.",
+                "La copie gardée par Pécule sera effacée dans 13 mois "
+                "environ (le temps que vos sauvegardes la retrouvent) ; "
+                "votre fichier d'origine n'est pas touché.",
                 "Retirer la facture", garder="Garder", danger=True):
             return
         self.db.retirer_piece(piece["id"])

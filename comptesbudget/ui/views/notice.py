@@ -1120,17 +1120,21 @@ exemple après chaque import de relevé : au-delà de 30 jours sans sauvegarde
 externe, un bandeau du Bilan vous le rappelle, avec un lien qui la lance.</p>
 <p><b>Factures jointes.</b> Les copies de vos factures vivent dans le
 sous-dossier <code>pieces\\</code>, à côté de <code>comptes.db</code>. La
-<b>sauvegarde externe</b> les emporte avec la base ; la sauvegarde automatique
-du jour et l'export vers une autre installation, pour l'instant, ne copient que
-la base : gardez vos fichiers d'origine.</p>
+<b>sauvegarde externe</b> et l'<b>export vers une autre installation</b> les
+emportent avec le reste. La sauvegarde automatique du jour ne copie que la
+base, mais une facture retirée (ou dont l'opération est supprimée) n'est pas
+effacée tout de suite : sa copie attend environ 13 mois dans
+<code>pieces\\retirees\\</code>. Si vous remettez une sauvegarde plus ancienne,
+Pécule y retrouve ses factures au lancement suivant.</p>
 <p><b>Transférer ou fusionner deux installations.</b> Dans
 <code>⚙️ Paramètres</code>, partie « Avancé » : <code>Exporter vers une autre
 installation</code> écrit un export complet (un fichier <code>.json</code>),
 <code>Fusionner un export</code> le réimporte dans une autre installation de
 Pécule. Pour une simple sauvegarde, préférez la sauvegarde externe ci-dessus.</p>
 <p>L'export emporte les comptes, opérations, règles, opérations récurrentes et
-budgets, ainsi que les correspondances de libellés, les catégories masquées et
-l'encours carte annoncé par le dernier relevé. Les préférences propres à un
+budgets, les factures jointes, ainsi que les correspondances de libellés, les
+catégories masquées et l'encours carte annoncé par le dernier relevé. Avec
+beaucoup de factures, le fichier est gros : il contient leurs copies. Les préférences propres à un
 poste (apparence, taille du texte, compte affiché) restent sur ce poste.
 Les mots ajoutés au dictionnaire du correcteur sont rangés à part, dans
 <code>mots-perso.txt</code> à côté de <code>comptes.db</code> : ni les
@@ -1138,7 +1142,9 @@ sauvegardes ni l'export ne l'emportent ; copiez-le vous-même si vous y
 tenez.</p>
 <div class="warn">⚠️ Réimporter un export <b>fusionne</b> : pour chaque opération,
 la version la plus récente gagne. Les correspondances de libellés du fichier
-s'ajoutent sans remplacer celles déjà définies ; ses catégories masquées ne
+s'ajoutent sans remplacer celles déjà définies ; ses factures jointes
+s'ajoutent aussi, sans retirer celles du poste (une facture retirée ici revient
+si le fichier l'a encore) ; ses catégories masquées ne
 s'appliquent que si ce poste n'en masque aucune ; pour l'encours carte, le
 relevé le plus récent l'emporte. Pour revenir exactement à un état antérieur,
 préférez la copie du fichier <code>comptes.db</code>. Un fichier abîmé, ou qui

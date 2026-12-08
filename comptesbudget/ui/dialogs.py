@@ -1374,8 +1374,8 @@ class SettingsDialog(SaisieProtegee, QDialog):
             self.btn_exporter_json = QPushButton(BOUTON_EXPORTER)
             self.btn_exporter_json.setToolTip(
                 "Écrit un fichier qui contient tout : opérations, règles, "
-                "budgets, récurrences et réglages, à réimporter dans une "
-                "autre installation de Pécule")
+                "budgets, récurrences, réglages et factures jointes, à "
+                "réimporter dans une autre installation de Pécule")
             self.btn_exporter_json.clicked.connect(
                 lambda: self._choisir_avance("exporter"))
             ligne.addWidget(self.btn_exporter_json)

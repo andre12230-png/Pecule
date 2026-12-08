@@ -14,6 +14,14 @@ from .constants import CATEGORIES_DEFAUT, CATEGORIES_NON_MASQUABLES, DB_PATH
 from .recurring import dates_sautees
 from .utils import _now_iso
 
+# Une facture retirée (ou dont l'opération est supprimée) n'est pas effacée :
+# sa copie part dans la réserve « pieces/retirees » et y reste ce nombre de
+# jours, soit un peu plus de 13 mois. C'est la durée de la plus vieille
+# sauvegarde automatique gardée (la première de chacun des 12 derniers mois) :
+# une sauvegarde remise en place retrouve ainsi ses factures (décision de
+# l'auteur du 08-12-2026).
+JOURS_RESERVE_PIECES = 400
+
 def _lendemain(date_iso: str) -> str:
     """Jour suivant une date « AAAA-MM-JJ » (la coupure est incluse dans
     l'archive, le compte reprend donc le lendemain)."""
@@ -1060,8 +1068,14 @@ class Database:
         return piece_id
 
     def retirer_piece(self, piece_id: str):
-        """Détache une facture de son opération : la ligne et SA COPIE sont
-        effacées ; le fichier d'origine, lui, n'est jamais touché."""
+        """Détache une facture de son opération : la ligne est effacée, et SA
+        COPIE part dans la réserve (« pieces/retirees »), où elle attend
+        environ 13 mois avant d'être effacée. Le fichier d'origine, lui,
+        n'est jamais touché.
+
+        Pourquoi une réserve : la sauvegarde automatique du jour ne copie que
+        la base. Si la copie était effacée tout de suite, une sauvegarde
+        remise en place citerait une facture qui n'existe plus."""
         row = self.conn.execute(
             "SELECT * FROM pieces_jointes WHERE id = ?", (piece_id,)).fetchone()
         if row is None:
@@ -1069,12 +1083,106 @@ class Database:
         self.conn.execute("DELETE FROM pieces_jointes WHERE id = ?", (piece_id,))
         self._commit()
         try:
-            self.chemin_piece(row).unlink(missing_ok=True)
+            copie = self.chemin_piece(row)
+            if copie.is_file():
+                reserve = self.dossier_reserve_pieces()
+                reserve.mkdir(parents=True, exist_ok=True)
+                rangee = reserve / copie.name
+                os.replace(copie, rangee)
+                # La date du fichier devient celle du retrait : c'est d'elle
+                # que partent les 13 mois (voir vider_reserve_ancienne).
+                os.utime(rangee, None)
         except (ValueError, OSError):
             pass
 
+    def dossier_reserve_pieces(self) -> Path:
+        """Réserve des copies de factures retirées, dans le dossier « pieces »."""
+        return self.dossier_pieces() / "retirees"
+
+    def remettre_pieces_de_la_reserve(self) -> int:
+        """Remet en place les copies qu'une base cite mais qui sont dans la
+        réserve : c'est le cas après avoir recopié une sauvegarde plus
+        ancienne à la place de la base. Rend leur nombre. Lancé à
+        l'ouverture, avant la purge des factures orphelines."""
+        reserve = self.dossier_reserve_pieces()
+        if not reserve.is_dir():
+            return 0
+        n = 0
+        for row in self.conn.execute("SELECT * FROM pieces_jointes"):
+            try:
+                chemin = self.chemin_piece(row)
+            except ValueError:
+                continue                 # nom refusé : on n'y touche pas
+            rangee = reserve / chemin.name
+            if not chemin.exists() and rangee.is_file():
+                try:
+                    os.replace(rangee, chemin)
+                    n += 1
+                except OSError:
+                    pass
+        return n
+
+    def vider_reserve_ancienne(self, jours: int = JOURS_RESERVE_PIECES) -> int:
+        """Efface les copies retirées depuis plus de `jours` jours (la date du
+        fichier est celle du retrait). Rend leur nombre. Lancé à l'ouverture,
+        après la remise en place : une copie encore citée par la base a déjà
+        quitté la réserve."""
+        reserve = self.dossier_reserve_pieces()
+        if not reserve.is_dir():
+            return 0
+        limite = datetime.now().timestamp() - jours * 86400
+        n = 0
+        for f in reserve.iterdir():
+            try:
+                if f.is_file() and f.stat().st_mtime < limite:
+                    f.unlink()
+                    n += 1
+            except OSError:
+                pass
+        return n
+
+    def recevoir_piece(self, rec: dict, contenu: bytes) -> Optional[Path]:
+        """Ajoute une facture venue d'un export (fusion). Rend le chemin de la
+        copie écrite, ou None si elle n'est pas à ajouter : déjà connue (même
+        identifiant), opération absente d'ici, ou même contenu déjà joint à
+        cette opération. Ne retire ni ne remplace jamais une facture du poste.
+
+        `rec` et `contenu` ont été vérifiés par sync.verifier_export (nom
+        accepté, empreinte qui correspond au contenu). Le nom du fichier
+        local est refait ici : celui de l'autre poste ne voyage pas."""
+        if self.conn.execute("SELECT 1 FROM pieces_jointes WHERE id = ?",
+                             (rec["id"],)).fetchone():
+            return None
+        if not self.conn.execute("SELECT 1 FROM transactions WHERE id = ?",
+                                 (rec["tx_id"],)).fetchone():
+            return None
+        if any(p["empreinte"] == rec["empreinte"]
+               for p in self.pieces_de(rec["tx_id"])):
+            return None
+        nom = pieces.nom_sur(rec["nom"])
+        fichier = f"{rec['id'][:8]}_{nom}"
+        dossier = self.dossier_pieces()
+        dossier.mkdir(parents=True, exist_ok=True)
+        copie = self.chemin_piece({"fichier": fichier})   # reste dans « pieces »
+        temporaire = copie.with_name(copie.name + ".tmp")
+        temporaire.write_bytes(contenu)
+        os.replace(temporaire, copie)
+        try:
+            self.conn.execute(
+                "INSERT INTO pieces_jointes (id, tx_id, nom, fichier, "
+                "empreinte, ajoute_le, updated_at) VALUES (?,?,?,?,?,?,?)",
+                (rec["id"], rec["tx_id"], nom, fichier, rec["empreinte"],
+                 rec.get("ajoute_le") or _now_iso(),
+                 rec.get("updated_at") or _now_iso()))
+            self._commit()
+        except BaseException:
+            copie.unlink(missing_ok=True)       # pas de copie sans lien
+            raise
+        return copie
+
     def purger_pieces_orphelines(self) -> int:
-        """Efface les pièces dont l'opération n'existe plus. Rend leur nombre.
+        """Retire les pièces dont l'opération n'existe plus (leurs copies
+        partent dans la réserve, voir retirer_piece). Rend leur nombre.
 
         Supprimer une opération ne touche pas à ses pièces, pour que « Annuler »
         puisse tout rendre ; ce nettoyage est lancé plus tard, à l'ouverture."""

@@ -3,12 +3,16 @@
 Non câblé à l'interface (l'app HTML et sa synchronisation ont été retirées) ;
 conservé pour pouvoir fusionner/restaurer un fichier d'échange JSON si besoin.
 """
+import base64
+import binascii
+import hashlib
 import json
 import math
 import os
 from datetime import date
 from typing import TYPE_CHECKING, Optional
 
+from . import pieces
 from .constants import SYNC_PATH, SYNC_VERSION
 from .utils import _now_iso
 
@@ -46,6 +50,12 @@ def db_snapshot(db: "Database") -> dict:
         # Partie nouvelle : les versions d'avant l'ignorent, et un fichier
         # d'avant, qui ne l'a pas, ne touche à aucune part.
         "parts_operation": _parts_exportees(db),
+        # Factures jointes (08-12-2026) : le contenu de chaque copie, encodé
+        # en base64, voyage DANS le fichier (décision de l'auteur : un seul
+        # fichier, que les versions d'avant lisent encore en ignorant cette
+        # partie). Le nom local de la copie ne voyage pas : il est refait à
+        # l'arrivée.
+        "pieces_jointes": _pieces_exportees(db),
     }
 
 
@@ -54,6 +64,26 @@ def _parts_exportees(db: "Database") -> dict:
     champs = ("id", "categorie", "sous_cat", "montant", "note", "updated_at")
     return {tx_id: [{c: p.get(c) for c in champs} for p in parts]
             for tx_id, parts in db.parts_par_operation().items()}
+
+
+def _pieces_exportees(db: "Database") -> list:
+    """Les factures jointes, avec leur contenu. Une copie absente du disque
+    (effacée à la main) est laissée de côté : il n'y a rien à emporter."""
+    sortie = []
+    for row in db.conn.execute(
+            "SELECT * FROM pieces_jointes ORDER BY ajoute_le, id"):
+        try:
+            contenu = db.chemin_piece(row).read_bytes()
+        except (ValueError, OSError):
+            continue
+        sortie.append({
+            "id": row["id"], "tx_id": row["tx_id"], "nom": row["nom"],
+            # L'empreinte est recalculée : c'est elle que la fusion vérifie.
+            "empreinte": hashlib.sha256(contenu).hexdigest(),
+            "ajoute_le": row["ajoute_le"], "updated_at": row["updated_at"],
+            "contenu": base64.b64encode(contenu).decode("ascii"),
+        })
+    return sortie
 
 
 def _reglages_partages(db: "Database") -> dict:
@@ -98,7 +128,8 @@ def read_sync_file(path: str = SYNC_PATH) -> Optional[dict]:
 
 # Les deux noms sous lesquels Pécule a signé ses exports.
 APPS_RECONNUES = ("pecule.py", "comptes_budget.py")
-LISTES = ("comptes", "transactions", "rules", "recurring", "deletions")
+LISTES = ("comptes", "transactions", "rules", "recurring", "deletions",
+          "pieces_jointes")
 OBJETS = ("budgets", "budgets_par_compte", "settings", "reglages_partages",
           "parts_operation")
 
@@ -134,7 +165,35 @@ def verifier_export(data, comptes_locaux: Optional[set] = None) -> Optional[str]
     # La forme est bonne : reste à vérifier les VALEURS. Un montant
     # « invalide » passait, s'enregistrait comme texte et faisait ensuite
     # échouer les calculs (vérification de l'audit du 14/10/2026, A02).
-    return _verifier_valeurs(data) or _verifier_comptes(data, comptes_locaux)
+    return (_verifier_valeurs(data) or _verifier_pieces(data)
+            or _verifier_comptes(data, comptes_locaux))
+
+
+def _contenu_piece(rec: dict) -> Optional[bytes]:
+    """Le contenu décodé d'une facture de l'export, ou None s'il est
+    illisible."""
+    try:
+        return base64.b64decode(rec.get("contenu"), validate=True)
+    except (TypeError, ValueError, binascii.Error):
+        return None
+
+
+def _verifier_pieces(data: dict) -> Optional[str]:
+    """La partie « pieces_jointes » : chaque facture doit avoir un nom de
+    format accepté (PDF ou image), une opération, et un contenu dont
+    l'empreinte est bien celle annoncée. Une seule facture abîmée fait
+    refuser tout le fichier : rien n'est écrit (même règle que le reste)."""
+    abime = "Le fichier est abîmé (partie « pieces_jointes »)."
+    for rec in data.get("pieces_jointes") or []:
+        if not all(isinstance(rec.get(c), str) and rec.get(c)
+                   for c in ("tx_id", "nom", "empreinte", "contenu")):
+            return abime
+        if not pieces.extension_acceptee(pieces.nom_sur(rec["nom"])):
+            return abime
+        contenu = _contenu_piece(rec)
+        if contenu is None or                 hashlib.sha256(contenu).hexdigest() != rec["empreinte"]:
+            return abime
+    return None
 
 
 def _verifier_comptes(data: dict, comptes_locaux: Optional[set]) -> Optional[str]:
@@ -337,7 +396,8 @@ def merge_remote_into_db(db: "Database", remote: Optional[dict]) -> dict:
     """Fusionne un snapshot distant dans la base : pour chaque enregistrement,
     la version au updated_at le plus récent gagne ; les pierres tombales
     suppriment si elles sont plus récentes que la version locale."""
-    stats = {"applied": 0, "deleted": 0, "comptes_retablis": []}
+    stats = {"applied": 0, "deleted": 0, "comptes_retablis": [],
+             "pieces_ajoutees": 0}
     if not remote:
         return stats
     raison = verifier_export(remote, {r["id"] for r in db.list_comptes()})
@@ -345,13 +405,24 @@ def merge_remote_into_db(db: "Database", remote: Optional[dict]) -> dict:
         raise ValueError(raison)
     # Tout ou rien : une erreur en cours de route annule la fusion entière,
     # au lieu d'en laisser une partie que la prochaine écriture rendait
-    # définitive (audit du 14/10/2026, A02).
-    with db.batch():
-        _fusionner(db, remote, stats)
+    # définitive (audit du 14/10/2026, A02). Les copies de factures déjà
+    # écrites sur le disque sont retirées avec le reste.
+    ecrites: list = []
+    try:
+        with db.batch():
+            _fusionner(db, remote, stats, ecrites)
+    except BaseException:
+        for copie in ecrites:
+            try:
+                copie.unlink(missing_ok=True)
+            except OSError:
+                pass
+        raise
     return stats
 
 
-def _fusionner(db: "Database", remote: dict, stats: dict) -> None:
+def _fusionner(db: "Database", remote: dict, stats: dict,
+               ecrites: Optional[list] = None) -> None:
     """Le corps de la fusion, appelé à l'intérieur d'un db.batch()."""
     fallback = remote.get("synced_at") or ""
 
@@ -439,6 +510,16 @@ def _fusionner(db: "Database", remote: dict, stats: dict) -> None:
             stats["deleted"] += 1
         elif cur is None and dts > del_map.get((entity, rid), ""):
             db._record_deletion(entity, rid, dts)
+
+    # 2 bis) Factures jointes : celles du fichier s'AJOUTENT, après les
+    #    opérations (une facture a besoin de la sienne). Aucune facture du
+    #    poste n'est retirée ni remplacée (décision de l'auteur, 08-12-2026).
+    for rec in remote.get("pieces_jointes") or []:
+        copie = db.recevoir_piece(rec, _contenu_piece(rec))
+        if copie is not None:
+            stats["pieces_ajoutees"] += 1
+            if ecrites is not None:
+                ecrites.append(copie)
 
     # 3) Budgets : objet entier, le plus récent l'emporte. Cas particulier :
     #    si la base locale n'a AUCUN budget (base neuve après restauration),

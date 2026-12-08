@@ -142,11 +142,17 @@ class MainWindow(QMainWindow):
     def __init__(self, db: Database):
         super().__init__()
         self.db = db
-        # Factures dont l'opération a été supprimée (et non annulée) : on les
-        # efface à l'ouverture, pas au moment de la suppression, pour que le
-        # bouton « Annuler » puisse tout rendre.
+        # Entretien des factures jointes, à l'ouverture, dans cet ordre :
+        # 1. une base remise depuis une sauvegarde reprend ses copies rangées
+        #    dans la réserve ;
+        # 2. les factures dont l'opération a été supprimée (et non annulée)
+        #    partent dans la réserve : pas au moment de la suppression, pour
+        #    que le bouton « Annuler » puisse tout rendre ;
+        # 3. les copies retirées depuis plus de 13 mois environ sont effacées.
         try:
+            self.db.remettre_pieces_de_la_reserve()
             self.db.purger_pieces_orphelines()
+            self.db.vider_reserve_ancienne()
         except (OSError, sqlite3.Error):
             pass                    # un nettoyage raté ne doit pas bloquer
         self.setWindowTitle(f"Pécule — v{APP_VERSION}")
@@ -1656,8 +1662,9 @@ class MainWindow(QMainWindow):
             return
         QMessageBox.information(self, "Export terminé",
             f"Données exportées : {path}\n\n"
-            "L'export contient opérations, règles, budgets, récurrences et "
-            "réglages. Il se réimporte par « ♻️ Fusionner un export » "
+            "L'export contient opérations, règles, budgets, récurrences, "
+            "réglages et factures jointes. Il se réimporte par « ♻️ "
+            "Fusionner un export » "
             "(⚙️ Paramètres, partie « Avancé »).")
 
     def action_import_json(self):
@@ -1696,6 +1703,11 @@ class MainWindow(QMainWindow):
                "récurrences…), "
                f"{pluriel(n_del, 'suppression', 'suppressions')} "
                f"{accorde(n_del, 'reportée', 'reportées')}.")
+        n_pj = stats.get("pieces_ajoutees", 0)
+        if n_pj:
+            msg += ("\n\n"
+                    f"{pluriel(n_pj, 'facture jointe', 'factures jointes')} "
+                    f"{accorde(n_pj, 'ajoutée', 'ajoutées')}.")
         if stats["comptes_retablis"]:
             # Compte absent d'ici (supprimé, ou venu d'une autre
             # installation) : il revient avec tout son contenu.
