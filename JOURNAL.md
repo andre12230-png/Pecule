@@ -4,7 +4,7 @@
 
 **Fait.** À la demande de l'auteur. Numéro 1.42.41 (commit local 8076d25). Contrôle avant livraison : aucun blocage, 1497 tests sur 1497, confidentialité et numéro en ordre ; trois « À VOIR » acceptés (cette entrée, écrite ensuite ; la notice, qui ne décrit pas ce dossier ; l'invite « Échéances du mois » du pilote, déjà connue). Exe construit sans le .bat ; `DocumentsLocation` retrouvé dans les modules `main_window` et `impression` de l'exe. Déploiement : Pécule était fermé ; copie `comptes-avant-1.42.41-2026-12-09.db` dans `sauvegardes\` (même empreinte que la base), ancien exe gardé sous `Pecule.exe.avant-1.42.41`, `_internal` recopié (robocopy code 1). Base identique avant et après la copie (SHA-256). Vu dans la vraie fenêtre, Pécule lancé par l'Explorateur comme lors de l'essai du matin : « Exporter vers une autre installation » s'ouvre sur Documents (le matin : `C:\Windows\System32`) ; annulé, aucun fichier écrit. Titre « Pécule — v1.42.41 — Compte courant ». Laissé ouvert.
 **Pourquoi.** Demande de l'auteur, le jour même de la correction.
-**Reste.** Deux anciens exe sont gardés (`avant-1.42.40`, `avant-1.42.41`) : proposer à l'auteur de mettre le plus ancien à la Corbeille. « Enregistrer en PDF… » n'a été vu que par les tests.
+**Reste.** Avec l'accord de l'auteur, `Pecule.exe.avant-1.42.40` est parti à la Corbeille le même jour ; seul `Pecule.exe.avant-1.42.41` reste comme filet. « Enregistrer en PDF… » n'a été vu que par les tests.
 
 ## 09-12-2026 — Export et PDF : le dossier Documents est proposé
 
