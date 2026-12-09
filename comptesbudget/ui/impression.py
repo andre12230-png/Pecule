@@ -8,10 +8,11 @@ ne repose sur la couleur seule (signe « - », coche ✔ écrite), pour les
 imprimantes noir et blanc.
 """
 
+import os
 from datetime import date
 from html import escape as _esc   # « B&C » → « B&amp;C » : sinon le & casse le HTML
 
-from PySide6.QtCore import QPoint, Qt, QUrl
+from PySide6.QtCore import QPoint, QStandardPaths, Qt, QUrl
 from PySide6.QtGui import (
     QColor, QImage, QPalette, QPixmap, QRegion, QTextDocument,
 )
@@ -78,8 +79,13 @@ class FenetreApercu(QDialog):
     def _save_pdf(self):
         from PySide6.QtPrintSupport import QPrinter
         titre = self.windowTitle()
+        # Proposé dans Documents : un nom sans dossier ouvrait le dossier de
+        # lancement de Pécule, parfois C:\Windows\System32 (essai du 09/12/2026).
+        documents = QStandardPaths.writableLocation(
+            QStandardPaths.DocumentsLocation)
         path, _ = QFileDialog.getSaveFileName(
-            self, f"Enregistrer — {titre}", self.nom_pdf(), "PDF (*.pdf)")
+            self, f"Enregistrer — {titre}",
+            os.path.join(documents, self.nom_pdf()), "PDF (*.pdf)")
         if not path:
             return
         # Jamais par-dessus le fichier de comptes (audit du 14/10/2026, A01).

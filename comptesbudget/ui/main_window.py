@@ -5,7 +5,7 @@ import shutil
 import sqlite3
 from datetime import date
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QStandardPaths, Qt, QTimer
 from PySide6.QtGui import (
     QIcon, QKeySequence, QShortcut,
 )
@@ -1639,8 +1639,13 @@ class MainWindow(QMainWindow):
         """Export JSON COMPLET (via le snapshot de synchronisation) : inclut
         aussi les réglages (solde/date de départ) et les suppressions, pour
         pouvoir être réimporté par « Fusionner un export »."""
+        # Proposé dans Documents : un nom sans dossier ouvrait le dossier de
+        # lancement de Pécule, parfois C:\Windows\System32 (essai du 09/12/2026).
+        documents = QStandardPaths.writableLocation(
+            QStandardPaths.DocumentsLocation)
         path, _ = QFileDialog.getSaveFileName(
-            self, "Exporter vers une autre installation", "comptes_export.json",
+            self, "Exporter vers une autre installation",
+            os.path.join(documents, "comptes_export.json"),
             "Export de Pécule (*.json)")
         if not path:
             return
