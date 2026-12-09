@@ -183,7 +183,9 @@ Cette notice vous guide à travers les principales fonctionnalités.</p>
       <b>relevé de la carte</b>, que certaines banques donnent à part : importez-le
       alors aussi. Ce sont bien ces achats-là que Pécule garde, à leur date d'achat — votre solde peut donc différer
       quelques jours de celui de la banque, qui ne les débite qu'en bloc le mois suivant.
-      La <b>cotisation</b> de la carte, elle, reste une dépense comme une autre.
+      La <b>cotisation</b> de la carte, elle, reste une dépense comme une autre, et un
+      <b>frais</b> de la banque qui cite le débit différé (« FRAIS … DEBIT DIFFERE »,
+      une commission, un retard) est importé normalement.
       L'export CSV de <b>Qonto</b> est reconnu tel quel : le libellé est le nom de la
       contrepartie, la date celle de l'opération ; les opérations « En cours » entrent
       <b>non pointées</b> et se pointent d'elles-mêmes au relevé suivant, une fois passées.
@@ -228,8 +230,12 @@ Cette notice vous guide à travers les principales fonctionnalités.</p>
             sous-catégorie ; un <b>virement vers un autre compte</b> est signalé en note
             plutôt que rangé dans une catégorie de dépense qui fausserait votre budget.</li>
         <li>Une opération <b>ventilée</b> sur plusieurs catégories est reprise pour son
-            montant total, avec sa première catégorie : Pécule ne sait pas découper une
-            opération en plusieurs morceaux.</li>
+            montant total, avec sa première catégorie : l'import ne reprend pas le
+            découpage. Vous pouvez ensuite la ventiler dans Pécule (voir « Ventiler une
+            opération entre plusieurs catégories »).</li>
+        <li>Un montant écrit avec trois chiffres après la virgule ou le point
+            (« 1,250 ») est lu comme des milliers (1&nbsp;250&nbsp;€) et le compte rendu le
+            cite pour que vous le vérifiiez, comme pour un relevé CSV.</li>
         <li><b>Un fichier contenant plusieurs comptes est refusé</b>, sans rien enregistrer.
             Un import va dans le compte ouvert : exportez un compte à la fois depuis votre
             ancien logiciel, puis importez chacun dans son compte.</li>
@@ -479,8 +485,9 @@ deux fois à la même opération n'est gardée qu'une fois.</p>
 <p><b>Dans la liste.</b> Une opération qui a une facture porte un
 <b>📎</b> devant son libellé, dans l'onglet Opérations comme dans la
 <b>Recherche globale</b>. Son clic droit, dans l'onglet Opérations, propose
-alors <b>« 📄 Ouvrir… »</b> (la facture s'ouvre avec le programme habituel de
-votre ordinateur) et <b>« ✖ Retirer… »</b> : retirer ne touche jamais votre
+alors <b>« 📄 Ouvrir « nom de la facture » »</b> (la facture s'ouvre avec le
+programme habituel de votre ordinateur) et <b>« ✖ Retirer « nom de la facture »… »</b> :
+retirer ne touche jamais votre
 fichier d'origine ; la copie de Pécule est effacée au bout d'environ 13 mois
 (voir « Sauvegarde des données »).</p>
 <p><b>Rapprocher tout un dossier.</b> Le bouton
@@ -543,8 +550,8 @@ alors la catégorie, puis le montant.</p>
 <h3>🏷️ Catégories</h3>
 <p>Vue par catégorie, avec le détail de chacune : à gauche la liste des catégories
 (nombre d'opérations et total), à droite les opérations détaillées de la
-catégorie sélectionnée. Le bouton « Recatégoriser » permet de déplacer
-en masse toutes les opérations d'une catégorie vers une autre.</p>
+catégorie sélectionnée. Le bouton « 🏷️ Recatégoriser toutes ces opérations… »
+déplace en masse toutes les opérations d'une catégorie vers une autre.</p>
 <p><b>À quelle date ces totaux sont comptés</b> — une ligne sous le tableau le
 rappelle. Cet onglet suit le sélecteur « Date » du haut : réglé sur « date de
 valeur », il range un achat par carte dans le mois où la banque l'a prélevé.
@@ -571,8 +578,10 @@ menus, reçoit sa couleur et peut recevoir un budget mensuel comme les autres.</
 
 <h3>🔮 Prévisionnel</h3>
 <p>Déclarez vos opérations récurrentes (loyer, abonnements, salaire…) en
-précisant la fréquence (hebdomadaire, mensuelle, trimestrielle, annuelle) et la date
-de début. Pécule calcule automatiquement les <b>12 prochains mois</b> de
+précisant la fréquence (hebdomadaire, toutes les deux semaines, mensuelle,
+trimestrielle ou annuelle) et la date de début. Une <b>date de fin</b> est
+facultative : laissée à « (aucune) », la récurrence continue ; sa flèche ouvre un
+calendrier sur le mois en cours. Pécule calcule automatiquement les <b>12 prochains mois</b> de
 prévisions avec totaux recettes / dépenses / net.</p>
 <p>Une échéance qui <b>ne passera pas cette fois-ci</b> (un péage sans
 passage ce mois-là, un abonnement suspendu) se saute : choisissez-la dans la
@@ -698,7 +707,7 @@ plutôt que sur un écran vide.</p>
 <p>Important pour les <b>cartes à débit différé</b> : un achat fait fin mai
 peut n'être débité qu'en juin. Le mode « Date valeur » est nécessaire pour
 retrouver à l'euro près le solde de votre relevé bancaire. La tuile
-<b>« 💼 Solde bancaire réel »</b> du Bilan, elle, utilise la date de valeur dans
+<b>« 💼 Solde bancaire réel (pointé) »</b> du Bilan, elle, utilise la date de valeur dans
 tous les cas : passer en « Date d'opération » ne le fait plus gonfler de
 l'encours carte pas encore prélevé.</p>
 <p>Deux écrans ignorent ce sélecteur, chacun dans son sens : la tuile ci-dessus,
@@ -1042,7 +1051,8 @@ connaît pas la grammaire : un vrai mot mal employé (« mutuel » pour
 <h3>🖨 Imprimer</h3>
 <p>Le bouton <code>🖨 Imprimer…</code> du menu de gauche propose trois
 impressions. Chacune s'ouvre sur un <b>aperçu</b>, d'où vous pouvez
-<b>imprimer</b> ou enregistrer en <b>PDF</b>. La feuille reste sur fond blanc,
+<b>imprimer</b> ou enregistrer en <b>PDF</b> (le fichier est proposé dans votre
+dossier Documents). La feuille reste sur fond blanc,
 même en mode sombre, et se lit aussi en noir et blanc : les débits gardent leur
 signe « - », les opérations pointées leur coche ✔.</p>
 <p><b>📋 Opérations affichées</b> imprime la liste de l'onglet Opérations
@@ -1136,7 +1146,8 @@ effacée tout de suite : sa copie attend environ 13 mois dans
 Pécule y retrouve ses factures au lancement suivant.</p>
 <p><b>Transférer ou fusionner deux installations.</b> Dans
 <code>⚙️ Paramètres</code>, partie « Avancé » : <code>Exporter vers une autre
-installation</code> écrit un export complet (un fichier <code>.json</code>),
+installation</code> écrit un export complet (un fichier <code>.json</code>,
+proposé dans votre dossier Documents),
 <code>Fusionner un export</code> le réimporte dans une autre installation de
 Pécule. Pour une simple sauvegarde, préférez la sauvegarde externe ci-dessus.</p>
 <p>L'export emporte les comptes, opérations, règles, opérations récurrentes et

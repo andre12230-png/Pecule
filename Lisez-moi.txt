@@ -1,37 +1,20 @@
 PECULE - version 1.42.41
 
-NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.41.28
-- Virement de compte à compte : le bouton « Virement » crée d'un coup la sortie et l'entrée, liées ; une correction ou une suppression suit sur l'autre compte.
-- Taille du texte réglable dans Paramètres (Normale, Grande, Très grande).
-- Une opération corrigée à la main ne bloque plus l'import ; l'archivage prévient avant de changer le solde comptable ; les erreurs imprévues s'affichent en clair.
-- Import : une saisie prévue reste rattachée à la ligne du relevé qui porte son montant exact, même si une autre ligne a le même libellé.
-- Un relevé qui recouvre une période déjà saisie à la main n'est plus importé sans question : Pécule annule, puis vous demande quoi faire.
-- À la première ouverture du mois, Pécule annonce les échéances du Prévisionnel pas encore enregistrées, et ouvre sur demande l'assistant pour les créer.
-- Recherche : le menu « Dans » limite la recherche au libellé seul ou à la note seule ; la Recherche globale s'imprime et s'enregistre en PDF.
-- Une saisie n'est plus perdue si l'enregistrement échoue (base occupée par un autre programme, disque plein) : la fenêtre reste ouverte pour réessayer.
-- Fusionner un ancien export ne remplace plus les budgets plus récents d'un autre compte.
-- Fenêtre « À propos de Pécule » (auteur, licence MIT, dépôt) : cliquez sur le bouton « À propos », en bas du menu de gauche, à côté de « Quitter ».
-- « Mémoriser » et « Opération récurrente » créent la règle et la récurrence aussi depuis Catégories et la Recherche globale.
-- Recherche globale : un bouton « Modifier… » et la touche Entrée ouvrent l'opération ; au-delà de 500 résultats, le bas de la fenêtre le signale.
-- Budget : « Ajouter un budget… » pour une catégorie absente du tableau, « Modifier le budget… » pour la ligne choisie.
-- Les liens des bandeaux du Bilan s'utilisent au clavier (Tab, puis Entrée).
+NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.42.29
+- Ventilation : une opération (un ticket de supermarché, par exemple) se répartit entre plusieurs catégories, par clic droit « ✂ Ventiler entre plusieurs catégories… ». Le montant total, la date et le pointage ne changent pas ; budgets, Bilan et Catégories comptent chaque part dans sa catégorie. Un double-clic sur une part rouvre la ventilation.
+- Factures jointes : clic droit « 📎 Joindre une facture… » ; un 📎 marque l'opération, dans l'onglet Opérations comme dans la Recherche globale. « 📎 Rapprocher des factures » relie tout un dossier d'un coup, d'après la date, le montant et le nom du magasin écrits dans le nom des fichiers. Pécule garde sa propre copie ; une facture retirée reste environ 13 mois en réserve, pour que vos sauvegardes la retrouvent.
 - L'export vers une autre installation emporte aussi les factures jointes, les correspondances de libellés, les catégories masquées et l'encours carte annoncé, sans rien écraser sur l'autre poste.
-- Les très longs relevés s'importent d'un bloc, même de plusieurs dizaines de milliers de lignes.
-- Le compte rendu d'import cite chaque ligne écartée telle qu'écrite dans le fichier, avec la raison ; toutes derrière « Afficher les détails… », d'où l'on peut les copier.
-- Relevés à deux colonnes de libellé (Caisse d'Épargne et autres banques BPCE) : le libellé détaillé est gardé, et les règles et la recherche le lisent.
-- Recherche : un montant tapé avec ses centimes (1,03) ne trouve que ce montant exact, et non plus 151,03.
-- Correcteur d'orthographe dans la case Note : les mots inconnus sont soulignés en rouge, et un clic droit propose des corrections ou les ajoute à votre dictionnaire.
-- Textes relus : la notice parle français (plus de « top dépenses » ni de « drill-down »), et les nombres s'accordent (« 1 déjà archivée »). La fréquence « Bi-mensuelle » s'appelle désormais « Toutes les deux semaines ».
-- Textes relus : titres des boîtes plus précis, boutons qui disent l'action au lieu de « OK », mois écrits à la française sur les graphiques, types d'opération accentués dans l'export CSV.
-- Clic droit « Dupliquer… » sur une opération : la fenêtre Nouvelle opération s'ouvre déjà remplie (deux achats au même endroit), sans le pointage.
-- Import : une saisie à la main que la banque passe un autre jour (prévue le 4, prélevée le 5) est complétée par la ligne du relevé au lieu d'entrer en double.
-- Les règles lisent aussi les informations du relevé : « FRAIS MEDICAUX » distingue un remboursement d'une rente versée sous le même libellé.
-- Textes : l'année est dite pour le solde d'un nouveau compte ; le filtre Type ne montre plus « Chèque » en double ; les colonnes Catégorie, Sous-catégorie et Type laissent plus de place au libellé (texte entier au survol).
-- Thème sombre : les cases de saisie et les listes déroulantes ont un contour visible.
-- Petit bouton « 🚪 Quitter » en bas du menu de gauche, à côté du numéro de version, et raccourci Ctrl+Q.
-- Relevés LCL (fichier « T_cpte_… » sans ligne de titres) : l'import n'est plus refusé quand les lignes de solde du début et de la fin sont courtes.
-- Onglet Opérations : une colonne « Solde » (le solde du compte après chaque opération) et, sous le tableau, un récapitulatif : Débit, Crédit, Total, Solde en banque et Solde final. La colonne Solde figure aussi dans la liste imprimée et dans l'export CSV. Le compteur du haut ne donne plus que le nombre d'opérations ; le total des lignes pointées se lit dans la bulle d'aide du « Total ».
+- Onglet Opérations : le bouton « 📅 Du … au … » affiche une période au choix (du 1er octobre à aujourd'hui, par exemple), avec des raccourcis : 30 derniers jours, 3 derniers mois, trimestre précédent, depuis le début de l'année. L'export CSV et l'impression suivent cette période ; « ✕ Revenir à la barre du haut » retrouve la période habituelle.
+- Bilan : un clic droit sur une ligne de « Dépenses par catégorie », de « Sources de revenus » ou de « Plus grosses dépenses », ou sur le bandeau « Encours carte bancaire », affiche les opérations qui la composent.
+- Prévisionnel : le calendrier de la date de fin d'une récurrence s'ouvre sur le mois en cours (et non plus en 1900).
+- « Enregistrer et nouvelle » : la fenêtre suivante reprend la date de l'opération qu'on vient d'enregistrer. Changer de compte garde la période choisie en haut.
 - Envois Wero : seul le nom du destinataire s'affiche ; le libellé complet de la banque reste le libellé d'origine, que lisent les règles et la recherche.
+- Débit différé : un frais de la banque qui cite le débit différé (« FRAIS … DEBIT DIFFERE ») est désormais importé ; seule la ligne récapitulative reste écartée.
+- Import QIF : la dernière opération d'un fichier qui ne se termine pas par « ^ » est gardée ; un montant écrit « 1,250 » est lu comme 1 250 € et signalé dans le compte rendu.
+- Le bouton à droite de la liste « Compte » s'appelle « 📊 Soldes des comptes », comme la fenêtre qu'il ouvre.
+- Un compte sans aucune opération invite à importer un relevé (bouton « 📥 Importer un relevé », à gauche), dans le Bilan, le Budget et les Catégories.
+- L'export vers une autre installation et « Enregistrer en PDF » proposent votre dossier Documents.
+- Le menu de gauche n'est plus rogné quand sa barre de défilement apparaît (petit écran, grande taille de texte).
 
 Application Windows GRATUITE et open source (licence MIT) de gestion de
 comptes et de budget personnel. Aucune installation de Python requise.
@@ -127,7 +110,10 @@ FONCTIONS
   pèsent sur le solde qu'au jour du prélèvement groupé.
 - Import au format QIF, pour reprendre l'historique d'un autre logiciel
   (Microsoft Money, Quicken, GnuCash, HomeBank…). Dates et montants
-  européens ou américains sont reconnus automatiquement. Un fichier
+  européens ou américains sont reconnus automatiquement ; un montant
+  écrit « 1,250 » est lu comme 1 250 € et signalé dans le compte rendu.
+  Une opération ventilée garde sa première catégorie : ventilez-la
+  ensuite dans Pécule si besoin. Un fichier
   contenant plusieurs comptes est refusé : Pécule suit un seul compte
   par fichier de données, exportez un compte à la fois.
 - Catégorisation automatique dès le premier import : les opérations sont
@@ -178,7 +164,7 @@ FONCTIONS
   sont gardés, à leur date d'achat ; votre solde peut donc différer de
   quelques jours de celui de la banque, qui les débite en bloc le mois
   suivant. La cotisation de la carte reste, elle, une dépense comme une
-  autre.
+  autre, et un frais de la banque qui cite le débit différé est importé.
 - Prochain découvert : en haut du bilan, un bandeau dit si le compte
   reste positif sur les 45 prochains jours, et sinon quel jour il passe
   sous zéro et après quelle opération, d'après vos opérations

@@ -31,6 +31,8 @@ Python d'une ancienne application HTML/JS.
 
 *▶ Vidéo de présentation (1 min 09), sur la page de présentation.*
 
+*📸 Les nouveautés en vidéo courte sur Instagram : [@applis.bureau](https://www.instagram.com/applis.bureau/).*
+
 | | |
 |:---:|:---:|
 | ![Tableau de bord — soldes, budgets, graphiques](docs/media/promo_1_bilan.png) | ![Budgets mensuels par catégorie](docs/media/promo_3_budget.png) |
@@ -107,7 +109,7 @@ winget install --id andre12230-png.Pecule
 
 Requires Python ≥ 3.9 (developed and tested on 3.13 / 3.14). Licensed under
 **MIT**. Windows 10/11 is the primary target, but the code is pure Python + Qt
-and runs on Linux and macOS.
+and also runs on Linux from source (tested); macOS has not been tested.
 
 > ℹ️ **Note:** the user interface, the built-in manual and the rest of this
 > README are in **French**. The CSV importer is tuned for French bank exports.
@@ -186,6 +188,19 @@ Un nouvel utilisateur n'a ni règle ni historique : l'import s'en charge seul.
 - **Exporter vers Excel** : le bouton 📤 Exporter de l'onglet Opérations
   enregistre les lignes affichées (filtres et tri compris) dans un CSV qui
   s'ouvre d'un double-clic dans Excel ou LibreOffice.
+- **Ventiler une opération** entre plusieurs catégories (un ticket de
+  supermarché : alimentation, hygiène, maison…) : clic droit → « ✂ Ventiler
+  entre plusieurs catégories… ». Budgets, Bilan et Catégories comptent chaque
+  part dans sa catégorie ; le montant et le pointage de l'opération ne changent pas.
+- **Joindre une facture** à une opération : clic droit → « 📎 Joindre une
+  facture… », ou **📎 Rapprocher des factures** pour relier tout un dossier
+  d'après la date, le montant et le magasin écrits dans le nom des fichiers.
+- **Période au choix** dans l'onglet Opérations : « 📅 Du … au … », avec des
+  raccourcis (30 derniers jours, trimestre précédent…) ; l'export et
+  l'impression suivent.
+- **Détail d'une ligne du Bilan** : un clic droit sur une catégorie, une source
+  de revenus, une grosse dépense ou le bandeau de l'encours carte affiche les
+  opérations qui la composent.
 - **Courbe du solde** : sur le Bilan, le solde en fin de mois sur douze mois,
   en trait plein pour ce qui est constaté, en pointillés pour ce qui est prévu.
 - Dans le graphique « Évolution sur 12 mois », le mois en cours garde son nom complet et son astérisque.
@@ -291,8 +306,9 @@ installations. Pour une simple sauvegarde, préférez **💾 Sauvegarde externe*
 vérifie la copie :
 
 - **📤 Exporter vers une autre installation…** écrit dans le fichier de votre choix la **totalité**
-  de ce que contient le compte : opérations, règles, budgets, récurrences et
-  réglages (solde et date de départ compris).
+  de ce que contient le compte : opérations (avec les parts des opérations
+  ventilées), règles, budgets, récurrences, factures jointes et réglages
+  (solde et date de départ compris).
 - **♻️ Fusionner un export…** relit un tel fichier et le **fusionne** avec vos
   données au lieu de les écraser : pour chaque opération, règle ou récurrence,
   c'est la version la plus récente qui l'emporte, de même pour les réglages
