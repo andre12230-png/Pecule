@@ -108,8 +108,7 @@ winget install --id andre12230-png.Pecule
 ```
 
 Requires Python ≥ 3.9 (developed and tested on 3.13 / 3.14). Licensed under
-**MIT**. Windows 10/11 is the primary target, but the code is pure Python + Qt
-and also runs on Linux from source (tested); macOS has not been tested.
+**MIT**. Runs on Windows 10/11.
 
 > ℹ️ **Note:** the user interface, the built-in manual and the rest of this
 > README are in **French**. The CSV importer is tuned for French bank exports.
