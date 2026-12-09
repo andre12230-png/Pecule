@@ -1144,7 +1144,10 @@ SYNC_VERSION = 3
 # 1.42.40 : Factures jointes : reserve de 13 mois des copies retirees, export
 #           et fusion des factures, trombone dans la Recherche globale, nom du
 #           magasin dans le rapprochement.
-APP_VERSION = "1.42.40"
+# 1.42.41 : Export vers une autre installation et « Enregistrer en PDF » :
+#           le dossier Documents est propose (et non plus le dossier de
+#           lancement du programme).
+APP_VERSION = "1.42.41"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
