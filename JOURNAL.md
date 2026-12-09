@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 09-12-2026 — 1.42.41 installée chez l'auteur : Documents proposé à l'export et au PDF
+
+**Fait.** À la demande de l'auteur. Numéro 1.42.41 (commit local 8076d25). Contrôle avant livraison : aucun blocage, 1497 tests sur 1497, confidentialité et numéro en ordre ; trois « À VOIR » acceptés (cette entrée, écrite ensuite ; la notice, qui ne décrit pas ce dossier ; l'invite « Échéances du mois » du pilote, déjà connue). Exe construit sans le .bat ; `DocumentsLocation` retrouvé dans les modules `main_window` et `impression` de l'exe. Déploiement : Pécule était fermé ; copie `comptes-avant-1.42.41-2026-12-09.db` dans `sauvegardes\` (même empreinte que la base), ancien exe gardé sous `Pecule.exe.avant-1.42.41`, `_internal` recopié (robocopy code 1). Base identique avant et après la copie (SHA-256). Vu dans la vraie fenêtre, Pécule lancé par l'Explorateur comme lors de l'essai du matin : « Exporter vers une autre installation » s'ouvre sur Documents (le matin : `C:\Windows\System32`) ; annulé, aucun fichier écrit. Titre « Pécule — v1.42.41 — Compte courant ». Laissé ouvert.
+**Pourquoi.** Demande de l'auteur, le jour même de la correction.
+**Reste.** Deux anciens exe sont gardés (`avant-1.42.40`, `avant-1.42.41`) : proposer à l'auteur de mettre le plus ancien à la Corbeille. « Enregistrer en PDF… » n'a été vu que par les tests.
+
 ## 09-12-2026 — Export et PDF : le dossier Documents est proposé
 
 **Fait.** À la demande de l'auteur, après l'essai à la main ci-dessous. « Exporter vers une autre installation » propose maintenant `Documents\comptes_export.json`, et « 💾 Enregistrer en PDF… » propose `Documents\<nom>.pdf` dans toutes les fenêtres d'aperçu (opérations, Bilan, rapport du mois, Recherche : classe commune `FenetreApercu`). Même façon de faire que l'export CSV de l'onglet Opérations, qui le faisait déjà. Tests écrits d'abord (`tests/test_dossier_propose_enregistrer.py`, 4 cas) : 3 en échec avant (nom sans dossier), le quatrième (export CSV) sert de témoin ; réussite après. Suite complète : 1497 passés sur 1497. Notice et Lisez-moi ne décrivent pas ce dossier : inchangés. Pas de nouvel exe.
