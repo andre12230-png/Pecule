@@ -188,6 +188,8 @@ class RepartitionBarres(QWidget):
         # les tests et l'impression lisent.
         self.donnees: list[tuple[str, float]] = []
         self._lignes: list[tuple[QWidget, str]] = []
+        # Les catégories réunies dans « Autres », avec leur montant.
+        self.regroupees: list[tuple[str, float]] = []
         self.lay = QVBoxLayout(self)
         self.lay.setContentsMargins(14, 6, 14, 10)
         self.lay.setSpacing(10)
@@ -204,9 +206,11 @@ class RepartitionBarres(QWidget):
         self._vider()
         tri = sorted(((c, m) for c, m in par_categorie.items() if m > 0.005),
                      key=lambda x: x[1], reverse=True)
+        self.regroupees = []
         if len(tri) > self.MAX_LIGNES:
             garde = tri[:self.MAX_LIGNES - 1]
-            reste = sum(m for _c, m in tri[self.MAX_LIGNES - 1:])
+            self.regroupees = tri[self.MAX_LIGNES - 1:]
+            reste = sum(m for _c, m in self.regroupees)
             tri = garde + [(self.AUTRES, reste)]
         self.donnees = tri
         if not tri:
@@ -230,7 +234,10 @@ class RepartitionBarres(QWidget):
             v.setSpacing(4)
             haut = QHBoxLayout()
             haut.setContentsMargins(0, 0, 0, 0)
-            nom = QLabel(cat)
+            autres = cat == self.AUTRES
+            # « Autres » dit combien de catégories il réunit.
+            nom = QLabel(f"{cat} ({pluriel(len(self.regroupees), 'catégorie', 'catégories')})"
+                         if autres else cat)
             nom.setTextFormat(Qt.PlainText)   # nom affiché tel quel
             nom.setStyleSheet(f"color:{T['texte_libelle']}; background: transparent")
             chiffre = QLabel(f"{fmt_euro(-m)} · {part:.0f}\xa0%")
@@ -249,18 +256,31 @@ class RepartitionBarres(QWidget):
             h = QHBoxLayout(piste)
             h.setContentsMargins(0, 0, 0, 0)
             h.setSpacing(0)
-            couleur = (T["texte_discret"] if cat == self.AUTRES
-                       else couleur_categorie(cat))
             plein = QFrame()
             plein.setObjectName("barreRepartition")
-            plein.setStyleSheet(f"QFrame#barreRepartition {{ background: "
-                                f"{couleur}; border-radius: 4px; }}")
+            if autres:
+                # Barre creuse : un simple contour. Grise et pleine, elle se
+                # confondait avec une catégorie grise (« Crédits », vu sur de
+                # vraies données le 10-12-2026) ; creuse, aucune ne lui
+                # ressemble, en clair comme en sombre.
+                plein.setStyleSheet(
+                    f"QFrame#barreRepartition {{ background: transparent; "
+                    f"border: 1px solid {T['texte_secondaire']}; "
+                    "border-radius: 4px; }")
+            else:
+                plein.setStyleSheet(
+                    f"QFrame#barreRepartition {{ background: "
+                    f"{couleur_categorie(cat)}; border-radius: 4px; }}")
             longueur = max(1, round(m / plus_gros * 1000))
             h.addWidget(plein, longueur)
             if longueur < 1000:
                 h.addStretch(1000 - longueur)
             v.addWidget(piste)
-            bloc.setToolTip(f"{cat} : {fmt_euro(-m)}, {part:.0f}\xa0% des dépenses")
+            bulle = f"{cat} : {fmt_euro(-m)}, {part:.0f}\xa0% des dépenses"
+            if autres:
+                bulle += "\n" + "\n".join(
+                    f"  {c} : {fmt_euro(-mc)}" for c, mc in self.regroupees)
+            bloc.setToolTip(bulle)
             self.lay.addWidget(bloc)
             self._lignes.append((bloc, cat))
         self.lay.addStretch(1)

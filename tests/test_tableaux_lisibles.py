@@ -206,5 +206,6 @@ def test_repartition_garde_ses_montants(qapp, db):
     assert vue.repartition.donnees, "répartition vide : test sans objet"
     textes = [e.text() for e in vue.repartition.findChildren(QLabel)]
     for categorie, montant in vue.repartition.donnees:
-        assert categorie in textes
+        # « Autres » s'écrit avec son nombre : « Autres (3 catégories) ».
+        assert any(t.startswith(categorie) for t in textes), categorie
         assert any(t.startswith(fmt_euro(-montant)) for t in textes), categorie
