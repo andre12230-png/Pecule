@@ -163,7 +163,7 @@ def test_bilan_en_sombre(qapp, sombre, tmp_path):
     style = vue.kpis["solde"].styleSheet().upper()
     assert (SOMBRE["moderne_carte"] in style
             and CLAIR["moderne_carte"] not in style)
-    for graphique in (vue.bar_chart, vue.pie_chart, vue.solde_chart):
+    for graphique in (vue.bar_chart, vue.solde_chart):
         assert (graphique.legend().labelColor().name().upper()
                 == SOMBRE["texte"])
     for graphique in (vue.bar_chart, vue.solde_chart):

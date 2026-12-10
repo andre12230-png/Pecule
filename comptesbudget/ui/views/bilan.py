@@ -7,14 +7,14 @@ from html import escape as _esc   # noms de catégories insérés dans du HTML
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import (
-    QColor, QCursor, QFontMetrics, QPainter, QPen,
+    QColor, QCursor, QPainter, QPen,
 )
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
     QLabel, QFrame, QScrollArea, QToolTip,
 )
 from PySide6.QtCharts import (
-    QChart, QChartView, QLegend, QPieSeries, QBarSeries, QBarSet, QLineSeries,
+    QChart, QChartView, QLegend, QBarSeries, QBarSet, QLineSeries,
     QAbstractBarSeries, QBarCategoryAxis, QCategoryAxis,
 )
 
@@ -163,6 +163,122 @@ class CatRowsWidget(QWidget):
         # Demande de l'auteur : le clic droit ouvre tout de suite la fenêtre de
         # la catégorie, sans petit menu intermédiaire.
         self.categorie_demandee.emit(categorie)
+
+
+class RepartitionBarres(QWidget):
+    """Répartition des dépenses en barres horizontales, à la place du
+    camembert (essai de design moderne, 10-12-2026).
+
+    Une ligne par catégorie : son nom, son montant et sa part des dépenses,
+    puis une barre à sa couleur. Les longueurs se comparent d'un coup d'œil,
+    ce que les parts d'un camembert ne permettent pas, et aucun texte n'est
+    coupé faute de place dans une légende. Au-delà de huit lignes, les plus
+    petites catégories sont réunies dans « Autres » (jamais de couleur
+    inventée pour une neuvième). Clic droit sur une ligne : les mouvements
+    de la catégorie, comme dans la liste « Dépenses par catégorie ».
+    """
+    categorie_demandee = Signal(str)
+    MAX_LIGNES = 8
+    AUTRES = "Autres"
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        # (catégorie, dépense nette positive), dans l'ordre affiché : ce que
+        # les tests et l'impression lisent.
+        self.donnees: list[tuple[str, float]] = []
+        self._lignes: list[tuple[QWidget, str]] = []
+        self.lay = QVBoxLayout(self)
+        self.lay.setContentsMargins(14, 6, 14, 10)
+        self.lay.setSpacing(10)
+
+    def _vider(self):
+        while self.lay.count():
+            it = self.lay.takeAt(0)
+            if it.widget():
+                it.widget().deleteLater()
+        self._lignes = []
+
+    def set_items(self, par_categorie: dict, message_vide: str = ""):
+        """`par_categorie` : {catégorie: dépense nette positive}."""
+        self._vider()
+        tri = sorted(((c, m) for c, m in par_categorie.items() if m > 0.005),
+                     key=lambda x: x[1], reverse=True)
+        if len(tri) > self.MAX_LIGNES:
+            garde = tri[:self.MAX_LIGNES - 1]
+            reste = sum(m for _c, m in tri[self.MAX_LIGNES - 1:])
+            tri = garde + [(self.AUTRES, reste)]
+        self.donnees = tri
+        if not tri:
+            vide = QLabel(message_vide)
+            # Même nom et même allure que les autres états vides de Pécule
+            # (models.EtatVide) : les relectures les retrouvent tous ainsi.
+            vide.setObjectName("etatVide")
+            vide.setWordWrap(True)
+            vide.setAlignment(Qt.AlignCenter)
+            vide.setStyleSheet(f"color:{T['texte_discret']}; "
+                               "background:transparent; font-size:10pt")
+            self.lay.addWidget(vide, 1)
+            return
+        total = sum(m for _c, m in tri)
+        plus_gros = tri[0][1]
+        for cat, m in tri:
+            part = m / total * 100
+            bloc = QWidget()
+            v = QVBoxLayout(bloc)
+            v.setContentsMargins(0, 0, 0, 0)
+            v.setSpacing(4)
+            haut = QHBoxLayout()
+            haut.setContentsMargins(0, 0, 0, 0)
+            nom = QLabel(cat)
+            nom.setTextFormat(Qt.PlainText)   # nom affiché tel quel
+            nom.setStyleSheet(f"color:{T['texte_libelle']}; background: transparent")
+            chiffre = QLabel(f"{fmt_euro(-m)} · {part:.0f}\xa0%")
+            chiffre.setStyleSheet(
+                f"color:{T['texte_secondaire']}; font-size:9pt; background: transparent")
+            haut.addWidget(nom, 1)
+            haut.addWidget(chiffre, 0, Qt.AlignRight)
+            v.addLayout(haut)
+            # La barre : une piste grise, remplie en proportion de la plus
+            # grosse catégorie (étirements de la mise en page, pas de dessin).
+            piste = QFrame()
+            piste.setObjectName("pisteRepartition")
+            piste.setFixedHeight(8)
+            piste.setStyleSheet(f"QFrame#pisteRepartition {{ background: "
+                                f"{T['moderne_piste']}; border-radius: 4px; }}")
+            h = QHBoxLayout(piste)
+            h.setContentsMargins(0, 0, 0, 0)
+            h.setSpacing(0)
+            couleur = (T["texte_discret"] if cat == self.AUTRES
+                       else couleur_categorie(cat))
+            plein = QFrame()
+            plein.setObjectName("barreRepartition")
+            plein.setStyleSheet(f"QFrame#barreRepartition {{ background: "
+                                f"{couleur}; border-radius: 4px; }}")
+            longueur = max(1, round(m / plus_gros * 1000))
+            h.addWidget(plein, longueur)
+            if longueur < 1000:
+                h.addStretch(1000 - longueur)
+            v.addWidget(piste)
+            bloc.setToolTip(f"{cat} : {fmt_euro(-m)}, {part:.0f}\xa0% des dépenses")
+            self.lay.addWidget(bloc)
+            self._lignes.append((bloc, cat))
+        self.lay.addStretch(1)
+
+    def categorie_a(self, pos):
+        """La catégorie de la ligne sous `pos`, ou None (« Autres » n'en est
+        pas une : pas de clic droit)."""
+        w = self.childAt(pos)
+        while w is not None and w is not self:
+            for bloc, cat in self._lignes:
+                if w is bloc:
+                    return None if cat == self.AUTRES else cat
+            w = w.parentWidget()
+        return None
+
+    def contextMenuEvent(self, event):
+        categorie = self.categorie_a(event.pos())
+        if categorie:
+            self.categorie_demandee.emit(categorie)
 
 
 # Abréviations françaises, sans point (usage des axes) : « Jun » et « Jul »
@@ -438,7 +554,7 @@ class BilanView(QWidget):
         self.mois_banner.setObjectName("bandeauMois")
         self._colorer_bandeau_mois(True)
         mo_vertical = QVBoxLayout(self.mois_banner)
-        mo_vertical.setContentsMargins(18, 12, 18, 12); mo_vertical.setSpacing(6)
+        mo_vertical.setContentsMargins(12, 2, 8, 2); mo_vertical.setSpacing(6)
         mo_vertical.addWidget(self.verdict_banner)
 
         # Seconde ligne : ce qui reste à passer. Masquée quand le mois n'a
@@ -477,7 +593,24 @@ class BilanView(QWidget):
         self.mois_detail.setWordWrap(True)
         mo_lay.addWidget(self.mois_detail)
         mo_vertical.addWidget(self.mois_ligne)
-        main.addWidget(self.mois_banner)
+
+        # ── Carte du mois (essai moderne, 10-12-2026) ─────────────────
+        # « Ce mois-ci » et « Encours carte bancaire » parlent du même mois :
+        # ils sont réunis dans une seule carte blanche, l'un sous l'autre.
+        # Le verdict garde sa couleur par un trait épais à gauche (vert quand
+        # le compte tient, rouge sinon) au lieu d'un fond teinté.
+        self.carte_mois = QFrame()
+        self.carte_mois.setObjectName("carteDuMois")
+        self.carte_mois.setStyleSheet(f"""
+            QFrame#carteDuMois {{
+                background: {T['moderne_carte']};
+                border: 1px solid {T['moderne_bord']}; border-radius: 12px; }}
+        """)
+        carte_mois_lay = QVBoxLayout(self.carte_mois)
+        carte_mois_lay.setContentsMargins(10, 10, 10, 10)
+        carte_mois_lay.setSpacing(8)
+        carte_mois_lay.addWidget(self.mois_banner)
+        main.addWidget(self.carte_mois)
 
         # ── Bandeau Encours Carte Bancaire ────────────────────────────
         self.cb_banner = QFrame()
@@ -495,12 +628,13 @@ class BilanView(QWidget):
             lambda _pos: self._voir_encours_carte())
         self.cb_banner.setStyleSheet(f"""
             QFrame#bandeauCarte {{
-                     background: {T['moderne_carte']};
-                     border: 1px solid {T['moderne_bord']}; border-radius: 12px; }}
+                     background: transparent; border: none;
+                     border-top: 1px solid {T['moderne_bord']};
+                     border-radius: 0px; }}
             QFrame#bandeauCarte QWidget {{ background: transparent; }}
         """ + _bulle("bandeauCarte"))
         cb_lay = QHBoxLayout(self.cb_banner)
-        cb_lay.setContentsMargins(18, 12, 18, 12); cb_lay.setSpacing(18)
+        cb_lay.setContentsMargins(12, 10, 8, 2); cb_lay.setSpacing(18)
 
         self.cb_title = QLabel("💳 ENCOURS CARTE BANCAIRE")
         self.cb_title.setStyleSheet(
@@ -567,7 +701,7 @@ class BilanView(QWidget):
         # Une seconde ligne rappelait ce qui restait sur les six derniers
         # mois. Retirée le 07/09/2026 : le graphique « Évolution sur 12 mois »
         # montre la même tendance en mieux, et le bandeau y gagne en hauteur.
-        main.addWidget(self.cb_banner)
+        carte_mois_lay.addWidget(self.cb_banner)
 
         # Le bandeau « Ce qui est prévu » (projection à 15 jours) a été
         # retiré le 07/09/2026 : son « solde au 22/09 » était un jalon
@@ -654,25 +788,13 @@ class BilanView(QWidget):
             "et vos dépenses mois par mois.", suivre_modele=False)
         mid_row.addWidget(self.bar_panel, 2)
 
-        # Camembert
-        self.pie_chart = QChart()
-        self.pie_chart.setBackgroundVisible(False)
-        habiller_legende(self.pie_chart)
-        self.pie_chart.legend().setAlignment(Qt.AlignRight)
-        # La légende porte le nom ET le montant de chaque catégorie : un texte
-        # un peu plus petit évite qu'elle soit tronquée en fenêtre étroite.
-        police_legende = self.pie_chart.legend().font()
-        police_legende.setPointSize(8)
-        self.pie_chart.legend().setFont(police_legende)
-        self.pie_chart.setAnimationOptions(QChart.SeriesAnimations)
-        pie_view = QChartView(self.pie_chart)
-        pie_view.setRenderHint(QPainter.Antialiasing)
-        pie_view.setMinimumHeight(240)
-        mid_row.addWidget(_make_panel("Répartition des dépenses", pie_view), 2)
-        self.pie_view = pie_view
-        # Texte posé à chaque refresh (base vide ou période vide).
-        self.etat_camembert = EtatVide(
-            pie_view, TEXTE_PERIODE_VIDE, suivre_modele=False)
+        # Répartition des dépenses : barres horizontales (essai moderne,
+        # 10-12-2026 ; c'était un camembert).
+        self.repartition = RepartitionBarres()
+        self.repartition.categorie_demandee.connect(self._voir_mouvements)
+        self.repartition_panel = _make_panel("Répartition des dépenses",
+                                             self.repartition)
+        mid_row.addWidget(self.repartition_panel, 2)
 
         main.addLayout(mid_row, 1)
 
@@ -757,32 +879,6 @@ class BilanView(QWidget):
             }}
             QFrame#tuileKpi QLabel {{ background: transparent; }}
         """ + _bulle("tuileKpi")
-
-    def _legende_sans_coupure(self):
-        """Réserve à la légende du camembert la largeur de son libellé le
-        plus long, marqueur compris.
-
-        Qt coupait la fin des libellés trop longs, c'est-à-dire le montant
-        (« Logement - maison — -847,… ») : c'est le camembert qui rétrécit,
-        pas les chiffres (relecture du 30/09/2026)."""
-        legende = self.pie_chart.legend()
-        mesure = QFontMetrics(legende.font())
-        libelles = [m.label() for m in legende.markers()]
-        if not libelles:
-            legende.setMinimumWidth(0)
-            self.pie_view.setMinimumHeight(240)
-            return
-        # En plus du texte : le carré de couleur (de la hauteur d'une ligne),
-        # l'espace qui le suit et les marges de la légende — mesuré sur
-        # l'image, 32 px fixes coupaient encore « -46,2… ».
-        legende.setMinimumWidth(
-            max(mesure.horizontalAdvance(t) for t in libelles)
-            + 2 * mesure.height() + 30)
-        # Et la hauteur de toutes ses lignes : à huit catégories et plus, la
-        # dernière était rognée en bas du cadre (le Bilan défile, il peut
-        # grandir).
-        ligne = mesure.height() + 10
-        self.pie_view.setMinimumHeight(max(240, len(libelles) * ligne + 60))
 
     @staticmethod
     def _titre_mouvement(period: str) -> str:
@@ -1180,12 +1276,13 @@ class BilanView(QWidget):
         (bandeau de danger de la charte) sinon. Le texte des étiquettes suit
         le cadre ; les montants gardent leur noir."""
         cle = "favorable" if ok else "erreur"
-        fond, cadre, texte = (T[f"{cle}_fond"], T[f"{cle}_cadre"],
-                              T[f"{cle}_texte"])
+        # Essai moderne : plus de fond teinté, le trait de gauche porte la
+        # couleur du verdict.
+        cadre, texte = T[f"{cle}_cadre"], T[f"{cle}_texte"]
         self.mois_banner.setStyleSheet(f"""
             QFrame#bandeauMois {{
-                     background: {fond};
-                     border: 1px solid {cadre}; border-radius: 12px; }}
+                     background: transparent; border: none;
+                     border-left: 4px solid {cadre}; border-radius: 0px; }}
             QFrame#bandeauMois QWidget {{ background: transparent; }}
             QFrame#bandeauMois QLabel {{ color: {texte}; }}
         """ + _bulle("bandeauMois"))
@@ -1964,6 +2061,8 @@ class BilanView(QWidget):
         # vide (audit du 08/10/2026, base sans solde de départ).
         self.mois_banner.setVisible(not self.verdict_banner.isHidden()
                                     or not self.mois_ligne.isHidden())
+        self.carte_mois.setVisible(not self.mois_banner.isHidden()
+                                   or not self.cb_banner.isHidden())
 
         n_rev = sum(1 for t in active if t["montant"] > 0)
         n_dep = sum(1 for t in active if t["montant"] < 0)
@@ -2036,28 +2135,11 @@ class BilanView(QWidget):
         # Dépenses nettes de chaque catégorie, remboursements déduits (A04).
         by_cat = depense_nette_par_categorie(analyse)
 
-        self.pie_chart.removeAllSeries()
-        series = QPieSeries()
-        series.setHoleSize(0.0)
-        for c, amt in sorted(by_cat.items(), key=lambda x: x[1], reverse=True):
-            s = series.append(f"{c}", amt)
-            s.setBrush(QColor(couleur_categorie(c)))
-            # Le libellé d'une part sert de texte dans la LÉGENDE : on y met le
-            # nom ET le montant. Écrire en plus ces montants autour du
-            # camembert ferait doublon, et les textes longs (« Logement -
-            # maison — -1 234,56 € ») débordent de la zone en se faisant
-            # tronquer. Les chiffres sont donc lisibles dans la légende, le
-            # camembert reste net.
-            s.setLabel(f"{c} — {fmt_euro(-amt)}")
-            s.setLabelVisible(False)
-        self.pie_chart.addSeries(series)
-        self.pie_chart.setTitle("")
-        self._legende_sans_coupure()
+        # Compte sans aucune opération : importer, pas changer de période.
+        self.repartition.set_items(
+            by_cat, TEXTE_AUCUNE_OPERATION if not txs else TEXTE_PERIODE_VIDE)
         # Graphiques vides : une phrase plutôt que des axes « … ».
         # Le graphique vide est masqué : ses axes passaient sous la phrase.
-        # Compte sans aucune opération : importer, pas changer de période.
-        self.etat_camembert.montrer(
-            not by_cat, TEXTE_AUCUNE_OPERATION if not txs else TEXTE_PERIODE_VIDE)
         self.etat_barres.montrer(not all_active)
         self.etat_courbe.montrer(not all_active)
         self.bar_chart.setVisible(bool(all_active))

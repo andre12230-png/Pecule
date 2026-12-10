@@ -192,20 +192,19 @@ def test_colonnes_de_chiffres_jamais_coupees(qapp, db):
     assert not defauts, "\n".join(defauts)
 
 
-def test_legende_du_camembert_garde_ses_montants(qapp, db):
-    """La légende de « Répartition des dépenses » porte le nom ET le montant
-    de chaque catégorie. Faute de place, Qt coupait la fin, donc le montant
-    (« Logement - maison — -847,… ») : elle réserve désormais la largeur de
-    son libellé le plus long."""
-    from PySide6.QtGui import QFontMetrics
+def test_repartition_garde_ses_montants(qapp, db):
+    """« Répartition des dépenses » écrit le nom ET le montant de chaque
+    catégorie, chacun dans son étiquette : rien ne peut être coupé comme
+    dans l'ancienne légende du camembert (« Logement - maison — -847,… »)."""
+    from PySide6.QtWidgets import QLabel
+    from comptesbudget.utils import fmt_euro
     from comptesbudget.ui.views.bilan import BilanView
 
     vue = BilanView(db)
     vue.period = "all"
     vue.refresh()
-    legende = vue.pie_chart.legend()
-    libelles = [m.label() for m in legende.markers()]
-    assert libelles, "camembert vide : test sans objet"
-    le_plus_long = max(QFontMetrics(legende.font()).horizontalAdvance(t)
-                       for t in libelles)
-    assert legende.minimumWidth() >= le_plus_long
+    assert vue.repartition.donnees, "répartition vide : test sans objet"
+    textes = [e.text() for e in vue.repartition.findChildren(QLabel)]
+    for categorie, montant in vue.repartition.donnees:
+        assert categorie in textes
+        assert any(t.startswith(fmt_euro(-montant)) for t in textes), categorie

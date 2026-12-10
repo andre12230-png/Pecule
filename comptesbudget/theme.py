@@ -31,6 +31,7 @@ CLAIR = {
     "moderne_bord": "#E3E6EB",     # trait fin autour des cartes
     "moderne_titre": "#1A1D23",    # titres des cartes
     "moderne_discret": "#5F6673",  # libellés des tuiles (5,9 pour 1)
+    "moderne_piste": "#EEF0F3",    # piste vide sous les barres de répartition
     "carte": "#FAF8F1",            # ivoire : cartes, tuiles, notice, graphiques
     "lisere": "#BEC7D4",           # bord des cartes et des tuiles
     "saisie": "#FFFFFF",           # tableaux, cases de saisie, listes
@@ -110,6 +111,7 @@ SOMBRE = {
     "moderne_bord": "#2C3038",
     "moderne_titre": "#ECEEF2",
     "moderne_discret": "#9AA1AD",
+    "moderne_piste": "#2A2E35",
     "carte": "#262521",
     "lisere": "#55565B",
     "saisie": "#302F2B",           # un cran plus clair que la carte

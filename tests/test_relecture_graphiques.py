@@ -72,15 +72,15 @@ def test_axes_des_montants_en_euros(bilan):
         assert not axes[0].truncateLabels()
 
 
-def test_legende_du_camembert_a_la_hauteur_de_ses_lignes(bilan):
-    """Neuf catégories : la dernière ligne de la légende était rognée."""
-    from PySide6.QtGui import QFontMetrics
-    legende = bilan.pie_chart.legend()
-    n = len(legende.markers())
-    assert n == 9
-    # Une ligne de légende : le texte, plus son espacement (marqueur, marges).
-    ligne = QFontMetrics(legende.font()).height() + 10
-    assert bilan.pie_view.minimumHeight() >= n * ligne + 60
+def test_repartition_reunit_le_reste_dans_autres(bilan):
+    """Neuf catégories : huit lignes au plus, les deux plus petites réunies
+    dans « Autres », sans rien perdre du total (essai moderne, 10-12-2026 :
+    barres horizontales à la place du camembert)."""
+    donnees = bilan.repartition.donnees
+    assert len(donnees) == 8
+    assert donnees[-1][0] == "Autres"
+    montants = [m for _c, m in donnees[:-1]]
+    assert montants == sorted(montants, reverse=True)
 
 
 def test_mois_de_l_axe_en_8_points(bilan):

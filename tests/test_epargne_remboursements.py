@@ -52,7 +52,7 @@ def test_bilan_taux_d_epargne_compte_le_livret_comme_epargne(qapp, tmp_path):
     assert v.kpis["epargne"]._value.text() == "65,0\xa0%"   # insécable
     # Le mouvement du compte, lui, garde tout ce qui est sorti.
     assert fmt_euro(1000.0) in _texte(v.kpis["net"]._sub)
-    parts = [s.label() for s in v.pie_chart.series()[0].slices()]
+    parts = [c for c, _m in v.repartition.donnees]
     assert parts and not any("Épargne" in p for p in parts)
 
 
