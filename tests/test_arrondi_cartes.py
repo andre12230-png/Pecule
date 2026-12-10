@@ -37,14 +37,14 @@ def test_cartes_du_bilan_a_12_px(bilan):
         assert _rayons(carte.styleSheet(), "carteBilan") == ["12"]
 
 
-def test_entete_de_carte_suit_l_arrondi(bilan):
-    """Sans arrondi propre, le bandeau bleu du titre dépassait de la carte
-    dans ses deux coins du haut."""
+def test_entete_de_carte_sans_bande(bilan):
+    """Essai de design moderne (10-12-2026) : le titre est posé sur la carte,
+    sans bande colorée ; il n'a donc pas de fond qui dépasserait des coins."""
     from PySide6.QtWidgets import QFrame
     carte = next(f for f in bilan.findChildren(QFrame) if f.objectName() == "carteBilan")
     entete = carte._header.styleSheet()
-    assert re.search(r"border-top-left-radius:\s*11px", entete)
-    assert re.search(r"border-top-right-radius:\s*11px", entete)
+    assert re.search(r"background:\s*transparent", entete)
+    assert "qlineargradient" not in entete
 
 
 def test_tuiles_a_12_px(bilan):

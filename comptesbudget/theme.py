@@ -24,6 +24,13 @@ import os
 CLAIR = {
     # Fonds
     "fond_page": "#ECE9D8",        # crème : fenêtres, pages, bandeau de gauche
+    # Essai de design moderne du Bilan (branche essai-design-moderne,
+    # 10-12-2026) : gris très pâle, cartes blanches, trait fin.
+    "moderne_fond": "#F4F5F7",     # fond de la page derrière les cartes
+    "moderne_carte": "#FFFFFF",    # cartes et tuiles
+    "moderne_bord": "#E3E6EB",     # trait fin autour des cartes
+    "moderne_titre": "#1A1D23",    # titres des cartes
+    "moderne_discret": "#5F6673",  # libellés des tuiles (5,9 pour 1)
     "carte": "#FAF8F1",            # ivoire : cartes, tuiles, notice, graphiques
     "lisere": "#BEC7D4",           # bord des cartes et des tuiles
     "saisie": "#FFFFFF",           # tableaux, cases de saisie, listes
@@ -98,6 +105,11 @@ CLAIR = {
 # d'une couleur vive s'obtient en l'éclaircissant (en clair, on l'assombrit).
 SOMBRE = {
     "fond_page": "#1C1B18",
+    "moderne_fond": "#15171B",
+    "moderne_carte": "#1E2126",
+    "moderne_bord": "#2C3038",
+    "moderne_titre": "#ECEEF2",
+    "moderne_discret": "#9AA1AD",
     "carte": "#262521",
     "lisere": "#55565B",
     "saisie": "#302F2B",           # un cran plus clair que la carte

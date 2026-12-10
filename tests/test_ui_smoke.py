@@ -1517,7 +1517,7 @@ def test_graphique_montre_douze_mois_meme_sur_un_mois(qapp, tmp_path):
     assert len(barres["Dépenses"]) == 12
     # Les douze mois s'achèvent sur le mois affiché, pour le situer dans son
     # histoire : juin 2025 → mai 2026.
-    assert "DE JUIN 2025 À MAI 2026" in v.bar_panel._header.text()
+    assert "de juin 2025 à mai 2026" in v.bar_panel._header.text()
 
 
 def test_graphique_sur_une_annee_montre_ses_douze_mois(qapp, tmp_path):
@@ -1526,7 +1526,7 @@ def test_graphique_sur_une_annee_montre_ses_douze_mois(qapp, tmp_path):
     v.period = "2025"
     v.refresh()
     assert v._mois_du_graphique([]) == [f"2025-{m:02d}" for m in range(1, 13)]
-    assert "DE JANVIER 2025 À DÉCEMBRE 2025" in v.bar_panel._header.text()
+    assert "de janvier 2025 à décembre 2025" in v.bar_panel._header.text()
 
 
 def test_graphique_ignore_le_filtre_de_periode(qapp, tmp_path):

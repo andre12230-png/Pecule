@@ -128,7 +128,7 @@ def test_titres_des_graphiques_du_au(qapp, db):
     for panneau in (vue.bar_panel, vue.solde_panel):
         titre = panneau._header.text()
         assert "→" not in titre, titre
-        assert " À " in titre, titre
+        assert " à " in titre, titre   # titres en minuscules (essai moderne)
 
 
 # Formulaires qui enregistrent : leur bouton le dit.

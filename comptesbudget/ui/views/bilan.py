@@ -255,7 +255,7 @@ def _STYLE_ALERTE() -> str:
     """Bandeau orange de la charte (à faire bientôt), aux couleurs du thème."""
     return (f"QLabel {{ background:{T['alerte_fond']}; "
             f"border:1px solid {T['alerte_cadre']}; "
-            f"color:{T['alerte_texte']}; border-radius:4px; padding:8px 14px; }}"
+            f"color:{T['alerte_texte']}; border-radius:10px; padding:10px 16px; }}"
             + _FOCUS_VISIBLE())
 
 
@@ -264,7 +264,7 @@ def _FOCUS_VISIBLE() -> str:
     (audit U07). Le seul pointillé de Qt autour du lien se voyait à peine,
     surtout en sombre. Une marge réduite d'autant : le texte ne bouge pas."""
     return (f" QLabel:focus {{ border:2px solid {T['lien']}; "
-            "padding:7px 13px; }")
+            "padding:9px 15px; }")
 
 
 class _AlerteAvecLien(QLabel):
@@ -302,19 +302,18 @@ def _make_panel(title: str, body: QWidget) -> QFrame:
     # Arrondi des cartes : 12 px dans les trois applis (charte, 06/10/2026).
     f.setStyleSheet(f"""
         QFrame#carteBilan {{
-            background: {T['carte']}; border: 1px solid {T['lisere']};
+            background: {T['moderne_carte']}; border: 1px solid {T['moderne_bord']};
             border-radius: 12px;
         }}
+        QFrame#carteBilan QGraphicsView {{ background: transparent; border: 0; }}
     """)
-    v = QVBoxLayout(f); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(0)
-    header = QLabel(title.upper())
+    v = QVBoxLayout(f); v.setContentsMargins(6, 4, 6, 8); v.setSpacing(0)
+    # Essai de design moderne : le titre est écrit en minuscules, en gras,
+    # directement sur la carte (plus de bande bleue dégradée).
+    header = QLabel(title)
     header.setStyleSheet(f"""
-        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 {T['entete_haut']}, stop:1 {T['entete_bas']});
-        color: {T['entete_texte']}; font-weight: 600; font-size: 9pt;
-        padding: 4px 10px; border-bottom: 1px solid {T['entete_filet']};
-        letter-spacing: 0.5px;
-        border-top-left-radius: 11px; border-top-right-radius: 11px;
+        background: transparent; color: {T['moderne_titre']};
+        font-weight: 600; font-size: 11pt; padding: 10px 12px 4px 12px;
     """)
     v.addWidget(header)
     v.addWidget(body, 1)
@@ -351,7 +350,7 @@ class BilanView(QWidget):
         # gris-bleu et le blanc pur d'avant juraient avec le reste de
         # l'application (demande de l'auteur, 25/09/2026 ; memes couleurs dans le
         # Photovoltaique et Recharges VE).
-        self.setStyleSheet(f"BilanView {{ background: {T['fond_page']}; }}")
+        self.setStyleSheet(f"BilanView {{ background: {T['moderne_fond']}; }}")
 
         # ── Le Bilan défile ───────────────────────────────────────────
         # Sans cela, la hauteur minimale de la FENÊTRE est celle de tout ce
@@ -368,17 +367,24 @@ class BilanView(QWidget):
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         # Le fond du panneau déroulant est blanc par défaut : on lui redonne
         # le fond de la vue, sinon une bande claire apparaît sous le contenu.
-        self.scroll.viewport().setStyleSheet(f"background: {T['fond_page']};")
+        # Règle visée par son nom : sans nom, elle descendait sur tous les
+        # graphiques, qui prenaient le gris de la page au milieu des cartes
+        # blanches (vu sur l'aperçu de l'essai moderne, 10-12-2026).
+        self.scroll.viewport().setObjectName("fondBilan")
+        self.scroll.viewport().setStyleSheet(
+            f"QWidget#fondBilan, QWidget#contenuBilan "
+            f"{{ background: {T['moderne_fond']}; }}")
         exterieur.addWidget(self.scroll)
         contenu = QWidget()
+        contenu.setObjectName("contenuBilan")
         self.scroll.setWidget(contenu)
 
         main = QVBoxLayout(contenu)
-        main.setContentsMargins(10, 10, 10, 10)
-        main.setSpacing(10)
+        main.setContentsMargins(20, 18, 20, 20)
+        main.setSpacing(14)
 
         # ── Ligne 1 : 6 cartes KPI ────────────────────────────────────
-        kpi_row = QHBoxLayout(); kpi_row.setSpacing(8)
+        kpi_row = QHBoxLayout(); kpi_row.setSpacing(14)
         self.kpis = {}
         # Quatre tuiles depuis le 07/09/2026. Il y en avait six : « Revenus »
         # et « Dépenses » répétaient le mouvement net, dont ils sont les deux
@@ -432,7 +438,7 @@ class BilanView(QWidget):
         self.mois_banner.setObjectName("bandeauMois")
         self._colorer_bandeau_mois(True)
         mo_vertical = QVBoxLayout(self.mois_banner)
-        mo_vertical.setContentsMargins(14, 6, 12, 6); mo_vertical.setSpacing(4)
+        mo_vertical.setContentsMargins(18, 12, 18, 12); mo_vertical.setSpacing(6)
         mo_vertical.addWidget(self.verdict_banner)
 
         # Seconde ligne : ce qui reste à passer. Masquée quand le mois n'a
@@ -489,12 +495,12 @@ class BilanView(QWidget):
             lambda _pos: self._voir_encours_carte())
         self.cb_banner.setStyleSheet(f"""
             QFrame#bandeauCarte {{
-                     background: {T['info_fond']};
-                     border: 1px solid {T['info_cadre']}; border-radius: 4px; }}
+                     background: {T['moderne_carte']};
+                     border: 1px solid {T['moderne_bord']}; border-radius: 12px; }}
             QFrame#bandeauCarte QWidget {{ background: transparent; }}
         """ + _bulle("bandeauCarte"))
         cb_lay = QHBoxLayout(self.cb_banner)
-        cb_lay.setContentsMargins(12, 4, 12, 4); cb_lay.setSpacing(18)
+        cb_lay.setContentsMargins(18, 12, 18, 12); cb_lay.setSpacing(18)
 
         self.cb_title = QLabel("💳 ENCOURS CARTE BANCAIRE")
         self.cb_title.setStyleSheet(
@@ -618,7 +624,7 @@ class BilanView(QWidget):
         main.addWidget(self.sauvegarde_alert)
 
         # ── Ligne 2 : 2 graphiques ────────────────────────────────────
-        mid_row = QHBoxLayout(); mid_row.setSpacing(8)
+        mid_row = QHBoxLayout(); mid_row.setSpacing(14)
 
         # Barres mensuelles
         self.bar_chart = QChart()
@@ -696,7 +702,7 @@ class BilanView(QWidget):
         self.soldes_de_la_courbe: list[tuple] = []
 
         # ── Ligne 3 : 3 listes ────────────────────────────────────────
-        bot_row = QHBoxLayout(); bot_row.setSpacing(8)
+        bot_row = QHBoxLayout(); bot_row.setSpacing(14)
         self.list_dep = CatRowsWidget()
         self.list_dep.menu_categories = True
         self.list_dep.categorie_demandee.connect(self._voir_mouvements)
@@ -716,22 +722,16 @@ class BilanView(QWidget):
         # Style nommé : sinon le liseré gris ET le trait coloré de 3 px du
         # haut se répétaient sur le libellé, le montant et le sous-titre.
         f.setObjectName("tuileKpi")
-        f.setStyleSheet(f"""
-            QFrame#tuileKpi {{
-                background: {T['carte']}; border: 1px solid {T['lisere']};
-                border-top: 3px solid {color}; border-radius: 12px;
-            }}
-            QFrame#tuileKpi QLabel {{ background: transparent; }}
-        """ + _bulle("tuileKpi"))
-        lay = QVBoxLayout(f); lay.setContentsMargins(10, 8, 10, 8); lay.setSpacing(2)
+        f.setStyleSheet(self._style_tuile())
+        lay = QVBoxLayout(f); lay.setContentsMargins(16, 12, 16, 12); lay.setSpacing(4)
         l_label = QLabel(label)
-        l_label.setStyleSheet(f"color:{T['texte_discret']}; font-size:9pt; "
-                              "font-weight:600; text-transform:uppercase")
+        # Essai de design moderne : libellé en minuscules, gris, sans gras.
+        l_label.setStyleSheet(f"color:{T['moderne_discret']}; font-size:9.5pt")
         # Même raison : « Solde bancaire réel (pointé) » sur une seule ligne
         # imposait 228 pixels à sa tuile, soit 940 pixels pour la rangée.
         l_label.setWordWrap(True)
         l_value = QLabel(value)
-        l_value.setStyleSheet(f"color:{color}; font-size:16pt; font-weight:bold")
+        l_value.setStyleSheet(f"color:{color}; font-size:20pt; font-weight:600")
         l_sub = QLabel("")
         # Gris foncé, pas gris pâle : #999 sur blanc ne donne qu'un contraste
         # de 2,8 pour 1, très en dessous du minimum lisible (4,5). Le gris
@@ -745,6 +745,18 @@ class BilanView(QWidget):
         f._sub = l_sub
         f._label = l_label          # le titre du « Mouvement » suit la période
         return f
+
+    @staticmethod
+    def _style_tuile() -> str:
+        """Style d'une tuile de l'essai moderne : carte blanche, trait fin,
+        arrondi de 12 px, sans le trait coloré de 3 px du haut."""
+        return f"""
+            QFrame#tuileKpi {{
+                background: {T['moderne_carte']}; border: 1px solid {T['moderne_bord']};
+                border-radius: 12px;
+            }}
+            QFrame#tuileKpi QLabel {{ background: transparent; }}
+        """ + _bulle("tuileKpi")
 
     def _legende_sans_coupure(self):
         """Réserve à la légende du camembert la largeur de son libellé le
@@ -795,19 +807,13 @@ class BilanView(QWidget):
         return None
 
     def _colorer_kpi(self, cle: str, couleur):
-        """Recolore une tuile : le montant ET le liseré du haut, pour qu'ils
-        s'accordent toujours (vert quand c'est positif, rouge quand ça ne l'est
-        pas). `couleur` None : montant nul, en noir sur un liseré gris."""
-        texte, trait = (couleur, couleur) if couleur else (T["texte"], T["filet"])
+        """Recolore le montant d'une tuile : vert quand c'est positif, rouge
+        quand ça ne l'est pas. `couleur` None : montant nul, en noir.
+        (Essai moderne : plus de liseré coloré en haut de la tuile.)"""
+        texte = couleur if couleur else T["texte"]
         carte = self.kpis[cle]
-        carte.setStyleSheet(f"""
-            QFrame#tuileKpi {{
-                background: {T['carte']}; border: 1px solid {T['lisere']};
-                border-top: 3px solid {trait}; border-radius: 12px;
-            }}
-            QFrame#tuileKpi QLabel {{ background: transparent; }}
-        """ + _bulle("tuileKpi"))
-        carte._value.setStyleSheet(f"color:{texte}; font-size:16pt; font-weight:bold")
+        carte.setStyleSheet(self._style_tuile())
+        carte._value.setStyleSheet(f"color:{texte}; font-size:20pt; font-weight:600")
 
     def _eff_date(self, t: dict) -> str:
         """Date utilisée pour les chiffres de la PÉRIODE affichée (mouvement
@@ -1179,7 +1185,7 @@ class BilanView(QWidget):
         self.mois_banner.setStyleSheet(f"""
             QFrame#bandeauMois {{
                      background: {fond};
-                     border: 1px solid {cadre}; border-radius: 4px; }}
+                     border: 1px solid {cadre}; border-radius: 12px; }}
             QFrame#bandeauMois QWidget {{ background: transparent; }}
             QFrame#bandeauMois QLabel {{ color: {texte}; }}
         """ + _bulle("bandeauMois"))
@@ -1801,7 +1807,7 @@ class BilanView(QWidget):
                      f"border:1px solid {T['alerte_cadre']}; "
                      f"color:{T['alerte_texte']};")
         self.budget_alert.setStyleSheet(
-            f"QLabel {{ {style} border-radius:4px; padding:8px 14px; }}"
+            f"QLabel {{ {style} border-radius:10px; padding:10px 16px; }}"
             + _FOCUS_VISIBLE())
         self.budget_alert.setText("&nbsp;&nbsp;".join(parts))
         self.budget_alert.setVisible(True)
@@ -2214,7 +2220,7 @@ class BilanView(QWidget):
 
         premier, dernier = points[0][0], points[-1][0]
         self.solde_panel._header.setText(
-            f"SOLDE EN FIN DE MOIS — {de_mois_a_mois(premier, dernier).upper()}")
+            f"Solde en fin de mois — {de_mois_a_mois(premier, dernier)}")
 
     def _infobulle_solde(self, point, survole: bool):
         """Au survol d'un point : le mois et le solde exact, en euros."""
@@ -2319,7 +2325,7 @@ class BilanView(QWidget):
         else:
             self.bar_note.setVisible(False)
         self.bar_panel._header.setText(
-            f"ÉVOLUTION SUR 12 MOIS — {de_mois_a_mois(months[0], months[-1]).upper()}")
+            f"Évolution sur 12 mois — {de_mois_a_mois(months[0], months[-1])}")
         ax_x = QBarCategoryAxis(); ax_x.append(labels)
         habiller_axe(ax_x)
         # Le nom du mois et son astérisque doivent rester entiers : Qt
