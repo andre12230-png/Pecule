@@ -55,21 +55,36 @@ def test_la_fenetre_montre_les_lignes_et_le_total(qapp, tmp_path):
     assert "Courses" in d.windowTitle()
 
 
+def _mettre_en_page(liste):
+    """Montre la liste hors écran, comme dans la fenêtre : sans cela, Qt ne
+    place pas les étiquettes rangées dans un sous-bloc (les barres de la
+    répartition), et leur position ne veut rien dire."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QApplication
+    # C'est la fenêtre qui se montre (le Bilan entier) : une liste dont le
+    # parent reste caché ne s'afficherait pas.
+    fenetre = liste.window()
+    fenetre.setAttribute(Qt.WA_DontShowOnScreen, True)
+    fenetre.resize(1000, 1200)
+    fenetre.show()
+    for _ in range(3):
+        QApplication.processEvents()
+
+
 def test_la_ligne_sous_le_curseur_donne_sa_categorie(qapp, tmp_path):
     v = _bilan(tmp_path, [_tx("a", -40.0, "LIDL"),
                           _tx("c", -150.0, "LOYER", "Logement")])
-    liste = v.list_dep
-    liste.resize(400, 200)
-    liste.lay.activate()
+    liste = v.repartition
+    _mettre_en_page(liste)
     from PySide6.QtWidgets import QLabel
     for cat in ("Courses", "Logement"):
         lbl = next(w for w in liste.findChildren(QLabel) if w.text() == cat)
-        assert liste.categorie_a(lbl.geometry().center()) == cat
+        assert liste.categorie_a(lbl.mapTo(liste, lbl.rect().center())) == cat
 
 
-def test_les_trois_listes_ont_un_clic_droit(qapp, tmp_path):
+def test_les_listes_ont_un_clic_droit(qapp, tmp_path):
+    # La répartition en barres a toujours le sien (test du clic plus bas).
     v = _bilan(tmp_path, [_tx("a", -40.0, "LIDL")])
-    assert v.list_dep.menu_categories is True
     assert v.list_rev.menu_categories is True
     assert v.list_top.menu_categories is True      # lignes « N fois » seulement
 
@@ -81,16 +96,15 @@ def test_clic_droit_ouvre_directement_sans_menu(qapp, tmp_path, monkeypatch):
     from PySide6.QtGui import QContextMenuEvent
     from PySide6.QtWidgets import QLabel, QMenu
     v = _bilan(tmp_path, [_tx("a", -40.0, "LIDL")])
-    liste = v.list_dep
-    liste.resize(400, 200)
-    liste.lay.activate()
+    liste = v.repartition
+    _mettre_en_page(liste)
     # Si un menu s'ouvrait, le test échouerait au lieu de bloquer.
     monkeypatch.setattr(QMenu, "exec", lambda *a, **k: (_ for _ in ()).throw(
         AssertionError("un menu a été ouvert")))
     recu = []
     liste.categorie_demandee.connect(recu.append)
     lbl = next(w for w in liste.findChildren(QLabel) if w.text() == "Courses")
-    pos = lbl.geometry().center()
+    pos = lbl.mapTo(liste, lbl.rect().center())
     liste.contextMenuEvent(QContextMenuEvent(
         QContextMenuEvent.Mouse, pos, liste.mapToGlobal(pos)))
     assert recu == ["Courses"]
@@ -105,10 +119,9 @@ def test_clic_droit_ouvre_directement_sans_menu(qapp, tmp_path, monkeypatch):
 def _clic_droit_sur(liste, texte):
     from PySide6.QtGui import QContextMenuEvent
     from PySide6.QtWidgets import QLabel
-    liste.resize(400, 200)
-    liste.lay.activate()
+    _mettre_en_page(liste)
     lbl = next(w for w in liste.findChildren(QLabel) if w.text() == texte)
-    pos = lbl.geometry().center()
+    pos = lbl.mapTo(liste, lbl.rect().center())
     liste.contextMenuEvent(QContextMenuEvent(
         QContextMenuEvent.Mouse, pos, liste.mapToGlobal(pos)))
 
@@ -142,12 +155,12 @@ def test_le_detail_reprend_les_operations_du_regroupement(qapp, tmp_path):
     assert "Garage Exemple" in d.windowTitle()
 
 
-def test_le_clic_droit_des_depenses_par_categorie_reste_inchange(
+def test_le_clic_droit_de_la_repartition_ouvre_la_categorie(
         qapp, tmp_path):
     v = _bilan(tmp_path, [_tx("a", -40.0, "LIDL")])
     recu = []
-    v.list_dep.categorie_demandee.connect(recu.append)
-    _clic_droit_sur(v.list_dep, "Courses")
+    v.repartition.categorie_demandee.connect(recu.append)
+    _clic_droit_sur(v.repartition, "Courses")
     assert recu == ["Courses"]
 
 

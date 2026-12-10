@@ -72,7 +72,7 @@ class CatRowsWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         # Le menu du clic droit n'existe que si la liste le demande : seules
-        # les « Dépenses par catégorie » portent des catégories.
+        # les listes qui portent des catégories ou des libellés.
         self.menu_categories = False
         self._libelles: list[str] = []
         self.lay = QGridLayout(self)
@@ -175,7 +175,8 @@ class RepartitionBarres(QWidget):
     coupé faute de place dans une légende. Au-delà de huit lignes, les plus
     petites catégories sont réunies dans « Autres » (jamais de couleur
     inventée pour une neuvième). Clic droit sur une ligne : les mouvements
-    de la catégorie, comme dans la liste « Dépenses par catégorie ».
+    de la catégorie (ce que faisait la liste « Dépenses par catégorie »,
+    retirée depuis : elle répétait ces barres).
     """
     categorie_demandee = Signal(str)
     MAX_LIGNES = 8
@@ -823,18 +824,17 @@ class BilanView(QWidget):
         main.addWidget(self.solde_panel, 1)
         self.soldes_de_la_courbe: list[tuple] = []
 
-        # ── Ligne 3 : 3 listes ────────────────────────────────────────
+        # ── Ligne 3 : 2 listes ────────────────────────────────────────
+        # « Dépenses par catégorie » est retirée (demande de l'auteur,
+        # 10-12-2026) : la répartition en barres, plus haut, donne déjà les
+        # mêmes catégories, montants et parts, avec le même clic droit.
         bot_row = QHBoxLayout(); bot_row.setSpacing(14)
-        self.list_dep = CatRowsWidget()
-        self.list_dep.menu_categories = True
-        self.list_dep.categorie_demandee.connect(self._voir_mouvements)
         self.list_rev = CatRowsWidget()
         self.list_rev.menu_categories = True
         self.list_rev.categorie_demandee.connect(self._voir_mouvements)
         self.list_top = CatRowsWidget()
         self.list_top.menu_categories = True
         self.list_top.categorie_demandee.connect(self._voir_detail_libelle)
-        bot_row.addWidget(_make_panel("Dépenses par catégorie", self.list_dep), 1)
         bot_row.addWidget(_make_panel("Sources de revenus", self.list_rev), 1)
         bot_row.addWidget(_make_panel("Plus grosses dépenses", self.list_top), 1)
         main.addLayout(bot_row, 1)
@@ -2144,14 +2144,6 @@ class BilanView(QWidget):
         self.etat_courbe.montrer(not all_active)
         self.bar_chart.setVisible(bool(all_active))
         self.solde_chart.setVisible(bool(all_active))
-
-        # ── Liste : dépenses par catégorie (top 8) ────────────────────
-        total_dep = abs(dep_a) or 1
-        dep_items = []
-        for c, amt in sorted(by_cat.items(), key=lambda x: x[1], reverse=True)[:8]:
-            pct = amt / total_dep * 100
-            dep_items.append((c, -amt, couleur_categorie(c), f"{pct:.0f}%"))
-        self.list_dep.set_items(dep_items)
 
         # ── Liste : sources de revenus ────────────────────────────────
         # Les catégories dont le total est positif : un remboursement n'est

@@ -313,14 +313,14 @@ rattachées à un compte nommé <b>Compte courant</b> : rien n'a bougé.</p>
 
 <h3>🏠 Bilan (tableau de bord)</h3>
 <p>Vue d'ensemble avec 4 indicateurs clés, le verdict du mois, l'évolution sur
-12 mois, la répartition des dépenses par catégorie, la courbe du solde en fin de
-mois, et les listes « Dépenses par catégorie », « Sources de revenus » et « Plus
-grosses dépenses ».
+12 mois, la répartition des dépenses par catégorie (une barre par catégorie,
+avec son montant et sa part), la courbe du solde en fin de mois, et les listes
+« Sources de revenus » et « Plus grosses dépenses ».
 Dans cette dernière, plusieurs dépenses au même libellé tiennent sur une seule
 ligne, avec leur total : elle indique alors « 2 fois » (ou plus) à la place de
 la date.</p>
-<p><b>Voir le détail d'une ligne : clic droit.</b> Un clic droit sur une ligne de
-« Dépenses par catégorie » ou de « Sources de revenus » ouvre aussitôt une petite
+<p><b>Voir le détail d'une ligne : clic droit.</b> Un clic droit sur une barre de
+« Répartition des dépenses » ou une ligne de « Sources de revenus » ouvre aussitôt une petite
 fenêtre avec les opérations de cette catégorie sur la période affichée (date,
 libellé, montant) et leur total, égal au montant de la ligne. Même geste sur une
 ligne « 2 fois » (ou plus) de « Plus grosses dépenses » : la fenêtre liste les

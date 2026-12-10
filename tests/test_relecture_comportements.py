@@ -747,6 +747,6 @@ def test_impression_sur_base_vide_invite_a_importer(qapp, tmp_path,
 def test_les_listes_du_bilan_disent_pourquoi(qapp, tmp_path):
     from PySide6.QtWidgets import QLabel
     vue = _vues_rafraichies(Database(str(tmp_path / "vide.db")))["Bilan"]
-    textes = [l.text() for l in vue.list_dep.findChildren(QLabel)]
+    textes = [l.text() for l in vue.list_rev.findChildren(QLabel)]
     assert "— Aucune donnée —" not in textes
     assert any("sur cette période" in t for t in textes)
