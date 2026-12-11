@@ -5,9 +5,10 @@ import uuid
 from datetime import date
 from typing import Optional
 
-from PySide6.QtCore import Qt, Signal, QStandardPaths, QUrl
+from PySide6.QtCore import Qt, Signal, QStandardPaths, QUrl, QPointF, QRectF
 from PySide6.QtGui import (
     QKeySequence, QShortcut, QDesktopServices,
+    QColor, QIcon, QPainter, QPen, QPixmap,
 )
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout,
@@ -45,6 +46,30 @@ from ..segments import BoutonsSegmentes
 from ..widgets import confirmer
 from ..dialogs_pieces import RapprocherFacturesDialog
 from ..periode_au_choix import PeriodeAuChoixDialog, erreur_periode
+
+
+def icone_loupe() -> QIcon:
+    """Petite loupe dessinée (un rond et son manche), dans le gris discret
+    du thème : elle se voit en clair comme en sombre, sans fichier d'image
+    à livrer. Posée au début de la case de recherche des Opérations
+    (essai de design moderne ; signalée absente par l'auteur le 11-12-2026)."""
+    icone = QIcon()
+    for cote in (16, 32):          # 32 px pour les écrans agrandis
+        image = QPixmap(cote, cote)
+        image.fill(Qt.transparent)
+        pinceau = QPainter(image)
+        pinceau.setRenderHint(QPainter.Antialiasing)
+        k = cote / 16
+        stylo = QPen(QColor(T["moderne_discret"]), 1.8 * k)
+        stylo.setCapStyle(Qt.RoundCap)
+        pinceau.setPen(stylo)
+        pinceau.setBrush(Qt.NoBrush)
+        pinceau.drawEllipse(QRectF(2 * k, 2 * k, 8 * k, 8 * k))
+        pinceau.drawLine(QPointF(9.2 * k, 9.2 * k), QPointF(13.5 * k, 13.5 * k))
+        pinceau.end()
+        icone.addPixmap(image)
+    return icone
+
 
 class OperationsView(QWidget):
     tx_changed = Signal()  # émis quand une transaction est ajoutée/modifiée/supprimée
@@ -125,6 +150,10 @@ class OperationsView(QWidget):
             f"color: {T['moderne_titre']}; border: 1px solid {T['moderne_bord']}; "
             f"border-radius: 8px; padding: 5px 10px; }}"
             f"QLineEdit:focus {{ border: 1px solid {T['selection']}; }}")
+        # Petite loupe au début de la case, comme sur la maquette : on
+        # reconnaît une case de recherche d'un coup d'œil.
+        self.loupe = self.search.addAction(icone_loupe(),
+                                           QLineEdit.LeadingPosition)
         self.search.textChanged.connect(self.refresh)
         ligne_recherche.addWidget(self.search, 1)
 

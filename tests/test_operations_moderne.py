@@ -145,6 +145,29 @@ def test_recherche_sur_toute_la_largeur(vue, qapp):
                - s.mapTo(vue, s.rect().center()).y()) < 10
 
 
+def test_loupe_dans_la_case_de_recherche(vue, qapp):
+    """Signalé par l'auteur le 11-12-2026 : la maquette montrait une petite
+    loupe au début de la case de recherche, le code ne l'avait pas."""
+    from PySide6.QtGui import QColor
+    from comptesbudget.theme import T
+    s = vue.search
+    assert vue.loupe in s.actions()
+    assert not vue.loupe.icon().isNull()
+    # La loupe est dessinée dans la couleur discrète du thème.
+    image = vue.loupe.icon().pixmap(16, 16).toImage()
+    couleurs = {QColor(image.pixel(x, y)).name()
+                for x in range(image.width()) for y in range(image.height())
+                if QColor.fromRgba(image.pixel(x, y)).alpha() == 255}
+    assert QColor(T["moderne_discret"]).name() in couleurs
+    # Elle est posée au début de la case : le texte commence après elle.
+    qapp.processEvents()
+    image_case = s.grab().toImage()
+    gauche = [x for x in range(40) for y in range(image_case.height())
+              if QColor(image_case.pixel(x, y)).name()
+              == QColor(T["moderne_discret"]).name()]
+    assert gauche, "aucune loupe visible au début de la case"
+
+
 # ── Sens et Pointage en un clic ─────────────────────────────────────────
 def test_sens_et_pointage_en_un_clic(vue):
     from comptesbudget.ui.segments import BoutonsSegmentes
