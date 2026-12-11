@@ -4,8 +4,8 @@ from typing import Optional
 
 from PySide6.QtCore import QEvent, QObject, QRect, Qt
 from PySide6.QtGui import (
-    QColor, QStandardItemModel, QStandardItem, QBrush, QIcon, QPainter,
-    QPalette, QPixmap,
+    QColor, QFontMetrics, QStandardItemModel, QStandardItem, QBrush, QIcon,
+    QPainter, QPalette, QPixmap,
 )
 from PySide6.QtWidgets import (
     QHeaderView, QLabel, QStyle, QStyledItemDelegate, QToolTip,
@@ -240,6 +240,15 @@ class DelegueCategorieReunie(QStyledItemDelegate):
             return self.texte_complet(index)
         return propre
 
+    @staticmethod
+    def police_sous_categorie(option):
+        """La police de la sous-catégorie : celle de la cellule, jamais en
+        gras (sur une opération ventilée, seule l'étiquette « ✂ 2
+        catégories » l'est ; en gras, la suite se faisait couper)."""
+        police = type(option.font)(option.font)
+        police.setBold(False)
+        return police
+
     def paint(self, painter, option, index):
         self.initStyleOption(option, index)
         widget = option.widget
@@ -265,6 +274,8 @@ class DelegueCategorieReunie(QStyledItemDelegate):
         sc = self._sous_categorie(index)
         reste = zone.width() - fm.horizontalAdvance(texte_cat)
         suite = self.SEPARATEUR + sc
+        painter.setFont(self.police_sous_categorie(option))
+        fm = painter.fontMetrics()
         if sc and reste > fm.horizontalAdvance(self.SEPARATEUR + "…"):
             # Sous-catégorie en gris (sauf sur une ligne sélectionnée, qui
             # garde la couleur de la sélection pour rester lisible).
@@ -279,7 +290,8 @@ class DelegueCategorieReunie(QStyledItemDelegate):
         sc = self._sous_categorie(index)
         if sc:
             self.initStyleOption(option, index)
-            taille.setWidth(taille.width() + option.fontMetrics.horizontalAdvance(
+            fm = QFontMetrics(self.police_sous_categorie(option))
+            taille.setWidth(taille.width() + fm.horizontalAdvance(
                 self.SEPARATEUR + sc))
         return taille
 

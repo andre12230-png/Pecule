@@ -182,3 +182,22 @@ def test_boutons_segmentes_se_pilotent_comme_une_liste(qapp):
     b.setCurrentText("Inconnu")         # choix absent : rien ne change
     assert b.currentText() == "Crédit"
     assert b.findText("Débit") == 1 and b.itemText(0) == "Tous"
+
+
+def test_sous_categorie_jamais_en_gras(vue):
+    """Opération ventilée : l'étiquette « ✂ 2 catégories » est en gras ; la
+    sous-catégorie qui la suit ne l'est pas (vue sur l'aperçu du 11-12-2026 :
+    en gras, elle prenait trop de place et se faisait couper)."""
+    from PySide6.QtWidgets import QStyleOptionViewItem
+    vue.db.enregistrer_parts("b", [
+        {"categorie": "Santé", "sous_cat": "Pharmacie", "montant": -15.0,
+         "note": "x"},
+        {"categorie": "Maison", "sous_cat": "", "montant": -5.0, "note": "y"}])
+    vue.reload_from_db()
+    t = vue.table
+    delegue = t.itemDelegateForColumn(4)
+    index = t.model().index(_ligne(vue, "b"), 4)
+    option = QStyleOptionViewItem()
+    delegue.initStyleOption(option, index)
+    assert option.font.bold()                      # l'étiquette, en gras
+    assert not delegue.police_sous_categorie(option).bold()
