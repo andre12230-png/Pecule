@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 11-12-2026 — 1.42.42 installée chez l'auteur
+
+**Fait.** Version 1.42.42 (commit 5e83b6a) : contient la correspondance « Anthropic » / « Anthropique » du rapprochement et la notice relue le 09-12. Contrôle avant livraison : 1498 tests sur 1498, confidentialité en ordre, numéro neuf ; deux points « À VOIR » acceptés (entrée de journal, écrite ici ; rappel « Échéances du mois » ouvert par le pilote sur ses données d'essai, comportement normal). Exe construit sans le .bat ; correction trouvée dans le module `pieces` de l'exe. Déployé à la main : ancien exe gardé en `Pecule.exe.avant-1.42.42`, `_internal` recopié, base identique à l'octet près avant et après. Lancé sur une copie de la base : titre « Pécule — v1.42.42 — Compte courant », fermeture normale.
+**Pourquoi.** Demande de l'auteur, après la correction du rapprochement.
+**Reste.** Bouton « Rapprocher des factures » pas essayé à l'écran (tests seulement). Deux anciens exe en filet (`avant-1.42.41`, `avant-1.42.42`) : un seul doit rester.
+
 ## 11-12-2026 — Rapprochement des factures : « Anthropic » retrouve « Anthropique »
 
 **Fait.** Dans `pieces.py`, l'équivalence `"anthropic": ("anthropique",)` rejoint celle d'Amazon (`amzn`). Test `test_anthropic_reconnu_sous_le_libelle_francise_anthropique` écrit d'abord et vu en échec. Suite complète : 1498 tests sur 1498.
