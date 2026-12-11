@@ -246,3 +246,24 @@ def test_filtres_sur_une_seule_ligne_a_1280_px(vue, qapp):
               y(vue.type_filter), y(vue.pt_filter)}
     assert max(lignes) - min(lignes) < vue.pt_filter.height(), lignes
 
+
+def test_parts_depliees_sur_fond_gris_pale(vue):
+    """Les parts dépliées d'une opération ventilée gardaient le fond ivoire
+    de l'ancien design, seule tache beige dans la carte blanche. Elles
+    prennent le gris pâle de la version moderne (piste des boutons)."""
+    from comptesbudget.theme import T
+    from comptesbudget.ui.models import PART_ROLE
+    vue.db.enregistrer_parts("b", [
+        {"categorie": "Santé", "sous_cat": "Pharmacie", "montant": -15.0,
+         "note": "x"},
+        {"categorie": "Maison", "sous_cat": "", "montant": -5.0, "note": "y"}])
+    vue.reload_from_db()
+    vue.model.basculer_depli("b")
+    vue.reload_from_db()
+    m = vue.table.model()
+    parts = [r for r in range(m.rowCount())
+             if m.index(r, 0).data(PART_ROLE)]
+    assert len(parts) == 2
+    for r in parts:
+        fond = m.index(r, 3).data(Qt.BackgroundRole)
+        assert fond.color().name().upper() == T["moderne_piste"].upper()

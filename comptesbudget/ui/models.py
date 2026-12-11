@@ -443,7 +443,9 @@ class TxTableModel(QStandardItemModel):
         # Police bleu nuit (demande du 21-11-2026) : les parts se distinguent
         # d'un coup d'œil des opérations, grises une fois pointées.
         encre = QBrush(QColor(T["bleu_nuit"]))
-        fond = QBrush(QColor(T["carte"]))
+        # Gris pâle de la version moderne (ivoire « carte » avant) : l'ivoire
+        # faisait la seule tache beige dans la carte blanche (11-12-2026).
+        fond = QBrush(QColor(T["moderne_piste"]))
         for p in tx["_parts"]:
             montant = p.get("montant", 0) or 0
             textes = ["", "", "", "    ↳ " + (p.get("note") or "part"),
