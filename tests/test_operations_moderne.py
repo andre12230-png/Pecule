@@ -201,3 +201,16 @@ def test_sous_categorie_jamais_en_gras(vue):
     delegue.initStyleOption(option, index)
     assert option.font.bold()                      # l'étiquette, en gras
     assert not delegue.police_sous_categorie(option).bold()
+
+
+# ── Titre de la fenêtre de l'essai ──────────────────────────────────────
+def test_le_titre_dit_que_c_est_l_essai_moderne(qapp, tmp_path):
+    """Un exe d'essai tourne chez l'auteur à côté du vrai : le titre doit
+    dire lequel est ouvert (même numéro de version que la base du code)."""
+    from comptesbudget.constants import APP_VERSION
+    from comptesbudget.ui.main_window import MainWindow
+    db = Database(str(tmp_path / "titre.db"))
+    db.set_setting("initial_balance", "0")
+    fenetre = MainWindow(db)
+    assert fenetre.windowTitle().startswith(f"Pécule — v{APP_VERSION} (essai moderne)")
+    fenetre.deleteLater()
