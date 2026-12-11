@@ -9,7 +9,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QLabel, QTableView, QAbstractItemView,
-    QDialog, QSplitter,
+    QDialog, QFrame, QSplitter,
 )
 
 from ...accords import pluriel
@@ -35,6 +35,32 @@ TEXTE_PERIODE_VIDE = ("Aucune opération sur cette période.\nChoisissez "
                       "une autre période avec les flèches ‹ › en haut.")
 from ..widgets import confirmer, demander_choix
 
+
+def _carte(nom: str) -> QFrame:
+    """Carte blanche aux coins arrondis, sur le fond gris pâle de la page
+    (essai de design moderne, 11-12-2026, comme le Bilan et le Budget)."""
+    carte = QFrame()
+    carte.setObjectName(nom)
+    carte.setStyleSheet(
+        f"QFrame#{nom} {{ background: {T['moderne_carte']}; "
+        f"border: 1px solid {T['moderne_bord']}; border-radius: 12px; }}")
+    return carte
+
+
+def _tableau_moderne(table: QTableView) -> None:
+    """Tableau posé dans une carte : sans quadrillage ni cadre, une ligne sur
+    deux grisée, en-têtes gris sans relief soulignés d'un trait fin."""
+    table.setShowGrid(False)
+    table.setFrameShape(QFrame.NoFrame)
+    table.setAlternatingRowColors(True)
+    table.setStyleSheet(
+        f"QTableView {{ background: {T['moderne_carte']}; "
+        f"alternate-background-color: {T['moderne_fond']}; border: none; }}"
+        f"QHeaderView::section {{ background: {T['moderne_carte']}; "
+        f"color: {T['moderne_discret']}; border: none; "
+        f"border-bottom: 1px solid {T['moderne_bord']}; padding: 5px 2px; }}")
+
+
 class CategoriesView(QWidget):
     cat_changed = Signal()
 
@@ -45,9 +71,21 @@ class CategoriesView(QWidget):
         self.date_mode = "valeur"   # suit le sélecteur « Date » de la barre du haut
         self.current_cat: Optional[str] = None
 
-        v = QVBoxLayout(self); v.setContentsMargins(8, 8, 8, 8)
+        v = QVBoxLayout(self)
+        # Essai de design moderne (11-12-2026) : fond gris pâle, chaque
+        # tableau posé dans une carte blanche, comme le Bilan et le Budget.
+        self.setObjectName("categoriesModerne")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setStyleSheet(
+            f"QWidget#categoriesModerne {{ background: {T['moderne_fond']}; }}")
+        v.setContentsMargins(12, 10, 12, 10)
+        v.setSpacing(8)
 
         splitter = QSplitter(Qt.Horizontal)
+        # La poignée qui partage les deux cartes reste invisible : on voit
+        # le fond gris entre elles, et l'on peut toujours la tirer.
+        splitter.setHandleWidth(12)
+        splitter.setStyleSheet("QSplitter::handle { background: transparent; }")
 
         # Panneau gauche : liste des catégories
         left = QWidget(); lv = QVBoxLayout(left); lv.setContentsMargins(0, 0, 0, 0)
@@ -71,7 +109,17 @@ class CategoriesView(QWidget):
         # Nb et Total à la largeur de leur contenu, le nom prend le reste :
         # à 1280 px, le total était coupé (« -16 » pour -161,75 €).
         colonnes_sans_coupure(self.cats_table, au_contenu=(1, 2), etirable=0)
-        lv.addWidget(self.cats_table)
+        _tableau_moderne(self.cats_table)
+        # Lignes un peu plus hautes : la liste respire.
+        self.cats_table.verticalHeader().setDefaultSectionSize(34)
+        self.carte_categories = _carte("carteCategories")
+        dans_gauche = QVBoxLayout(self.carte_categories)
+        # Un pixel sur les côtés : le trait de la carte reste visible ; en
+        # bas, un peu plus, pour que l'arrondi ne soit pas mangé.
+        dans_gauche.setContentsMargins(1, 6, 1, 10)
+        dans_gauche.setSpacing(0)
+        dans_gauche.addWidget(self.cats_table, 1)
+        lv.addWidget(self.carte_categories, 1)
         # Pourquoi, et quoi faire (audit du 08/10/2026) : texte posé à
         # chaque refresh, selon que le compte est vide ou la période seule.
         self.etat_vide_cats = EtatVide(self.cats_table, TEXTE_PERIODE_VIDE)
@@ -117,7 +165,13 @@ class CategoriesView(QWidget):
         self.tx_table.setSortingEnabled(True)
         self.tx_table.horizontalHeader().setSortIndicatorShown(True)
         self.tx_table.sortByColumn(TxTableModel.COL_DATE_VALEUR, Qt.DescendingOrder)
-        rv.addWidget(self.tx_table)
+        _tableau_moderne(self.tx_table)
+        self.carte_operations = _carte("carteOperationsCategorie")
+        dans_droite = QVBoxLayout(self.carte_operations)
+        dans_droite.setContentsMargins(1, 6, 1, 10)
+        dans_droite.setSpacing(0)
+        dans_droite.addWidget(self.tx_table, 1)
+        rv.addWidget(self.carte_operations, 1)
         self.etat_vide_ops = EtatVide(
             self.tx_table,
             "Cliquez sur une catégorie, à gauche, pour voir ses opérations.")
