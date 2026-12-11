@@ -1147,7 +1147,9 @@ SYNC_VERSION = 3
 # 1.42.41 : Export vers une autre installation et « Enregistrer en PDF » :
 #           le dossier Documents est propose (et non plus le dossier de
 #           lancement du programme).
-APP_VERSION = "1.42.41"
+# 1.42.42 : Rapprochement des factures : un fichier « Anthropic_… » trouve
+#           les operations libellees « Anthropique ». Notice relue.
+APP_VERSION = "1.42.42"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

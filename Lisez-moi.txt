@@ -1,4 +1,4 @@
-PECULE - version 1.42.41
+PECULE - version 1.42.42
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.42.29
 - Ventilation : une opération (un ticket de supermarché, par exemple) se répartit entre plusieurs catégories, par clic droit « ✂ Ventiler entre plusieurs catégories… ». Le montant total, la date et le pointage ne changent pas ; budgets, Bilan et Catégories comptent chaque part dans sa catégorie. Un double-clic sur une part rouvre la ventilation.
