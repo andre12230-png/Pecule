@@ -46,9 +46,11 @@ MOTS_GENERIQUES = {
 }
 # Mots trop courts pour être sûrs (« E » de E-Leclerc, « Q8 ») : ignorés.
 LONGUEUR_MIN = 3
-# Enseignes que certaines banques abrègent dans le libellé.
+# Enseignes que certaines banques abrègent ou francisent dans le libellé.
 EQUIVALENCES = {
     "amazon": ("amzn",),
+    # « anthropic » ne commence pas « anthropique » (c ≠ q).
+    "anthropic": ("anthropique",),
 }
 
 
