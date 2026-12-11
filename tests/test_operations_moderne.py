@@ -129,3 +129,17 @@ def test_tableau_et_totaux_dans_une_carte_blanche(vue):
     assert T["moderne_fond"] in vue.styleSheet()
     # Pas de quadrillage dans le tableau.
     assert not vue.table.showGrid()
+
+
+# ── La recherche sur toute la largeur ───────────────────────────────────
+def test_recherche_sur_toute_la_largeur(vue, qapp):
+    """La recherche a sa ligne à elle et s'étire avec la fenêtre (elle
+    avait 260 px fixes, au milieu des filtres)."""
+    s = vue.search
+    assert s.maximumWidth() > 10000, "largeur encore fixée"
+    for _ in range(3):
+        qapp.processEvents()
+    assert s.width() > vue.width() * 0.6
+    # « Dans : » reste juste à côté, sur la même ligne.
+    assert abs(vue.champ_recherche.mapTo(vue, vue.champ_recherche.rect().center()).y()
+               - s.mapTo(vue, s.rect().center()).y()) < 10

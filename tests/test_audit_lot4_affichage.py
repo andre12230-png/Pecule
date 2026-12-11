@@ -22,7 +22,9 @@ def test_le_texte_d_exemple_de_la_recherche_tient(qapp, tmp_path):
     from comptesbudget.ui.views.operations import OperationsView
     vue = OperationsView(Database(str(tmp_path / "comptes.db")))
     assert len(vue.search.placeholderText()) <= 34
-    assert vue.search.width() == 260
+    # Essai de design moderne (11-12-2026) : le champ n'a plus 260 px fixes,
+    # il s'étire sur toute sa ligne (voir test_operations_moderne).
+    assert vue.search.minimumWidth() == 0 and vue.search.maximumWidth() > 260
 
 
 def test_la_recherche_explique_ce_qu_elle_cherche(qapp, tmp_path):

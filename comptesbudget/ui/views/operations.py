@@ -64,13 +64,18 @@ class OperationsView(QWidget):
         v = QVBoxLayout(self)
         v.setContentsMargins(8, 8, 8, 8)
 
-        # Barre d'outils. Les filtres sont rangés « en flux » : quand la
-        # fenêtre est large ils tiennent sur une ligne comme avant, et quand
-        # elle est étroite (moitié d'écran) ils passent sur deux lignes au lieu
-        # d'imposer 1500 pixels de large à toute la fenêtre. Voir flow_layout.py.
+        # Haut de l'écran sur trois lignes (essai de design moderne,
+        # 11-12-2026) : les boutons d'action et le compteur, puis la
+        # recherche sur toute la largeur, puis les filtres. Boutons et
+        # filtres sont rangés « en flux » : quand la fenêtre est étroite
+        # (moitié d'écran) ils passent à la ligne au lieu d'imposer leur
+        # largeur à toute la fenêtre. Voir flow_layout.py.
         barre = QHBoxLayout()
         toolbar = FlowLayout(espacement=6)
         barre.addLayout(toolbar, 1)
+        ligne_recherche = QHBoxLayout()
+        ligne_recherche.setSpacing(8)
+        filtres = FlowLayout(espacement=14)
         self.btn_new = QPushButton("➕ Nouvelle")
         self.btn_new.clicked.connect(self.add_tx)
         toolbar.addWidget(self.btn_new)
@@ -109,14 +114,18 @@ class OperationsView(QWidget):
             "(12/05/2026) des opérations affichées.\n"
             "Pour tout l'historique : Rechercher, dans le menu de gauche "
             "(Ctrl+F).")
-        # Largeur constante : dans la disposition en flux, les éléments
-        # gardent leur taille souhaitée, il faut donc la fixer ici (sinon le
-        # champ se réduit et il ne reste que « Li… »).
-        self.search.setFixedWidth(260)
+        # Sur sa ligne à elle, le champ prend toute la largeur (il avait
+        # 260 px fixes au milieu des filtres). Bords arrondis, comme les
+        # cartes ; un trait bleu montre où l'on tape.
+        self.search.setStyleSheet(
+            f"QLineEdit {{ background: {T['moderne_carte']}; "
+            f"color: {T['moderne_titre']}; border: 1px solid {T['moderne_bord']}; "
+            f"border-radius: 8px; padding: 5px 10px; }}"
+            f"QLineEdit:focus {{ border: 1px solid {T['selection']}; }}")
         self.search.textChanged.connect(self.refresh)
-        toolbar.addWidget(self.search)
+        ligne_recherche.addWidget(self.search, 1)
 
-        def ajouter_filtre(texte, controle):
+        def ajouter_filtre(texte, controle, ou=filtres):
             """Range une étiquette et sa liste déroulante dans un même bloc :
             la disposition en flux ne peut donc jamais les séparer quand elle
             passe à la ligne."""
@@ -126,7 +135,7 @@ class OperationsView(QWidget):
             ligne.setSpacing(6)
             ligne.addWidget(QLabel(texte))
             ligne.addWidget(controle)
-            toolbar.addWidget(bloc)
+            ou.addWidget(bloc)
 
         # Où chercher (04/11/2026) : « Tout » au départ, comme avant ; ou
         # le libellé seul, ou la note seule.
@@ -136,7 +145,7 @@ class OperationsView(QWidget):
             "Où chercher le texte tapé : partout (libellé, note, montant, "
             "date…), dans le libellé seulement, ou dans la note seulement.")
         self.champ_recherche.currentIndexChanged.connect(self.refresh)
-        ajouter_filtre("Dans :", self.champ_recherche)
+        ajouter_filtre("Dans :", self.champ_recherche, ligne_recherche)
 
         self.cat_filter = QComboBox()
         self.cat_filter.currentTextChanged.connect(self.refresh)
@@ -167,15 +176,17 @@ class OperationsView(QWidget):
             "exemple du 01/10 à aujourd'hui. Seul cet onglet change : le "
             "Bilan, le Budget et les Catégories suivent la barre du haut.")
         self.btn_periode.clicked.connect(self.ouvrir_periode_au_choix)
-        toolbar.addWidget(self.btn_periode)
+        filtres.addWidget(self.btn_periode)
 
-        # Compteur à droite, hors du flux des filtres : il reste collé au
-        # bord droit, les filtres se replient sous lui si la place manque.
+        # Compteur à droite, hors du flux des boutons : il reste collé au
+        # bord droit, les boutons se replient sous lui si la place manque.
         self.lbl_count = QLabel("0 opération")
-        self.lbl_count.setStyleSheet(f"color:{T['texte_discret']}")
+        self.lbl_count.setStyleSheet(f"color:{T['moderne_discret']}")
         barre.addWidget(self.lbl_count, 0, Qt.AlignVCenter)
 
         v.addLayout(barre)
+        v.addLayout(ligne_recherche)
+        v.addLayout(filtres)
 
         # Ligne « Période au choix » : bandeau d'information jaune de la
         # charte, bien visible, pour qu'on ne prenne pas cette liste pour
