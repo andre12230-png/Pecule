@@ -6,7 +6,7 @@ from PySide6.QtGui import (
     QColor, QStandardItemModel, QStandardItem, QBrush,
 )
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout,
+    QWidget, QVBoxLayout, QHBoxLayout, QFrame,
     QPushButton, QLabel, QTableView, QAbstractItemView,
     QProgressBar,
 )
@@ -100,7 +100,38 @@ class BudgetView(QWidget):
         # Catégorie étirée éloignait les noms de leurs montants.
         colonnes_sans_coupure(self.table, au_contenu=(1, 2, 4), etirable=3,
                               largeurs={0: 220})
-        v.addWidget(self.table)
+
+        # Essai de design moderne (11-12-2026) : fond gris pâle, tableau
+        # posé dans une carte blanche aux coins arrondis, sans quadrillage,
+        # comme le Bilan et les Opérations.
+        self.setObjectName("budgetModerne")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setStyleSheet(
+            f"QWidget#budgetModerne {{ background: {T['moderne_fond']}; }}")
+        v.setContentsMargins(12, 10, 12, 10)
+        v.setSpacing(10)
+        info.setStyleSheet(f"color:{T['moderne_discret']}; padding:0px 2px")
+        self.carte = QFrame()
+        self.carte.setObjectName("carteBudget")
+        self.carte.setStyleSheet(
+            f"QFrame#carteBudget {{ background: {T['moderne_carte']}; "
+            f"border: 1px solid {T['moderne_bord']}; border-radius: 12px; }}")
+        dans_carte = QVBoxLayout(self.carte)
+        # Un pixel sur les côtés : le trait de la carte reste visible ; en
+        # bas, un peu plus, pour que l'arrondi ne soit pas mangé.
+        dans_carte.setContentsMargins(1, 6, 1, 10)
+        dans_carte.setSpacing(0)
+        self.table.setShowGrid(False)
+        self.table.setFrameShape(QFrame.NoFrame)
+        # En-têtes gris, sans relief, soulignés d'un trait fin.
+        self.table.setStyleSheet(
+            f"QTableView {{ background: {T['moderne_carte']}; "
+            f"alternate-background-color: {T['moderne_fond']}; border: none; }}"
+            f"QHeaderView::section {{ background: {T['moderne_carte']}; "
+            f"color: {T['moderne_discret']}; border: none; "
+            f"border-bottom: 1px solid {T['moderne_bord']}; padding: 5px 2px; }}")
+        dans_carte.addWidget(self.table, 1)
+        v.addWidget(self.carte, 1)
         # Texte posé à chaque refresh : base vide ou période vide.
         self.etat_vide = EtatVide(self.table, TEXTE_PERIODE_VIDE)
 

@@ -635,6 +635,10 @@ def _rang_dans_la_page(vue, widget):
         item = lay.itemAt(i)
         if item.widget() is widget:
             return i
+        # Tableau posé dans une carte (essai de design moderne du Budget,
+        # 11-12-2026) : la rangée est celle de la carte.
+        if item.widget() is not None and item.widget().isAncestorOf(widget):
+            return i
         if item.layout() is not None and item.layout().indexOf(widget) >= 0:
             return i
     raise AssertionError(f"{widget} absent de la page")
