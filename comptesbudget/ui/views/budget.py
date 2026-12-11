@@ -8,7 +8,6 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QFrame,
     QPushButton, QLabel, QTableView, QAbstractItemView,
-    QProgressBar,
 )
 
 from ...constants import SEUIL_BUDGET_PROCHE
@@ -27,6 +26,109 @@ TEXTE_PERIODE_VIDE = (
     "mensuel à une catégorie : « ➕ Ajouter un budget… », en haut ; "
     "ou choisissez une autre période avec les flèches ‹ ›.")
 from ..widgets import demander_choix, demander_montant
+
+
+class JaugeBudget(QWidget):
+    """Barre fine et arrondie d'un budget, le pourcentage écrit à sa droite.
+
+    Essai de design moderne (11-12-2026) : elle remplace la grosse barre
+    pleine (QProgressBar) qui portait le chiffre en son milieu. À côté de la
+    barre, le chiffre se lit toujours sur le blanc de la carte, et la barre
+    peut prendre des couleurs vives, en sombre aussi. Le pourcentage change
+    de couleur avec l'état : orange quand le budget est proche de sa limite,
+    rouge et gras quand il est dépassé ; on le voit sans regarder la barre.
+
+    `ratio` : pourcentage dépensé (130 pour 130 %) ; `budget` : budget de la
+    période (0 : pas de budget, un simple tiret)."""
+
+    def __init__(self, ratio: float, budget: float, parent=None):
+        super().__init__(parent)
+        # Fond transparent : la ligne alternée et la sélection restent
+        # visibles derrière la jauge.
+        self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.setStyleSheet("background: transparent")
+        ligne = QHBoxLayout(self)
+        ligne.setContentsMargins(10, 0, 10, 0)
+        ligne.setSpacing(10)
+
+        # La piste grise et sa partie remplie : des étirements de la mise
+        # en page, sur 1000, comme la répartition du Bilan (pas de dessin).
+        self.piste = QFrame()
+        self.piste.setObjectName("pisteBudget")
+        self.piste.setFixedHeight(8)
+        self.piste.setStyleSheet(
+            f"QFrame#pisteBudget {{ background: {T['moderne_piste']}; "
+            "border-radius: 4px; }")
+        dans_piste = QHBoxLayout(self.piste)
+        dans_piste.setContentsMargins(0, 0, 0, 0)
+        dans_piste.setSpacing(0)
+        self.plein = QFrame()
+        self.plein.setObjectName("pleinBudget")
+        dans_piste.addWidget(self.plein)
+
+        self.etiquette = QLabel()
+        self.etiquette.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        # Largeur de « 888 % » : les chiffres s'alignent d'une ligne à
+        # l'autre, et les barres ont toutes la même longueur.
+        self.etiquette.setMinimumWidth(
+            self.etiquette.fontMetrics().horizontalAdvance("888\xa0%"))
+
+        if not budget:
+            self.etat = "sans_budget"
+            self._longueur = 0.0
+            self.etiquette.setText("—")
+            self._encre, self._gras = T["moderne_discret"], 400
+            self.choisie(False)
+            self.piste.setVisible(False)
+            ligne.addStretch(1)
+            ligne.addWidget(self.piste)
+            ligne.addWidget(self.etiquette)
+            return
+
+        if ratio >= 100:
+            self.etat, couleur, encre, gras = (
+                "depasse", T["moderne_jauge_depasse"], T["debit"], 600)
+        elif ratio >= SEUIL_BUDGET_PROCHE:
+            self.etat, couleur, encre, gras = (
+                "proche", T["moderne_jauge_proche"], T["avertissement"], 600)
+        else:
+            self.etat, couleur, encre, gras = (
+                "ok", T["moderne_jauge_ok"], T["moderne_titre"], 400)
+        self.plein.setStyleSheet(
+            f"QFrame#pleinBudget {{ background: {couleur}; "
+            "border-radius: 4px; }")
+        # Un budget dépassé remplit la barre, pas plus.
+        self._longueur = max(0.0, min(ratio, 100.0)) / 100
+        part = round(self._longueur * 1000)
+        dans_piste.setStretch(0, part)
+        if part == 0:
+            self.plein.setVisible(False)     # 0 % : la piste seule
+        if part < 1000:
+            dans_piste.addStretch(1000 - part)
+        # « 89 % » avec son espace (insécable), comme partout ailleurs.
+        self.etiquette.setText(f"{ratio:.0f}\xa0%")
+        self._encre, self._gras = encre, gras
+        self.choisie(False)
+        ligne.addWidget(self.piste, 1)
+        ligne.addWidget(self.etiquette)
+
+    def choisie(self, oui: bool) -> None:
+        """Ligne choisie ou non : sur le bleu de la sélection, le chiffre
+        passe dans la couleur du texte sélectionné (le « 130 % » rouge ne
+        s'y lisait pas, vu sur l'aperçu du 11-12-2026)."""
+        encre = T["texte_selection"] if oui else self._encre
+        self.etiquette.setStyleSheet(
+            f"color: {encre}; font-weight: {self._gras}; "
+            "background: transparent")
+
+    def texte(self) -> str:
+        """Le pourcentage affiché (« 75 % »), ou « — » sans budget."""
+        return self.etiquette.text()
+
+    def longueur(self) -> float:
+        """Part remplie de la barre, de 0 à 1."""
+        return self._longueur
+
 
 class BudgetView(QWidget):
     budget_changed = Signal()
@@ -84,6 +186,9 @@ class BudgetView(QWidget):
         self.table.selectionModel().currentRowChanged.connect(
             lambda courant, _avant: self.btn_edit.setEnabled(
                 courant.isValid()))
+        # Les jauges suivent la sélection (chiffre lisible sur le bleu).
+        self.table.selectionModel().selectionChanged.connect(
+            lambda *_: self._jauges_suivent_la_selection())
         # Tri par clic. Les barres de progression sont des widgets posés dans
         # les cellules : un tri fait par Qt déplacerait les lignes en laissant
         # les barres sur place. On trie donc nous-mêmes les données et on
@@ -123,6 +228,8 @@ class BudgetView(QWidget):
         dans_carte.setSpacing(0)
         self.table.setShowGrid(False)
         self.table.setFrameShape(QFrame.NoFrame)
+        # Lignes un peu plus hautes : le tableau respire autour des barres.
+        self.table.verticalHeader().setDefaultSectionSize(34)
         # En-têtes gris, sans relief, soulignés d'un trait fin.
         self.table.setStyleSheet(
             f"QTableView {{ background: {T['moderne_carte']}; "
@@ -230,27 +337,20 @@ class BudgetView(QWidget):
 
             self.model.appendRow([it_cat, it_bud, it_dep, it_prog, it_reste])
 
-            # Barre de progression dans la cellule
-            bar = QProgressBar()
-            bar.setRange(0, 100)
-            bar.setValue(min(int(ratio), 100) if budget > 0 else 0)
-            # « 89 % » avec son espace (insécable), comme partout ailleurs.
-            bar.setFormat(f"{ratio:.0f}\xa0%" if budget else "—")
-            color = (T["budget_ok"] if ratio < SEUIL_BUDGET_PROCHE else
-                     (T["budget_proche"] if ratio < 100 else T["budget_depasse"]))
-            # Budget dépassé : la barre est pleine et rouge, le chiffre s'y
-            # écrit en blanc en clair (5,44 pour 1 ; en noir, 3,86
-            # seulement). En sombre, des barres plus foncées portent un
-            # chiffre clair (voir theme.py).
-            encre = (T["budget_encre_depasse"] if ratio >= 100 and budget
-                     else T["budget_encre"])
-            bar.setStyleSheet(f"""
-                QProgressBar {{ border:1px solid {T["filet"]}; border-radius:3px; text-align:center; background:{T["budget_piste"]}; color:{encre}; }}
-                QProgressBar::chunk {{ background:{color}; }}
-            """)
-            self.table.setIndexWidget(self.model.index(i, 3), bar)
+            # Jauge dans la cellule : barre fine, pourcentage à côté
+            # (essai de design moderne, 11-12-2026).
+            self.table.setIndexWidget(self.model.index(i, 3),
+                                      JaugeBudget(ratio, budget_periode))
         # Tableau reconstruit : « Modifier » suit la sélection réelle.
         self.btn_edit.setEnabled(self.table.currentIndex().isValid())
+
+    def _jauges_suivent_la_selection(self):
+        """Chaque jauge sait si sa ligne est choisie (voir JaugeBudget.choisie)."""
+        choisies = {i.row() for i in self.table.selectionModel().selectedRows()}
+        for r in range(self.model.rowCount()):
+            jauge = self.table.indexWidget(self.model.index(r, 3))
+            if isinstance(jauge, JaugeBudget):
+                jauge.choisie(r in choisies)
 
     def _ajouter_budget(self):
         """« Ajouter un budget… » : toujours demander la catégorie. Le

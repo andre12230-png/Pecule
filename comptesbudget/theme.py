@@ -32,6 +32,11 @@ CLAIR = {
     "moderne_titre": "#1A1D23",    # titres des cartes
     "moderne_discret": "#5F6673",  # libellés des tuiles (5,9 pour 1)
     "moderne_piste": "#EEF0F3",    # piste vide sous les barres de répartition
+    # Barres fines du Budget (11-12-2026) : le pourcentage est écrit à côté,
+    # plus dedans ; la barre n'a donc plus à porter un chiffre lisible.
+    "moderne_jauge_ok": "#27AE60",       # sous SEUIL_BUDGET_PROCHE
+    "moderne_jauge_proche": "#E67E22",   # proche de la limite
+    "moderne_jauge_depasse": "#BC3729",  # dépassé
     "carte": "#FAF8F1",            # ivoire : cartes, tuiles, notice, graphiques
     "lisere": "#BEC7D4",           # bord des cartes et des tuiles
     "saisie": "#FFFFFF",           # tableaux, cases de saisie, listes
@@ -112,6 +117,11 @@ SOMBRE = {
     "moderne_titre": "#ECEEF2",
     "moderne_discret": "#9AA1AD",
     "moderne_piste": "#2A2E35",
+    # Sans chiffre à porter, les barres du Budget peuvent être vives en
+    # sombre : elles se détachent de leur piste (3 pour 1 au moins).
+    "moderne_jauge_ok": "#5CC281",
+    "moderne_jauge_proche": "#E67E22",
+    "moderne_jauge_depasse": "#F2806F",
     "carte": "#262521",
     "lisere": "#55565B",
     "saisie": "#302F2B",           # un cran plus clair que la carte

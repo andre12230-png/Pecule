@@ -93,12 +93,13 @@ def test_regles_datees_a_la_francaise(qapp, db):
 
 def test_pourcentage_du_budget_espace(qapp, db):
     """« 89% » collé dans le Budget, « 29,8 % » partout ailleurs."""
-    from PySide6.QtWidgets import QProgressBar
-    from comptesbudget.ui.views.budget import BudgetView
+    # Essai de design moderne (11-12-2026) : la grosse barre (QProgressBar)
+    # est devenue une jauge fine, le pourcentage écrit à côté.
+    from comptesbudget.ui.views.budget import BudgetView, JaugeBudget
     vue = BudgetView(db)
     vue.period = date.today().strftime("%Y-%m")
     vue.refresh()
-    formats = [b.format() for b in vue.findChildren(QProgressBar)]
+    formats = [j.texte() for j in vue.findChildren(JaugeBudget)]
     assert "89\xa0%" in formats, formats
 
 

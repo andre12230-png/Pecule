@@ -516,7 +516,9 @@ où elles attendent environ 13 mois (voir « Sauvegarde des données »).</p>
 <h3>🎯 Budget</h3>
 <p>Définissez un budget mensuel par catégorie. Les barres de progression
 deviennent vertes (&lt; 85 %), oranges (&lt; 100 %) ou rouges (dépassement)
-selon votre consommation pour la période sélectionnée.</p>
+selon votre consommation pour la période sélectionnée. Le pourcentage est
+écrit à droite de la barre : en orange quand le budget approche de sa limite,
+en rouge et en gras quand il est dépassé.</p>
 <p>Sur une année, le budget comparé est le budget mensuel multiplié par le
 nombre de mois <b>réellement couverts</b> par des opérations : en juillet,
 l'année en cours compte pour 7 mois de budget, pas 12.</p>
