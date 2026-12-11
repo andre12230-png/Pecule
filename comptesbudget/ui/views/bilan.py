@@ -5,7 +5,7 @@ from calendar import monthrange
 from datetime import date, timedelta
 from html import escape as _esc   # noms de catégories insérés dans du HTML
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QEvent, Qt, Signal
 from PySide6.QtGui import (
     QColor, QCursor, QPainter, QPen,
 )
@@ -543,6 +543,9 @@ class BilanView(QWidget):
             card = self._make_kpi(label, "—", color)
             self.kpis[key] = card
             kpi_row.addWidget(card, 1)
+            # Les titres des tuiles gardent une même hauteur (voir
+            # _aligner_titres_des_tuiles) : on suit leurs changements de taille.
+            card._label.installEventFilter(self)
         main.addLayout(kpi_row)
 
         # ── Bandeau de verdict ────────────────────────────────────────
@@ -859,6 +862,25 @@ class BilanView(QWidget):
         bot_row.addWidget(_make_panel("Plus grosses dépenses", self.list_top), 1)
         main.addLayout(bot_row, 1)
 
+    def eventFilter(self, objet, evenement):
+        if (evenement.type() == QEvent.Resize
+                and any(objet is c._label for c in getattr(self, "kpis", {}).values())):
+            self._aligner_titres_des_tuiles()
+        return super().eventFilter(objet, evenement)
+
+    def _aligner_titres_des_tuiles(self):
+        """Donne aux quatre titres des tuiles la hauteur du plus haut.
+
+        Un titre qui passe sur deux lignes (fenêtre étroite, texte en grande
+        taille) poussait son montant plus bas que ceux des tuiles voisines
+        (signalé le 11-12-2026, tests/test_bilan_tuiles_alignees.py). Ainsi
+        les montants restent sur une même ligne, et les explications aussi."""
+        titres = [c._label for c in self.kpis.values()]
+        hauteur = max(t.heightForWidth(t.contentsRect().width()) for t in titres)
+        for t in titres:
+            if hauteur > 0 and t.minimumHeight() != hauteur:
+                t.setMinimumHeight(hauteur)
+
     def _make_kpi(self, label: str, value: str, color: str) -> QFrame:
         f = QFrame()
         # Style nommé : sinon le liseré gris ET le trait coloré de 3 px du
@@ -883,6 +905,15 @@ class BilanView(QWidget):
         l_sub.setStyleSheet(f"color:{T['texte_secondaire']}; font-size:9pt")
         l_sub.setWordWrap(True)
         lay.addWidget(l_label); lay.addWidget(l_value); lay.addWidget(l_sub)
+        # Contenu tassé en haut de la tuile : la rangée prend la hauteur de
+        # la tuile la plus remplie (« Solde bancaire réel », quatre lignes
+        # d'explication) ; sans ce ressort, la place en trop se partageait
+        # entre les trois textes des autres tuiles, chacun centré dans sa
+        # part, et titres et montants descendaient (signalé le 11-12-2026,
+        # tests/test_bilan_tuiles_alignees.py).
+        for etiquette in (l_label, l_value, l_sub):
+            etiquette.setAlignment(Qt.AlignLeft | Qt.AlignTop)
+        lay.addStretch(1)
         f._value = l_value
         f._sub = l_sub
         f._label = l_label          # le titre du « Mouvement » suit la période
@@ -2107,6 +2138,9 @@ class BilanView(QWidget):
 
         net = net_periode
         self.kpis["net"]._label.setText(self._titre_mouvement(self.period))
+        # Un titre plus long (« Mouvement — toute la période ») peut passer
+        # sur deux lignes sans que la tuile change de largeur.
+        self._aligner_titres_des_tuiles()
         self.kpis["net"]._value.setText(fmt_euro_signe(net))
         # Les deux moitiés du mouvement, là où elles occupaient deux tuiles.
         self.kpis["net"]._sub.setText(
