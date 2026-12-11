@@ -76,7 +76,9 @@ class OperationsView(QWidget):
         barre.addLayout(toolbar, 1)
         ligne_recherche = QHBoxLayout()
         ligne_recherche.setSpacing(8)
-        filtres = FlowLayout(espacement=14)
+        # Écart de 10 px (14 avant) : à 1280 px de large, les quatre filtres
+        # tiennent ainsi sur une seule ligne (11-12-2026).
+        filtres = FlowLayout(espacement=10)
         self.btn_new = QPushButton("➕ Nouvelle")
         self.btn_new.clicked.connect(self.add_tx)
         toolbar.addWidget(self.btn_new)
@@ -153,7 +155,9 @@ class OperationsView(QWidget):
         ajouter_filtre("Catégorie :", self.cat_filter)
 
         self.optype_filter = QComboBox()
-        self.optype_filter.setMinimumWidth(140)
+        # 120 px (140 avant) : assez pour « Virement reçu », et la ligne
+        # des filtres tient à 1280 px de large.
+        self.optype_filter.setMinimumWidth(120)
         self.optype_filter.currentTextChanged.connect(self.refresh)
         ajouter_filtre("Type :", self.optype_filter)
 
@@ -179,7 +183,10 @@ class OperationsView(QWidget):
             "exemple du 01/10 à aujourd'hui. Seul cet onglet change : le "
             "Bilan, le Budget et les Catégories suivent la barre du haut.")
         self.btn_periode.clicked.connect(self.ouvrir_periode_au_choix)
-        filtres.addWidget(self.btn_periode)
+        # Sur la ligne de la recherche, qui a de la place libre : sur celle
+        # des filtres, il renvoyait « Pointage » à la ligne à 1280 px
+        # (11-12-2026). Choisir des dates, c'est aussi chercher.
+        ligne_recherche.addWidget(self.btn_periode)
 
         # Compteur à droite, hors du flux des boutons : il reste collé au
         # bord droit, les boutons se replient sous lui si la place manque.

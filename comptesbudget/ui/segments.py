@@ -27,7 +27,7 @@ class BoutonsSegmentes(QFrame):
             f"QFrame#boutonsSegmentes {{ background: {T['moderne_piste']}; "
             f"border: 1px solid {T['moderne_bord']}; border-radius: 8px; }}"
             f"QPushButton {{ background: transparent; border: none; "
-            f"border-radius: 6px; padding: 3px 10px; "
+            f"border-radius: 6px; padding: 3px 8px; "
             f"color: {T['moderne_discret']}; }}"
             f"QPushButton:hover {{ color: {T['moderne_titre']}; }}"
             f"QPushButton:checked {{ background: {T['moderne_carte']}; "

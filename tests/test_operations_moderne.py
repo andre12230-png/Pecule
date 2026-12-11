@@ -224,3 +224,25 @@ def test_colonne_reunie_aussi_large_que_les_deux_d_avant(vue):
     from comptesbudget.ui.models import (
         PLAFOND_CATEGORIE_REUNIE, PLAFONDS_PAR_COLONNE)
     assert PLAFOND_CATEGORIE_REUNIE >= PLAFONDS_PAR_COLONNE[4] + PLAFONDS_PAR_COLONNE[5]
+
+
+def test_filtres_sur_une_seule_ligne_a_1280_px(vue, qapp):
+    """Vu le 11-12-2026 : à 1280 px de large, « Pointage » passait seul sur
+    une deuxième ligne de filtres. Le bouton de période monte sur la ligne
+    de la recherche (place libre), et les quatre filtres tiennent sur une
+    ligne. Largeur de l'onglet à 1280 px (1064 px) agrandie de 1,56 : les
+    polices des tests sont plus larges (voir test_audit_design_suite)."""
+    vue.resize(int(1064 * 1.56), 700)
+    vue.show()
+    for _ in range(5):
+        qapp.processEvents()
+
+    def y(w):
+        return w.mapTo(vue, w.rect().topLeft()).y()
+
+    assert y(vue.btn_periode) == y(vue.champ_recherche) or \
+        abs(y(vue.btn_periode) - y(vue.search)) < vue.search.height()
+    lignes = {y(vue.cat_filter), y(vue.optype_filter),
+              y(vue.type_filter), y(vue.pt_filter)}
+    assert max(lignes) - min(lignes) < vue.pt_filter.height(), lignes
+
