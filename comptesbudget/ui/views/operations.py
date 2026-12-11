@@ -266,7 +266,37 @@ class OperationsView(QWidget):
         h.setSortIndicatorShown(True)
         self.table.sortByColumn(TxTableModel.COL_DATE_VALEUR, Qt.DescendingOrder)
 
-        v.addWidget(self.table)
+        # Essai de design moderne (11-12-2026) : le tableau et ses totaux
+        # sont posés dans une carte blanche aux coins arrondis, sur le fond
+        # gris pâle de la page, comme les cartes du Bilan. Pas de
+        # quadrillage : les lignes alternées suffisent à suivre une ligne.
+        self.setObjectName("operationsModerne")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setStyleSheet(
+            f"QWidget#operationsModerne {{ background: {T['moderne_fond']}; }}")
+        v.setContentsMargins(12, 10, 12, 10)
+        v.setSpacing(10)
+        self.carte = QFrame()
+        self.carte.setObjectName("carteOperations")
+        self.carte.setStyleSheet(
+            f"QFrame#carteOperations {{ background: {T['moderne_carte']}; "
+            f"border: 1px solid {T['moderne_bord']}; border-radius: 12px; }}")
+        dans_carte = QVBoxLayout(self.carte)
+        # Marges d'un pixel : le trait de la carte reste visible autour du
+        # tableau, qui n'a plus de cadre à lui.
+        dans_carte.setContentsMargins(1, 6, 1, 0)
+        dans_carte.setSpacing(0)
+        self.table.setShowGrid(False)
+        self.table.setFrameShape(QFrame.NoFrame)
+        # En-têtes gris, sans relief, soulignés d'un trait fin.
+        self.table.setStyleSheet(
+            f"QTableView {{ background: {T['moderne_carte']}; "
+            f"alternate-background-color: {T['moderne_fond']}; border: none; }}"
+            f"QHeaderView::section {{ background: {T['moderne_carte']}; "
+            f"color: {T['moderne_discret']}; border: none; "
+            f"border-bottom: 1px solid {T['moderne_bord']}; padding: 5px 2px; }}")
+        dans_carte.addWidget(self.table, 1)
+        v.addWidget(self.carte, 1)
         self.etat_vide = EtatVide(self.table)   # texte posé à chaque refresh
 
         # Récapitulatif sous le tableau. Débit, Crédit et Total suivent les
@@ -291,7 +321,12 @@ class OperationsView(QWidget):
         for lbl in (self.lbl_debit, self.lbl_credit, self.lbl_total,
                     self.lbl_banque, self.lbl_final):
             recap_flux.addWidget(lbl)
-        v.addWidget(self.recap)
+        # Pied de la carte : un trait fin le sépare du tableau.
+        self.recap.setStyleSheet(
+            f"QFrame#recapOperations {{ background: transparent; border: none; "
+            f"border-top: 1px solid {T['moderne_bord']}; border-radius: 0px; }}"
+            f"QLabel {{ color: {T['moderne_titre']}; padding: 4px 6px; }}")
+        dans_carte.addWidget(self.recap)
 
         # Raccourcis — portée limitée à cette vue : sans cela, ils resteraient
         # actifs depuis les autres onglets (la vue est masquée, pas détruite)

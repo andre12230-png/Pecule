@@ -103,3 +103,29 @@ def test_les_autres_listes_gardent_leurs_deux_colonnes(qapp, tmp_path):
     t.setModel(TxTableModel())
     colonnes_des_operations(t)
     assert not t.isColumnHidden(5)
+
+
+# ── La carte blanche ────────────────────────────────────────────────────
+def _rayons(feuille: str, objet: str) -> list[str]:
+    """Les border-radius de la règle « QFrame#<objet> { … } »."""
+    import re
+    regle = re.search(r"QFrame#%s\s*\{([^}]*)\}" % objet, feuille)
+    assert regle, f"pas de règle QFrame#{objet}"
+    return re.findall(r"border-radius:\s*(\d+)px", regle.group(1))
+
+
+def test_tableau_et_totaux_dans_une_carte_blanche(vue):
+    from PySide6.QtWidgets import QFrame
+    from comptesbudget.theme import T
+    carte = vue.findChild(QFrame, "carteOperations")
+    assert carte is not None, "pas de carte autour du tableau"
+    # Le tableau et les totaux du bas sont dans la carte.
+    assert vue.table.parentWidget() is carte
+    assert vue.recap.parentWidget() is carte
+    feuille = carte.styleSheet()
+    assert _rayons(feuille, "carteOperations") == ["12"]
+    assert T["moderne_carte"] in feuille and T["moderne_bord"] in feuille
+    # Fond gris pâle derrière la carte, comme le Bilan.
+    assert T["moderne_fond"] in vue.styleSheet()
+    # Pas de quadrillage dans le tableau.
+    assert not vue.table.showGrid()
