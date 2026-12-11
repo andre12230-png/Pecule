@@ -41,6 +41,7 @@ from ..dialogs import (
     CategorieEnMasseDialog, TxDialog, VentilationDialog, VirementDialog,
     signaler_cote_protege, signaler_parts_ajustees,
 )
+from ..segments import BoutonsSegmentes
 from ..widgets import confirmer
 from ..dialogs_pieces import RapprocherFacturesDialog
 from ..periode_au_choix import PeriodeAuChoixDialog, erreur_periode
@@ -156,12 +157,14 @@ class OperationsView(QWidget):
         self.optype_filter.currentTextChanged.connect(self.refresh)
         ajouter_filtre("Type :", self.optype_filter)
 
-        self.type_filter = QComboBox()
+        # Sens et Pointage : tous les choix visibles, un clic suffit
+        # (boutons segmentés, essai de design moderne du 11-12-2026).
+        self.type_filter = BoutonsSegmentes()
         self.type_filter.addItems(["Tous", "Débit", "Crédit"])
         self.type_filter.currentTextChanged.connect(self.refresh)
         ajouter_filtre("Sens :", self.type_filter)
 
-        self.pt_filter = QComboBox()
+        self.pt_filter = BoutonsSegmentes()
         self.pt_filter.addItems(
             ["Toutes", "Non pointées", "Pointées", "Échéances prévues"])
         self.pt_filter.currentTextChanged.connect(self.refresh)

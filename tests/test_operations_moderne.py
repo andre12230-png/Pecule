@@ -143,3 +143,42 @@ def test_recherche_sur_toute_la_largeur(vue, qapp):
     # « Dans : » reste juste à côté, sur la même ligne.
     assert abs(vue.champ_recherche.mapTo(vue, vue.champ_recherche.rect().center()).y()
                - s.mapTo(vue, s.rect().center()).y()) < 10
+
+
+# ── Sens et Pointage en un clic ─────────────────────────────────────────
+def test_sens_et_pointage_en_un_clic(vue):
+    from comptesbudget.ui.segments import BoutonsSegmentes
+    assert isinstance(vue.type_filter, BoutonsSegmentes)
+    assert isinstance(vue.pt_filter, BoutonsSegmentes)
+    sens = vue.type_filter.boutons()
+    assert [b.text() for b in sens] == ["Tous", "Débit", "Crédit"]
+    assert [b.text() for b in vue.pt_filter.boutons()] == [
+        "Toutes", "Non pointées", "Pointées", "Échéances prévues"]
+    # Un clic sur « Débit » : les dépenses seulement.
+    sens[1].click()
+    assert vue.type_filter.currentText() == "Débit"
+    assert {t["id"] for t in vue.filtered} == {"a", "b"}
+    # Un clic sur « Non pointées » : un seul bouton coché à la fois.
+    vue.pt_filter.boutons()[1].click()
+    assert {t["id"] for t in vue.filtered} == {"b"}
+    assert [b.isChecked() for b in vue.pt_filter.boutons()] == [
+        False, True, False, False]
+
+
+def test_boutons_segmentes_se_pilotent_comme_une_liste(qapp):
+    """Le reste du code (impression, tests, période) lit et pose le choix
+    comme dans une liste déroulante : currentText, setCurrentText…"""
+    from comptesbudget.ui.segments import BoutonsSegmentes
+    b = BoutonsSegmentes()
+    b.addItems(["Tous", "Débit", "Crédit"])
+    recus = []
+    b.currentTextChanged.connect(recus.append)
+    assert b.currentText() == "Tous" and b.count() == 3
+    b.setCurrentText("Crédit")
+    assert b.currentText() == "Crédit" and b.boutons()[2].isChecked()
+    assert recus == ["Crédit"]
+    b.setCurrentText("Crédit")          # même choix : pas de second signal
+    assert recus == ["Crédit"]
+    b.setCurrentText("Inconnu")         # choix absent : rien ne change
+    assert b.currentText() == "Crédit"
+    assert b.findText("Débit") == 1 and b.itemText(0) == "Tous"
