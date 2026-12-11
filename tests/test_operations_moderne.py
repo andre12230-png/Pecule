@@ -214,3 +214,13 @@ def test_le_titre_dit_que_c_est_l_essai_moderne(qapp, tmp_path):
     fenetre = MainWindow(db)
     assert fenetre.windowTitle().startswith(f"Pécule — v{APP_VERSION} (essai moderne)")
     fenetre.deleteLater()
+
+
+def test_colonne_reunie_aussi_large_que_les_deux_d_avant(vue):
+    """Vu avec les vraies données sur grand écran (11-12-2026) : plafonnée à
+    40 caractères, la colonne réunie coupait « Internet et téléphone » alors
+    que le Libellé avait de la place en trop. Elle a droit au moins à ce
+    qu'avaient Catégorie et Sous-catégorie ensemble."""
+    from comptesbudget.ui.models import (
+        PLAFOND_CATEGORIE_REUNIE, PLAFONDS_PAR_COLONNE)
+    assert PLAFOND_CATEGORIE_REUNIE >= PLAFONDS_PAR_COLONNE[4] + PLAFONDS_PAR_COLONNE[5]

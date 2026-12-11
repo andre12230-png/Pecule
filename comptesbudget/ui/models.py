@@ -318,8 +318,10 @@ COLONNES_TEXTE = (4, 5, 6)
 PLAFOND_COLONNE_TEXTE = 24
 PLAFONDS_PAR_COLONNE = {4: 30, 5: PLAFOND_COLONNE_TEXTE, 6: PLAFOND_COLONNE_TEXTE}
 # Catégorie et sous-catégorie réunies (onglet Opérations, essai moderne) :
-# la colonne porte les deux textes, elle a droit à un peu plus.
-PLAFOND_CATEGORIE_REUNIE = 40
+# la colonne porte les deux textes, elle a droit à ce qu'avaient les deux
+# colonnes ensemble. À 40, elle coupait « Internet et téléphone » sur grand
+# écran alors que le Libellé avait de la place en trop (11-12-2026).
+PLAFOND_CATEGORIE_REUNIE = PLAFONDS_PAR_COLONNE[4] + PLAFONDS_PAR_COLONNE[5]
 
 
 def ajuster_colonnes_texte(table):
