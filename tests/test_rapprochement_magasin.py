@@ -85,6 +85,15 @@ def test_amazon_reconnu_sous_l_abreviation_amzn(tmp_path):
         [["a"]]
 
 
+def test_anthropic_reconnu_sous_le_libelle_francise_anthropique(tmp_path):
+    """« anthropic » ne commence pas « anthropique » (c ≠ q) : sans
+    équivalence, la facture ne trouvait pas son opération (11-12-2026)."""
+    ops = [_op("a", "2026-03-02", -20.00, "Anthropique")]
+    _pdf(tmp_path, "Anthropic_2026-03-01_20,00EUR.pdf")
+    assert _rapprocher(tmp_path, ops)["Anthropic_2026-03-01_20,00EUR.pdf"] == \
+        [["a"]]
+
+
 def test_un_nom_generique_garde_le_rapprochement_d_avant(tmp_path):
     """« Facture_… » ne dit pas le magasin : date et montant suffisent,
     comme avant."""

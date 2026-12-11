@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 11-12-2026 — Rapprochement des factures : « Anthropic » retrouve « Anthropique »
+
+**Fait.** Dans `pieces.py`, l'équivalence `"anthropic": ("anthropique",)` rejoint celle d'Amazon (`amzn`). Test `test_anthropic_reconnu_sous_le_libelle_francise_anthropique` écrit d'abord et vu en échec. Suite complète : 1498 tests sur 1498.
+**Pourquoi.** Le filtre du magasin demande que chaque mot du nom du fichier commence un mot du libellé ; « anthropic » ne commence pas « anthropique » (c ≠ q). Des factures `Anthropic_…` de l'auteur ne trouvaient donc pas leurs opérations, libellées « Anthropique » ; il a fallu les joindre à la main.
+**Reste.** Pas d'exe construit : la correction entrera dans la sortie du 01-01-2027. D'autres enseignes peuvent avoir le même genre d'écart de nom ; on les ajoutera à mesure qu'elles apparaissent.
+
 ## 10-12-2026 — Essai d'un design moderne sur l'écran Bilan (branche à part)
 
 **Fait.** Maquette HTML d'un style plus moderne (fond gris très pâle, cartes blanches, une couleur d'accent, titres en minuscules), puis essai sur le seul écran Bilan, dans la branche `essai-design-moderne` (commit 05f1d42, rien sur `main`). Cartes et tuiles blanches à trait fin ; titres posés sur la carte, sans la bande bleue dégradée ; tuiles sans liseré coloré, montant plus grand ; bandeau de la carte bancaire en carte blanche ; bandeaux et alertes plus arrondis ; plus d'espace entre les blocs. Couleurs dans `theme.py` (clés « moderne_… », clair et sombre). Quatre tests adaptés au nouveau style. Suite complète : 1497 tests sur 1497 ; aperçus avant/après rendus avec des données inventées, en clair et en sombre.
