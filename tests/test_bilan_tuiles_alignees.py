@@ -46,3 +46,26 @@ def test_titres_et_montants_des_tuiles_a_la_meme_hauteur(qapp, tmp_path):
     assert len(titres) == 1, f"titres à des hauteurs différentes : {titres}"
     assert len(montants) == 1, f"montants à des hauteurs différentes : {montants}"
     vue.deleteLater()
+
+
+def test_titres_reviennent_sur_une_ligne_quand_la_fenetre_s_elargit(qapp, tmp_path):
+    """Vu dans l'exe d'essai : la hauteur commune des titres, prise en
+    fenêtre étroite (deux lignes), restait bloquée une fois la fenêtre
+    agrandie ; un grand blanc séparait alors titre et montant."""
+    from comptesbudget.ui.views.bilan import BilanView
+    db = Database(str(tmp_path / "elargie.db"))
+    vue = BilanView(db)
+    vue.setAttribute(Qt.WA_DontShowOnScreen, True)
+    titre = next(iter(vue.kpis.values()))._label
+    hauteur_ligne = titre.fontMetrics().lineSpacing()
+    vue.resize(500, 900)
+    vue.show()
+    for _ in range(5):
+        qapp.processEvents()
+    assert titre.height() > 1.5 * hauteur_ligne, "le titre devrait tenir sur deux lignes"
+    vue.resize(4000, 900)
+    for _ in range(5):
+        qapp.processEvents()
+    for t in (c._label for c in vue.kpis.values()):
+        assert t.height() < 1.5 * hauteur_ligne, f"titre resté haut : {t.height()} px"
+    vue.deleteLater()

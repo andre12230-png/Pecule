@@ -876,7 +876,18 @@ class BilanView(QWidget):
         (signalé le 11-12-2026, tests/test_bilan_tuiles_alignees.py). Ainsi
         les montants restent sur une même ligne, et les explications aussi."""
         titres = [c._label for c in self.kpis.values()]
-        hauteur = max(t.heightForWidth(t.contentsRect().width()) for t in titres)
+
+        def hauteur_du_texte(t):
+            # Mesurée sur le texte lui-même : heightForWidth tient compte de
+            # la hauteur minimale déjà posée, et la hauteur prise en fenêtre
+            # étroite ne redescendait plus une fois la fenêtre agrandie.
+            cadre = t.contentsRect()
+            texte = t.fontMetrics().boundingRect(
+                0, 0, max(cadre.width(), 1), 100000,
+                int(Qt.TextWordWrap), t.text())
+            return texte.height() + (t.height() - cadre.height())
+
+        hauteur = max(hauteur_du_texte(t) for t in titres)
         for t in titres:
             if hauteur > 0 and t.minimumHeight() != hauteur:
                 t.setMinimumHeight(hauteur)
