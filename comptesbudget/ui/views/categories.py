@@ -61,6 +61,19 @@ def _tableau_moderne(table: QTableView) -> None:
         f"border-bottom: 1px solid {T['moderne_bord']}; padding: 5px 2px; }}")
 
 
+def _style_titre() -> str:
+    """Titre posé sur une carte (comme le Bilan). Une fonction et non une
+    constante : les couleurs se lisent à la création de l'écran, après le
+    choix du thème clair ou sombre."""
+    return (f"background: transparent; color: {T['moderne_titre']}; "
+            "font-weight: 600; font-size: 11pt;")
+
+
+def _style_discret() -> str:
+    """Texte gris discret : aides, résumé, note du bas."""
+    return f"background: transparent; color: {T['moderne_discret']};"
+
+
 class CategoriesView(QWidget):
     cat_changed = Signal()
 
@@ -89,7 +102,6 @@ class CategoriesView(QWidget):
 
         # Panneau gauche : liste des catégories
         left = QWidget(); lv = QVBoxLayout(left); lv.setContentsMargins(0, 0, 0, 0)
-        lv.addWidget(QLabel("Catégories — cliquez pour voir les opérations"))
         self.cats_model = QStandardItemModel(0, 3, self)
         self.cats_model.setHorizontalHeaderLabels(["Catégorie", "Nb", "Total"])
         self.cats_table = QTableView()
@@ -116,8 +128,18 @@ class CategoriesView(QWidget):
         dans_gauche = QVBoxLayout(self.carte_categories)
         # Un pixel sur les côtés : le trait de la carte reste visible ; en
         # bas, un peu plus, pour que l'arrondi ne soit pas mangé.
-        dans_gauche.setContentsMargins(1, 6, 1, 10)
+        dans_gauche.setContentsMargins(1, 4, 1, 10)
         dans_gauche.setSpacing(0)
+        # Titre écrit sur la carte, et en dessous, en gris, ce qu'on y fait
+        # (avant : une seule ligne « Catégories — cliquez pour voir… »).
+        self.titre_categories = QLabel("Catégories")
+        self.titre_categories.setStyleSheet(_style_titre() + "padding: 8px 12px 0px 12px;")
+        self.aide_categories = QLabel(
+            "Cliquez sur une catégorie pour voir ses opérations.")
+        self.aide_categories.setWordWrap(True)
+        self.aide_categories.setStyleSheet(_style_discret() + "padding: 2px 12px 8px 12px;")
+        dans_gauche.addWidget(self.titre_categories)
+        dans_gauche.addWidget(self.aide_categories)
         dans_gauche.addWidget(self.cats_table, 1)
         lv.addWidget(self.carte_categories, 1)
         # Pourquoi, et quoi faire (audit du 08/10/2026) : texte posé à
@@ -131,22 +153,33 @@ class CategoriesView(QWidget):
             "Retirer des listes déroulantes les catégories que vous "
             "n'utilisez pas. Rien n'est supprimé.")
         self.btn_masquer.clicked.connect(self._choisir_categories_proposees)
-        lv.addWidget(self.btn_masquer)
+        # En bas de la carte, sous la liste qu'il règle.
+        pied = QHBoxLayout()
+        pied.setContentsMargins(10, 8, 10, 0)
+        pied.addWidget(self.btn_masquer)
+        pied.addStretch()
+        dans_gauche.addLayout(pied)
         splitter.addWidget(left)
 
         # Panneau droit : transactions de la catégorie sélectionnée
         right = QWidget(); rv = QVBoxLayout(right); rv.setContentsMargins(0, 0, 0, 0)
+        # En-tête de la carte : le nom de la catégorie en titre, en dessous
+        # en gris le nombre d'opérations et leur total ; le bouton à droite.
         self.cat_title = QLabel("Sélectionnez une catégorie")
-        self.cat_title.setStyleSheet("font-weight:bold; font-size:11pt; padding:4px")
-        rv.addWidget(self.cat_title)
-
+        self.cat_title.setStyleSheet(_style_titre())
+        self.cat_resume = QLabel("")
+        self.cat_resume.setStyleSheet(_style_discret())
+        noms = QVBoxLayout()
+        noms.setSpacing(2)
+        noms.addWidget(self.cat_title)
+        noms.addWidget(self.cat_resume)
         action_row = QHBoxLayout()
+        action_row.setContentsMargins(12, 8, 10, 8)
+        action_row.addLayout(noms, 1)
         self.btn_recat = QPushButton("🏷️ Recatégoriser toutes ces opérations…")
         self.btn_recat.clicked.connect(self._recategorize)
         self.btn_recat.setEnabled(False)
-        action_row.addWidget(self.btn_recat)
-        action_row.addStretch()
-        rv.addLayout(action_row)
+        action_row.addWidget(self.btn_recat, 0, Qt.AlignVCenter)
 
         self.tx_model = TxTableModel()
         self.tx_table = QTableView()
@@ -168,8 +201,9 @@ class CategoriesView(QWidget):
         _tableau_moderne(self.tx_table)
         self.carte_operations = _carte("carteOperationsCategorie")
         dans_droite = QVBoxLayout(self.carte_operations)
-        dans_droite.setContentsMargins(1, 6, 1, 10)
+        dans_droite.setContentsMargins(1, 4, 1, 10)
         dans_droite.setSpacing(0)
+        dans_droite.addLayout(action_row)
         dans_droite.addWidget(self.tx_table, 1)
         rv.addWidget(self.carte_operations, 1)
         self.etat_vide_ops = EtatVide(
@@ -177,7 +211,13 @@ class CategoriesView(QWidget):
             "Cliquez sur une catégorie, à gauche, pour voir ses opérations.")
 
         splitter.addWidget(right)
-        splitter.setSizes([320, 700])
+        # 300 px : « Restaurants & Sorties » y tient (à 280, il se coupait,
+        # vu le 11-12-2026), et le libellé des opérations garde presque sa
+        # largeur d'avant les cartes. La place d'une fenêtre agrandie va au
+        # libellé, qui se coupe le premier.
+        splitter.setSizes([300, 720])
+        splitter.setStretchFactor(0, 0)
+        splitter.setStretchFactor(1, 1)
         # Facteur 1 : toute la hauteur libre va aux tableaux. Sans lui, la
         # note du bas en prenait la moitié et laissait un grand vide sous
         # des tableaux arrêtés à mi-hauteur (audit de design du 04/10/2026).
@@ -190,7 +230,7 @@ class CategoriesView(QWidget):
         self.info_date = QLabel("")
         self.info_date.setWordWrap(True)
         self.info_date.setStyleSheet(
-            f"color:{T['texte_secondaire']}; font-size:9pt; padding:4px 2px")
+            _style_discret() + "font-size: 9pt; padding: 0px 4px;")
         v.addWidget(self.info_date)
 
     def _eff_date(self, t: dict) -> str:
@@ -261,6 +301,7 @@ class CategoriesView(QWidget):
             self.current_cat = None
             self.tx_model.setRowCount(0)
             self.cat_title.setText("Sélectionnez une catégorie")
+            self.cat_resume.setText("")
             self.btn_recat.setEnabled(False)
 
     def _choisir_categories_proposees(self):
@@ -284,7 +325,10 @@ class CategoriesView(QWidget):
         txs = sorted(txs, key=self._eff_date, reverse=True)
         charger_en_conservant_le_tri(self.tx_table, self.tx_model, txs)
         total = sum(t["montant"] for t in txs)
-        self.cat_title.setText(f"« {cat} » — {pluriel(len(txs), 'opération', 'opérations')}  —  {fmt_euro(total)}")
+        self.cat_title.setText(cat)
+        self.cat_resume.setText(
+            f"{pluriel(len(txs), 'opération', 'opérations')}  ·  "
+            f"total {fmt_euro(total)}")
         self.btn_recat.setEnabled(True)
 
     def _edit_tx(self, index):
