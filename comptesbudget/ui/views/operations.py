@@ -35,7 +35,7 @@ from ..flow_layout import FlowLayout
 from ..suites_saisie import appliquer_suites
 from ..models import (
     PART_ROLE, EtatVide, TxTableModel, charger_en_conservant_le_tri,
-    clic_deplie, colonnes_des_operations,
+    clic_deplie, colonnes_des_operations, reunir_categorie_et_sous_categorie,
 )
 from ..dialogs import (
     CategorieEnMasseDialog, TxDialog, VentilationDialog, VirementDialog,
@@ -255,6 +255,9 @@ class OperationsView(QWidget):
         # de large : Crédit hors de l'écran, date de valeur réduite à « ⏱ … ».
         h = self.table.horizontalHeader()
         colonnes_des_operations(self.table)
+        # Essai de design moderne (11-12-2026) : « Logement › Internet »
+        # dans la colonne Catégorie, la colonne Sous-catégorie masquée.
+        reunir_categorie_et_sous_categorie(self.table)
 
         # Tri par clic sur les en-têtes. Départ sur la date qui correspond au
         # mode d'affichage, de la plus récente à la plus ancienne — l'ordre

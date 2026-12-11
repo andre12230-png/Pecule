@@ -2,12 +2,14 @@
 
 from typing import Optional
 
-from PySide6.QtCore import QEvent, QObject, Qt
+from PySide6.QtCore import QEvent, QObject, QRect, Qt
 from PySide6.QtGui import (
     QColor, QStandardItemModel, QStandardItem, QBrush, QIcon, QPainter,
-    QPixmap,
+    QPalette, QPixmap,
 )
-from PySide6.QtWidgets import QHeaderView, QLabel
+from PySide6.QtWidgets import (
+    QHeaderView, QLabel, QStyle, QStyledItemDelegate, QToolTip,
+)
 
 from ..accords import pluriel
 from ..constants import type_affiche
@@ -205,6 +207,96 @@ def colonnes_des_operations(table):
         entete.setSectionResizeMode(col, QHeaderView.Interactive)
 
 
+class DelegueCategorieReunie(QStyledItemDelegate):
+    """Colonne Catégorie qui montre aussi la sous-catégorie, à sa suite et
+    en gris : « Logement › Internet » (essai de design moderne de l'onglet
+    Opérations, 11-12-2026). La colonne Sous-catégorie est alors masquée :
+    une colonne de moins, le Libellé gagne sa place.
+
+    Le modèle ne change pas : la sous-catégorie reste dans sa colonne
+    (masquée), ce qui garde le tri, l'impression, l'export et le clic qui
+    déplie une opération ventilée tels quels."""
+
+    COL_SOUS_CAT = 5
+    SEPARATEUR = " › "
+
+    def _sous_categorie(self, index) -> str:
+        return index.sibling(index.row(), self.COL_SOUS_CAT).data() or ""
+
+    def texte_complet(self, index) -> str:
+        """« Catégorie › Sous-catégorie », ou la catégorie seule."""
+        cat = index.data() or ""
+        sc = self._sous_categorie(index)
+        return f"{cat}{self.SEPARATEUR}{sc}" if sc else cat
+
+    def infobulle(self, index) -> str:
+        """Bulle d'aide de la cellule : la sienne si le modèle en donne une
+        (une part de ventilation, par exemple), sinon le texte entier, qui
+        peut être coupé par « … » dans la colonne."""
+        propre = index.data(Qt.ToolTipRole) or ""
+        # Une bulle qui ne fait que répéter la catégorie (posée pour le texte
+        # coupé) cède la place au texte entier, sous-catégorie comprise.
+        if not propre or propre == (index.data() or ""):
+            return self.texte_complet(index)
+        return propre
+
+    def paint(self, painter, option, index):
+        self.initStyleOption(option, index)
+        widget = option.widget
+        style = widget.style() if widget is not None else None
+        if style is None:
+            return super().paint(painter, option, index)
+        # Zone du texte : après la pastille de couleur de la catégorie.
+        zone = style.subElementRect(QStyle.SE_ItemViewItemText, option, widget)
+        zone = zone.adjusted(0, 0, -4, 0)
+        cat = option.text
+        # Fond, sélection et pastille dessinés par Qt, sans le texte.
+        option.text = ""
+        style.drawControl(QStyle.CE_ItemViewItem, option, painter, widget)
+        selectionnee = bool(option.state & QStyle.State_Selected)
+        encre = option.palette.color(
+            QPalette.HighlightedText if selectionnee else QPalette.Text)
+        painter.save()
+        painter.setFont(option.font)
+        fm = painter.fontMetrics()
+        texte_cat = fm.elidedText(cat, Qt.ElideRight, zone.width())
+        painter.setPen(encre)
+        painter.drawText(zone, Qt.AlignVCenter | Qt.AlignLeft, texte_cat)
+        sc = self._sous_categorie(index)
+        reste = zone.width() - fm.horizontalAdvance(texte_cat)
+        suite = self.SEPARATEUR + sc
+        if sc and reste > fm.horizontalAdvance(self.SEPARATEUR + "…"):
+            # Sous-catégorie en gris (sauf sur une ligne sélectionnée, qui
+            # garde la couleur de la sélection pour rester lisible).
+            painter.setPen(encre if selectionnee else QColor(T["moderne_discret"]))
+            z2 = QRect(zone.right() - reste + 1, zone.top(), reste, zone.height())
+            painter.drawText(z2, Qt.AlignVCenter | Qt.AlignLeft,
+                             fm.elidedText(suite, Qt.ElideRight, reste))
+        painter.restore()
+
+    def sizeHint(self, option, index):
+        taille = super().sizeHint(option, index)
+        sc = self._sous_categorie(index)
+        if sc:
+            self.initStyleOption(option, index)
+            taille.setWidth(taille.width() + option.fontMetrics.horizontalAdvance(
+                self.SEPARATEUR + sc))
+        return taille
+
+    def helpEvent(self, event, view, option, index):
+        if event.type() == QEvent.ToolTip and index.isValid():
+            QToolTip.showText(event.globalPos(), self.infobulle(index), view)
+            return True
+        return super().helpEvent(event, view, option, index)
+
+
+def reunir_categorie_et_sous_categorie(table) -> None:
+    """Onglet Opérations : la sous-catégorie s'affiche dans la colonne
+    Catégorie, et sa propre colonne est masquée."""
+    table.setItemDelegateForColumn(4, DelegueCategorieReunie(table))
+    table.setColumnHidden(DelegueCategorieReunie.COL_SOUS_CAT, True)
+
+
 # Catégorie, Sous-catégorie, Type : colonnes de texte plafonnées.
 COLONNES_TEXTE = (4, 5, 6)
 # Plafond en nombre de caractères moyens : il suit la taille du texte
@@ -213,6 +305,9 @@ COLONNES_TEXTE = (4, 5, 6)
 # entier (« Logement - maison » était coupé à 24, 06-11-2026).
 PLAFOND_COLONNE_TEXTE = 24
 PLAFONDS_PAR_COLONNE = {4: 30, 5: PLAFOND_COLONNE_TEXTE, 6: PLAFOND_COLONNE_TEXTE}
+# Catégorie et sous-catégorie réunies (onglet Opérations, essai moderne) :
+# la colonne porte les deux textes, elle a droit à un peu plus.
+PLAFOND_CATEGORIE_REUNIE = 40
 
 
 def ajuster_colonnes_texte(table):
@@ -223,10 +318,14 @@ def ajuster_colonnes_texte(table):
     if table.model() is None or table.model().columnCount() <= max(COLONNES_TEXTE):
         return
     caractere = table.fontMetrics().averageCharWidth()
+    reunie = table.isColumnHidden(DelegueCategorieReunie.COL_SOUS_CAT)
     for col in COLONNES_TEXTE:
-        if entete.sectionResizeMode(col) != QHeaderView.Interactive:
+        if (entete.sectionResizeMode(col) != QHeaderView.Interactive
+                or table.isColumnHidden(col)):
             continue
         plafond = caractere * PLAFONDS_PAR_COLONNE[col]
+        if col == 4 and reunie:
+            plafond = caractere * PLAFOND_CATEGORIE_REUNIE
         voulu = max(table.sizeHintForColumn(col), entete.sectionSizeHint(col))
         table.setColumnWidth(col, min(voulu, plafond))
 
