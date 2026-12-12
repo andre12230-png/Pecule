@@ -35,6 +35,27 @@ from ..models import SORT_ROLE, EtatVide, cellule_categorie, colonnes_sans_coupu
 from ..dialogs import LIBELLE_RECURRENCE_MANQUANT, RecurringDialog
 from ..assistants import GenererEcheancesDialog, PrefillRecurringDialog
 from ..widgets import confirmer
+# Mêmes cartes, tableaux et titres que l'écran Catégories (essai moderne).
+from .categories import _carte, _style_discret, _style_titre, _tableau_moderne
+
+
+def _entete_de_carte(titre: QLabel, aide: QLabel, boutons) -> QHBoxLayout:
+    """En-tête d'une carte : le titre et, dessous en gris, l'aide ; les
+    boutons à droite, sur la même ligne."""
+    noms = QVBoxLayout()
+    noms.setSpacing(2)
+    noms.addWidget(titre)
+    noms.addWidget(aide)
+    ligne = QHBoxLayout()
+    ligne.setContentsMargins(12, 8, 10, 8)
+    # Sans cela, la ligne hérite de l'espacement nul de la carte : les
+    # boutons se touchaient.
+    ligne.setSpacing(6)
+    ligne.addLayout(noms, 1)
+    for b in boutons:
+        ligne.addWidget(b, 0, Qt.AlignVCenter)
+    return ligne
+
 
 class PrevisionnelView(QWidget):
     changed = Signal()
@@ -42,39 +63,57 @@ class PrevisionnelView(QWidget):
     def __init__(self, db: Database, parent=None):
         super().__init__(parent)
         self.db = db
-        v = QVBoxLayout(self); v.setContentsMargins(8, 8, 8, 8)
+        v = QVBoxLayout(self)
+        # Essai de design moderne (12-12-2026) : fond gris pâle, chaque
+        # tableau dans une carte blanche avec son titre et ses boutons,
+        # comme les Catégories. Avant : une barre de boutons en haut, des
+        # titres « … : » au-dessus de tableaux nus, le total dans un encadré.
+        self.setObjectName("previsionnelModerne")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setStyleSheet(
+            f"QWidget#previsionnelModerne {{ background: {T['moderne_fond']}; }}")
+        v.setContentsMargins(12, 10, 12, 10)
+        v.setSpacing(8)
 
-        toolbar = QHBoxLayout()
         self.btn_new = QPushButton("➕ Nouvelle opération récurrente")
         self.btn_new.clicked.connect(self._new)
-        toolbar.addWidget(self.btn_new)
         self.btn_edit = QPushButton("✏️ Modifier")
         self.btn_edit.clicked.connect(self._edit)
-        toolbar.addWidget(self.btn_edit)
         self.btn_del = QPushButton("🗑 Supprimer")
         self.btn_del.clicked.connect(self._delete)
-        toolbar.addWidget(self.btn_del)
-        toolbar.addStretch()
         self.btn_mois = QPushButton("📅 Générer les échéances du mois")
         self.btn_mois.setToolTip(
             "Crée en une fois, dans les opérations, tout ce qui doit entrer "
             "sur le compte ou en sortir pendant le mois — en non pointé, à pointer "
             "au fur et à mesure des passages en banque.")
         self.btn_mois.clicked.connect(self._generer_mois)
-        toolbar.addWidget(self.btn_mois)
         self.btn_prefill = QPushButton("✨ Pré-remplir depuis l'historique")
         self.btn_prefill.setToolTip(
             "Détecte les opérations récurrentes dans vos opérations passées "
             "et propose de les ajouter au prévisionnel.")
         self.btn_prefill.clicked.connect(self._prefill)
-        toolbar.addWidget(self.btn_prefill)
-        v.addLayout(toolbar)
 
         splitter = QSplitter(Qt.Vertical)
+        # Poignée invisible : on voit le fond gris entre les deux cartes, et
+        # l'on peut toujours la tirer.
+        splitter.setHandleWidth(12)
+        splitter.setStyleSheet("QSplitter::handle { background: transparent; }")
 
-        # Tableau des récurrents
-        top = QWidget(); tlay = QVBoxLayout(top); tlay.setContentsMargins(0, 0, 0, 0)
-        tlay.addWidget(QLabel("Opérations récurrentes définies :"))
+        # Carte du haut : les opérations récurrentes et leurs boutons.
+        self.titre_recurrentes = QLabel("Opérations récurrentes")
+        self.titre_recurrentes.setStyleSheet(_style_titre())
+        self.aide_recurrentes = QLabel(
+            "Double-cliquez sur une ligne pour la modifier.")
+        self.aide_recurrentes.setStyleSheet(_style_discret())
+        self.carte_recurrentes = _carte("carteRecurrentes")
+        tlay = QVBoxLayout(self.carte_recurrentes)
+        # Un pixel sur les côtés : le trait de la carte reste visible ; en
+        # bas, un peu plus, pour que l'arrondi ne soit pas mangé.
+        tlay.setContentsMargins(1, 4, 1, 10)
+        tlay.setSpacing(0)
+        tlay.addLayout(_entete_de_carte(
+            self.titre_recurrentes, self.aide_recurrentes,
+            (self.btn_new, self.btn_edit, self.btn_del, self.btn_prefill)))
         self.model = QStandardItemModel(0, 7, self)
         self.model.setHorizontalHeaderLabels(
             ["Libellé", "Montant", "Catégorie", "Type", "Fréquence", "Période", "Actif"])
@@ -97,19 +136,16 @@ class PrevisionnelView(QWidget):
         self.table.horizontalHeader().setSortIndicator(0, Qt.AscendingOrder)
         self.table.setSortingEnabled(True)
         self.table.horizontalHeader().setSortIndicatorShown(True)
-        tlay.addWidget(self.table)
+        _tableau_moderne(self.table)
+        tlay.addWidget(self.table, 1)
         self.etat_vide = EtatVide(
             self.table,
             "Aucune opération récurrente pour l'instant.\n« ✨ Pré-remplir "
             "depuis l'historique » les trouve dans vos relevés ; « ➕ Nouvelle "
             "opération récurrente » en ajoute une à la main.")
-        splitter.addWidget(top)
+        splitter.addWidget(self.carte_recurrentes)
 
-        # Prévisions sur les 12 prochains mois
-        bot = QWidget(); blay = QVBoxLayout(bot); blay.setContentsMargins(0, 0, 0, 0)
-        entete = QHBoxLayout()
-        entete.addWidget(QLabel("Prévisions des 12 prochains mois :"))
-        entete.addStretch()
+        # Carte du bas : les prévisions des 12 prochains mois.
         # « Pas cette fois-ci » : un péage sans passage, une facture
         # suspendue. Sans ce bouton, l'échéance restait attendue et comptée
         # dans les sorties à venir (20-10-2026).
@@ -119,8 +155,19 @@ class PrevisionnelView(QWidget):
             "sorties à venir et du solde prévu. Les suivantes restent "
             "attendues. Une échéance sautée se rétablit du même bouton.")
         self.btn_sauter.clicked.connect(self._sauter_ou_retablir)
-        entete.addWidget(self.btn_sauter)
-        blay.addLayout(entete)
+        self.titre_previsions = QLabel("Prévisions des 12 prochains mois")
+        self.titre_previsions.setStyleSheet(_style_titre())
+        self.aide_previsions = QLabel(
+            "Ce qui doit passer sur le compte, d'après les opérations "
+            "récurrentes actives.")
+        self.aide_previsions.setStyleSheet(_style_discret())
+        self.carte_previsions = _carte("cartePrevisions")
+        blay = QVBoxLayout(self.carte_previsions)
+        blay.setContentsMargins(1, 4, 1, 10)
+        blay.setSpacing(0)
+        blay.addLayout(_entete_de_carte(
+            self.titre_previsions, self.aide_previsions,
+            (self.btn_sauter, self.btn_mois)))
         self.forecast_model = QStandardItemModel(0, 4, self)
         self.forecast_model.setHorizontalHeaderLabels(
             ["Date prévue", "Libellé", "Montant", "Catégorie"])
@@ -142,19 +189,24 @@ class PrevisionnelView(QWidget):
         self.forecast_table.horizontalHeader().setSortIndicator(0, Qt.AscendingOrder)
         self.forecast_table.setSortingEnabled(True)
         self.forecast_table.horizontalHeader().setSortIndicatorShown(True)
-        blay.addWidget(self.forecast_table)
+        _tableau_moderne(self.forecast_table)
+        blay.addWidget(self.forecast_table, 1)
         self.etat_vide_prevision = EtatVide(
             self.forecast_table,
             "Rien de prévu : les prévisions viennent des opérations "
             "récurrentes, ci-dessus.")
 
+        # Le total, en bas de la carte, sous un trait fin (avant : dans un
+        # encadré bleu, sous la carte).
         self.summary = QLabel("")
+        self.summary.setWordWrap(True)
         self.summary.setStyleSheet(
-            f"padding:6px; background:{T['info_fond']}; "
-            f"border:1px solid {T['info_cadre']}")
+            f"background: transparent; color: {T['moderne_titre']}; "
+            f"border-top: 1px solid {T['moderne_bord']}; "
+            "padding: 8px 12px 0px 12px;")
         blay.addWidget(self.summary)
 
-        splitter.addWidget(bot)
+        splitter.addWidget(self.carte_previsions)
         splitter.setSizes([300, 400])
         v.addWidget(splitter)
 
@@ -258,7 +310,7 @@ class PrevisionnelView(QWidget):
 
         n = sum(1 for _d, _r, etat in events if etat != "sautee")
         self.summary.setText(
-            f"📊 {pluriel(n, 'occurrence', 'occurrences')} "
+            f"{pluriel(n, 'occurrence', 'occurrences')} "
             f"{accorde(n, 'prévue', 'prévues')} jusqu'au {fmt_date_fr(until.isoformat())}  —  "
             f"Entrées : {fmt_euro(total_pos)}  ·  Sorties : {fmt_euro(total_neg)}  ·  "
             f"Net : {fmt_euro(total_pos + total_neg)}"
