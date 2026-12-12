@@ -784,6 +784,18 @@ class TxDialog(SaisieProtegee, QDialog):
         self.sous_cat.setCurrentText(current_text)
         self.sous_cat.blockSignals(False)
 
+    def keyPressEvent(self, event):
+        """Entrée juste après le montant passe au libellé tant qu'il est vide,
+        au lieu d'enregistrer et de le réclamer (12-12-2026, retour d'un
+        utilisateur). Libellé rempli : Entrée enregistre, comme partout."""
+        if (event.key() in (Qt.Key_Return, Qt.Key_Enter)
+                and self.focusWidget() is self.montant
+                and not self.libelle.text().strip()):
+            self.montant.interpretText()
+            self.libelle.setFocus(Qt.TabFocusReason)
+            return
+        super().keyPressEvent(event)
+
     def _apply_libelle_profile(self, libelle: str):
         """Quand un libellé connu est choisi dans l'autocomplétion, pré-remplit
         catégorie, sous-catégorie et type d'après l'historique, et le montant
