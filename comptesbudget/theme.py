@@ -37,7 +37,12 @@ CLAIR = {
     "moderne_jauge_ok": "#27AE60",       # sous SEUIL_BUDGET_PROCHE
     "moderne_jauge_proche": "#E67E22",   # proche de la limite
     "moderne_jauge_depasse": "#BC3729",  # dépassé
-    "carte": "#FAF8F1",            # ivoire : cartes, tuiles, notice, graphiques
+    # Bouton principal des fenêtres secondaires (« Enregistrer », 12-12-2026) :
+    # texte blanc à 4,9 pour 1 sur le bleu, davantage au survol.
+    "moderne_principal": "#2D6CDF",
+    "moderne_principal_survol": "#2459C0",
+    "moderne_principal_texte": "#FFFFFF",
+    "carte": "#FAF8F1",           # ivoire : cartes, tuiles, notice, graphiques
     "lisere": "#BEC7D4",           # bord des cartes et des tuiles
     "saisie": "#FFFFFF",           # tableaux, cases de saisie, listes
     "ligne_paire": "#F5F5F0",      # une ligne sur deux dans les tableaux
@@ -122,6 +127,11 @@ SOMBRE = {
     "moderne_jauge_ok": "#5CC281",
     "moderne_jauge_proche": "#E67E22",
     "moderne_jauge_depasse": "#F2806F",
+    # Même bleu qu'en clair : un bleu plus pâle ne porterait plus le texte
+    # blanc à 4,5 pour 1.
+    "moderne_principal": "#2D6CDF",
+    "moderne_principal_survol": "#2459C0",
+    "moderne_principal_texte": "#FFFFFF",
     "carte": "#262521",
     "lisere": "#55565B",
     "saisie": "#302F2B",           # un cran plus clair que la carte

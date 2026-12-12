@@ -327,6 +327,10 @@ def _poser_palette(app: QApplication, palette: QPalette) -> None:
 def appliquer_theme(app: QApplication) -> None:
     """Impose à l'application le thème de la session (voir theme.py)."""
     _poser_palette(app, palette_pour(T))
+    # Essai de design moderne (12-12-2026) : habillage commun des fenêtres
+    # secondaires, aux couleurs du thème qui vient d'être posé.
+    from .ui.habillage import appliquer_habillage
+    appliquer_habillage(app)
 
 
 def appliquer_theme_clair(app: QApplication) -> None:
