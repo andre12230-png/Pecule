@@ -4,7 +4,7 @@
 
 **Fait.** Vidéo animée (version 1.42.29, données inventées) publiée en public sur la chaîne : https://youtu.be/cmz0G_9_X-g . Copie allégée à 8,5 Mo pour l'envoi ; droits d'auteur : aucun problème détecté ; titre de la précédente, description reprise avec « la plupart des opérations » au lieu de « chaque opération ».
 **Pourquoi.** Demande de l'auteur.
-**Puis.** Ancienne vidéo (gImyjw7rEQA) passée en « non répertoriée » sur son accord : la chaîne montre trois vidéos, dont la nouvelle de Pécule.
+**Puis.** Ancienne vidéo (gImyjw7rEQA) passée en « non répertoriée » sur son accord : la chaîne montre trois vidéos, dont la nouvelle de Pécule. Liens des descriptions devenus cliquables après la validation faite par l'auteur sur YouTube (vérifié sur la nouvelle vidéo).
 **Reste.** Vidéo du site et du README inchangée. Lien à ajouter au README et au site à la sortie du 01-01-2027.
 
 ## 11-12-2026 — Essai d'un design moderne sur l'écran Catégories (branche à part)
