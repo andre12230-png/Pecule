@@ -3,7 +3,7 @@
 import re
 from datetime import date
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QWidget, QHBoxLayout, QVBoxLayout, QDialog, QDialogButtonBox,
@@ -37,6 +37,19 @@ class MontantSpinBox(QDoubleSpinBox):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.setGroupSeparatorShown(True)
+
+    def focusInEvent(self, event):
+        """En arrivant dans le champ (clic ou Tab), tout le montant est
+        sélectionné : le premier chiffre tapé le remplace. Sans cela, un clic
+        posait le curseur dans « 0,00 » et les chiffres étaient refusés
+        (12-12-2026, retour d'un utilisateur)."""
+        super().focusInEvent(event)
+        # Pas au retour d'une autre fenêtre ou d'un menu : la saisie en cours
+        # reste telle qu'on l'a laissée.
+        if event.reason() not in (Qt.ActiveWindowFocusReason,
+                                  Qt.PopupFocusReason):
+            # Après le clic, qui sans ce délai replacerait le curseur.
+            QTimer.singleShot(0, self, self.selectAll)
 
     def _normalise(self, texte: str) -> str:
         """Le texte tapé, réécrit comme Qt l'attend en français."""
