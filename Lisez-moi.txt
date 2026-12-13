@@ -1,20 +1,21 @@
-PECULE - version 1.42.42
+PECULE - version 1.43.0
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.42.29
+- Nouvelle allure : les écrans (Bilan, Opérations, Budget, Catégories, Prévisionnel) se choisissent dans le bandeau de gauche ; chacun a son titre en haut, avec « Importer un relevé » et « Nouvelle opération » à portée de main. Les informations sont posées sur des cartes blanches, les icônes sont dessinées au trait, et les outils rangés dans « Imprimer… », « Mes données… » et « Aide… ». Le Bilan montre la répartition des dépenses en barres. Thème clair et sombre.
 - Ventilation : une opération (un ticket de supermarché, par exemple) se répartit entre plusieurs catégories, par clic droit « ✂ Ventiler entre plusieurs catégories… ». Le montant total, la date et le pointage ne changent pas ; budgets, Bilan et Catégories comptent chaque part dans sa catégorie. Un double-clic sur une part rouvre la ventilation.
-- Factures jointes : clic droit « 📎 Joindre une facture… » ; un 📎 marque l'opération, dans l'onglet Opérations comme dans la Recherche globale. « 📎 Rapprocher des factures » relie tout un dossier d'un coup, d'après la date, le montant et le nom du magasin écrits dans le nom des fichiers. Pécule garde sa propre copie ; une facture retirée reste environ 13 mois en réserve, pour que vos sauvegardes la retrouvent.
+- Factures jointes : clic droit « 📎 Joindre une facture… » ; un 📎 marque l'opération, dans l'écran Opérations comme dans la Recherche globale. « 📎 Rapprocher des factures » relie tout un dossier d'un coup, d'après la date, le montant et le nom du magasin écrits dans le nom des fichiers. Pécule garde sa propre copie ; une facture retirée reste environ 13 mois en réserve, pour que vos sauvegardes la retrouvent.
 - L'export vers une autre installation emporte aussi les factures jointes, les correspondances de libellés, les catégories masquées et l'encours carte annoncé, sans rien écraser sur l'autre poste.
-- Onglet Opérations : le bouton « 📅 Du … au … » affiche une période au choix (du 1er octobre à aujourd'hui, par exemple), avec des raccourcis : 30 derniers jours, 3 derniers mois, trimestre précédent, depuis le début de l'année. L'export CSV et l'impression suivent cette période ; « ✕ Revenir à la barre du haut » retrouve la période habituelle.
-- Bilan : un clic droit sur une ligne de « Dépenses par catégorie », de « Sources de revenus » ou de « Plus grosses dépenses », ou sur le bandeau « Encours carte bancaire », affiche les opérations qui la composent.
+- Écran Opérations : le bouton « 📅 Du … au … » affiche une période au choix (du 1er octobre à aujourd'hui, par exemple), avec des raccourcis : 30 derniers jours, 3 derniers mois, trimestre précédent, depuis le début de l'année. L'export CSV et l'impression suivent cette période ; « ✕ Revenir à la barre du haut » retrouve la période habituelle.
+- Bilan : un clic droit sur une barre de « Répartition des dépenses », sur une ligne de « Sources de revenus » ou de « Plus grosses dépenses », ou sur le bandeau « Encours carte bancaire », affiche les opérations qui la composent.
 - Prévisionnel : le calendrier de la date de fin d'une récurrence s'ouvre sur le mois en cours (et non plus en 1900).
 - « Enregistrer et nouvelle » : la fenêtre suivante reprend la date de l'opération qu'on vient d'enregistrer. Changer de compte garde la période choisie en haut.
 - Envois Wero : seul le nom du destinataire s'affiche ; le libellé complet de la banque reste le libellé d'origine, que lisent les règles et la recherche.
 - Débit différé : un frais de la banque qui cite le débit différé (« FRAIS … DEBIT DIFFERE ») est désormais importé ; seule la ligne récapitulative reste écartée.
 - Import QIF : la dernière opération d'un fichier qui ne se termine pas par « ^ » est gardée ; un montant écrit « 1,250 » est lu comme 1 250 € et signalé dans le compte rendu.
-- Le bouton à droite de la liste « Compte » s'appelle « 📊 Soldes des comptes », comme la fenêtre qu'il ouvre.
-- Un compte sans aucune opération invite à importer un relevé (bouton « 📥 Importer un relevé », à gauche), dans le Bilan, le Budget et les Catégories.
+- Le lien sous la liste « Compte » s'appelle « Soldes des comptes », comme la fenêtre qu'il ouvre.
+- Un compte sans aucune opération invite à importer un relevé (bouton « Importer un relevé », en haut de l'écran), dans le Bilan, le Budget et les Catégories.
 - L'export vers une autre installation et « Enregistrer en PDF » proposent votre dossier Documents.
-- Le menu de gauche n'est plus rogné quand sa barre de défilement apparaît (petit écran, grande taille de texte).
+- Le bandeau de gauche n'est plus rogné quand sa barre de défilement apparaît (petit écran, grande taille de texte).
 
 Application Windows GRATUITE et open source (licence MIT) de gestion de
 comptes et de budget personnel. Aucune installation de Python requise.
@@ -87,7 +88,7 @@ dossier (Téléchargements, par exemple). Vos données ne sont pas
 perdues : elles sont restées dans le comptes.db de votre ancien
 dossier. Pécule vous le dit au lancement et propose de reprendre ce
 fichier : bouton « Reprendre mes données », ou « Reprendre un
-fichier » dans le menu de gauche. La copie est vérifiée avant de
+fichier » dans « Mes données… », dans le bandeau de gauche. La copie est vérifiée avant de
 remplacer la base vide ; le fichier source n'est pas touché.
 
 Avec Scoop, rien à faire : « scoop update pecule » conserve vos
@@ -131,7 +132,7 @@ FONCTIONS
   catégorie de ces N opérations… » pour leur donner une autre catégorie.
 - Suppression annulable : après une suppression, un bandeau propose
   « Annuler la suppression » et remet les lignes telles qu'elles étaient.
-- Export vers Excel : bouton « Exporter » de l'onglet Opérations. Les lignes
+- Export vers Excel : bouton « Exporter » de l'écran Opérations. Les lignes
   affichées (filtres et tri compris) partent dans un fichier CSV qui s'ouvre
   d'un double-clic dans Excel ou LibreOffice.
 - Courbe du solde en fin de mois sur le Bilan : trait plein pour le solde
@@ -146,10 +147,10 @@ FONCTIONS
   quand des opérations sont antérieures à la date de départ (leur total
   n'entre pas dans le solde : il est censé être déjà compris dedans).
   Il propose alors de reculer la date sans changer le solde du jour.
-- Plusieurs comptes : le compte affiché se choisit au début de la rangée
-  d'onglets ; le bouton « Soldes des comptes », à côté, donne le solde de chacun,
+- Plusieurs comptes : le compte affiché se choisit en haut du bandeau
+  de gauche ; le lien « Soldes des comptes », dessous, donne le solde de chacun,
   puis le total.
-- Virement entre deux comptes : le bouton « Virement » de l'onglet Opérations
+- Virement entre deux comptes : le bouton « Virement » de l'écran Opérations
   crée d'un coup la sortie et l'entrée, liées. L'import des relevés les
   complète sans doublon. Pécule ne passe aucun ordre à votre banque.
 - Une seule fenêtre à la fois sur les mêmes données : deux fenêtres
@@ -170,7 +171,7 @@ FONCTIONS
   sous zéro et après quelle opération, d'après vos opérations
   récurrentes.
 - Échéances du mois : le bouton « Générer les échéances du mois » de
-  l'onglet Prévisionnel crée en une fois tout ce qui doit encore entrer
+  l'écran Prévisionnel crée en une fois tout ce qui doit encore entrer
   sur le compte ou en sortir. Ces opérations sont NON pointées (marquées par un
   sablier) : elles n'entrent pas dans le solde en banque tant qu'elles ne
   sont pas passées. À l'import du relevé, chacune est complétée avec la
@@ -183,11 +184,11 @@ FONCTIONS
   libellés). Un second clic inverse l'ordre.
 - Saisie des montants : la virgule et le point du pavé numérique donnent
   le même résultat (12,50 = 12.50).
-- Notice complète intégrée (bouton « Notice » du menu de gauche).
-- Un problème, une idée ? Le bouton « Votre avis » du menu de gauche
+- Notice complète intégrée (« Notice », dans « Aide… », dans le bandeau de gauche).
+- Un problème, une idée ? « Votre avis », dans « Aide… »,
   ouvre un court questionnaire dans votre navigateur (deux minutes, sans
   compte à créer). N'y indiquez ni numéro de compte ni montant.
-- Une nouvelle version ? Le bouton « Mise à jour » du menu de gauche
+- Une nouvelle version ? « Mise à jour », dans « Aide… »,
   affiche votre version et ouvre la page de la dernière dans votre
   navigateur. Pécule ne se connecte jamais à Internet lui-même : c'est
   vous qui comparez les numéros.
@@ -196,7 +197,7 @@ FONCTIONS
 À SAVOIR
 -------------------------------------------------------------------
 - Vos données restent sur VOTRE ordinateur, rien n'est envoyé en ligne.
-- Pour sauvegarder : bouton « Sauvegarde externe » du menu de gauche,
+- Pour sauvegarder : « Sauvegarde externe », dans « Mes données… »,
   qui copie vos données sur une clé USB ou un disque et vérifie la copie.
   Copier le fichier « comptes.db » ailleurs revient au même.
 - Présentation : https://andre12230-png.github.io/Pecule/

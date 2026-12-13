@@ -141,12 +141,6 @@ def suggestions_harmonisation(db) -> list[tuple[dict, str]]:
     return suggestions
 
 
-# Branche essai-design-moderne seulement : l'exe d'essai tourne chez
-# l'auteur à côté du vrai Pécule, avec le même numéro de version ; le
-# titre dit lequel est ouvert (11-12-2026).
-TITRE_ESSAI = " (essai moderne)"
-
-
 class MainWindow(QMainWindow):
     def __init__(self, db: Database):
         super().__init__()
@@ -164,7 +158,7 @@ class MainWindow(QMainWindow):
             self.db.vider_reserve_ancienne()
         except (OSError, sqlite3.Error):
             pass                    # un nettoyage raté ne doit pas bloquer
-        self.setWindowTitle(f"Pécule — v{APP_VERSION}{TITRE_ESSAI}")
+        self.setWindowTitle(f"Pécule — v{APP_VERSION}")
         self.resize(1280, 800)
 
         # Icône de la fenêtre (Budget.ico à côté du .py/.exe)
@@ -776,7 +770,7 @@ class MainWindow(QMainWindow):
             self.compte_combo.setCurrentIndex(idx)
         self.compte_combo.blockSignals(False)
 
-        titre = f"Pécule — v{APP_VERSION}{TITRE_ESSAI}"
+        titre = f"Pécule — v{APP_VERSION}"
         if visible:
             titre += f" — {self.db.nom_compte()}"
         self.setWindowTitle(titre)

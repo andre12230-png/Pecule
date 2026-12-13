@@ -1149,7 +1149,10 @@ SYNC_VERSION = 3
 #           lancement du programme).
 # 1.42.42 : Rapprochement des factures : un fichier « Anthropic_… » trouve
 #           les operations libellees « Anthropique ». Notice relue.
-APP_VERSION = "1.42.42"
+# 1.43.0 : Nouvelle allure : ecrans en cartes blanches, ecrans dans le
+#          bandeau de gauche, titre et boutons de saisie en haut de l'ecran,
+#          icones au trait (Lucide), fenetres secondaires habillees.
+APP_VERSION = "1.43.0"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

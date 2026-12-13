@@ -226,16 +226,18 @@ def test_sous_categorie_jamais_en_gras(vue):
     assert not delegue.police_sous_categorie(option).bold()
 
 
-# ── Titre de la fenêtre de l'essai ──────────────────────────────────────
-def test_le_titre_dit_que_c_est_l_essai_moderne(qapp, tmp_path):
-    """Un exe d'essai tourne chez l'auteur à côté du vrai : le titre doit
-    dire lequel est ouvert (même numéro de version que la base du code)."""
+# ── Titre de la fenêtre ─────────────────────────────────────────────────
+def test_le_titre_ne_parle_plus_d_essai(qapp, tmp_path):
+    """L'essai moderne avait « (essai moderne) » dans son titre. Devenu la
+    version normale (décision de l'auteur du 13-12-2026), le titre redevient
+    « Pécule — vX.Y.Z », sans mention d'essai."""
     from comptesbudget.constants import APP_VERSION
     from comptesbudget.ui.main_window import MainWindow
     db = Database(str(tmp_path / "titre.db"))
     db.set_setting("initial_balance", "0")
     fenetre = MainWindow(db)
-    assert fenetre.windowTitle().startswith(f"Pécule — v{APP_VERSION} (essai moderne)")
+    assert fenetre.windowTitle() == f"Pécule — v{APP_VERSION}"
+    assert "essai" not in fenetre.windowTitle()
     fenetre.deleteLater()
 
 
