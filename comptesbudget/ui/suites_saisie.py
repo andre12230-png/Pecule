@@ -78,7 +78,7 @@ def creer_recurrence(parent, db, v: dict, tx_data: dict) -> int:
     freq_lbl = dict(FREQUENCIES).get(rec["frequency"], rec["frequency"])
     QMessageBox.information(parent, "Opération récurrente",
         f"Récurrence créée : « {rec['libelle']} » — {freq_lbl}.\n"
-        f"Visible dans l'onglet 🔮 Prévisionnel.")
+        f"Visible dans l'écran Prévisionnel.")
     return 0
 
 

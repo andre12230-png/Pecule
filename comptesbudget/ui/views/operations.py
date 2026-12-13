@@ -140,7 +140,7 @@ class OperationsView(QWidget):
         self.search.setToolTip(
             "Cherche dans le libellé, le montant (45,30) ou la date "
             "(12/05/2026) des opérations affichées.\n"
-            "Pour tout l'historique : Rechercher, dans le menu de gauche "
+            "Pour tout l'historique : Rechercher, dans le bandeau de gauche "
             "(Ctrl+F).")
         # Sur sa ligne à elle, le champ prend toute la largeur (il avait
         # 260 px fixes au milieu des filtres). Bords arrondis, comme les
@@ -209,7 +209,7 @@ class OperationsView(QWidget):
         self.btn_periode = QPushButton("📅 Du … au …")
         self.btn_periode.setToolTip(
             "Affiche les opérations entre deux dates de votre choix, par "
-            "exemple du 01/10 à aujourd'hui. Seul cet onglet change : le "
+            "exemple du 01/10 à aujourd'hui. Seul cet écran change : le "
             "Bilan, le Budget et les Catégories suivent la barre du haut.")
         self.btn_periode.clicked.connect(self.ouvrir_periode_au_choix)
         # Sur la ligne de la recherche, qui a de la place libre : sur celle
@@ -246,7 +246,7 @@ class OperationsView(QWidget):
         ligne_periode.addStretch(1)
         self.btn_revenir = QPushButton("✕ Revenir à la barre du haut")
         self.btn_revenir.setToolTip(
-            "Quitte la période au choix : l'onglet Opérations suit de nouveau "
+            "Quitte la période au choix : l'écran Opérations suit de nouveau "
             "la période choisie dans la barre du haut.")
         self.btn_revenir.clicked.connect(self.revenir_barre_du_haut)
         ligne_periode.addWidget(self.btn_revenir)

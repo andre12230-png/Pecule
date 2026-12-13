@@ -704,7 +704,7 @@ def test_categories_dit_a_quelle_date_elle_compte(qapp, tmp_path):
     # sinon quelle date est utilisée.
     v.date_mode = "operation"; v.refresh()
     assert "date d'opération" in v.info_date.text()
-    assert "comme l'onglet Budget" in v.info_date.text()
+    assert "comme l'écran Budget" in v.info_date.text()
     assert "diffèrent" not in v.info_date.text()
 
     # Compte à débit immédiat : pas de décalage possible, pas d'avertissement.

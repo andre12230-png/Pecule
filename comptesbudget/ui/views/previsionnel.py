@@ -481,7 +481,7 @@ class PrevisionnelView(QWidget):
             f"{pluriel(n, 'opération', 'opérations')} "
             f"{accorde(n, 'créée', 'créées')} pour {period_label(mois_iso)}, "
             "non pointées : elles n'entrent pas dans le solde en banque.\n\n"
-            "Retrouvez-les dans l'onglet 📋 Opérations, repérées par ⏳ "
+            "Retrouvez-les dans l'écran Opérations, repérées par ⏳ "
             "(filtre « Échéances prévues »).\n\n"
             "Au prochain import de relevé, chacune sera complétée avec les "
             "informations réelles de la banque et pointée automatiquement — "

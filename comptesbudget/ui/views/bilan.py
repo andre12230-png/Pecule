@@ -473,7 +473,7 @@ def prochaines_echeances(lignes: list[tuple], today_iso: str,
 
 
 class BilanView(QWidget):
-    goto_budget = Signal()   # clic sur l'alerte budget → ouvrir l'onglet Budget
+    goto_budget = Signal()   # clic sur l'alerte budget → ouvrir l'écran Budget
     goto_parametres = Signal()   # clic sur le bandeau du solde de départ
     goto_recul_depart = Signal()   # clic sur le bandeau des opérations antérieures
     sauvegarde_demandee = Signal()   # clic sur le bandeau de sauvegarde externe
@@ -1955,7 +1955,7 @@ class BilanView(QWidget):
         if proches:
             titre = "Tout près du budget" if consultation else "Bientôt atteint"
             parts.append(f"⚠️ <b>{titre} :</b> " + _fmt(proches))
-        parts.append("<a href='#budget'>Voir l'onglet Budget</a>")
+        parts.append("<a href='#budget'>Voir l'écran Budget</a>")
 
         if depasses:   # rouge si au moins un dépassement, sinon orange
             style = (f"background:{T['erreur_fond']}; "

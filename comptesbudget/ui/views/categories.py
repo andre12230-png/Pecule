@@ -251,13 +251,13 @@ class CategoriesView(QWidget):
         if self.date_mode != "valeur":
             self.info_date.setText(
                 "Totaux comptés à la <b>date d'opération</b> — le jour de "
-                "l'achat, comme l'onglet Budget.")
+                "l'achat, comme l'écran Budget.")
             return
         texte = ("Totaux comptés à la <b>date de valeur</b> — le jour où la "
                  "banque débite.")
         if carte_a_debit_differe(toutes):
             texte += (" Vos achats par carte comptent donc dans le mois du "
-                      "prélèvement, pas dans celui de l'achat : l'onglet "
+                      "prélèvement, pas dans celui de l'achat : l'écran "
                       "Budget, lui, compte toujours à la date d'achat, et ses "
                       "totaux diffèrent d'autant. Le sélecteur « Date » en "
                       "haut de l'écran change ce choix.")

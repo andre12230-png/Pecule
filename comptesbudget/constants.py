@@ -1152,7 +1152,9 @@ SYNC_VERSION = 3
 # 1.43.0 : Nouvelle allure : ecrans en cartes blanches, ecrans dans le
 #          bandeau de gauche, titre et boutons de saisie en haut de l'ecran,
 #          icones au trait (Lucide), fenetres secondaires habillees.
-APP_VERSION = "1.43.0"
+# 1.43.1 : Huit messages disaient encore « onglet » ou « menu de gauche »
+#          (dont « Voir l'onglet Budget » au Bilan).
+APP_VERSION = "1.43.1"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
