@@ -102,7 +102,7 @@ def test_main_window_construit(qapp, db):
     from comptesbudget.ui.main_window import MainWindow
     w = MainWindow(db)               # construit et appelle refresh_all()
     # La Notice, Règles auto et Sous-catégories sont passées au menu de gauche.
-    assert w.tabs.count() == 5
+    assert w.ecrans.count() == 5
     w.refresh_all()                  # second passage : ne doit pas lever
 
 
@@ -1926,8 +1926,10 @@ def test_fenetre_tient_sur_un_petit_ecran(qapp, tmp_path):
 
 def test_menu_de_gauche_aussi_large_que_dans_les_autres_applis(qapp, tmp_path):
     """Le Photovoltaïque et Recharges VE ont un bandeau de 212 px ; celui de
-    Pécule en faisait 184 (harmonisé le 11/10/2026). La largeur de la
-    fenêtre en moitié d'écran se vérifie à part, vraies polices."""
+    Pécule en faisait 184 (harmonisé le 11/10/2026). Cadre moderne
+    (13-12-2026) : 232 px, plus le trait de 1 px qui le sépare de l'écran.
+    La largeur de la fenêtre en moitié d'écran se vérifie avec les vraies
+    polices (tests/test_cadre_moderne.py)."""
     from PySide6.QtWidgets import QScrollArea
     from comptesbudget.ui.main_window import MainWindow
 
@@ -1935,8 +1937,12 @@ def test_menu_de_gauche_aussi_large_que_dans_les_autres_applis(qapp, tmp_path):
     db.set_setting("initial_balance", "0")
     fenetre = MainWindow(db)
     menu = fenetre.centralWidget().findChild(QScrollArea)
-    assert menu.width() == 212
-    assert menu.widget().width() == 212
+    # Polices du mode de test plus hautes : la barre de défilement du
+    # bandeau peut paraître ; elle s'ajoute alors à côté (test suivant).
+    barre = menu.verticalScrollBar()
+    en_plus = barre.sizeHint().width() if barre.maximum() > 0 else 0
+    assert menu.width() == 233 + en_plus
+    assert menu.widget().width() == 232
 
 
 def test_menu_de_gauche_entier_quand_sa_barre_de_defilement_apparait(
@@ -1965,12 +1971,13 @@ def test_menu_de_gauche_entier_quand_sa_barre_de_defilement_apparait(
         assert menu.viewport().width() >= menu.widget().width(), (
             f"menu rogné : {menu.viewport().width()} px visibles "
             f"sur {menu.widget().width()}")
-        # Fenêtre haute : plus de barre, le cadre reprend 212 px.
+        # Fenêtre haute : plus de barre, le cadre reprend 233 px (232 du
+        # bandeau et 1 de trait, cadre moderne).
         fenetre.resize(1280, 1400)
         for _ in range(5):
             qapp.processEvents()
         assert not barre.isVisible()
-        assert menu.width() == 212
+        assert menu.width() == 233
     finally:
         fenetre.close()
 
@@ -1985,30 +1992,30 @@ def test_nom_de_l_appli_en_tete_du_menu_de_gauche(qapp, tmp_path):
     db.set_setting("initial_balance", "0")
     fenetre = MainWindow(db)
     disposition = fenetre.centralWidget().findChild(QScrollArea).widget().layout()
-    premier = disposition.itemAt(0).widget()
-    assert isinstance(premier, QLabel)
-    assert premier.text() == "Pécule"
-    assert "#1F3A6B" in premier.styleSheet()
-    # Puis son sous-titre, qui dit ce que l'appli apporte, comme Recharges VE
-    # (« Coût réel de vos recharges ») ; choix de l'auteur du 11/10/2026.
-    second = disposition.itemAt(1).widget()
-    assert isinstance(second, QLabel)
-    assert second.text() == "Vos comptes et votre budget"
+    # Cadre moderne (13-12-2026) : le logo, puis le nom et son sous-titre,
+    # sur une même ligne en tête du bandeau.
+    entete = disposition.itemAt(0).widget()
+    textes = [l.text() for l in entete.findChildren(QLabel) if l.text()]
+    assert textes == ["Pécule", "Vos comptes et votre budget"]
+    nom = next(l for l in entete.findChildren(QLabel) if l.text() == "Pécule")
+    assert nom.objectName() == "marque"
+    assert "QLabel#marque" in fenetre.bandeau.styleSheet()
+    assert "#1F3A6B" in fenetre.bandeau.styleSheet()
 
 
 def test_chaque_onglet_dit_ce_qu_il_contient(qapp, tmp_path):
     """Les deux autres applis ont, pour chaque page, une phrase qui dit ce
-    qu'elle contient (sous-titre et infobulle). Pécule l'a en infobulle de
-    chaque onglet, sans titre en tête qui prendrait de la hauteur (choix de
-    l'auteur du 11/10/2026)."""
+    qu'elle contient (sous-titre et infobulle). Pécule l'avait en infobulle
+    de chaque onglet (11/10/2026) ; avec le cadre moderne (13-12-2026), elle
+    est la bulle du bouton de l'écran et s'écrit sous son titre."""
     from comptesbudget.ui.main_window import MainWindow
 
     db = Database(str(tmp_path / "onglets.db"))
     db.set_setting("initial_balance", "0")
     fenetre = MainWindow(db)
-    for i in range(fenetre.tabs.count()):
-        bulle = fenetre.tabs.tabToolTip(i)
-        assert bulle, fenetre.tabs.tabText(i)
+    for bouton in fenetre.boutons_ecrans:
+        bulle = bouton.toolTip()
+        assert bulle, bouton.text()
         assert " / " not in bulle, bulle
 
 
@@ -2026,8 +2033,12 @@ def test_chaque_bouton_du_menu_a_son_infobulle(qapp, tmp_path):
     boutons = {b.text(): b for b in menu.findChildren(QPushButton)}
     for texte, b in boutons.items():
         assert b.toolTip(), texte
-    assert "(Insert" in boutons["➕ Nouvelle opération"].toolTip()
-    assert boutons["🔄 Mise à jour"].toolTip() == (
+    # « Nouvelle opération » est monté en haut de l'écran, « Mise à jour »
+    # dans la liste « Aide… » (cadre moderne, 13-12-2026).
+    assert "(Insert" in fenetre.btn_nouvelle.toolTip()
+    maj = next(a for a in fenetre.menu_aide.actions()
+               if a.text() == "Mise à jour")
+    assert maj.toolTip() == (
         "Voir s'il existe une version plus récente (la page s'ouvre dans "
         "votre navigateur ; rien n'est vérifié automatiquement)")
 
@@ -2054,8 +2065,11 @@ def test_version_en_pied_du_menu_de_gauche(qapp, tmp_path):
     assert ressort.spacerItem() is not None
     # 6 px au-dessus du nom, 4 sous la version, dans les trois applis
     # (11/10/2026).
-    assert disposition.contentsMargins().top() == 6
-    assert disposition.contentsMargins().bottom() == 4
+    # Essai moderne (13-12-2026) : 12 px au-dessus du nom, 6 sous la
+    # version (6 et 4 dans les trois applis ; la charte ne s'applique pas
+    # à cet essai).
+    assert disposition.contentsMargins().top() == 12
+    assert disposition.contentsMargins().bottom() == 6
 
 
 def test_glisser_deposer_explique_un_fichier_excel(qapp, tmp_path):
@@ -2096,7 +2110,8 @@ def test_export_json_hors_du_menu_de_gauche(tmp_path):
     db.set_setting("initial_balance", "0")
     fenetre = MainWindow(db)
     textes = [b.text() for b in fenetre.findChildren(QPushButton)]
-    assert "💾 Sauvegarde externe" in textes
+    textes += [a.text() for a in fenetre.menu_donnees.actions()]
+    assert "Sauvegarde externe" in textes
     assert not any("(JSON)" in t for t in textes)
 
 
@@ -2329,8 +2344,7 @@ def test_bouton_votre_avis_dans_le_menu(qapp, tmp_path):
     db = Database(str(tmp_path / "menu.db"))
     db.set_setting("initial_balance", "0")
     fenetre = MainWindow(db)
-    textes = [b.text() for b in fenetre.findChildren(QPushButton)]
-    assert "💬 Votre avis" in textes
+    assert "Votre avis" in [a.text() for a in fenetre.menu_aide.actions()]
 
 
 def test_mise_a_jour_ouvre_le_navigateur(qapp, monkeypatch):
@@ -2363,8 +2377,7 @@ def test_bouton_mise_a_jour_dans_le_menu(qapp, tmp_path):
     db = Database(str(tmp_path / "menu-maj.db"))
     db.set_setting("initial_balance", "0")
     fenetre = MainWindow(db)
-    textes = [b.text() for b in fenetre.findChildren(QPushButton)]
-    assert "🔄 Mise à jour" in textes
+    assert "Mise à jour" in [a.text() for a in fenetre.menu_aide.actions()]
 
 
 def test_aucun_acces_reseau_dans_le_code():

@@ -80,7 +80,7 @@ def build_monthly_report_html(db: "Database", month: str) -> str:
     # valeur, et ses chiffres du même mois diffèrent (relecture du 30/09/2026).
     H.append(f"<p><i>Généré le {fmt_date_fr(date.today().isoformat())} — "
              f"{pluriel(len(act), 'opération', 'opérations')} sur le mois, "
-             "comptées à la date d'achat, comme l'onglet Budget : un achat par "
+             "comptées à la date d'achat, comme l'écran Budget : un achat par "
              "carte compte dans le mois où il a été fait.</i></p><hr>")
 
     # — KPI —

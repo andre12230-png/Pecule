@@ -117,8 +117,8 @@ Cette notice vous guide à travers les principales fonctionnalités.</p>
       (« Indiquer le solde »), et elle revient à l'ouverture suivante.
       <br>Pourquoi ce jour-là, et pas aujourd'hui ? Si le relevé s'arrête quelques jours plus
       tôt, les opérations d'entre-deux seraient comptées deux fois au prochain import.</li>
-  <li><b>Ou configurer le solde de départ vous-même</b>, via <code>⚙️ Paramètres</code> dans le
-      menu de gauche — à tout moment, et d'office si vous choisissez « Démarrer à neuf » à
+  <li><b>Ou configurer le solde de départ vous-même</b>, via <code>Paramètres</code> dans le
+      bandeau de gauche — à tout moment, et d'office si vous choisissez « Démarrer à neuf » à
       l'accueil. Indiquez la date à laquelle vous commencez votre suivi et le solde que vous
       aviez en banque à cette date. Sur un compte encore vide, c'est la <b>date du jour</b>
       qui vous est proposée : tapez simplement le solde que votre banque affiche aujourd'hui.
@@ -139,9 +139,9 @@ Cette notice vous guide à travers les principales fonctionnalités.</p>
       fenêtre des paramètres.</li>
   <li><b>Importer vos relevés bancaires</b> en CSV (voir l'OFX juste après) : trois moyens possibles
       <ul>
-        <li>Bouton <code>📥 Importer un relevé</code> dans le menu de gauche</li>
+        <li>Bouton <code>Importer un relevé</code>, en haut à droite de chaque écran</li>
         <li><b>Glisser-déposer</b> un ou plusieurs fichiers directement sur la fenêtre</li>
-        <li>Saisie manuelle via <code>➕ Nouvelle opération</code></li>
+        <li>Saisie manuelle via <code>Nouvelle opération</code>, juste à côté</li>
       </ul>
       Pécule lit les CSV des banques françaises — les colonnes sont reconnues par leur nom :
       séparateur point-virgule, dates JJ/MM/AAAA (« 5/9/2026 » et « 05/09/26 » sont aussi lues),
@@ -261,12 +261,12 @@ et que Pécule déborde sur sa voisine, revenez à Normale.</p>
 un livret, deux comptes d'un même foyer, un compte dédié à une maison…
 Tant que vous n'en avez qu'un, rien ne change à l'écran.</p>
 <ul>
-  <li><b>Créer un compte</b> : bouton <code>🏦 Mes comptes</code> du menu de
+  <li><b>Créer un compte</b> : bouton <code>Mes comptes</code> du bandeau de
       gauche, puis <code>➕ Ajouter</code>. Donnez-lui un nom et le solde qu'il
       avait à votre date de départ.</li>
-  <li><b>Changer de compte</b> : la liste <b>Compte :</b>, au début de la rangée
-      d'onglets (à gauche de « 🏠 Bilan »), apparaît dès qu'il y a deux
-      comptes. Le compte choisi commande
+  <li><b>Changer de compte</b> : la liste <b>Compte</b>, en haut du bandeau
+      de gauche (au-dessus des écrans), apparaît dès qu'il y a deux
+      comptes, avec le lien <b>Soldes des comptes</b> juste dessous. Le compte choisi commande
       <b>tout l'écran</b> : bilan, opérations, budget, prévisionnel, rapport
       mensuel et recherche. Le nom du compte est rappelé dans le titre de la
       fenêtre, pour ne jamais s'y tromper. La période choisie en haut est
@@ -294,7 +294,7 @@ Tant que vous n'en avez qu'un, rien ne change à l'écran.</p>
       compte du haut est marqué « ouvert au lancement ».</li>
   <li><b>Importer un relevé</b> alimente le compte affiché : vérifiez-le avant
       d'importer.</li>
-  <li><b>🔁 Virement</b>, dans l'onglet Opérations, enregistre un virement entre
+  <li><b>🔁 Virement</b>, dans l'écran Opérations, enregistre un virement entre
       deux de vos comptes : la sortie et l'entrée sont créées d'un coup, classées
       « Virements internes ». Elles restent ⏳ prévues jusqu'à l'import du relevé
       de chaque compte, qui les complète sans doublon. Corriger la date ou le
@@ -309,9 +309,15 @@ Tant que vous n'en avez qu'un, rien ne change à l'écran.</p>
 <p>Si vous utilisiez Pécule avant cette possibilité, vos données ont été
 rattachées à un compte nommé <b>Compte courant</b> : rien n'a bougé.</p>
 
-<h2>3. Les onglets</h2>
+<h2>3. Les écrans</h2>
+<p>Les cinq écrans se choisissent dans le <b>bandeau de gauche</b> : Bilan,
+Opérations, Budget, Catégories et Prévisionnel. L'écran ouvert y est surligné
+en bleu ; son nom et une phrase qui dit ce qu'il contient s'affichent en haut,
+avec à droite les deux boutons de saisie, <b>Importer un relevé</b> et
+<b>Nouvelle opération</b>. Au clavier, <kbd>Ctrl+Tab</kbd> passe à l'écran
+suivant et <kbd>Ctrl+Maj+Tab</kbd> au précédent.</p>
 
-<h3>🏠 Bilan (tableau de bord)</h3>
+<h3>Bilan (tableau de bord)</h3>
 <p>Vue d'ensemble avec 4 indicateurs clés, le verdict du mois, l'évolution sur
 12 mois, la répartition des dépenses par catégorie (une barre par catégorie,
 avec son montant et sa part), la courbe du solde en fin de mois, et les listes
@@ -325,13 +331,13 @@ fenêtre avec les opérations de cette catégorie sur la période affichée (dat
 libellé, montant) et leur total, égal au montant de la ligne. Même geste sur une
 ligne « 2 fois » (ou plus) de « Plus grosses dépenses » : la fenêtre liste les
 dépenses regroupées. Une opération ventilée y figure par sa part, comme dans le
-Bilan. Pour retrouver une ligne dans l'onglet Opérations, son libellé précise
+Bilan. Pour retrouver une ligne dans l'écran Opérations, son libellé précise
 entre parenthèses le montant du ticket entier quand la ligne n'en est qu'une part
 (« part de -150,00 € »), et la date d'achat quand la colonne Date montre un autre
 jour : avec le sélecteur « Date » sur valeur, c'est le jour où la banque prélève
 un achat fait à la carte à débit différé (« achat du 17/11/2026 »). Ces fenêtres
 se lisent seulement : pour corriger une opération, passez par
-l'onglet Opérations.</p>
+l'écran Opérations.</p>
 <p>La tuile <b>« 💼 Solde bancaire réel (pointé) »</b> donne le solde réel du compte :
 solde initial + les seules opérations <i>pointées</i> (vérifiées sur le relevé). Il est
 <b>toujours calculé en date de valeur</b>, quel que soit le sélecteur « Date » en haut de
@@ -363,7 +369,7 @@ la répartition des dépenses : il ferait sinon baisser votre taux d'épargne au
 moment même où vous épargnez. La tuile « Mouvement », qui dit ce qui a bougé
 sur le compte, le compte bien, elle.</p>
 
-<h3>📋 Opérations</h3>
+<h3>Opérations</h3>
 <p>Liste complète des transactions avec filtres (catégorie, type, sens, pointage) et un champ
 de recherche qui accepte le libellé, la note, mais aussi un <b>montant</b> (45,30) ou une
 <b>date</b> (12/05/2026). Un montant tapé avec ses centimes trouve ce montant exact :
@@ -392,7 +398,7 @@ précédent</b> (le trimestre entier avant celui en cours : en décembre, de
 juillet à septembre), <b>Depuis le début de
 l'année</b>, <b>Depuis le 1er du mois affiché</b>. Une ligne jaune
 « Période au choix : du … au … » rappelle alors au-dessus de la liste que la
-barre du haut ne commande plus cet onglet ; le Bilan, le Budget et les
+barre du haut ne commande plus cet écran ; le Bilan, le Budget et les
 Catégories, eux, la suivent toujours. Les autres filtres s'ajoutent à la
 période, la date utilisée suit le sélecteur <b>Date</b> (opération ou valeur),
 et l'export CSV comme l'impression « Opérations affichées » reprennent la même
@@ -438,7 +444,7 @@ et leur somme doit faire le montant de l'opération au centime près
 « Transaction exclue » : c'est l'opération entière qu'on exclut.</p>
 <p><b>Ce qui change, et ce qui ne change pas.</b> L'opération garde son montant,
 sa date et son pointage : le <b>Solde</b>, le pointage et le rapprochement avec
-le relevé ne bougent pas. Le <b>Budget</b>, l'onglet Catégories, le Bilan et le
+le relevé ne bougent pas. Le <b>Budget</b>, l'écran Catégories, le Bilan et le
 rapport mensuel comptent, eux, chaque part dans sa catégorie : un ticket de
 100&nbsp;€ ventilé en 70&nbsp;€ d'Alimentation et 30&nbsp;€ d'entretien ne
 compte que 70&nbsp;€ dans le budget Alimentation.</p>
@@ -446,7 +452,7 @@ compte que 70&nbsp;€ dans le budget Alimentation.</p>
 Catégorie, une étiquette sur fond bleuté : <b>« ▸ ✂ 2 catégories »</b>. Un
 <b>clic</b> sur cette étiquette montre les parts juste en dessous (écrites en
 bleu) ; un second clic les cache. Le survol donne le détail des parts. La
-sous-catégorie affichée (dans l'onglet Opérations, en gris à la suite de la
+sous-catégorie affichée (dans l'écran Opérations, en gris à la suite de la
 catégorie ; ailleurs, dans sa colonne) est celle de la <b>première part</b>
 (si elle n'en a pas, celle de l'opération). Le
 filtre <b>Catégorie</b> et la <b>Recherche globale</b> retrouvent l'opération
@@ -484,15 +490,15 @@ de <code>comptes.db</code>) : votre fichier d'origine n'est ni déplacé ni
 modifié. Une opération peut avoir plusieurs factures ; la même facture jointe
 deux fois à la même opération n'est gardée qu'une fois.</p>
 <p><b>Dans la liste.</b> Une opération qui a une facture porte un
-<b>📎</b> devant son libellé, dans l'onglet Opérations comme dans la
-<b>Recherche globale</b>. Son clic droit, dans l'onglet Opérations, propose
+<b>📎</b> devant son libellé, dans l'écran Opérations comme dans la
+<b>Recherche globale</b>. Son clic droit, dans l'écran Opérations, propose
 alors <b>« 📄 Ouvrir « nom de la facture » »</b> (la facture s'ouvre avec le
 programme habituel de votre ordinateur) et <b>« ✖ Retirer « nom de la facture »… »</b> :
 retirer ne touche jamais votre
 fichier d'origine ; la copie de Pécule est effacée au bout d'environ 13 mois
 (voir « Sauvegarde des données »).</p>
 <p><b>Rapprocher tout un dossier.</b> Le bouton
-<b>« 📎 Rapprocher des factures »</b>, en haut de l'onglet Opérations, relie
+<b>« 📎 Rapprocher des factures »</b>, en haut de l'écran Opérations, relie
 d'un coup les factures d'un dossier aux opérations du compte affiché. Pécule
 lit la <b>date</b> et le <b>montant</b> dans le <b>nom</b> de chaque fichier,
 par exemple <code>Boutique_2026-03-01_120,00EUR.pdf</code> (il n'ouvre pas les
@@ -513,7 +519,7 @@ est reconnue, même renommée.</p>
 Pécule, leurs copies partent dans la réserve <code>pieces\\retirees\\</code>,
 où elles attendent environ 13 mois (voir « Sauvegarde des données »).</p>
 
-<h3>🎯 Budget</h3>
+<h3>Budget</h3>
 <p>Définissez un budget mensuel par catégorie. Les barres de progression
 deviennent vertes (&lt; 85 %), oranges (&lt; 100 %) ou rouges (dépassement)
 selon votre consommation pour la période sélectionnée. Le pourcentage est
@@ -550,15 +556,15 @@ la période : pour budgéter une autre catégorie — ou la première, sur une b
 neuve —, cliquez sur <code>➕ Ajouter un budget…</code> ; Pécule vous demande
 alors la catégorie, puis le montant.</p>
 
-<h3>🏷️ Catégories</h3>
+<h3>Catégories</h3>
 <p>Vue par catégorie, avec le détail de chacune : à gauche la liste des catégories
 (nombre d'opérations et total), à droite les opérations détaillées de la
 catégorie sélectionnée. Le bouton « 🏷️ Recatégoriser toutes ces opérations… »
 déplace en masse toutes les opérations d'une catégorie vers une autre.</p>
 <p><b>À quelle date ces totaux sont comptés</b> — une ligne sous le tableau le
-rappelle. Cet onglet suit le sélecteur « Date » du haut : réglé sur « date de
+rappelle. Cet écran suit le sélecteur « Date » du haut : réglé sur « date de
 valeur », il range un achat par carte dans le mois où la banque l'a prélevé.
-L'onglet <b>Budget</b>, lui, compte toujours à la <b>date d'achat</b> : les deux
+L'écran <b>Budget</b>, lui, compte toujours à la <b>date d'achat</b> : les deux
 écrans peuvent donc afficher des totaux différents pour le même mois — 250,00 €
 en Shopping d'un côté, 0,00 € de l'autre, si tout venait du lot de la carte du
 mois précédent. Aucun des deux ne se trompe : l'un dit ce qui est sorti du
@@ -579,7 +585,7 @@ librement. Tapez « Animaux », « Vacances » ou « Travaux » à la place d'un
 de la liste, et la catégorie est créée : elle apparaît ensuite dans tous les
 menus, reçoit sa couleur et peut recevoir un budget mensuel comme les autres.</p>
 
-<h3>🔮 Prévisionnel</h3>
+<h3>Prévisionnel</h3>
 <p>Déclarez vos opérations récurrentes (loyer, abonnements, salaire…) en
 précisant la fréquence (hebdomadaire, toutes les deux semaines, mensuelle,
 trimestrielle ou annuelle) et la date de début. Une <b>date de fin</b> est
@@ -596,7 +602,7 @@ sautées. Supprimer une échéance prévue ⏳ dans les Opérations pose la mêm
 question.</p>
 
 <h3>📅 Générer les échéances du mois</h3>
-<p>Le bouton <b>📅 Générer les échéances du mois</b> (onglet Prévisionnel)
+<p>Le bouton <b>📅 Générer les échéances du mois</b> (écran Prévisionnel)
 transforme ces prévisions en <b>vraies opérations</b> pour le mois de votre
 choix : vous voyez d'un coup d'œil tout ce qui doit encore entrer sur le compte
 ou en sortir, sans le saisir ligne par ligne.</p>
@@ -664,7 +670,7 @@ Avant la date de départ, aucun point n'est tracé : le solde n'y est pas
 connu.</p>
 
 <h3>↕️ Trier les tableaux</h3>
-<p>Dans les onglets <b>Opérations</b>, <b>Catégories</b>, <b>Budget</b> et
+<p>Dans les écrans <b>Opérations</b>, <b>Catégories</b>, <b>Budget</b> et
 <b>Prévisionnel</b> — ainsi que dans la fenêtre des sous-catégories et dans la
 recherche globale — <b>cliquez sur le titre d'une colonne</b> pour trier dessus. Un
 second clic inverse l'ordre ; une petite flèche indique la colonne active.</p>
@@ -674,13 +680,13 @@ petit. Cliquer sur « Débit » range donc vos plus grosses dépenses en tête.
 Le tri choisi est conservé quand vous changez de filtre ou de période.</p>
 
 <h2>4. Période et mode date</h2>
-<p>La barre <b>Période</b> en haut de la fenêtre filtre tous les onglets, sauf
+<p>La barre <b>Période</b> en haut de la fenêtre filtre tous les écrans, sauf
 Prévisionnel : elle y est grisée, et le dit au survol. Seule exception : une
-<b>période au choix</b> (bouton <b>📅 Du … au …</b>) posée dans l'onglet
+<b>période au choix</b> (bouton <b>📅 Du … au …</b>) posée dans l'écran
 Opérations y remplace la barre jusqu'à ce que vous reveniez à celle-ci. Les sous-catégories et
 les règles automatiques valent pour tout l'historique.
-Elle se lit <b>‹ année mois ›</b> : le menu de gauche choisit l'année (ou
-« Toute la période », tout l'historique), celui de droite le mois dans cette
+Elle se lit <b>‹ année mois ›</b> : la première liste choisit l'année (ou
+« Toute la période », tout l'historique), la seconde le mois dans cette
 année (ou « Toute l'année »).</p>
 <p>Les deux <b>flèches</b> qui les encadrent reculent et avancent d'un cran sans
 ouvrir de liste : d'un mois si vous affichez un mois, d'une année si vous
@@ -714,7 +720,7 @@ retrouver à l'euro près le solde de votre relevé bancaire. La tuile
 tous les cas : passer en « Date d'opération » ne le fait plus gonfler de
 l'encours carte pas encore prélevé.</p>
 <p>Deux écrans ignorent ce sélecteur, chacun dans son sens : la tuile ci-dessus,
-toujours en date de valeur, et l'onglet <b>Budget</b> (avec le bandeau d'alerte
+toujours en date de valeur, et l'écran <b>Budget</b> (avec le bandeau d'alerte
 du Bilan), toujours en <b>date d'achat</b> — sinon le prélèvement groupé du mois
 suivant ferait déborder ses budgets.</p>
 <p>Sur un compte dont la carte est à <b>débit différé</b> (Pécule le reconnaît
@@ -837,7 +843,7 @@ question : <b>que reste-t-il à passer avant la fin du mois ?</b> Où en sera le
 compte le dernier jour, c'est le verdict juste au-dessus qui le dit. C'est la lecture d'un
 budget mensuel tenu sur papier — le solde en banque d'un côté, ce qui doit
 encore tomber de l'autre. Il additionne les opérations déjà enregistrées dont le
-débit est à venir et les échéances de votre onglet <b>🔮 Prévisionnel</b> qui
+débit est à venir et les échéances de votre écran <b>Prévisionnel</b> qui
 n'ont pas encore d'opération correspondante. Rien n'est compté deux fois.</p>
 <ul>
   <li><b>Sorties à venir (hors carte)</b> — prélèvements et dépenses attendus
@@ -884,7 +890,7 @@ annonce pour les opérations à venir. La banque n'annonce que
 les prélèvements dont elle a <i>déjà reçu l'avis</i> ; l'application, elle,
 connaît toutes vos échéances récurrentes. Le montant de l'application est donc
 normalement plus élevé — ce n'est pas une erreur.</p>
-<p>La qualité de cette projection dépend directement de votre onglet
+<p>La qualité de cette projection dépend directement de votre écran
 Prévisionnel : plus vos opérations récurrentes y sont à jour, plus le solde
 prévu est fiable.</p>
 <p class="tip">Un bandeau « Ce qui est prévu » projetait aussi le compte à
@@ -895,7 +901,7 @@ arbitraire, alors que le bandeau de verdict, en haut de page, donne le
 <h2>5. Pointage et rapprochement</h2>
 <div class="tip">💡 Le pointage est essentiel pour vérifier que vos opérations
 correspondent bien à votre relevé bancaire (rapprochement bancaire).</div>
-<p>Quand vous recevez votre relevé, ouvrez l'onglet Opérations et cliquez sur
+<p>Quand vous recevez votre relevé, ouvrez l'écran Opérations et cliquez sur
 la colonne <b>P</b> de chaque ligne présente sur le relevé. La tuile
 <b>« ✔ Reste à pointer »</b> du Bilan descend à mesure : à 0,00 €, tout le mois
 est pointé, et la tuile « Mouvement du mois » d'à côté doit alors correspondre
@@ -957,53 +963,55 @@ oubliée le mois dernier ne peut donc pas passer inaperçue. Le compteur de droi
 le rappelle en affichant « toute la période ». Les autres choix (Pointées,
 Échéances prévues) restent, eux, bornés à la période affichée.</p>
 
-<h2>6. Outils du menu de gauche</h2>
-<p>Les actions sont rangées par intention, chaque groupe annoncé par son
-intitulé : <b>Saisie</b>, <b>Consulter</b>, <b>Mes données</b>,
-<b>Réglages</b> et <b>Aide</b>. Le compte affiché se
-choisit au début de la rangée d'onglets, dès qu'il y a deux comptes.</p>
+<h2>6. Outils du bandeau de gauche</h2>
+<p>Sous les cinq écrans (§&nbsp;3), le bandeau range les outils en deux
+groupes, <b>Outils</b> et <b>Réglages</b>. Un bouton dont le nom finit par
+« … » ouvre une liste. Le compte affiché se choisit tout en haut, dès qu'il
+y a deux comptes (§&nbsp;2). <b>Importer un relevé</b> et <b>Nouvelle
+opération</b> sont en haut de chaque écran, à droite de son titre.</p>
 <table>
   <tr><th>Bouton</th><th>Fonction</th></tr>
-  <tr><td>➕ Nouvelle opération</td><td>Saisie manuelle d'une opération</td></tr>
-  <tr><td>📥 Importer un relevé</td><td>Import d'un relevé bancaire CSV ou OFX, ou d'un fichier QIF venu d'un autre logiciel (ou glisser-déposer)</td></tr>
-  <tr><td>🔎 Rechercher</td><td>Recherche globale dans tout l'historique (<kbd>Ctrl+F</kbd>)</td></tr>
-  <tr><td>🖨 Imprimer…</td><td>Ouvre les trois impressions ci-dessous, chacune avec un aperçu, l'impression et l'enregistrement en PDF</td></tr>
-  <tr><td>&nbsp;&nbsp;📄 Rapport du mois</td><td>Synthèse imprimable du mois : revenus, dépenses, budgets, plus grosses dépenses</td></tr>
-  <tr><td>&nbsp;&nbsp;📋 Opérations affichées</td><td>La liste de l'onglet Opérations, avec la période et les filtres choisis</td></tr>
-  <tr><td>&nbsp;&nbsp;🏠 Bilan avec graphiques</td><td>Le Bilan de la période choisie : tuiles, bandeaux, graphiques et listes</td></tr>
-  <tr><td>💾 Sauvegarde externe</td><td>Copie vos données sur une clé USB ou un disque externe, dans un dossier daté, et vérifie la copie (§&nbsp;8)</td></tr>
-  <tr><td>🧹 Mettre au propre…</td><td>Ouvre les cinq outils ci-dessous</td></tr>
-  <tr><td>&nbsp;&nbsp;🧽 Nettoyer les catégories</td><td>Normalise les noms (accents, variantes)</td></tr>
-  <tr><td>&nbsp;&nbsp;🔧 Suggérer des catégories</td><td>Suggère des catégorisations d'après les libellés</td></tr>
-  <tr><td>&nbsp;&nbsp;🔖 Ranger les sous-catégories</td><td>Renomme, fusionne ou vide les sous-catégories de vos opérations</td></tr>
-  <tr><td>&nbsp;&nbsp;🔠 Harmoniser les libellés</td><td>Regroupe les variantes d'un même commerçant (« LIDL 3193 », « lidl 3852 » → « Lidl »)</td></tr>
-  <tr><td>&nbsp;&nbsp;🔍 Chercher les doublons</td><td>Détecte les doublons potentiels et ouvre une <b>liste de vérification à cocher</b> avant toute suppression</td></tr>
-  <tr><td>📦 Archiver</td><td>Met de côté les opérations anciennes : elles sortent des listes sans être supprimées</td></tr>
-  <tr><td>📂 Reprendre un fichier</td><td>Copie ici le <code>comptes.db</code> d'une ancienne installation (§&nbsp;9). N'apparaît que tant que cette installation est vide</td></tr>
-  <tr><td>🧠 Règles auto</td><td>Les règles qui classent toutes seules les opérations importées, d'après leur libellé</td></tr>
-  <tr><td>🏦 Mes comptes</td><td>Ajouter, renommer, supprimer un compte bancaire, et <b>ranger la liste</b> — le compte du haut est celui qui s'ouvre au lancement</td></tr>
-  <tr><td>⚙️ Paramètres</td><td>Solde de départ et date initiale <b>du compte affiché</b> ; apparence claire ou sombre, pour tous les comptes. Dans la partie « Avancé » : <b>Exporter vers une autre installation</b> et <b>Fusionner un export</b>, pour transférer ou fusionner deux installations</td></tr>
-  <tr><td>📖 Notice</td><td>Ce mode d'emploi et le glossaire</td></tr>
-  <tr><td>💬 Votre avis</td><td>Signaler un problème ou proposer une idée : ouvre un court questionnaire dans votre navigateur. Pécule, lui, n'envoie rien</td></tr>
-  <tr><td>🔄 Mise à jour</td><td>Affiche votre version et ouvre, dans votre navigateur, la page de la dernière version ou son installeur (§&nbsp;9). Pécule ne se connecte à rien : c'est vous qui comparez les numéros</td></tr>
-  <tr><td>À propos</td><td>Tout en bas du menu, à côté de « Quitter » : ouvre la fenêtre « À propos de Pécule » (version, licence, bouton « Page du projet sur GitHub » qui ouvre la page dans votre navigateur) ; son bouton « À propos de l'auteur » montre le portrait, le pseudo public et le département</td></tr>
-  <tr><td>🚪 Quitter</td><td>Tout en bas, à droite : ferme Pécule, comme la croix de la fenêtre (raccourci <kbd>Ctrl+Q</kbd>). Une saisie en cours non enregistrée vous est d'abord signalée</td></tr>
+  <tr><td>Soldes des comptes</td><td>Sous le choix du compte, dès qu'il y a deux comptes : le solde de chaque compte côte à côte, et leur total</td></tr>
+  <tr><td>Rechercher</td><td>Recherche globale dans tout l'historique (<kbd>Ctrl+F</kbd>)</td></tr>
+  <tr><td>Imprimer…</td><td>Ouvre les trois impressions ci-dessous, chacune avec un aperçu, l'impression et l'enregistrement en PDF</td></tr>
+  <tr><td>&nbsp;&nbsp;Rapport du mois</td><td>Synthèse imprimable du mois : revenus, dépenses, budgets, plus grosses dépenses</td></tr>
+  <tr><td>&nbsp;&nbsp;Opérations affichées</td><td>La liste de l'écran Opérations, avec la période et les filtres choisis</td></tr>
+  <tr><td>&nbsp;&nbsp;Bilan avec graphiques</td><td>Le Bilan de la période choisie : tuiles, bandeaux, graphiques et listes</td></tr>
+  <tr><td>Mes données…</td><td>Ouvre les outils ci-dessous, qui touchent au fichier de vos comptes</td></tr>
+  <tr><td>&nbsp;&nbsp;Sauvegarde externe</td><td>Copie vos données sur une clé USB ou un disque externe, dans un dossier daté, et vérifie la copie (§&nbsp;8)</td></tr>
+  <tr><td>&nbsp;&nbsp;Mettre au propre</td><td>Ouvre les cinq outils ci-dessous</td></tr>
+  <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Nettoyer les catégories</td><td>Normalise les noms (accents, variantes)</td></tr>
+  <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Suggérer des catégories</td><td>Suggère des catégorisations d'après les libellés</td></tr>
+  <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Ranger les sous-catégories</td><td>Renomme, fusionne ou vide les sous-catégories de vos opérations</td></tr>
+  <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Harmoniser les libellés</td><td>Regroupe les variantes d'un même commerçant (« LIDL 3193 », « lidl 3852 » → « Lidl »)</td></tr>
+  <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Chercher les doublons</td><td>Détecte les doublons potentiels et ouvre une <b>liste de vérification à cocher</b> avant toute suppression</td></tr>
+  <tr><td>&nbsp;&nbsp;Archiver</td><td>Met de côté les opérations anciennes : elles sortent des listes sans être supprimées (§&nbsp;7)</td></tr>
+  <tr><td>&nbsp;&nbsp;Reprendre un fichier</td><td>Copie ici le <code>comptes.db</code> d'une ancienne installation (§&nbsp;9). N'apparaît que tant que cette installation est vide</td></tr>
+  <tr><td>Règles auto</td><td>Les règles qui classent toutes seules les opérations importées, d'après leur libellé</td></tr>
+  <tr><td>Mes comptes</td><td>Ajouter, renommer, supprimer un compte bancaire, et <b>ranger la liste</b> — le compte du haut est celui qui s'ouvre au lancement</td></tr>
+  <tr><td>Paramètres</td><td>Solde de départ et date initiale <b>du compte affiché</b> ; apparence claire ou sombre, pour tous les comptes. Dans la partie « Avancé » : <b>Exporter vers une autre installation</b> et <b>Fusionner un export</b>, pour transférer ou fusionner deux installations</td></tr>
+  <tr><td>Aide…</td><td>Ouvre les trois aides ci-dessous</td></tr>
+  <tr><td>&nbsp;&nbsp;Notice</td><td>Ce mode d'emploi et le glossaire</td></tr>
+  <tr><td>&nbsp;&nbsp;Votre avis</td><td>Signaler un problème ou proposer une idée : ouvre un court questionnaire dans votre navigateur. Pécule, lui, n'envoie rien</td></tr>
+  <tr><td>&nbsp;&nbsp;Mise à jour</td><td>Affiche votre version et ouvre, dans votre navigateur, la page de la dernière version ou son installeur (§&nbsp;9). Pécule ne se connecte à rien : c'est vous qui comparez les numéros</td></tr>
+  <tr><td>À propos</td><td>Tout en bas du bandeau, à côté de « Quitter » : ouvre la fenêtre « À propos de Pécule » (version, licence, bouton « Page du projet sur GitHub » qui ouvre la page dans votre navigateur) ; son bouton « À propos de l'auteur » montre le portrait, le pseudo public et le département</td></tr>
+  <tr><td>Quitter</td><td>Tout en bas, à droite : ferme Pécule, comme la croix de la fenêtre (raccourci <kbd>Ctrl+Q</kbd>). Une saisie en cours non enregistrée vous est d'abord signalée</td></tr>
 </table>
 
-<h3>🔖 Ranger les sous-catégories</h3>
-<p>Ce bouton, sous <b>🧹 Mettre au propre…</b>, ouvre la liste des
+<h3>Ranger les sous-catégories</h3>
+<p>Cet outil, dans <b>Mes données… › Mettre au propre</b>, ouvre la liste des
 sous-catégories dans sa propre fenêtre. Gérez les sous-catégories de façon transversale : tri par fréquence d'usage,
 <b>fusion</b> de variantes, <b>renommage</b> en masse et nettoyage des
 sous-catégories vides ou rarement utilisées.</p>
 
-<h3>🧠 Règles auto</h3>
-<p>Bouton de la partie <b>Réglages</b> du menu de gauche : la liste des
+<h3>Règles auto</h3>
+<p>Bouton de la partie <b>Réglages</b> du bandeau de gauche : la liste des
 règles s'ouvre dans sa propre fenêtre. Les règles automatisent la catégorisation des opérations futures.
 Trois façons d'en créer :</p>
 <ul>
   <li>Cocher <b>« Mémoriser »</b> dans le formulaire d'une opération</li>
   <li>Bouton <b>➕ Nouvelle règle</b> dans la fenêtre des règles</li>
-  <li><b>🔧 Suggérer des catégories</b>, sous le bouton <b>🧹 Mettre au propre…</b> du menu de gauche (suggestions automatiques)</li>
+  <li><b>Suggérer des catégories</b>, dans <b>Mes données… › Mettre au propre</b> (suggestions automatiques)</li>
 </ul>
 <p>Le motif d'une règle est cherché dans le libellé, le libellé d'origine de la
 banque, la référence et les <b>informations du relevé</b> (la note) : quand un même
@@ -1025,7 +1033,7 @@ opération déjà classée, modifiez-la dans Opérations.</p>
 la touche <kbd>Suppr</kbd> ou le clic droit. Pour la modifier : double-clic
 ou bouton ✏️.</p>
 
-<h3>🔎 Recherche globale (<kbd>Ctrl+F</kbd>)</h3>
+<h3>Recherche globale (<kbd>Ctrl+F</kbd>)</h3>
 <p>Recherche dans <b>tout l'historique</b>, quelle que soit la période choisie : libellé,
 note, catégorie, montant ou date. Les montants peuvent être tapés comme à l'écran :
 <code>-45,30 €</code> fonctionne (le signe et le € sont ignorés). Plusieurs mots =
@@ -1051,20 +1059,20 @@ sans votre clic, et la note s'enregistre telle que vous l'avez tapée. Il ne
 connaît pas la grammaire : un vrai mot mal employé (« mutuel » pour
 « mutuelle ») n'est pas signalé.</p>
 
-<h3>🖨 Imprimer</h3>
-<p>Le bouton <code>🖨 Imprimer…</code> du menu de gauche propose trois
+<h3>Imprimer</h3>
+<p>Le bouton <code>Imprimer…</code> du bandeau de gauche propose trois
 impressions. Chacune s'ouvre sur un <b>aperçu</b>, d'où vous pouvez
 <b>imprimer</b> ou enregistrer en <b>PDF</b> (le fichier est proposé dans votre
 dossier Documents). La feuille reste sur fond blanc,
 même en mode sombre, et se lit aussi en noir et blanc : les débits gardent leur
 signe « - », les opérations pointées leur coche ✔.</p>
-<p><b>📋 Opérations affichées</b> imprime la liste de l'onglet Opérations
+<p><b>📋 Opérations affichées</b> imprime la liste de l'écran Opérations
 <b>telle qu'elle est affichée</b>, dans le même ordre. Pour choisir quoi
 imprimer, réglez d'abord l'écran :</p>
 <ul>
   <li><b>un mois</b> ou <b>une année</b> : choisissez-les dans la période en
       haut de la fenêtre (« Toute l'année » pour l'année entière) ;</li>
-  <li><b>d'une date à une autre</b> : bouton <b>📅 Du … au …</b> de l'onglet
+  <li><b>d'une date à une autre</b> : bouton <b>📅 Du … au …</b> de l'écran
       Opérations ;</li>
   <li><b>les opérations non pointées</b> : filtre <b>Pointage</b> sur « Non
       pointées ». Comme à l'écran, elles sont prises sur toute la période ;</li>
@@ -1088,7 +1096,7 @@ l'année actuelle). La liste <b>Mois</b> du rapport permet d'en changer.</p>
 
 <h2>7. Archiver les opérations anciennes</h2>
 <p>Au bout de quelques années, les listes s'allongent et le choix des périodes
-devient interminable. Le bouton <code>📦 Archiver</code> du menu de gauche met
+devient interminable. L'outil <code>Archiver</code> (bandeau de gauche, liste <b>Mes données…</b>) met
 de côté les opérations les plus anciennes.</p>
 <ul>
   <li><b>Rien n'est supprimé.</b> Les opérations archivées restent dans vos
@@ -1132,7 +1140,7 @@ Pécule, puis copiez votre <code>comptes.db</code> à côté de
 <code>Pecule.exe</code>.</p>
 <p><b>Sauvegarde externe.</b> Ces copies automatiques restent sur le même
 disque que vos données : si ce disque lâche, elles partent avec lui. Le bouton
-<code>💾 Sauvegarde externe</code> (menu de gauche, « Mes données ») copie votre
+<code>Sauvegarde externe</code> (bandeau de gauche, liste « Mes données… ») copie votre
 base sur la clé USB ou le disque de votre choix, dans un dossier daté, et
 vérifie la copie. Un fichier <code>LISEZMOI.txt</code>, déposé à côté, explique
 comment la remettre en service : fermer Pécule, recopier
@@ -1183,10 +1191,10 @@ version la plus récente :<br>
 <code>https://github.com/andre12230-png/Pecule/releases/latest/download/Pecule-Setup.exe</code></p>
 <p><b>Y a-t-il une nouvelle version ?</b> Pécule ne se connecte jamais à
 Internet et ne peut donc pas vous l'annoncer tout seul. Cliquez sur
-<code>🔄 Mise à jour</code>, dans la rubrique Aide du menu de gauche : il
+<code>Mise à jour</code>, dans la liste <b>Aide…</b> du bandeau de gauche : il
 affiche votre version et ouvre la page de la dernière dans votre navigateur.
 Si son numéro est plus grand que le vôtre, une mise à jour vous attend. Votre
-numéro se lit aussi tout en bas du menu de gauche, et dans le titre de la
+numéro se lit aussi tout en bas du bandeau de gauche, et dans le titre de la
 fenêtre.</p>
 
 <p><b>Avec l'archive .zip</b> : décompressez la nouvelle version où vous
@@ -1215,7 +1223,7 @@ trouvant pas de <code>comptes.db</code> à côté de lui, il a ouvert celui de
 votre dossier personnel, vide. <b>Rien n'est perdu</b> : vos données sont
 restées dans l'ancien dossier. Pécule le signale au lancement et propose de
 reprendre ce fichier ; vous pouvez aussi le faire à tout moment avec
-<code>📂 Reprendre un fichier</code>, dans le menu de gauche, tant que
+<code>Reprendre un fichier</code>, dans la liste « Mes données… » du bandeau de gauche, tant que
 l'installation est vide. Le fichier choisi est <b>copié</b> — l'original
 reste où il est.</div>
 
@@ -1245,7 +1253,7 @@ une catégorie. Les catégories sont <b>communes à tous vos comptes</b>.</dd>
 
 <dt>Compte</dt>
 <dd>Un compte bancaire suivi par l'application : compte courant, livret,
-compte joint… Le compte affiché, choisi au début de la rangée d'onglets, commande
+compte joint… Le compte affiché, choisi en haut du bandeau de gauche, commande
 tout l'écran. Chaque compte a ses propres <b>opérations, budgets,
 prévisionnel et solde de départ</b> ; les <b>règles automatiques, catégories,
 sous-catégories et libellés harmonisés</b> sont au contraire communs à tous,
@@ -1327,7 +1335,7 @@ différer des achats par carte à débit différé.</dd>
 
 <dt>Opération récurrente</dt>
 <dd>Opération qui se répète automatiquement à intervalle fixe (loyer mensuel,
-abonnement, salaire…). Définie dans l'onglet Prévisionnel.</dd>
+abonnement, salaire…). Définie dans l'écran Prévisionnel.</dd>
 
 <dt>Pointage</dt>
 <dd>Action de cocher une opération comme « vérifiée sur le relevé bancaire ».
@@ -1358,7 +1366,7 @@ périodes confondues : libellé, note, catégorie, montant ou date.</dd>
 <dt>Règle automatique</dt>
 <dd>Affectation automatique d'une catégorie et sous-catégorie aux opérations
 dont le libellé correspond à un motif donné. Appliquée à chaque import (CSV,
-OFX ou QIF) et accessible depuis le bouton 🧠 Règles auto du menu de gauche.</dd>
+OFX ou QIF) et accessible depuis le bouton Règles auto du bandeau de gauche.</dd>
 
 <dt>Solde bancaire réel (pointé)</dt>
 <dd>Montant réellement disponible sur le compte, tel qu'affiché dans la première

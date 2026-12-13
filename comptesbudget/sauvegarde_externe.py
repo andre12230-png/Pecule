@@ -203,7 +203,7 @@ def rappel_sauvegarde_externe(derniere: str | None, depuis: str | None,
         if jours < seuil_jours:
             return None
         return (f"Aucune sauvegarde externe depuis {jours} jours : le bouton "
-                "« 💾 Sauvegarde externe » copie vos données sur une clé USB "
+                "« Sauvegarde externe » (dans « Mes données… ») copie vos données sur une clé USB "
                 "ou un disque, à l'abri d'une panne de cet ordinateur.")
     if not depuis:
         return None
@@ -214,5 +214,5 @@ def rappel_sauvegarde_externe(derniere: str | None, depuis: str | None,
     if jours < seuil_jours:
         return None
     return ("Vos données n'ont encore jamais été copiées hors de cet "
-            "ordinateur : le bouton « 💾 Sauvegarde externe » les met sur une "
+            "ordinateur : « Sauvegarde externe » (dans « Mes données… ») les met sur une "
             "clé USB ou un disque, à l'abri d'une panne.")

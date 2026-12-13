@@ -1375,8 +1375,8 @@ class SettingsDialog(SaisieProtegee, QDialog):
             explication = QLabel(
                 "Pour transférer toutes vos données vers une autre "
                 "installation de Pécule, ou fusionner deux installations. "
-                "Pour une simple sauvegarde, préférez « 💾 Sauvegarde "
-                "externe » dans le menu de gauche.")
+                "Pour une simple sauvegarde, préférez « Sauvegarde "
+                "externe », dans « Mes données… » du bandeau de gauche.")
             explication.setWordWrap(True)
             explication.setStyleSheet(f"color:{T['texte_secondaire']}")
             layout.addRow(explication)

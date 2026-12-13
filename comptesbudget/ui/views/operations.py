@@ -562,8 +562,8 @@ class OperationsView(QWidget):
                    or tp not in ("", "Tous") or pt not in ("", "Toutes"))
         if not self.transactions:
             vide = ("Aucune opération pour l'instant.\nImportez le relevé "
-                    "téléchargé chez votre banque (📥 Importer un relevé, à "
-                    "gauche), ou saisissez une opération (➕ Nouvelle).")
+                    "téléchargé chez votre banque (Importer un relevé, en haut "
+                    "de l'écran), ou saisissez une opération (➕ Nouvelle).")
         elif filtres:
             vide = ("Aucune opération ne correspond aux filtres choisis.\n"
                     "Remettez « Toutes » ou « Tous » dans les menus, ou "

@@ -808,7 +808,7 @@ class BilanView(QWidget):
         self.bar_panel = _make_panel("Évolution sur 12 mois", bar_corps)
         self.etat_barres = EtatVide(
             bar_view, "Aucune opération sur ces douze mois.\nImportez un "
-            "relevé (📥 Importer un relevé, à gauche) pour voir vos revenus "
+            "relevé (Importer un relevé, en haut de l'écran) pour voir vos revenus "
             "et vos dépenses mois par mois.", suivre_modele=False)
         mid_row.addWidget(self.bar_panel, 2)
 

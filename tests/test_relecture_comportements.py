@@ -45,7 +45,7 @@ def test_periode_grisee_la_ou_elle_ne_sert_pas(qapp, db):
     w = MainWindow(db)
     barre = w.period_bar
     for nom in SANS_PERIODE:
-        w.tabs.setCurrentWidget(getattr(w, nom))
+        w.ecrans.setCurrentWidget(getattr(w, nom))
         assert not barre.annee_combo.isEnabled(), nom
         assert not barre.prev_btn.isEnabled(), nom
         assert "pas d'effet" in barre.annee_combo.toolTip(), nom
@@ -53,7 +53,7 @@ def test_periode_grisee_la_ou_elle_ne_sert_pas(qapp, db):
         avant = barre.current_period()
         barre._decaler(-1)
         assert barre.current_period() == avant, nom
-    w.tabs.setCurrentWidget(w.ops_view)
+    w.ecrans.setCurrentWidget(w.ops_view)
     assert barre.annee_combo.isEnabled()
     assert "pas d'effet" not in barre.annee_combo.toolTip()
 
@@ -63,11 +63,11 @@ def test_choix_de_la_date_grise_sur_le_budget(qapp, db):
     pas d'effet, il le dit."""
     from comptesbudget.ui.main_window import MainWindow
     w = MainWindow(db)
-    w.tabs.setCurrentWidget(w.budget_view)
+    w.ecrans.setCurrentWidget(w.budget_view)
     assert w.period_bar.annee_combo.isEnabled()
     assert not w.period_bar.date_mode_combo.isEnabled()
     assert "date d'achat" in w.period_bar.date_mode_combo.toolTip()
-    w.tabs.setCurrentWidget(w.bilan_view)
+    w.ecrans.setCurrentWidget(w.bilan_view)
     assert w.period_bar.date_mode_combo.isEnabled()
 
 
@@ -217,9 +217,9 @@ def test_pre_remplir_garde_accents_et_sigles():
 # ── Menu de gauche et bandeau Encours carte (choix de l'auteur, 01/10) ──
 
 def test_ordre_du_menu_de_gauche(qapp, db):
-    """Ménage du 11/10/2026 : plus de titre « Mettre au propre » au-dessus
-    d'un bouton du même nom ; le bouton rejoint « Mes données ». La fin du
-    menu reste celle des trois applis (Mes données, Réglages, Aide)."""
+    """Cadre moderne (13-12-2026) : le nom en tête, le compte, les cinq
+    écrans, puis les groupes « Outils » et « Réglages », la version en pied.
+    « Nouvelle opération » et « Importer » sont montés en haut de l'écran."""
     from PySide6.QtWidgets import QLabel, QPushButton, QScrollArea
     from comptesbudget.constants import APP_VERSION
     from comptesbudget.ui.main_window import MainWindow
@@ -232,91 +232,94 @@ def test_ordre_du_menu_de_gauche(qapp, db):
             lignes.append(el.text())
         elif isinstance(el, QLabel):
             lignes.append("# " + el.text())
-        elif el is not None and el.findChild(QLabel) is not None:
-            # Ligne du pied (13/11/2026) : la version, puis « Quitter ».
-            lignes.append("# " + el.findChild(QLabel).text())
+        elif el is not None:
+            # Le logo, le bloc du compte, le pied : leurs textes dans l'ordre.
+            lignes += ["# " + l.text() for l in el.findChildren(QLabel)
+                       if l.text()]
             lignes += [b.text() for b in el.findChildren(QPushButton)]
     assert lignes == [
-        # Le nom en tête, comme les deux autres applis (11/10/2026).
         "# Pécule", "# Vos comptes et votre budget",
-        "# SAISIE", "➕ Nouvelle opération", "📥 Importer un relevé",
-        "# CONSULTER", "🔎 Rechercher", "🖨 Imprimer…",
-        "# MES DONNÉES", "💾 Sauvegarde externe", "🧹 Mettre au propre…",
-        "📦 Archiver", "📂 Reprendre un fichier",
-        "# RÉGLAGES", "🧠 Règles auto", "🏦 Mes comptes", "⚙️ Paramètres",
-        "# AIDE", "📖 Notice", "💬 Votre avis", "🔄 Mise à jour",
-        # La version en pied, comme les deux autres applis (11/10/2026),
-        # avec à sa droite le petit bouton « Quitter » (13/11/2026).
-        "# v" + APP_VERSION, "À propos", "🚪 Quitter"]
+        "# Compte", "Soldes des comptes",
+        "Bilan", "Opérations", "Budget", "Catégories", "Prévisionnel",
+        "# OUTILS", "Rechercher", "Imprimer…", "Mes données…",
+        "# RÉGLAGES", "Règles auto", "Mes comptes", "Paramètres", "Aide…",
+        "# v" + APP_VERSION, "À propos", "Quitter"]
 
 
 def test_sous_menu_sans_l_emoji_de_son_bouton(qapp, db):
-    """Un outil du sous-menu ne reprend pas l'emoji du bouton qui l'ouvre :
-    « 🧹 Nettoyer les catégories » sous « 🧹 Mettre au propre… » se confondaient."""
-    from PySide6.QtWidgets import QPushButton, QScrollArea
+    """« 🧹 Nettoyer les catégories » sous « 🧹 Mettre au propre… » se
+    confondaient. Depuis le cadre moderne (13-12-2026), les listes du
+    bandeau n'ont plus d'émoji du tout : la confusion ne peut revenir."""
     from comptesbudget.ui.main_window import MainWindow
     w = MainWindow(db)
-    menu = w.centralWidget().findChild(QScrollArea).widget()
-    for bouton in menu.findChildren(QPushButton):
-        if bouton.menu() is None:
-            continue
-        emoji = bouton.text().split(" ")[0]
-        for action in bouton.menu().actions():
-            assert action.text().split(" ")[0] != emoji, action.text()
+    for menu in (w.menu_imprimer, w.menu_donnees, w.menu_propre, w.menu_aide):
+        for action in menu.actions():
+            assert action.text()[:1].isalnum(), action.text()
 
 
 def test_notice_suit_l_ordre_du_menu(qapp, db):
-    """Le tableau « Outils du menu de gauche » de la Notice range les
-    boutons dans l'ordre où l'écran les montre."""
+    """Le tableau « Outils du bandeau de gauche » de la Notice range les
+    outils dans l'ordre où l'écran les montre (les cinq écrans sont décrits
+    au § 3, pas dans ce tableau)."""
     import re
     from PySide6.QtWidgets import QPushButton, QScrollArea
     from comptesbudget.ui.main_window import MainWindow
     from comptesbudget.ui.views import notice
     w = MainWindow(db)
     menu = w.centralWidget().findChild(QScrollArea).widget()
-    a_l_ecran = [b.text() for b in menu.findChildren(QPushButton)]
+    a_l_ecran = [b.text() for b in menu.findChildren(QPushButton)
+                 if b not in w.boutons_ecrans]
     source = open(notice.__file__, encoding="utf-8").read()
-    tableau = source.split("<h2>6. Outils du menu de gauche</h2>")[1]
+    tableau = source.split("<h2>6. Outils du bandeau de gauche</h2>")[1]
     tableau = tableau.split("</table>")[0]
-    # Les outils du sous-menu (lignes en retrait) ne sont pas à l'écran.
+    # Les outils des listes (lignes en retrait) ne sont pas à l'écran.
     dans_la_notice = [t for t in re.findall(r"<tr><td>([^<]+)</td>", tableau)
                       if not t.startswith("&nbsp;")]
     assert dans_la_notice == a_l_ecran
+    # Et chaque ligne d'une liste y figure, en retrait, dans le même ordre.
+    en_retrait = [t.replace("&nbsp;", "") for t in
+                  re.findall(r"<tr><td>([^<]+)</td>", tableau)
+                  if t.startswith("&nbsp;")]
+    listes = []
+    for liste in (w.menu_imprimer, w.menu_donnees):
+        for action in liste.actions():
+            listes.append(action.text())
+            if action.menu() is w.menu_propre:
+                listes += [a.text() for a in w.menu_propre.actions()]
+    listes += [a.text() for a in w.menu_aide.actions()]
+    assert en_retrait == listes
 
 
 def test_mettre_au_propre_tient_dans_un_bouton(qapp, db):
     """Quatre boutons d'affilée faisaient déborder le menu sur un portable :
-    un seul bouton « Mettre au propre… » ouvre les cinq outils."""
+    les cinq outils sont rangés dans « Mes données… › Mettre au propre »."""
     from PySide6.QtWidgets import QPushButton, QScrollArea
     from comptesbudget.ui.main_window import MainWindow
     w = MainWindow(db)
     menu = w.centralWidget().findChild(QScrollArea).widget()
     textes = [b.text() for b in menu.findChildren(QPushButton)]
-    assert "🧹 Mettre au propre…" in textes
-    for ancien in ("🧽 Nettoyer les catégories", "🔧 Suggérer des catégories",
-                   "🔠 Harmoniser les libellés", "🔍 Chercher les doublons"):
+    for ancien in ("Nettoyer les catégories", "Suggérer des catégories",
+                   "Harmoniser les libellés", "Chercher les doublons"):
         assert ancien not in textes, ancien
-    bouton = next(b for b in menu.findChildren(QPushButton)
-                  if b.text() == "🧹 Mettre au propre…")
-    actions = [a.text() for a in bouton.menu().actions()]
-    assert actions == ["🧽 Nettoyer les catégories", "🔧 Suggérer des catégories",
-                       "🔖 Ranger les sous-catégories",
-                       "🔠 Harmoniser les libellés", "🔍 Chercher les doublons"]
+    assert [a.text() for a in w.menu_propre.actions()] == [
+        "Nettoyer les catégories", "Suggérer des catégories",
+        "Ranger les sous-catégories", "Harmoniser les libellés",
+        "Chercher les doublons"]
 
 
 def test_choix_du_compte_au_debut_des_onglets(qapp, db):
-    """Le choix du compte commande tout l'écran : il se lit en premier, au
-    début de la rangée d'onglets (choix de l'auteur du 01/10/2026 ; il était
-    au bout). Il ne s'y montre qu'avec plusieurs comptes."""
+    """Le choix du compte commande tout l'écran : il se lit en premier. Au
+    début de la rangée d'onglets depuis le 01/10/2026, il passe en haut du
+    bandeau avec le cadre moderne (décision du 12-12-2026). Il ne s'y montre
+    qu'avec plusieurs comptes."""
     from PySide6.QtWidgets import QScrollArea
     from comptesbudget.ui.main_window import MainWindow
     w = MainWindow(db)
     menu = w.centralWidget().findChild(QScrollArea).widget()
-    coin = w.tabs.cornerWidget(Qt.TopLeftCorner)
-    assert coin is not None and coin.isAncestorOf(w.compte_combo)
-    assert w.tabs.cornerWidget(Qt.TopRightCorner) is None
-    assert not menu.isAncestorOf(w.compte_combo)
-    assert w.btn_recap.text() == "📊 Soldes des comptes"
+    coin = w.compte_espace
+    assert menu.isAncestorOf(coin) and coin.isAncestorOf(w.compte_combo)
+    assert coin.isAncestorOf(w.btn_recap)
+    assert w.btn_recap.text() == "Soldes des comptes"
     assert coin.isHidden()                       # un seul compte
     db.add_compte("Livret", 0.0, "2026-01-01")
     w.refresh_all()
@@ -324,25 +327,25 @@ def test_choix_du_compte_au_debut_des_onglets(qapp, db):
 
 
 def test_regles_et_sous_categories_quittent_les_onglets(qapp, db):
-    """Règles auto et Sous-catégories servent rarement : elles passent dans
-    le menu de gauche (Réglages, Mettre au propre…) et s'ouvrent dans leur
-    propre fenêtre (choix de l'auteur du 01/10/2026)."""
+    """Règles auto et Sous-catégories servent rarement : elles ne sont pas
+    des écrans ; elles s'ouvrent depuis le bandeau (Réglages, Mes données… ›
+    Mettre au propre), chacune dans sa fenêtre (choix de l'auteur du
+    01/10/2026)."""
     from PySide6.QtWidgets import QPushButton, QScrollArea
     from comptesbudget.ui.main_window import MainWindow
     w = MainWindow(db)
-    onglets = [w.tabs.tabText(i) for i in range(w.tabs.count())]
-    assert onglets == ["🏠 Bilan", "📋 Opérations", "🎯 Budget",
-                       "🏷️ Catégories", "🔮 Prévisionnel"]
+    assert [b.text() for b in w.boutons_ecrans] == [
+        "Bilan", "Opérations", "Budget", "Catégories", "Prévisionnel"]
     menu = w.centralWidget().findChild(QScrollArea).widget()
     boutons = [b.text() for b in menu.findChildren(QPushButton)]
     # Règles auto juste avant Mes comptes, dans « Réglages ».
-    assert boutons.index("🧠 Règles auto") + 1 == boutons.index("🏦 Mes comptes")
+    assert boutons.index("Règles auto") + 1 == boutons.index("Mes comptes")
     # Chaque vue vit dans sa fenêtre, rattachée à la fenêtre principale.
     for vue, fenetre in ((w.rules_view, w.fenetre_regles),
                          (w.subs_view, w.fenetre_sous_cats)):
         assert fenetre.isAncestorOf(vue)
         assert fenetre.parent() is w
-        assert w.tabs.indexOf(vue) == -1
+        assert w.ecrans.indexOf(vue) == -1
 
 
 def test_fenetre_des_regles_suit_les_changements(qapp, db, monkeypatch):
@@ -728,7 +731,7 @@ def test_base_vide_invite_a_importer_un_releve(qapp, tmp_path):
     vues = _vues_rafraichies(Database(str(tmp_path / "vide.db")))
     for nom in ("Catégories", "Budget", "Bilan", "Opérations"):
         phrases = _phrases_visibles(vues[nom])
-        assert any("📥 Importer un relevé" in p for p in phrases), nom
+        assert any("Importer un relevé, en haut de l'écran" in p for p in phrases), nom
         assert not any("‹ ›" in p for p in phrases), nom
         assert not any("autre période" in p for p in phrases), nom
 
@@ -744,7 +747,7 @@ def test_impression_sur_base_vide_invite_a_importer(qapp, tmp_path,
                         lambda parent, titre, texte, *a: messages.append(texte))
     w = MainWindow(Database(str(tmp_path / "vide.db")))
     w.action_imprimer_operations()
-    assert messages and "📥 Importer un relevé" in messages[-1]
+    assert messages and "Importer un relevé, en haut de l'écran" in messages[-1]
     assert "autre période" not in messages[-1]
 
 

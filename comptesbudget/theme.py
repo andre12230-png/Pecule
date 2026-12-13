@@ -42,6 +42,11 @@ CLAIR = {
     "moderne_principal": "#2D6CDF",
     "moderne_principal_survol": "#2459C0",
     "moderne_principal_texte": "#FFFFFF",
+    # Cadre de la fenêtre (13-12-2026) : l'écran ouvert dans le bandeau de
+    # gauche, sur un fond bleuté ; son texte bleu y lit à 5,6 pour 1.
+    "moderne_choisi_fond": "#E8EFFC",
+    "moderne_choisi_texte": "#2459C0",
+    "moderne_survol": "#EEF0F3",   # un bouton du bandeau sous la souris
     "carte": "#FAF8F1",           # ivoire : cartes, tuiles, notice, graphiques
     "lisere": "#BEC7D4",           # bord des cartes et des tuiles
     "saisie": "#FFFFFF",           # tableaux, cases de saisie, listes
@@ -132,6 +137,11 @@ SOMBRE = {
     "moderne_principal": "#2D6CDF",
     "moderne_principal_survol": "#2459C0",
     "moderne_principal_texte": "#FFFFFF",
+    # Le bleu du bouton principal ne lit pas assez sur le fond sombre :
+    # texte de l'écran ouvert éclairci (6,2 pour 1 sur son fond).
+    "moderne_choisi_fond": "#22314D",
+    "moderne_choisi_texte": "#8FB4F5",
+    "moderne_survol": "#262A31",
     "carte": "#262521",
     "lisere": "#55565B",
     "saisie": "#302F2B",           # un cran plus clair que la carte

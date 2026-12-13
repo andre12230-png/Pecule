@@ -5,12 +5,13 @@ import shutil
 import sqlite3
 from datetime import date
 
-from PySide6.QtCore import QStandardPaths, Qt, QTimer
+from PySide6.QtCore import QPoint, QSize, QStandardPaths, Qt, QTimer
 from PySide6.QtGui import (
-    QIcon, QKeySequence, QShortcut,
+    QIcon, QKeySequence, QPixmap, QShortcut,
 )
 from PySide6.QtWidgets import (
-    QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QTabWidget,
+    QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QStackedWidget,
+    QButtonGroup,
     QPushButton, QStatusBar, QDialog, QDialogButtonBox, QMessageBox, QFileDialog,
     QLabel, QComboBox, QScrollArea, QFrame, QMenu,
 )
@@ -42,6 +43,8 @@ from ..sync import (
 )
 
 from .widgets import PeriodBar, confirmer, demander_montant
+from .habillage import fleches
+from .icones import icone
 from .dialogs import SettingsDialog, ComptesDialog, ArchivesDialog
 from .assistants import HarmonizeDialog, HarmonizeLabelsDialog, DuplicatesDialog
 from .impression import ApercuBilan, ApercuOperations
@@ -172,51 +175,86 @@ class MainWindow(QMainWindow):
         # Glisser-déposer de fichiers CSV
         self.setAcceptDrops(True)
 
-        # ── Menu d'actions vertical (à gauche) ──
-        # (Auparavant une barre d'outils horizontale ; déplacé à gauche pour
-        #  s'aligner sur les interfaces native et Qt.)
-        # Les actions sont rangées par intention — saisir, consulter, gérer
-        # ses données, régler, se faire aider — chaque groupe annoncé par un
-        # intitulé. Quinze boutons d'affilée ne se lisaient pas.
+        # ── Le cadre de la fenêtre (essai de design moderne) ──
+        # Décisions de l'auteur du 12-12-2026, avant / après accepté le
+        # 13-12-2026 (livrables\design-moderne\cadre\) :
+        # - les cinq écrans quittent les onglets pour le bandeau de gauche ;
+        # - « Nouvelle opération » et « Importer un relevé » montent en
+        #   boutons en haut de l'écran, à côté de son titre ;
+        # - les outils se regroupent : « Mes données… » et « Aide… » ;
+        # - le choix du compte passe en haut du bandeau ;
+        # - icônes Lucide à la place des émojis (module icones.py).
+        # Le bandeau doit tenir sans défiler sur un portable 1366 × 768
+        # (~689 px utiles, mesuré vraies polices) ; la fenêtre, en moitié
+        # d'écran (1 280 px).
+        carte, bord = T["moderne_carte"], T["moderne_bord"]
+        fond, titre_c = T["moderne_fond"], T["moderne_titre"]
+        discret = T["moderne_discret"]
+        choisi_fond, choisi_texte = (T["moderne_choisi_fond"],
+                                     T["moderne_choisi_texte"])
+        survol = T["moderne_survol"]
+        bleu, bleu_survol = T["moderne_principal"], T["moderne_principal_survol"]
+        blanc = T["moderne_principal_texte"]
+        fleche_bas, _ = fleches()
+
         menu = QWidget()
-        # 212 px, comme le Photovoltaïque et Recharges VE (11/10/2026 ; c'était
-        # 184). La fenêtre tient toujours en moitié d'écran (1280 px) : voir
-        # tests/test_ui_smoke.py et la mesure notée au JOURNAL.md.
-        menu.setFixedWidth(212)
+        menu.setObjectName("bandeau")
+        self.bandeau = menu
+        # 232 px (212 avant le cadre moderne) : la place de l'icône devant
+        # chaque libellé. La fenêtre tient toujours en moitié d'écran
+        # (tests/test_cadre_moderne.py).
+        menu.setFixedWidth(232)
         mv = QVBoxLayout(menu)
-        # 6 px en haut, comme Recharges VE : le nom de l'appli y prend place ;
-        # 4 px en bas, sous la version et « Quitter », comme les deux autres applis.
-        # Le menu doit tenir sans défiler sur
-        # un portable 1366 × 768 (~689 px utiles), mesuré vraies polices.
-        mv.setContentsMargins(8, 6, 8, 4)
-        mv.setSpacing(4)
+        mv.setContentsMargins(10, 12, 10, 6)
+        mv.setSpacing(1)
+        # Tout le style du bandeau en un endroit. Les boutons du bandeau
+        # portent la propriété « bandeau » : plats, texte gris, fond bleuté
+        # quand ils sont enfoncés (l'écran ouvert).
+        menu.setStyleSheet(f"""
+            QWidget#bandeau {{ background: {carte}; }}
+            QLabel {{ color: {discret}; }}
+            QLabel#marque {{ color: {T['bleu_nuit']}; font-size: 13pt;
+                font-weight: 700; }}
+            QLabel#titreSection {{ font-size: 8pt; font-weight: 600;
+                letter-spacing: 1px; padding: 10px 10px 3px; }}
+            QPushButton[bandeau="true"] {{
+                text-align: left; padding: 7px 10px; border: none;
+                border-radius: 8px; background: transparent; color: {discret}; }}
+            QPushButton[bandeau="true"]:hover {{
+                background: {survol}; color: {titre_c}; }}
+            QPushButton[bandeau="true"]:checked {{
+                background: {choisi_fond}; color: {choisi_texte};
+                font-weight: 600; }}
+            QPushButton#lienSoldes {{
+                text-align: left; border: none; background: transparent;
+                color: {choisi_texte}; padding: 3px 4px; font-size: 8pt; }}
+            QPushButton#lienSoldes:hover {{ text-decoration: underline; }}
+            QWidget#blocCompte QComboBox {{
+                background: {carte}; color: {titre_c};
+                border: 1px solid {bord}; border-radius: 7px; padding: 4px 8px; }}
+            QWidget#blocCompte QComboBox::drop-down {{ border: none; width: 22px; }}
+            QWidget#blocCompte QComboBox::down-arrow {{
+                image: url("{fleche_bas}"); width: 10px; height: 10px; }}
+            QWidget#pied {{ border-top: 1px solid {bord}; }}
+            QPushButton[pied="true"] {{
+                border: none; background: transparent; color: {discret};
+                font-size: 8pt; padding: 2px 5px; border-radius: 5px; }}
+            QPushButton[pied="true"]:hover {{ background: {survol}; color: {titre_c}; }}
+            QToolTip {{ background: {T['bulle_fond']}; color: {T['bulle_texte']};
+                border: 1px solid {T['bulle_cadre']}; padding: 2px; font-size: 9pt; }}
+        """)
 
-        # Couleurs du thème choisi (clair ou sombre), lues à la construction.
-        STYLE_BOUTON = (
-            "QPushButton {"
-            "  text-align:left; padding-left:8px;"
-            f"  border:1px solid {T['bouton_contour']}; border-radius:4px;"
-            f"  background:{T['bouton_fond']}; color:{T['bouton_texte']} }}"
-            "QPushButton:hover {"
-            f"  background:{T['bouton_survol']};"
-            f"  border-color:{T['bouton_survol_contour']} }}"
-            f"QPushButton:pressed {{ background:{T['bouton_actif']} }}")
-
-        # Le trait de separation est porte par le titre lui-meme : un
-        # QFrame d'un pixel de haut ne se peint pas de facon fiable, alors
-        # qu'une bordure de QLabel s'affiche toujours.
-        STYLE_TITRE = (
-            f"color:{T['texte_grise']}; font-size:8pt; font-weight:700;"
-            "letter-spacing:1px; padding:0 0 3px 3px;"
-            f"border-bottom:1px solid {T['filet']}")
-
-        def add_btn(text, slot, tip=""):
-            """Bouton du menu. Sans « slot », il ouvre seulement le menu
-            déroulant qu'on lui pose ensuite (setMenu)."""
-            b = QPushButton(text)
-            b.setMinimumHeight(30)
-            b.setStyleSheet(STYLE_BOUTON)
+        def bouton(texte, nom_icone, slot=None, tip="", cochable=False):
+            """Bouton du bandeau. Sans « slot », il ouvre seulement le menu
+            qu'on lui pose ensuite (setMenu)."""
+            b = QPushButton(texte)
+            b.setProperty("bandeau", True)
+            b.setIcon(icone(nom_icone, discret, 18,
+                            couleur_choisie=choisi_texte if cochable else None))
+            b.setIconSize(QSize(18, 18))
             b.setCursor(Qt.PointingHandCursor)
+            b.setCheckable(cochable)
+            b.setAutoDefault(False)
             if tip:
                 b.setToolTip(tip)
             if slot is not None:
@@ -224,249 +262,92 @@ class MainWindow(QMainWindow):
             mv.addWidget(b)
             return b
 
-        def add_section(titre, air=5):
-            """Intitulé de groupe : un peu d'air, un mot en petites capitales,
-            un filet. Renvoie ses widgets, pour pouvoir masquer le groupe.
+        def avec_menu(b, liste):
+            """Un clic sur le bouton `b` ouvre la liste `liste` juste en
+            dessous ; une petite flèche, à droite, dit qu'il en ouvre une.
+            Pas de setMenu() : avec lui, Qt réservait à gauche la place de sa
+            propre flèche, et l'icône se décalait de 10 px (vu le
+            13-12-2026)."""
+            b.liste = liste
+            b.clicked.connect(
+                lambda: liste.popup(b.mapToGlobal(QPoint(0, b.height()))))
+            ligne = QHBoxLayout(b)
+            ligne.setContentsMargins(0, 0, 10, 0)
+            ligne.addStretch()
+            fleche = QLabel()
+            image = QPixmap(fleche_bas)          # dessinée en 20 × 20
+            image.setDevicePixelRatio(2)         # affichée en 10 × 10
+            fleche.setPixmap(image)
+            fleche.setAttribute(Qt.WA_TransparentForMouseEvents, True)
+            ligne.addWidget(fleche)
 
-            5 px d'air (11 avant le 11/10/2026, 6 avant le 13/11/2026, pour
-            la place du bouton « Quitter ») : avec le nom de l'appli et
-            son sous-titre en tête, le menu doit encore tenir sans défiler
-            sur un portable 1366 × 768 (~689 px utiles), mesuré vraies
-            polices."""
-            espace = QWidget()
-            espace.setFixedHeight(air)
-            mv.addWidget(espace)
+        def section(titre):
+            """Intitulé de groupe, en petites capitales grises."""
             lbl = QLabel(titre.upper())
-            lbl.setStyleSheet(STYLE_TITRE)
+            lbl.setObjectName("titreSection")
             mv.addWidget(lbl)
-            mv.addSpacing(2)
-            return espace, lbl
+            return lbl
 
-        # Le nom de l'appli en tête, comme le Photovoltaïque et Recharges VE
-        # (11/10/2026) : bleu nuit, gras. Il précède le premier titre de
-        # section, qui reçoit donc ses 11 px d'air comme les suivants.
+        # Le nom de l'appli en tête, avec son logo et son sous-titre.
+        logo = QWidget()
+        ligne_logo = QHBoxLayout(logo)
+        ligne_logo.setContentsMargins(6, 0, 0, 0)
+        ligne_logo.setSpacing(9)
+        ico = fichier_livre("Budget.ico")
+        if ico:
+            image_logo = QLabel()
+            image_logo.setPixmap(QIcon(ico).pixmap(30, 30))
+            ligne_logo.addWidget(image_logo)
+        noms = QVBoxLayout()
+        noms.setSpacing(0)
         marque = QLabel("Pécule")
-        marque.setStyleSheet(
-            f"color:{T['bleu_nuit']}; font-size:13pt; font-weight:700; padding:2px 2px 0")
-        mv.addWidget(marque)
-        # Son sous-titre dit ce que l'appli apporte, comme celui de Recharges
-        # VE (« Coût réel de vos recharges ») et dans les mots du site
-        # (choix de l'auteur du 11/10/2026). Gris des titres de section.
+        marque.setObjectName("marque")
+        noms.addWidget(marque)
         sous_titre = QLabel("Vos comptes et votre budget")
-        sous_titre.setStyleSheet(
-            f"color:{T['texte_grise']}; font-size:8pt; padding:0 2px")
-        mv.addWidget(sous_titre)
+        sous_titre.setStyleSheet("font-size:8pt")
+        noms.addWidget(sous_titre)
+        ligne_logo.addLayout(noms, 1)
+        mv.addWidget(logo)
 
         # ── Compte affiché ──
         # Le compte choisi commande TOUT l'écran : bilan, opérations, budget,
-        # prévisionnel. Il ouvre donc la rangée d'onglets, à gauche (posé plus
-        # bas, setCornerWidget) : on lit le compte, puis la vue. Dans le menu,
-        # il le faisait déborder sur un portable 1366 × 768 ; sur la ligne
-        # « Période », il ne tient pas en moitié d'écran (choix de l'auteur
-        # du 01/10/2026). Le tout disparaît quand il n'y a qu'un seul compte.
+        # prévisionnel. Il se lit donc en premier, en haut du bandeau, avant
+        # les écrans. Le tout disparaît quand il n'y a qu'un seul compte.
         self.compte_espace = QWidget()
-        coin = QHBoxLayout(self.compte_espace)
-        coin.setContentsMargins(8, 2, 4, 2)
-        coin.setSpacing(6)
-        self.compte_label = QLabel("Compte :")
-        coin.addWidget(self.compte_label)
+        self.compte_espace.setObjectName("blocCompte")
+        bloc = QVBoxLayout(self.compte_espace)
+        bloc.setContentsMargins(2, 10, 2, 4)
+        bloc.setSpacing(2)
+        self.compte_label = QLabel("Compte")
+        self.compte_label.setStyleSheet("font-size:8pt; padding-left:2px")
+        bloc.addWidget(self.compte_label)
         self.compte_combo = QComboBox()
         self.compte_combo.setToolTip(
             "Compte bancaire affiché. Chaque compte a ses propres "
             "opérations, budgets et prévisionnel.")
         self.compte_combo.currentIndexChanged.connect(self.on_compte_changed)
-        coin.addWidget(self.compte_combo)
+        bloc.addWidget(self.compte_combo)
         # Les soldes de tous les comptes et leur total. Nommé « Soldes des
         # comptes » : « Tous les comptes » laissait croire que l'écran
         # allait réunir tous les comptes (retour d'un utilisateur, 04-12-2026).
-        self.btn_recap = QPushButton("📊 Soldes des comptes")
+        self.btn_recap = QPushButton("Soldes des comptes")
+        self.btn_recap.setObjectName("lienSoldes")
+        self.btn_recap.setIcon(icone("chart-column", choisi_texte, 14))
+        self.btn_recap.setCursor(Qt.PointingHandCursor)
         self.btn_recap.setToolTip(
             "Le solde de chaque compte côte à côte, et leur total "
             "(l'écran, lui, reste sur le compte choisi)")
         self.btn_recap.setAutoDefault(False)
         self.btn_recap.clicked.connect(self.action_recap_comptes)
-        coin.addWidget(self.btn_recap)
+        bloc.addWidget(self.btn_recap)
+        mv.addWidget(self.compte_espace)
+        mv.addSpacing(8)
 
-        # Juste sous le nom de l'appli : un peu d'air suffit.
-        add_section("Saisie", air=4)
-        add_btn("➕ Nouvelle opération", self.action_new_tx,
-                "Saisir une opération à la main (Insert, dans l'onglet "
-                "Opérations)")
-        add_btn("📥 Importer un relevé", self.action_import,
-                "Relevé bancaire CSV ou OFX téléchargé chez votre banque, ou "
-                "fichier QIF exporté depuis un autre logiciel de comptes "
-                "(Money, Quicken…)")
-
-        add_section("Consulter")
-        add_btn("🔎 Rechercher", self.action_search,
-                "Recherche dans tout l'historique (Ctrl+F) : "
-                "libellé, note, catégorie, montant, date")
-        # « Imprimer… » remplace « Rapport mensuel » (19/10/2026) : un seul
-        # bouton, qui demande quoi imprimer, puis montre un aperçu. Le menu
-        # garde ainsi sa hauteur (il doit tenir sur un portable 1366 × 768).
-        # Pas d'emoji 🖨 dans le sous-menu : il reprendrait celui du bouton.
-        self.menu_imprimer = QMenu(self)
-        self.menu_imprimer.setToolTipsVisible(True)
-        for texte, action, aide in (
-                ("📄 Rapport du mois", self.action_monthly_report,
-                 "Synthèse du mois : revenus, dépenses, budgets, "
-                 "plus grosses dépenses"),
-                ("📋 Opérations affichées", self.action_imprimer_operations,
-                 "La liste de l'onglet Opérations, telle qu'elle est "
-                 "affichée : période choisie en haut (mois, année ou "
-                 "toute la période), filtres (non pointées…) et tri"),
-                ("🏠 Bilan avec graphiques", self.action_imprimer_bilan,
-                 "Le Bilan de la période choisie en haut : tuiles, "
-                 "bandeaux, graphiques et listes, sur fond clair")):
-            act = self.menu_imprimer.addAction(texte)
-            act.setToolTip(aide)
-            act.triggered.connect(action)
-        self.btn_imprimer = add_btn(
-            "🖨 Imprimer…", None,
-            "Imprimer ou enregistrer en PDF le rapport du mois, la liste "
-            "des opérations ou le Bilan, après un aperçu")
-        self.btn_imprimer.setMenu(self.menu_imprimer)
-
-        add_section("Mes données")
-        # Les sauvegardes automatiques restent sur le même disque que la
-        # base : celle-ci part sur une clé ou un disque externe.
-        add_btn("💾 Sauvegarde externe", self.action_sauvegarde_externe,
-                "Copie vos données sur une clé USB ou un disque externe, "
-                "dans un dossier daté, et vérifie la copie")
-
-        # Un seul bouton, qui ouvre les outils de rangement : quatre boutons
-        # d'affilée faisaient déborder le menu sur un portable (choix de
-        # l'auteur du 01/10/2026). Libellés courts, qui disent ce qu'on
-        # obtient (relecture du 30/09/2026). Il avait sa propre section,
-        # « Mettre au propre », dont le titre redisait son seul bouton :
-        # ranger ses catégories, c'est toucher à ses données (11/10/2026).
-        # Aucun outil ne reprend l'emoji 🧹 du bouton qui les ouvre.
-        self.menu_propre = QMenu(self)
-        self.menu_propre.setToolTipsVisible(True)
-        for texte, action, aide in (
-                ("🧽 Nettoyer les catégories", self.action_clean_cats,
-                 "Ramène les catégories venues des banques aux noms de Pécule"),
-                ("🔧 Suggérer des catégories", self.action_harmonize,
-                 "Suggère une catégorie d'après le libellé (motifs prédéfinis)"),
-                # Ancien onglet, passé ici le 01/10/2026 : il sert à ranger.
-                ("🔖 Ranger les sous-catégories", self.action_sous_categories,
-                 "Renommer, fusionner ou vider les sous-catégories "
-                 "employées dans vos opérations"),
-                ("🔠 Harmoniser les libellés", self.action_harmonize_labels,
-                 "Harmonise majuscules et minuscules, et regroupe les variantes des libellés "
-                 "(opérations et récurrences)"),
-                ("🔍 Chercher les doublons", self.action_find_duplicates,
-                 "Repère les opérations en double (même date, même montant, "
-                 "même libellé) et vous laisse choisir lesquelles supprimer")):
-            act = self.menu_propre.addAction(texte)
-            act.setToolTip(aide)
-            act.triggered.connect(action)
-        self.btn_propre = add_btn(
-            "🧹 Mettre au propre…", None,
-            "Nettoyer les catégories, suggérer des catégories, ranger les "
-            "sous-catégories, harmoniser les libellés, chercher les doublons")
-        self.btn_propre.setMenu(self.menu_propre)
-
-        add_btn("📦 Archiver", self.action_archives,
-                "Met de côté les opérations anciennes : elles sortent des "
-                "listes sans être supprimées")
-        # Exporter / Restaurer (JSON) ont quitté ce menu le 15/09/2026 pour
-        # « ⚙️ Paramètres », partie « Avancé » : ils servent à transférer ou
-        # fusionner deux installations, pas au quotidien. Pour se protéger,
-        # l'utilisateur a désormais « Sauvegarde externe ».
-        # Porte de secours après une mise à jour : sans elle, l'invite du
-        # premier lancement est la seule occasion de retrouver son fichier.
-        self.btn_reprendre = add_btn(
-            "📂 Reprendre un fichier", self.action_reprendre_donnees,
-            "Copie ici le comptes.db d'une ancienne installation. "
-            "Possible tant que cette installation est vide.")
-
-        add_section("Réglages")
-        # Ancien onglet, passé ici le 01/10/2026 : on le règle une fois, puis
-        # il travaille seul à chaque import.
-        add_btn("🧠 Règles auto", self.action_regles,
-                "Les règles qui classent toutes seules les opérations "
-                "importées, d'après leur libellé")
-        add_btn("🏦 Mes comptes", self.action_comptes,
-                "Ajouter, renommer ou supprimer un compte bancaire")
-        add_btn("⚙️ Paramètres", self.action_settings,
-                "Solde et date de départ du compte affiché, apparence, "
-                "taille du texte, transfert vers une autre installation")
-
-        add_section("Aide")
-        add_btn("📖 Notice", self.action_notice,
-                "Mode d'emploi et glossaire")
-        add_btn("💬 Votre avis", self.action_avis,
-                "Signaler un problème ou proposer une idée "
-                "(questionnaire en ligne, dans votre navigateur)")
-        # Libellé court : le menu de gauche fixe la largeur minimale de la
-        # fenêtre, qui doit tenir en moitié d'écran.
-        # Infobulle commune aux trois applis (11/10/2026).
-        add_btn("🔄 Mise à jour", self.action_mise_a_jour,
-                "Voir s'il existe une version plus récente (la page s'ouvre "
-                "dans votre navigateur ; rien n'est vérifié automatiquement)")
-        mv.addStretch()
-        # La version en pied, comme le Photovoltaïque et Recharges VE
-        # (11/10/2026) : utile pour une capture d'écran ou un signalement,
-        # sans qu'on la lise tous les jours. Gris des titres de section.
-        # Sur la même ligne, à droite : un petit bouton « Quitter »
-        # (13/11/2026, demande d'un utilisateur : plus parlant que la croix).
-        # Petit et sur cette ligne, car un bouton de plus à la taille des
-        # autres faisait déborder le menu sur un portable 1366 × 768 (choix
-        # de l'auteur). Il passe par close() : mêmes protections que la croix
-        # (saisie non enregistrée, sauvegarde à la fermeture).
-        pied = QWidget()
-        ligne_pied = QHBoxLayout(pied)
-        ligne_pied.setContentsMargins(0, 0, 0, 0)
-        ligne_pied.setSpacing(4)
-        version = QLabel(f"v{APP_VERSION}")
-        # La règle QToolTip rend ses couleurs à l'infobulle, qui hérite sinon
-        # du gris de l'étiquette (même piège que dans le Bilan).
-        version.setStyleSheet(
-            f"QLabel {{ color:{T['texte_grise']}; font-size:8pt; "
-            f"padding:0 3px }} "
-            f"QToolTip {{ background:{T['bulle_fond']}; "
-            f"color:{T['bulle_texte']}; border:1px solid {T['bulle_cadre']}; "
-            f"padding:2px; font-size:9pt }}")
-        ligne_pied.addWidget(version)
-        ligne_pied.addStretch()
-        # Un vrai bouton (plus lisible qu'un clic sur le numéro), petit et
-        # dans le pied comme « Quitter » : le menu ne grandit pas
-        # (demande de l'auteur, 18/11/2026).
-        # Sans émoji : la ligne (version, À propos, Quitter) tient à peine
-        # dans la largeur du menu, le libellé s'affichait « À prop ».
-        self.btn_a_propos = QPushButton("À propos")
-        self.btn_a_propos.setStyleSheet(
-            STYLE_BOUTON + "QPushButton { font-size:8pt; padding:1px 4px }")
-        self.btn_a_propos.setCursor(Qt.PointingHandCursor)
-        self.btn_a_propos.setToolTip("Version, licence, auteur et page du projet")
-        self.btn_a_propos.clicked.connect(lambda: self.action_a_propos())
-        ligne_pied.addWidget(self.btn_a_propos)
-        self.btn_quitter = QPushButton("🚪 Quitter")
-        self.btn_quitter.setStyleSheet(
-            STYLE_BOUTON + "QPushButton { font-size:8pt; padding:1px 6px }")
-        self.btn_quitter.setCursor(Qt.PointingHandCursor)
-        self.btn_quitter.setToolTip("Fermer Pécule (Ctrl+Q)")
-        self.btn_quitter.clicked.connect(lambda: self.close())
-        ligne_pied.addWidget(self.btn_quitter)
-        mv.addWidget(pied)
-
-        # Raccourci Ctrl+F (auparavant porté par l'action de la barre d'outils).
-        sc_search = QShortcut(QKeySequence("Ctrl+F"), self)
-        sc_search.activated.connect(self.action_search)
-        # Ctrl+Q : comme le bouton « Quitter ».
-        sc_quitter = QShortcut(QKeySequence("Ctrl+Q"), self)
-        sc_quitter.activated.connect(lambda: self.close())
-
-        # ── Zone de droite : barre de période + onglets ──
-        right = QWidget()
-        cv = QVBoxLayout(right)
-        cv.setContentsMargins(0, 0, 0, 0); cv.setSpacing(0)
-        self.period_bar = PeriodBar()
-        cv.addWidget(self.period_bar)
-
-        # Onglets / vues
-        self.tabs = QTabWidget()
+        # ── Les cinq écrans ──
+        # Un bouton par écran ; un seul enfoncé à la fois (groupe exclusif).
+        # Leur bulle dit ce que l'écran contient : c'est aussi la phrase
+        # écrite sous le titre de l'écran (les mots de la Notice, § 3).
+        self.ecrans = QStackedWidget()
         self.bilan_view = BilanView(db)
         self.ops_view = OperationsView(db)
         self.budget_view = BudgetView(db)
@@ -474,67 +355,304 @@ class MainWindow(QMainWindow):
         self.subs_view = SubcategoriesView(db)
         self.rules_view = RulesView(db)
         self.prev_view = PrevisionnelView(db)
+        self.groupe_ecrans = QButtonGroup(self)
+        self.groupe_ecrans.setExclusive(True)
+        self.boutons_ecrans = []
+        for vue, nom, nom_icone, phrase in (
+                (self.bilan_view, "Bilan", "house",
+                 "Vue d'ensemble de la période : solde, mouvements du mois, "
+                 "épargne, et où va votre argent"),
+                (self.ops_view, "Opérations", "list",
+                 "Toutes vos opérations, à rechercher, pointer, modifier ou "
+                 "supprimer"),
+                (self.budget_view, "Budget", "target",
+                 "Vos dépenses face au budget mensuel de chaque catégorie"),
+                (self.cats_view, "Catégories", "tag",
+                 "Vos opérations rangées par catégorie, avec leur total"),
+                (self.prev_view, "Prévisionnel", "calendar-clock",
+                 "Vos opérations récurrentes et les échéances des 12 "
+                 "prochains mois")):
+            index = self.ecrans.addWidget(vue)
+            b = bouton(nom, nom_icone, tip=phrase, cochable=True)
+            self.groupe_ecrans.addButton(b, index)
+            self.boutons_ecrans.append(b)
+        self.boutons_ecrans[0].setChecked(True)
+        self.groupe_ecrans.idClicked.connect(self.ecrans.setCurrentIndex)
 
-        self.tabs.addTab(self.bilan_view, "🏠 Bilan")
-        self.tabs.addTab(self.ops_view, "📋 Opérations")
-        self.tabs.addTab(self.budget_view, "🎯 Budget")
-        self.tabs.addTab(self.cats_view, "🏷️ Catégories")
-        self.tabs.addTab(self.prev_view, "🔮 Prévisionnel")
-        # Une phrase par onglet, au survol : ce que la page contient. C'est
-        # le sous-titre des pages du Photovoltaïque et de Recharges VE, ici
-        # sans titre en tête qui prendrait de la hauteur (choix de l'auteur
-        # du 11/10/2026). Les mots de la Notice, § 3.
-        for i, phrase in enumerate((
-                "Vue d'ensemble de la période : solde, mouvements du mois, "
-                "épargne, et où va votre argent",
-                "Toutes vos opérations, à rechercher, pointer, modifier ou "
-                "supprimer",
-                "Vos dépenses face au budget mensuel de chaque catégorie",
-                "Vos opérations rangées par catégorie, avec leur total",
-                "Vos opérations récurrentes et les échéances des 12 prochains "
-                "mois")):
-            self.tabs.setTabToolTip(i, phrase)
-        self.tabs.setCornerWidget(self.compte_espace, Qt.TopLeftCorner)
+        section("Outils")
+        bouton("Rechercher", "search", self.action_search,
+               "Recherche dans tout l'historique (Ctrl+F) : "
+               "libellé, note, catégorie, montant, date")
+        # Un seul bouton, qui demande quoi imprimer, puis montre un aperçu.
+        self.menu_imprimer = QMenu(self)
+        self.menu_imprimer.setToolTipsVisible(True)
+        for texte, action, aide in (
+                ("Rapport du mois", self.action_monthly_report,
+                 "Synthèse du mois : revenus, dépenses, budgets, "
+                 "plus grosses dépenses"),
+                ("Opérations affichées", self.action_imprimer_operations,
+                 "La liste de l'écran Opérations, telle qu'elle est "
+                 "affichée : période choisie en haut (mois, année ou "
+                 "toute la période), filtres (non pointées…) et tri"),
+                ("Bilan avec graphiques", self.action_imprimer_bilan,
+                 "Le Bilan de la période choisie en haut : tuiles, "
+                 "bandeaux, graphiques et listes, sur fond clair")):
+            act = self.menu_imprimer.addAction(texte)
+            act.setToolTip(aide)
+            # Le lambda appelle la méthode au moment du clic (et non celle
+            # lue à la construction) : un test peut ainsi la remplacer.
+            act.triggered.connect(lambda _=False, a=action.__name__:
+                                  getattr(self, a)())
+        self.btn_imprimer = bouton(
+            "Imprimer…", "printer",
+            tip="Imprimer ou enregistrer en PDF le rapport du mois, la liste "
+                "des opérations ou le Bilan, après un aperçu")
+        avec_menu(self.btn_imprimer, self.menu_imprimer)
 
-        # Sous-catégories et Règles auto ne sont plus des onglets : elles
-        # servent rarement et s'ouvrent depuis le menu de gauche, chacune
-        # dans sa fenêtre (choix de l'auteur du 01/10/2026). Les fenêtres
-        # sont construites une fois pour toutes et rouvertes à la demande.
+        # « Mes données… » : ce qui touche au fichier des comptes. Il réunit
+        # l'ancienne section « Mes données » du menu (12-12-2026).
+        self.menu_donnees = QMenu(self)
+        self.menu_donnees.setToolTipsVisible(True)
+        # Les sauvegardes automatiques restent sur le même disque que la
+        # base : celle-ci part sur une clé ou un disque externe.
+        self._ajouter_action(
+            self.menu_donnees, "Sauvegarde externe", "action_sauvegarde_externe",
+            "Copie vos données sur une clé USB ou un disque externe, "
+            "dans un dossier daté, et vérifie la copie")
+        # Les outils de rangement, dans un sous-menu : libellés courts, qui
+        # disent ce qu'on obtient (relecture du 30/09/2026).
+        self.menu_propre = QMenu("Mettre au propre", self)
+        self.menu_propre.setToolTipsVisible(True)
+        for texte, action, aide in (
+                ("Nettoyer les catégories", "action_clean_cats",
+                 "Ramène les catégories venues des banques aux noms de Pécule"),
+                ("Suggérer des catégories", "action_harmonize",
+                 "Suggère une catégorie d'après le libellé (motifs prédéfinis)"),
+                ("Ranger les sous-catégories", "action_sous_categories",
+                 "Renommer, fusionner ou vider les sous-catégories "
+                 "employées dans vos opérations"),
+                ("Harmoniser les libellés", "action_harmonize_labels",
+                 "Harmonise majuscules et minuscules, et regroupe les "
+                 "variantes des libellés (opérations et récurrences)"),
+                ("Chercher les doublons", "action_find_duplicates",
+                 "Repère les opérations en double (même date, même montant, "
+                 "même libellé) et vous laisse choisir lesquelles supprimer")):
+            self._ajouter_action(self.menu_propre, texte, action, aide)
+        act_propre = self.menu_donnees.addMenu(self.menu_propre)
+        act_propre.setToolTip(
+            "Nettoyer les catégories, suggérer des catégories, ranger les "
+            "sous-catégories, harmoniser les libellés, chercher les doublons")
+        self._ajouter_action(
+            self.menu_donnees, "Archiver", "action_archives",
+            "Met de côté les opérations anciennes : elles sortent des "
+            "listes sans être supprimées")
+        # Porte de secours après une mise à jour : sans elle, l'invite du
+        # premier lancement est la seule occasion de retrouver son fichier.
+        # Visible seulement tant que l'installation est vide (refresh_all).
+        self.act_reprendre = self._ajouter_action(
+            self.menu_donnees, "Reprendre un fichier", "action_reprendre_donnees",
+            "Copie ici le comptes.db d'une ancienne installation. "
+            "Possible tant que cette installation est vide.")
+        self.btn_donnees = bouton(
+            "Mes données…", "database",
+            tip="Sauvegarde externe, mise au propre, archivage, reprise "
+                "d'un fichier d'une ancienne installation")
+        avec_menu(self.btn_donnees, self.menu_donnees)
+
+        section("Réglages")
+        bouton("Règles auto", "wand-sparkles", self.action_regles,
+               "Les règles qui classent toutes seules les opérations "
+               "importées, d'après leur libellé")
+        bouton("Mes comptes", "landmark", self.action_comptes,
+               "Ajouter, renommer ou supprimer un compte bancaire")
+        bouton("Paramètres", "settings", self.action_settings,
+               "Solde et date de départ du compte affiché, apparence, "
+               "taille du texte, transfert vers une autre installation")
+        self.menu_aide = QMenu(self)
+        self.menu_aide.setToolTipsVisible(True)
+        self._ajouter_action(self.menu_aide, "Notice", "action_notice",
+                             "Mode d'emploi et glossaire")
+        self._ajouter_action(self.menu_aide, "Votre avis", "action_avis",
+                             "Signaler un problème ou proposer une idée "
+                             "(questionnaire en ligne, dans votre navigateur)")
+        # Infobulle commune aux trois applis (11/10/2026).
+        self._ajouter_action(self.menu_aide, "Mise à jour", "action_mise_a_jour",
+                             "Voir s'il existe une version plus récente (la "
+                             "page s'ouvre dans votre navigateur ; rien n'est "
+                             "vérifié automatiquement)")
+        self.btn_aide = bouton("Aide…", "circle-question-mark",
+                               tip="Notice, votre avis, mise à jour")
+        avec_menu(self.btn_aide, self.menu_aide)
+        mv.addStretch()
+
+        # La version en pied, utile pour une capture d'écran ou un
+        # signalement, avec deux petits boutons sur la même ligne :
+        # « À propos » (18/11/2026) et « Quitter » (13/11/2026, demande d'un
+        # utilisateur : plus parlant que la croix). « Quitter » passe par
+        # close() : mêmes protections que la croix (saisie non enregistrée,
+        # sauvegarde à la fermeture).
+        pied = QWidget()
+        pied.setObjectName("pied")
+        pied.setAttribute(Qt.WA_StyledBackground, True)
+        ligne_pied = QHBoxLayout(pied)
+        ligne_pied.setContentsMargins(4, 6, 0, 0)
+        ligne_pied.setSpacing(2)
+        version = QLabel(f"v{APP_VERSION}")
+        version.setStyleSheet("font-size:8pt")
+        ligne_pied.addWidget(version)
+        ligne_pied.addStretch()
+        self.btn_a_propos = QPushButton("À propos")
+        self.btn_quitter = QPushButton("Quitter")
+        self.btn_quitter.setIcon(icone("log-out", discret, 13))
+        for b, tip, slot in (
+                (self.btn_a_propos, "Version, licence, auteur et page du projet",
+                 lambda: self.action_a_propos()),
+                (self.btn_quitter, "Fermer Pécule (Ctrl+Q)",
+                 lambda: self.close())):
+            b.setProperty("pied", True)
+            b.setCursor(Qt.PointingHandCursor)
+            b.setAutoDefault(False)
+            b.setToolTip(tip)
+            b.clicked.connect(slot)
+            ligne_pied.addWidget(b)
+        mv.addWidget(pied)
+
+        # Raccourcis : Ctrl+F (recherche), Ctrl+Q (comme « Quitter »).
+        sc_search = QShortcut(QKeySequence("Ctrl+F"), self)
+        sc_search.activated.connect(self.action_search)
+        sc_quitter = QShortcut(QKeySequence("Ctrl+Q"), self)
+        sc_quitter.activated.connect(lambda: self.close())
+        # Ctrl+Tab et Ctrl+Maj+Tab passent à l'écran suivant ou précédent,
+        # comme le faisaient les onglets ; on fait le tour.
+        sc_suivant = QShortcut(QKeySequence("Ctrl+Tab"), self)
+        sc_suivant.activated.connect(lambda: self._ecran_voisin(+1))
+        sc_precedent = QShortcut(self)
+        # Avec Maj, Windows envoie « Backtab » au lieu de « Tab » : on
+        # écoute les deux écritures.
+        sc_precedent.setKeys([QKeySequence("Ctrl+Shift+Tab"),
+                              QKeySequence("Ctrl+Shift+Backtab")])
+        sc_precedent.activated.connect(lambda: self._ecran_voisin(-1))
+
+        # ── Zone de droite : en-tête de l'écran, puis l'écran ──
+        right = QWidget()
+        right.setObjectName("zoneDroite")
+        right.setAttribute(Qt.WA_StyledBackground, True)
+        right.setStyleSheet(f"QWidget#zoneDroite {{ background: {fond}; }}")
+        cv = QVBoxLayout(right)
+        cv.setContentsMargins(0, 0, 0, 0)
+        cv.setSpacing(0)
+
+        # L'en-tête : titre de l'écran et sa phrase, les deux boutons de
+        # saisie, puis la barre de période.
+        self.entete = QWidget()
+        self.entete.setObjectName("enteteEcran")
+        self.entete.setAttribute(Qt.WA_StyledBackground, True)
+        self.entete.setStyleSheet(f"""
+            QWidget#enteteEcran {{ background: {fond}; }}
+            QWidget#enteteEcran QLabel {{ color: {discret}; }}
+            QLabel#titreEcran {{ color: {titre_c}; font-size: 15pt;
+                font-weight: 600; }}
+            QWidget#enteteEcran QPushButton {{
+                background: {carte}; color: {titre_c}; border: 1px solid {bord};
+                border-radius: 7px; padding: 5px 10px; }}
+            QWidget#enteteEcran QPushButton:hover {{ background: {survol}; }}
+            QWidget#enteteEcran QPushButton:disabled {{ color: {discret}; }}
+            /* « QWidget#enteteEcran » en tête : sans lui, la règle générale
+               des boutons de l'en-tête l'emportait et le bouton restait
+               blanc (vu le 13-12-2026). */
+            QWidget#enteteEcran QPushButton#btnImporter,
+            QWidget#enteteEcran QPushButton#btnNouvelle {{
+                padding: 7px 13px; font-weight: 600; border-radius: 8px; }}
+            QWidget#enteteEcran QPushButton#btnNouvelle {{
+                background: {bleu}; color: {blanc}; border: 1px solid {bleu}; }}
+            QWidget#enteteEcran QPushButton#btnNouvelle:hover {{
+                background: {bleu_survol}; border: 1px solid {bleu_survol}; }}
+            QWidget#enteteEcran QComboBox {{
+                background: {carte}; color: {titre_c}; border: 1px solid {bord};
+                border-radius: 7px; padding: 4px 8px; }}
+            QWidget#enteteEcran QComboBox:disabled {{ color: {discret}; }}
+            QWidget#enteteEcran QComboBox::drop-down {{ border: none; width: 22px; }}
+            QWidget#enteteEcran QComboBox::down-arrow {{
+                image: url("{fleche_bas}"); width: 10px; height: 10px; }}
+            QWidget#enteteEcran QCheckBox {{ color: {titre_c}; }}
+        """)
+        ev = QVBoxLayout(self.entete)
+        ev.setContentsMargins(20, 12, 20, 6)
+        ev.setSpacing(8)
+        ligne_titre = QHBoxLayout()
+        ligne_titre.setSpacing(8)
+        textes = QVBoxLayout()
+        textes.setSpacing(0)
+        self.titre_ecran = QLabel()
+        self.titre_ecran.setObjectName("titreEcran")
+        textes.addWidget(self.titre_ecran)
+        self.phrase_ecran = QLabel()
+        # Elle passe à la ligne plutôt que d'élargir la fenêtre.
+        self.phrase_ecran.setWordWrap(True)
+        textes.addWidget(self.phrase_ecran)
+        ligne_titre.addLayout(textes, 1)
+        self.btn_importer = QPushButton("Importer un relevé")
+        self.btn_importer.setObjectName("btnImporter")
+        self.btn_importer.setIcon(icone("file-down", titre_c, 16))
+        self.btn_importer.setToolTip(
+            "Relevé bancaire CSV ou OFX téléchargé chez votre banque, ou "
+            "fichier QIF exporté depuis un autre logiciel de comptes "
+            "(Money, Quicken…)")
+        self.btn_importer.clicked.connect(lambda: self.action_import())
+        self.btn_nouvelle = QPushButton("Nouvelle opération")
+        self.btn_nouvelle.setObjectName("btnNouvelle")
+        self.btn_nouvelle.setIcon(icone("plus", blanc, 16))
+        self.btn_nouvelle.setToolTip(
+            "Saisir une opération à la main (Insert, dans l'écran Opérations)")
+        self.btn_nouvelle.clicked.connect(lambda: self.action_new_tx())
+        for b in (self.btn_importer, self.btn_nouvelle):
+            b.setIconSize(QSize(16, 16))
+            b.setCursor(Qt.PointingHandCursor)
+            b.setAutoDefault(False)
+            ligne_titre.addWidget(b, 0, Qt.AlignTop)
+        ev.addLayout(ligne_titre)
+        self.period_bar = PeriodBar()
+        self.period_bar.layout().setContentsMargins(0, 0, 0, 0)
+        ev.addWidget(self.period_bar)
+        cv.addWidget(self.entete)
+
+        # Sous-catégories et Règles auto ne sont pas des écrans : elles
+        # servent rarement et s'ouvrent depuis le bandeau, chacune dans sa
+        # fenêtre (choix de l'auteur du 01/10/2026). Les fenêtres sont
+        # construites une fois pour toutes et rouvertes à la demande.
         self.fenetre_sous_cats = self._fenetre_de_vue(
             self.subs_view, "Sous-catégories")
         self.fenetre_regles = self._fenetre_de_vue(
             self.rules_view, "Règles automatiques")
 
-        cv.addWidget(self.tabs)
+        cv.addWidget(self.ecrans, 1)
+        self._suivre_ecran(0)
 
-        # ── Assemblage : menu à gauche, contenu à droite ──
+        # ── Assemblage : bandeau à gauche, écran à droite ──
         central = QWidget()
         root = QHBoxLayout(central)
         root.setContentsMargins(0, 0, 0, 0); root.setSpacing(0)
-        # Le menu défile si la fenêtre est trop courte pour lui. Ses seize
-        # boutons d'alors (quatorze aujourd'hui, 11/10/2026) réclamaient
-        # 730 px de haut — mesuré — et fixaient à
-        # eux seuls la hauteur minimale de la fenêtre à 754 px : trop pour un
-        # portable 1366 × 768, où le bas de l'écran passait sous la barre des
-        # tâches. Sur un grand écran, rien ne change : aucune barre de
-        # défilement n'apparaît tant que la place suffit.
+        # Le bandeau défile si la fenêtre est trop courte pour lui (portable
+        # 1366 × 768, police « Grande ») ; sur un grand écran, aucune barre
+        # n'apparaît. Un trait fin le sépare de l'écran.
         menu_defilant = QScrollArea()
+        menu_defilant.setObjectName("bandeauDefilant")
         menu_defilant.setWidget(menu)
         menu_defilant.setWidgetResizable(True)
         menu_defilant.setFrameShape(QFrame.NoFrame)
         menu_defilant.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        menu_defilant.setFixedWidth(menu.width())
+        menu_defilant.setStyleSheet(
+            f"QScrollArea#bandeauDefilant {{ background: {carte}; "
+            f"border: none; border-right: 1px solid {bord}; }}")
+        menu_defilant.setFixedWidth(menu.width() + 1)
 
-        # Quand la barre de défilement paraît (fenêtre basse, police
-        # « Grande »), elle prenait sa place DANS les 212 px : le menu était
-        # rogné d'environ 14 px à droite (analyse du 16/10/2026). Le cadre
-        # s'élargit donc de la largeur de la barre tant qu'elle est là, et
-        # reprend 212 px quand elle s'en va. La barre paraît dès que sa plage
-        # de défilement n'est plus nulle : on suit ce signal.
+        # Quand la barre de défilement paraît, elle prenait sa place DANS le
+        # bandeau, qui était rogné à droite (analyse du 16/10/2026). Le cadre
+        # s'élargit donc de la largeur de la barre tant qu'elle est là.
         barre = menu_defilant.verticalScrollBar()
 
         def ajuster_largeur_du_menu(_minimum, maximum):
-            largeur = menu.width()
+            largeur = menu.width() + 1
             if maximum > 0:
                 largeur += barre.sizeHint().width()
             menu_defilant.setFixedWidth(largeur)
@@ -555,7 +673,7 @@ class MainWindow(QMainWindow):
         self.subs_view.sub_changed.connect(self.refresh_all)
         self.prev_view.changed.connect(self.refresh_all)
         self.bilan_view.goto_budget.connect(
-            lambda: self.tabs.setCurrentWidget(self.budget_view))
+            lambda: self.ecrans.setCurrentWidget(self.budget_view))
         # Le bandeau « solde de départ non renseigné » : Paramètres sur un
         # compte vide, sinon la question du solde au jour du relevé.
         self.bilan_view.goto_parametres.connect(self.regler_solde_depart)
@@ -564,13 +682,19 @@ class MainWindow(QMainWindow):
         # Le bandeau de rappel de sauvegarde externe lance la sauvegarde.
         self.bilan_view.sauvegarde_demandee.connect(
             lambda: self.action_sauvegarde_externe())
-        self.tabs.currentChanged.connect(self.refresh_current)
+        self.ecrans.currentChanged.connect(self._suivre_ecran)
+        self.ecrans.currentChanged.connect(self.refresh_current)
         self.period_bar.period_changed.connect(self.on_period_changed)
         self.period_bar.date_mode_changed.connect(self.on_date_mode_changed)
         self.period_bar.archives_toggled.connect(self.on_archives_toggled)
 
-        # Statut
+        # Barre d'état, discrète : elle porte les messages du glisser-déposer
+        # et du changement de compte.
         self.setStatusBar(QStatusBar())
+        self.statusBar().setStyleSheet(
+            f"QStatusBar {{ background:{fond}; color:{discret}; "
+            f"border-top:1px solid {bord}; font-size:8pt }} "
+            "QStatusBar::item { border:none }")
         self.statusBar().showMessage(f"Base : {self.db.path}")
 
         # Premier chargement
@@ -600,14 +724,14 @@ class MainWindow(QMainWindow):
         self.refresh_all()
 
     def refresh_all(self, deja_a_jour=None):
-        """Remet tous les onglets à jour. `deja_a_jour` : la vue qui vient
+        """Remet tous les écrans à jour. `deja_a_jour` : la vue qui vient
         de se recharger elle-même ; elle n'est pas rechargée de nouveau,
         sauf si la période ou le mode de date affichés changent ici."""
         # Liste des comptes (et visibilité du sélecteur)
         self._fill_comptes()
         # « Reprendre un fichier » ne sert qu'à une installation encore vide :
-        # le bouton disparaît dès qu'il y a quelque chose à perdre.
-        self.btn_reprendre.setVisible(self.db.est_vide())
+        # il disparaît du menu dès qu'il y a quelque chose à perdre.
+        self.act_reprendre.setVisible(self.db.est_vide())
         # Case « Voir les archives » : visible s'il y a des archives
         self.period_bar.set_archives_disponibles(self.db.nb_archivees())
         # Périodes disponibles
@@ -703,22 +827,45 @@ class MainWindow(QMainWindow):
         self.refresh_all()
 
     def _raisons_du_selecteur(self, vue):
-        """(période, date) : pourquoi l'onglet `vue` ignore l'une ou l'autre,
+        """(période, date) : pourquoi l'écran `vue` ignore l'une ou l'autre,
         ou None quand elle sert. La barre se grise en le disant (charte)."""
         periode = {
             self.prev_view: "Le prévisionnel regarde les 12 prochains mois : "
-                            "la période n'a pas d'effet sur cet onglet.",
+                            "la période n'a pas d'effet sur cet écran.",
         }.get(vue)
         date = None
         if periode:
-            date = "Cet onglet ne dépend d'aucune date."
+            date = "Cet écran ne dépend d'aucune date."
         elif vue is self.budget_view:
             date = ("Le Budget compte toujours à la date d'achat : un achat "
                     "par carte reste dans le mois où il a été fait.")
         return periode, date
 
+    def _suivre_ecran(self, idx: int):
+        """L'écran ouvert a changé (clic dans le bandeau, raccourci, ou le
+        programme lui-même) : son bouton s'enfonce, son titre et sa phrase
+        passent dans l'en-tête."""
+        bouton = self.boutons_ecrans[idx]
+        bouton.setChecked(True)
+        self.titre_ecran.setText(bouton.text())
+        self.phrase_ecran.setText(bouton.toolTip())
+
+    def _ecran_voisin(self, sens: int):
+        """Écran suivant (+1) ou précédent (-1), en faisant le tour."""
+        n = self.ecrans.count()
+        self.ecrans.setCurrentIndex((self.ecrans.currentIndex() + sens) % n)
+
+    def _ajouter_action(self, menu, texte: str, methode: str, aide: str):
+        """Ajoute au menu une ligne qui appelle `methode` au moment du clic
+        (et non la méthode lue à la construction : un test peut ainsi la
+        remplacer)."""
+        act = menu.addAction(texte)
+        act.setToolTip(aide)
+        act.triggered.connect(lambda _=False: getattr(self, methode)())
+        return act
+
     def refresh_current(self, idx: int):
-        w = self.tabs.widget(idx)
+        w = self.ecrans.widget(idx)
         self.period_bar.griser(*self._raisons_du_selecteur(w))
         if hasattr(w, "refresh"):
             w.refresh()
@@ -727,7 +874,7 @@ class MainWindow(QMainWindow):
 
     # ── Actions ─────────────────────────────────────────────────────
     def action_new_tx(self):
-        self.tabs.setCurrentWidget(self.ops_view)
+        self.ecrans.setCurrentWidget(self.ops_view)
         self.ops_view.add_tx()
 
     # Filtre de la boîte « ouvrir un fichier » pour les relevés bancaires.
@@ -956,7 +1103,7 @@ class MainWindow(QMainWindow):
             "au format CSV ou OFX.",
         (".json",):
             "Pour réimporter un export de Pécule (fichier .json), ouvrez "
-            "« ⚙️ Paramètres », partie « Avancé », bouton « Fusionner un "
+            "« Paramètres », partie « Avancé », bouton « Fusionner un "
             "export » : "
             "il fusionne vos données au lieu de les remplacer.",
     }
@@ -1432,7 +1579,8 @@ class MainWindow(QMainWindow):
                      "données.")
         except (SauvegardeDuJourImpossible, BaseAbimee):
             suite = ("⚠ La sauvegarde du jour n'a pas pu être refaite : "
-                     "faites une « 💾 Sauvegarde externe » dès maintenant.")
+                     "faites une « Sauvegarde externe » dès maintenant "
+                     "(dans « Mes données… »).")
         charger_alias(self.db.get_alias_libelles())
         self._fill_comptes()
         self.refresh_all()
@@ -1525,7 +1673,7 @@ class MainWindow(QMainWindow):
             "Si vous importez ensuite un relevé plus ancien, Pécule reculera "
             "la date de départ et recalculera ce solde pour vous.<br><br>"
             "Vous pourrez le modifier à tout moment via le bouton "
-            "« Paramètres » du menu de gauche.")
+            "« Paramètres » du bandeau de gauche.")
         self.action_settings()
         return True
 
@@ -1676,7 +1824,7 @@ class MainWindow(QMainWindow):
             "L'export contient opérations, règles, budgets, récurrences, "
             "réglages et factures jointes. Il se réimporte par « ♻️ "
             "Fusionner un export » "
-            "(⚙️ Paramètres, partie « Avancé »).")
+            "(Paramètres, partie « Avancé »).")
 
     def action_import_json(self):
         """Restaure/fusionne un export JSON : pour chaque enregistrement, la
@@ -1746,9 +1894,9 @@ class MainWindow(QMainWindow):
                 # période (analyse du 16/10/2026).
                 "Aucune opération pour l'instant : il n'y a rien à imprimer."
                 "\nImportez le relevé téléchargé chez votre banque "
-                "(📥 Importer un relevé, à gauche)."
+                "(Importer un relevé, en haut de l'écran)."
                 if not self.ops_view.transactions else
-                "Aucune opération n'est affichée dans l'onglet Opérations : "
+                "Aucune opération n'est affichée dans l'écran Opérations : "
                 "il n'y a rien à imprimer.\nChoisissez une autre période en "
                 "haut, ou remettez « Toutes » ou « Tous » dans ses filtres.")
             return

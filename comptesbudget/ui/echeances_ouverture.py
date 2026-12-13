@@ -104,6 +104,6 @@ def proposer_echeances(fenetre, db, aujourdhui: date) -> bool:
     boite.setDefaultButton(voir)
     boite.exec()
     if boite.clickedButton() is voir:
-        fenetre.tabs.setCurrentWidget(fenetre.prev_view)
+        fenetre.ecrans.setCurrentWidget(fenetre.prev_view)
         fenetre.prev_view._generer_mois()
     return True

@@ -106,7 +106,7 @@ def cocher_tout(modele, cochee: bool, colonne: int = 0):
 # (analyse du 16/10/2026). Le bouton est nommé tel qu'il apparaît à gauche.
 TEXTE_AUCUNE_OPERATION = (
     "Aucune opération pour l'instant.\nImportez le relevé téléchargé chez "
-    "votre banque (📥 Importer un relevé, à gauche).")
+    "votre banque (Importer un relevé, en haut de l'écran).")
 
 
 class EtatVide(QObject):

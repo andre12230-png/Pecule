@@ -458,7 +458,7 @@ def main():
             f"{erreur_en_clair(e)}\n\n"
             "Pécule s'ouvre quand même, mais vos données ne sont pas "
             "sauvegardées aujourd'hui. Vérifiez la place libre sur le disque, "
-            "ou faites une « 💾 Sauvegarde externe » depuis le menu de gauche.")
+            "ou faites une « Sauvegarde externe » (bandeau de gauche, « Mes données… »).")
 
     db = _ouvrir_base()
     if db is None:

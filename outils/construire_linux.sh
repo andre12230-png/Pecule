@@ -111,6 +111,7 @@ rm -rf build dist
     --name "Pecule" \
     --add-data "$TRAVAIL/src/Budget.ico:." \
     --add-data "$TRAVAIL/src/auteur.png:." \
+    --add-data "$TRAVAIL/src/icones:icones" \
     --collect-data spellchecker \
     --distpath "$TRAVAIL/dist" \
     --workpath "$TRAVAIL/build" \

@@ -73,5 +73,6 @@ def test_clair_meme_en_mode_sombre(qapp, fenetre):
 
 def test_menu_imprimer_propose_le_bilan(fenetre):
     textes = [a.text() for a in fenetre.menu_imprimer.actions()]
-    assert textes == ["📄 Rapport du mois", "📋 Opérations affichées",
-                      "🏠 Bilan avec graphiques"]
+    # Sans émoji depuis le cadre moderne (13-12-2026).
+    assert textes == ["Rapport du mois", "Opérations affichées",
+                      "Bilan avec graphiques"]

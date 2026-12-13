@@ -144,8 +144,8 @@ def test_toutes_les_infobulles_de_la_fenetre(qapp, tmp_path, bulles_de_poste_som
     w.resize(1280, 800)
     w.show()
     vus, fautes = 0, []
-    for i in range(w.tabs.count()):
-        w.tabs.setCurrentIndex(i)
+    for i in range(w.ecrans.count()):
+        w.ecrans.setCurrentIndex(i)
         qapp.processEvents()
         for widget in [w] + w.findChildren(QWidget):
             try:
