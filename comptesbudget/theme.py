@@ -28,7 +28,7 @@ CLAIR = {
     # 10-12-2026) : gris très pâle, cartes blanches, trait fin.
     "moderne_fond": "#F4F5F7",     # fond de la page derrière les cartes
     "moderne_carte": "#FFFFFF",    # cartes et tuiles
-    "moderne_bord": "#E3E6EB",     # trait fin autour des cartes
+    "moderne_bord": "#C9CED6",     # trait fin autour des cartes (1,45 sur le fond ; foncé le 13-12-2026)
     "moderne_titre": "#1A1D23",    # titres des cartes
     "moderne_discret": "#5F6673",  # libellés des tuiles (5,9 pour 1)
     "moderne_piste": "#EEF0F3",    # piste vide sous les barres de répartition
@@ -123,7 +123,7 @@ SOMBRE = {
     "fond_page": "#1C1B18",
     "moderne_fond": "#15171B",
     "moderne_carte": "#1E2126",
-    "moderne_bord": "#2C3038",
+    "moderne_bord": "#3A3F48",     # 1,70 sur le fond (foncé le 13-12-2026)
     "moderne_titre": "#ECEEF2",
     "moderne_discret": "#9AA1AD",
     "moderne_piste": "#2A2E35",

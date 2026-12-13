@@ -379,3 +379,24 @@ def test_tient_en_moitie_d_ecran(tmp_path):
     largeur, hauteur_bandeau = map(int, sortie.stdout.split()[-2:])
     assert largeur <= 1280, f"largeur minimale : {largeur} px"
     assert hauteur_bandeau <= 689, f"bandeau : {hauteur_bandeau} px"
+
+
+def _contraste(a: str, b: str) -> float:
+    """Rapport de contraste entre deux couleurs « #RRGGBB » (règle WCAG)."""
+    def lum(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+@pytest.mark.parametrize("theme", ["CLAIR", "SOMBRE"])
+def test_le_trait_des_cartes_se_voit_sur_le_fond(theme):
+    """Charte : le trait d'une carte tient au moins 1,4 pour 1 sur le fond
+    de la page, pour qu'on voie où elle s'arrête. Le trait de l'essai était
+    trop pâle (1,15 en clair, 1,36 en sombre) : foncé le 13-12-2026, à la
+    demande de l'auteur."""
+    from comptesbudget import theme as module_theme
+    t = getattr(module_theme, theme)
+    assert _contraste(t["moderne_bord"], t["moderne_fond"]) >= 1.4
