@@ -5,9 +5,10 @@ import uuid
 from datetime import date
 from typing import Optional
 
-from PySide6.QtCore import Qt, Signal, QStandardPaths, QUrl
+from PySide6.QtCore import Qt, Signal, QStandardPaths, QUrl, QPointF, QRectF
 from PySide6.QtGui import (
     QKeySequence, QShortcut, QDesktopServices,
+    QColor, QIcon, QPainter, QPen, QPixmap,
 )
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout,
@@ -35,15 +36,40 @@ from ..flow_layout import FlowLayout
 from ..suites_saisie import appliquer_suites
 from ..models import (
     PART_ROLE, EtatVide, TxTableModel, charger_en_conservant_le_tri,
-    clic_deplie, colonnes_des_operations,
+    clic_deplie, colonnes_des_operations, reunir_categorie_et_sous_categorie,
 )
 from ..dialogs import (
     CategorieEnMasseDialog, TxDialog, VentilationDialog, VirementDialog,
     signaler_cote_protege, signaler_parts_ajustees,
 )
+from ..segments import BoutonsSegmentes
 from ..widgets import confirmer
 from ..dialogs_pieces import RapprocherFacturesDialog
 from ..periode_au_choix import PeriodeAuChoixDialog, erreur_periode
+
+
+def icone_loupe() -> QIcon:
+    """Petite loupe dessinée (un rond et son manche), dans le gris discret
+    du thème : elle se voit en clair comme en sombre, sans fichier d'image
+    à livrer. Posée au début de la case de recherche des Opérations
+    (essai de design moderne ; signalée absente par l'auteur le 11-12-2026)."""
+    icone = QIcon()
+    for cote in (16, 32):          # 32 px pour les écrans agrandis
+        image = QPixmap(cote, cote)
+        image.fill(Qt.transparent)
+        pinceau = QPainter(image)
+        pinceau.setRenderHint(QPainter.Antialiasing)
+        k = cote / 16
+        stylo = QPen(QColor(T["moderne_discret"]), 1.8 * k)
+        stylo.setCapStyle(Qt.RoundCap)
+        pinceau.setPen(stylo)
+        pinceau.setBrush(Qt.NoBrush)
+        pinceau.drawEllipse(QRectF(2 * k, 2 * k, 8 * k, 8 * k))
+        pinceau.drawLine(QPointF(9.2 * k, 9.2 * k), QPointF(13.5 * k, 13.5 * k))
+        pinceau.end()
+        icone.addPixmap(image)
+    return icone
+
 
 class OperationsView(QWidget):
     tx_changed = Signal()  # émis quand une transaction est ajoutée/modifiée/supprimée
@@ -64,13 +90,20 @@ class OperationsView(QWidget):
         v = QVBoxLayout(self)
         v.setContentsMargins(8, 8, 8, 8)
 
-        # Barre d'outils. Les filtres sont rangés « en flux » : quand la
-        # fenêtre est large ils tiennent sur une ligne comme avant, et quand
-        # elle est étroite (moitié d'écran) ils passent sur deux lignes au lieu
-        # d'imposer 1500 pixels de large à toute la fenêtre. Voir flow_layout.py.
+        # Haut de l'écran sur trois lignes (essai de design moderne,
+        # 11-12-2026) : les boutons d'action et le compteur, puis la
+        # recherche sur toute la largeur, puis les filtres. Boutons et
+        # filtres sont rangés « en flux » : quand la fenêtre est étroite
+        # (moitié d'écran) ils passent à la ligne au lieu d'imposer leur
+        # largeur à toute la fenêtre. Voir flow_layout.py.
         barre = QHBoxLayout()
         toolbar = FlowLayout(espacement=6)
         barre.addLayout(toolbar, 1)
+        ligne_recherche = QHBoxLayout()
+        ligne_recherche.setSpacing(8)
+        # Écart de 10 px (14 avant) : à 1280 px de large, les quatre filtres
+        # tiennent ainsi sur une seule ligne (11-12-2026).
+        filtres = FlowLayout(espacement=10)
         self.btn_new = QPushButton("➕ Nouvelle")
         self.btn_new.clicked.connect(self.add_tx)
         toolbar.addWidget(self.btn_new)
@@ -109,14 +142,22 @@ class OperationsView(QWidget):
             "(12/05/2026) des opérations affichées.\n"
             "Pour tout l'historique : Rechercher, dans le menu de gauche "
             "(Ctrl+F).")
-        # Largeur constante : dans la disposition en flux, les éléments
-        # gardent leur taille souhaitée, il faut donc la fixer ici (sinon le
-        # champ se réduit et il ne reste que « Li… »).
-        self.search.setFixedWidth(260)
+        # Sur sa ligne à elle, le champ prend toute la largeur (il avait
+        # 260 px fixes au milieu des filtres). Bords arrondis, comme les
+        # cartes ; un trait bleu montre où l'on tape.
+        self.search.setStyleSheet(
+            f"QLineEdit {{ background: {T['moderne_carte']}; "
+            f"color: {T['moderne_titre']}; border: 1px solid {T['moderne_bord']}; "
+            f"border-radius: 8px; padding: 5px 10px; }}"
+            f"QLineEdit:focus {{ border: 1px solid {T['selection']}; }}")
+        # Petite loupe au début de la case, comme sur la maquette : on
+        # reconnaît une case de recherche d'un coup d'œil.
+        self.loupe = self.search.addAction(icone_loupe(),
+                                           QLineEdit.LeadingPosition)
         self.search.textChanged.connect(self.refresh)
-        toolbar.addWidget(self.search)
+        ligne_recherche.addWidget(self.search, 1)
 
-        def ajouter_filtre(texte, controle):
+        def ajouter_filtre(texte, controle, ou=filtres):
             """Range une étiquette et sa liste déroulante dans un même bloc :
             la disposition en flux ne peut donc jamais les séparer quand elle
             passe à la ligne."""
@@ -126,7 +167,7 @@ class OperationsView(QWidget):
             ligne.setSpacing(6)
             ligne.addWidget(QLabel(texte))
             ligne.addWidget(controle)
-            toolbar.addWidget(bloc)
+            ou.addWidget(bloc)
 
         # Où chercher (04/11/2026) : « Tout » au départ, comme avant ; ou
         # le libellé seul, ou la note seule.
@@ -136,23 +177,27 @@ class OperationsView(QWidget):
             "Où chercher le texte tapé : partout (libellé, note, montant, "
             "date…), dans le libellé seulement, ou dans la note seulement.")
         self.champ_recherche.currentIndexChanged.connect(self.refresh)
-        ajouter_filtre("Dans :", self.champ_recherche)
+        ajouter_filtre("Dans :", self.champ_recherche, ligne_recherche)
 
         self.cat_filter = QComboBox()
         self.cat_filter.currentTextChanged.connect(self.refresh)
         ajouter_filtre("Catégorie :", self.cat_filter)
 
         self.optype_filter = QComboBox()
-        self.optype_filter.setMinimumWidth(140)
+        # 120 px (140 avant) : assez pour « Virement reçu », et la ligne
+        # des filtres tient à 1280 px de large.
+        self.optype_filter.setMinimumWidth(120)
         self.optype_filter.currentTextChanged.connect(self.refresh)
         ajouter_filtre("Type :", self.optype_filter)
 
-        self.type_filter = QComboBox()
+        # Sens et Pointage : tous les choix visibles, un clic suffit
+        # (boutons segmentés, essai de design moderne du 11-12-2026).
+        self.type_filter = BoutonsSegmentes()
         self.type_filter.addItems(["Tous", "Débit", "Crédit"])
         self.type_filter.currentTextChanged.connect(self.refresh)
         ajouter_filtre("Sens :", self.type_filter)
 
-        self.pt_filter = QComboBox()
+        self.pt_filter = BoutonsSegmentes()
         self.pt_filter.addItems(
             ["Toutes", "Non pointées", "Pointées", "Échéances prévues"])
         self.pt_filter.currentTextChanged.connect(self.refresh)
@@ -167,15 +212,20 @@ class OperationsView(QWidget):
             "exemple du 01/10 à aujourd'hui. Seul cet onglet change : le "
             "Bilan, le Budget et les Catégories suivent la barre du haut.")
         self.btn_periode.clicked.connect(self.ouvrir_periode_au_choix)
-        toolbar.addWidget(self.btn_periode)
+        # Sur la ligne de la recherche, qui a de la place libre : sur celle
+        # des filtres, il renvoyait « Pointage » à la ligne à 1280 px
+        # (11-12-2026). Choisir des dates, c'est aussi chercher.
+        ligne_recherche.addWidget(self.btn_periode)
 
-        # Compteur à droite, hors du flux des filtres : il reste collé au
-        # bord droit, les filtres se replient sous lui si la place manque.
+        # Compteur à droite, hors du flux des boutons : il reste collé au
+        # bord droit, les boutons se replient sous lui si la place manque.
         self.lbl_count = QLabel("0 opération")
-        self.lbl_count.setStyleSheet(f"color:{T['texte_discret']}")
+        self.lbl_count.setStyleSheet(f"color:{T['moderne_discret']}")
         barre.addWidget(self.lbl_count, 0, Qt.AlignVCenter)
 
         v.addLayout(barre)
+        v.addLayout(ligne_recherche)
+        v.addLayout(filtres)
 
         # Ligne « Période au choix » : bandeau d'information jaune de la
         # charte, bien visible, pour qu'on ne prenne pas cette liste pour
@@ -255,6 +305,9 @@ class OperationsView(QWidget):
         # de large : Crédit hors de l'écran, date de valeur réduite à « ⏱ … ».
         h = self.table.horizontalHeader()
         colonnes_des_operations(self.table)
+        # Essai de design moderne (11-12-2026) : « Logement › Internet »
+        # dans la colonne Catégorie, la colonne Sous-catégorie masquée.
+        reunir_categorie_et_sous_categorie(self.table)
 
         # Tri par clic sur les en-têtes. Départ sur la date qui correspond au
         # mode d'affichage, de la plus récente à la plus ancienne — l'ordre
@@ -263,7 +316,37 @@ class OperationsView(QWidget):
         h.setSortIndicatorShown(True)
         self.table.sortByColumn(TxTableModel.COL_DATE_VALEUR, Qt.DescendingOrder)
 
-        v.addWidget(self.table)
+        # Essai de design moderne (11-12-2026) : le tableau et ses totaux
+        # sont posés dans une carte blanche aux coins arrondis, sur le fond
+        # gris pâle de la page, comme les cartes du Bilan. Pas de
+        # quadrillage : les lignes alternées suffisent à suivre une ligne.
+        self.setObjectName("operationsModerne")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setStyleSheet(
+            f"QWidget#operationsModerne {{ background: {T['moderne_fond']}; }}")
+        v.setContentsMargins(12, 10, 12, 10)
+        v.setSpacing(10)
+        self.carte = QFrame()
+        self.carte.setObjectName("carteOperations")
+        self.carte.setStyleSheet(
+            f"QFrame#carteOperations {{ background: {T['moderne_carte']}; "
+            f"border: 1px solid {T['moderne_bord']}; border-radius: 12px; }}")
+        dans_carte = QVBoxLayout(self.carte)
+        # Marges d'un pixel : le trait de la carte reste visible autour du
+        # tableau, qui n'a plus de cadre à lui.
+        dans_carte.setContentsMargins(1, 6, 1, 0)
+        dans_carte.setSpacing(0)
+        self.table.setShowGrid(False)
+        self.table.setFrameShape(QFrame.NoFrame)
+        # En-têtes gris, sans relief, soulignés d'un trait fin.
+        self.table.setStyleSheet(
+            f"QTableView {{ background: {T['moderne_carte']}; "
+            f"alternate-background-color: {T['moderne_fond']}; border: none; }}"
+            f"QHeaderView::section {{ background: {T['moderne_carte']}; "
+            f"color: {T['moderne_discret']}; border: none; "
+            f"border-bottom: 1px solid {T['moderne_bord']}; padding: 5px 2px; }}")
+        dans_carte.addWidget(self.table, 1)
+        v.addWidget(self.carte, 1)
         self.etat_vide = EtatVide(self.table)   # texte posé à chaque refresh
 
         # Récapitulatif sous le tableau. Débit, Crédit et Total suivent les
@@ -288,7 +371,12 @@ class OperationsView(QWidget):
         for lbl in (self.lbl_debit, self.lbl_credit, self.lbl_total,
                     self.lbl_banque, self.lbl_final):
             recap_flux.addWidget(lbl)
-        v.addWidget(self.recap)
+        # Pied de la carte : un trait fin le sépare du tableau.
+        self.recap.setStyleSheet(
+            f"QFrame#recapOperations {{ background: transparent; border: none; "
+            f"border-top: 1px solid {T['moderne_bord']}; border-radius: 0px; }}"
+            f"QLabel {{ color: {T['moderne_titre']}; padding: 4px 6px; }}")
+        dans_carte.addWidget(self.recap)
 
         # Raccourcis — portée limitée à cette vue : sans cela, ils resteraient
         # actifs depuis les autres onglets (la vue est masquée, pas détruite)
@@ -474,8 +562,8 @@ class OperationsView(QWidget):
                    or tp not in ("", "Tous") or pt not in ("", "Toutes"))
         if not self.transactions:
             vide = ("Aucune opération pour l'instant.\nImportez le relevé "
-                    "téléchargé chez votre banque (📥 Importer un relevé, à "
-                    "gauche), ou saisissez une opération (➕ Nouvelle).")
+                    "téléchargé chez votre banque (Importer un relevé, en haut "
+                    "de l'écran), ou saisissez une opération (➕ Nouvelle).")
         elif filtres:
             vide = ("Aucune opération ne correspond aux filtres choisis.\n"
                     "Remettez « Toutes » ou « Tous » dans les menus, ou "

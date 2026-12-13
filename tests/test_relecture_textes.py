@@ -93,12 +93,13 @@ def test_regles_datees_a_la_francaise(qapp, db):
 
 def test_pourcentage_du_budget_espace(qapp, db):
     """« 89% » collé dans le Budget, « 29,8 % » partout ailleurs."""
-    from PySide6.QtWidgets import QProgressBar
-    from comptesbudget.ui.views.budget import BudgetView
+    # Essai de design moderne (11-12-2026) : la grosse barre (QProgressBar)
+    # est devenue une jauge fine, le pourcentage écrit à côté.
+    from comptesbudget.ui.views.budget import BudgetView, JaugeBudget
     vue = BudgetView(db)
     vue.period = date.today().strftime("%Y-%m")
     vue.refresh()
-    formats = [b.format() for b in vue.findChildren(QProgressBar)]
+    formats = [j.texte() for j in vue.findChildren(JaugeBudget)]
     assert "89\xa0%" in formats, formats
 
 
@@ -128,7 +129,7 @@ def test_titres_des_graphiques_du_au(qapp, db):
     for panneau in (vue.bar_panel, vue.solde_panel):
         titre = panneau._header.text()
         assert "→" not in titre, titre
-        assert " À " in titre, titre
+        assert " à " in titre, titre   # titres en minuscules (essai moderne)
 
 
 # Formulaires qui enregistrent : leur bouton le dit.
@@ -192,13 +193,18 @@ def test_pas_de_jargon_json_a_l_ecran(qapp, db):
 
 def test_menu_et_onglets_sans_icone_en_double(qapp, db):
     """Catégories et Sous-catégories portaient la même icône 🏷️ ; chaque
-    onglet a la sienne. Les boutons du menu disent ce qu'ils font."""
+    écran a la sienne (icônes Lucide depuis le cadre moderne). Les boutons
+    du menu disent ce qu'ils font."""
     from PySide6.QtWidgets import QPushButton
     from comptesbudget.ui.main_window import MainWindow
     w = MainWindow(db)
-    icones = [w.tabs.tabText(i).split(" ")[0] for i in range(w.tabs.count())]
-    assert len(icones) == len(set(icones)), icones
+    icones = [b.icon().pixmap(18, 18).toImage() for b in w.boutons_ecrans]
+    for i, a in enumerate(icones):
+        for b in icones[i + 1:]:
+            assert a != b
     menu = [b.text() for b in w.findChildren(QPushButton)]
     # « Doublons » n'avait pas de verbe, « Harmoniser » pas d'objet.
-    for ancien in ("🔍 Doublons", "🔧 Harmoniser"):
+    for ancien in ("Doublons", "Harmoniser"):
         assert ancien not in menu, ancien
+
+

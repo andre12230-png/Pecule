@@ -37,6 +37,12 @@ def revenir_au_theme_clair(tmp_path, monkeypatch):
     yield
     from comptesbudget.theme import choisir_theme
     choisir_theme("clair")
+    # L'habillage des fenêtres secondaires (essai moderne) est posé par
+    # appliquer_theme : il ne doit pas rester d'un test à l'autre.
+    from PySide6.QtWidgets import QApplication
+    app = QApplication.instance()
+    if app is not None and app.styleSheet():
+        app.setStyleSheet("")
 
 
 @pytest.fixture(autouse=True)

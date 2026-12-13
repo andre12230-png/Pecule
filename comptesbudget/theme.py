@@ -24,7 +24,30 @@ import os
 CLAIR = {
     # Fonds
     "fond_page": "#ECE9D8",        # crème : fenêtres, pages, bandeau de gauche
-    "carte": "#FAF8F1",            # ivoire : cartes, tuiles, notice, graphiques
+    # Essai de design moderne du Bilan (branche essai-design-moderne,
+    # 10-12-2026) : gris très pâle, cartes blanches, trait fin.
+    "moderne_fond": "#F4F5F7",     # fond de la page derrière les cartes
+    "moderne_carte": "#FFFFFF",    # cartes et tuiles
+    "moderne_bord": "#C9CED6",     # trait fin autour des cartes (1,45 sur le fond ; foncé le 13-12-2026)
+    "moderne_titre": "#1A1D23",    # titres des cartes
+    "moderne_discret": "#5F6673",  # libellés des tuiles (5,9 pour 1)
+    "moderne_piste": "#EEF0F3",    # piste vide sous les barres de répartition
+    # Barres fines du Budget (11-12-2026) : le pourcentage est écrit à côté,
+    # plus dedans ; la barre n'a donc plus à porter un chiffre lisible.
+    "moderne_jauge_ok": "#27AE60",       # sous SEUIL_BUDGET_PROCHE
+    "moderne_jauge_proche": "#E67E22",   # proche de la limite
+    "moderne_jauge_depasse": "#BC3729",  # dépassé
+    # Bouton principal des fenêtres secondaires (« Enregistrer », 12-12-2026) :
+    # texte blanc à 4,9 pour 1 sur le bleu, davantage au survol.
+    "moderne_principal": "#2D6CDF",
+    "moderne_principal_survol": "#2459C0",
+    "moderne_principal_texte": "#FFFFFF",
+    # Cadre de la fenêtre (13-12-2026) : l'écran ouvert dans le bandeau de
+    # gauche, sur un fond bleuté ; son texte bleu y lit à 5,6 pour 1.
+    "moderne_choisi_fond": "#E8EFFC",
+    "moderne_choisi_texte": "#2459C0",
+    "moderne_survol": "#EEF0F3",   # un bouton du bandeau sous la souris
+    "carte": "#FAF8F1",           # ivoire : cartes, tuiles, notice, graphiques
     "lisere": "#BEC7D4",           # bord des cartes et des tuiles
     "saisie": "#FFFFFF",           # tableaux, cases de saisie, listes
     "ligne_paire": "#F5F5F0",      # une ligne sur deux dans les tableaux
@@ -98,6 +121,27 @@ CLAIR = {
 # d'une couleur vive s'obtient en l'éclaircissant (en clair, on l'assombrit).
 SOMBRE = {
     "fond_page": "#1C1B18",
+    "moderne_fond": "#15171B",
+    "moderne_carte": "#1E2126",
+    "moderne_bord": "#3A3F48",     # 1,70 sur le fond (foncé le 13-12-2026)
+    "moderne_titre": "#ECEEF2",
+    "moderne_discret": "#9AA1AD",
+    "moderne_piste": "#2A2E35",
+    # Sans chiffre à porter, les barres du Budget peuvent être vives en
+    # sombre : elles se détachent de leur piste (3 pour 1 au moins).
+    "moderne_jauge_ok": "#5CC281",
+    "moderne_jauge_proche": "#E67E22",
+    "moderne_jauge_depasse": "#F2806F",
+    # Même bleu qu'en clair : un bleu plus pâle ne porterait plus le texte
+    # blanc à 4,5 pour 1.
+    "moderne_principal": "#2D6CDF",
+    "moderne_principal_survol": "#2459C0",
+    "moderne_principal_texte": "#FFFFFF",
+    # Le bleu du bouton principal ne lit pas assez sur le fond sombre :
+    # texte de l'écran ouvert éclairci (6,2 pour 1 sur son fond).
+    "moderne_choisi_fond": "#22314D",
+    "moderne_choisi_texte": "#8FB4F5",
+    "moderne_survol": "#262A31",
     "carte": "#262521",
     "lisere": "#55565B",
     "saisie": "#302F2B",           # un cran plus clair que la carte

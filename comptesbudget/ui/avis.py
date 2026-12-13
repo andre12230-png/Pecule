@@ -149,7 +149,7 @@ def inviter(parent, db, aujourdhui: date):
         "Qu'est-ce qui marche, qu'est-ce qui coince ? Deux minutes de "
         "questionnaire aident à l'améliorer.<br><br>"
         f"<span style='color:{T['texte_discret']}'>Cette question ne vous sera plus posée. "
-        "Le bouton « 💬 Votre avis » du menu de gauche reste à votre "
+        "« Votre avis », dans la liste « Aide… » du bandeau de gauche, reste à votre "
         "disposition.</span>")
     oui = boite.addButton("Donner mon avis…", QMessageBox.AcceptRole)
     boite.addButton("Non merci", QMessageBox.RejectRole)

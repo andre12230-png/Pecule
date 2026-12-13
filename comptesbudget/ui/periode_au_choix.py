@@ -109,7 +109,7 @@ class PeriodeAuChoixDialog(QDialog):
         v = QVBoxLayout(self)
         explication = QLabel(
             "Choisissez les deux dates, comprises dans la période. La barre "
-            "du haut ne commandera plus l'onglet Opérations jusqu'à ce que "
+            "du haut ne commandera plus l'écran Opérations jusqu'à ce que "
             "vous cliquiez sur « ✕ Revenir à la barre du haut ».")
         explication.setWordWrap(True)
         v.addWidget(explication)

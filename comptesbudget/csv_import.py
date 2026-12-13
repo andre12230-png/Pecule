@@ -552,7 +552,7 @@ AIDE_ENTETE = (
 # (la ligne des titres), jamais son contenu.
 INVITATION_FORMAT = (
     "Votre banque n'est peut-être pas encore connue de Pécule. Vous pouvez "
-    "aider à l'ajouter : par le bouton « 💬 Votre avis », indiquez le nom "
+    "aider à l'ajouter : par « Votre avis » (bandeau de gauche, « Aide… »), indiquez le nom "
     "de votre banque et recopiez seulement la ligne des titres des colonnes "
     "de votre fichier (par exemple Date;Libellé;Débit;Crédit). N'envoyez "
     "ni montant, ni libellé d'opération, ni numéro de compte.")

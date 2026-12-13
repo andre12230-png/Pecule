@@ -79,9 +79,8 @@ def test_bilan(qapp, base):
     vue.period = MOIS
     vue.refresh()
     assert vue.kpis["epargne"]._value.text().startswith("90,0")
-    # Le camembert et la liste des dépenses : 100 € nets d'alimentation.
-    parts = {s.label().split(" — ")[0]: s.value()
-             for s in vue.pie_chart.series()[0].slices()}
+    # La répartition et la liste des dépenses : 100 € nets d'alimentation.
+    parts = dict(vue.repartition.donnees)
     assert parts == {"Alimentation": 100.0}
     # Le graphique des douze mois : 1 000 de revenus, 100 de dépenses.
     barres = vue.bar_chart.series()[0].barSets()

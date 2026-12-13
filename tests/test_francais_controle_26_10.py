@@ -27,11 +27,12 @@ def test_notice_sans_anglicismes():
     assert not fautes, fautes
 
 
-def test_notice_nomme_les_trois_listes_du_bilan():
-    # Les trois listes du Bilan portent ces titres à l'écran (bilan.py).
+def test_notice_nomme_les_listes_du_bilan():
+    # Les deux listes du Bilan portent ces titres à l'écran (bilan.py) ;
+    # « Dépenses par catégorie » est retirée (essai moderne, 10-12-2026).
     texte = " ".join(_lire(UI / "views" / "notice.py").split())
-    assert ("Dépenses par catégorie », « Sources de revenus » et « Plus "
-            "grosses dépenses »") in texte
+    assert "« Sources de revenus » et « Plus grosses dépenses »" in texte
+    assert "« Dépenses par catégorie »" not in texte
 
 
 def test_notice_phrase_du_bouton_ranger_a_un_sujet():

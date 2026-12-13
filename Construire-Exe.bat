@@ -107,6 +107,7 @@ if errorlevel 1 (
     --version-file "%~dp0build\version-exe.txt" ^
     --add-data "%~dp0Budget.ico;." ^
     --add-data "%~dp0auteur.png;." ^
+    --add-data "%~dp0icones;icones" ^
     --collect-data spellchecker ^
     --distpath "%~dp0dist" ^
     --workpath "%~dp0build" ^

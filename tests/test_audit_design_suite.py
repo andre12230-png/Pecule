@@ -141,14 +141,25 @@ def test_saisie_recurrente_alignee_sur_la_saisie_d_operation(qapp):
 def test_libelle_lisible_a_la_largeur_minimale(qapp, db):
     """À la largeur minimale de la fenêtre (1082 px), le Libellé tombait à
     32 px (« St… ») : Catégorie, Sous-catégorie et Type gardaient 170, 140 et
-    150 px fixés à la main, bien plus que leur contenu."""
+    150 px fixés à la main, bien plus que leur contenu.
+
+    Essai de design moderne (11-12-2026) : la sous-catégorie s'affiche dans
+    la colonne Catégorie, sa propre colonne est masquée. Les polices du mode
+    « offscreen » des tests sont environ 1,56 fois plus larges que celles de
+    Windows (1690 px contre 1082, voir test_ui_smoke) : à 898 px, le tableau
+    débordait, et Qt laisse alors à la colonne étirable la largeur d'un
+    calcul précédent, qui ne disait rien de la place réelle. La largeur est
+    donc multipliée par ce rapport. Mesuré avec les vraies polices à
+    898 px : Libellé à 36 px avant la réunion des deux colonnes, 115 px
+    après."""
     from comptesbudget.ui.views.operations import OperationsView
     db.insert_tx(_tx(id="a", libelle="Station Total", categorie="Transports",
                      sous_cat="Carburant", type="Carte bancaire"))
     vue = OperationsView(db)
     vue.period = "all"
     vue.setAttribute(Qt.WA_DontShowOnScreen, True)
-    vue.resize(1082 - 184, 700)           # la fenêtre moins le menu de gauche
+    # La fenêtre moins le menu de gauche, au rapport des polices de test.
+    vue.resize(int((1082 - 184) * 1.56), 700)
     vue.show()
     vue.reload_from_db()
     for _ in range(5):
@@ -157,7 +168,8 @@ def test_libelle_lisible_a_la_largeur_minimale(qapp, db):
     h = t.horizontalHeader()
     noms = [t.model().headerData(c, Qt.Horizontal) for c in range(h.count())]
     assert h.sectionSize(noms.index("Libellé")) >= 100
-    # Aucune autre colonne n'est coupée pour autant.
-    for nom in ("Catégorie", "Sous-catégorie", "Type", "Débit", "Crédit"):
+    # Aucune autre colonne n'est coupée pour autant. (La Sous-catégorie est
+    # masquée : elle se lit dans la colonne Catégorie.)
+    for nom in ("Catégorie", "Type", "Débit", "Crédit"):
         c = noms.index(nom)
         assert h.sectionSize(c) >= t.sizeHintForColumn(c), nom

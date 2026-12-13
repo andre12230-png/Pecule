@@ -126,13 +126,15 @@ def test_menu_de_gauche_en_sombre(qapp, sombre, tmp_path):
     db.set_setting("initial_date", "2026-01-01")
     db.set_setting("initial_balance", "100.0")
     fenetre = MainWindow(db)
-    boutons = [b for b in fenetre.findChildren(QPushButton)
-               if "text-align:left" in b.styleSheet()]
-    assert boutons
-    for b in boutons:
-        style = b.styleSheet().upper()
-        assert SOMBRE["bouton_fond"] in style, b.text()
-        assert CLAIR["bouton_fond"] not in style, b.text()
+    # Cadre moderne (13-12-2026) : le style des boutons est posé une fois,
+    # sur le bandeau ; il doit prendre les couleurs du sombre.
+    style = fenetre.bandeau.styleSheet().upper()
+    for cle in ("moderne_carte", "moderne_discret", "moderne_choisi_fond",
+                "moderne_choisi_texte", "moderne_survol"):
+        assert SOMBRE[cle].upper() in style, cle
+        if CLAIR[cle].upper() != SOMBRE[cle].upper():
+            assert CLAIR[cle].upper() not in style, cle
+    assert any(b.property("bandeau") for b in fenetre.findChildren(QPushButton))
 
 
 @pytest.mark.parametrize("palette", [CLAIR, SOMBRE], ids=["clair", "sombre"])
@@ -161,8 +163,9 @@ def test_bilan_en_sombre(qapp, sombre, tmp_path):
     vue = BilanView(db)
     vue.refresh()
     style = vue.kpis["solde"].styleSheet().upper()
-    assert SOMBRE["carte"] in style and CLAIR["carte"] not in style
-    for graphique in (vue.bar_chart, vue.pie_chart, vue.solde_chart):
+    assert (SOMBRE["moderne_carte"] in style
+            and CLAIR["moderne_carte"] not in style)
+    for graphique in (vue.bar_chart, vue.solde_chart):
         assert (graphique.legend().labelColor().name().upper()
                 == SOMBRE["texte"])
     for graphique in (vue.bar_chart, vue.solde_chart):

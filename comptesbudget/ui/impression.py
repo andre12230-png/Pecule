@@ -293,7 +293,7 @@ def photos_du_bilan(db, periode: str, date_mode: str) -> list:
     try:
         vue = BilanView(db)
         # Sans animation : la photo montrerait des barres à mi-hauteur.
-        for graphique in (vue.bar_chart, vue.pie_chart, vue.solde_chart):
+        for graphique in (vue.bar_chart, vue.solde_chart):
             graphique.setAnimationOptions(QChart.NoAnimation)
         vue.period = periode
         vue.date_mode = date_mode
@@ -338,10 +338,9 @@ def photos_du_bilan(db, periode: str, date_mode: str) -> list:
             zone(vue.mois_banner),
             zone(vue.cb_banner),
             zone(vue.budget_alert),
-            zone(vue.bar_panel, vue.pie_view.parentWidget()),
+            zone(vue.bar_panel, vue.repartition_panel),
             zone(vue.solde_panel),
-            zone(vue.list_dep.parentWidget(), vue.list_rev.parentWidget(),
-                 vue.list_top.parentWidget()),
+            zone(vue.list_rev.parentWidget(), vue.list_top.parentWidget()),
         ]
         # Autour des blocs, le blanc du papier plutôt que le crème de la
         # fenêtre : pas d'encre dépensée pour rien.

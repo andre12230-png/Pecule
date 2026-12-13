@@ -181,7 +181,7 @@ def test_voir_et_creer_ouvre_l_assistant_du_previsionnel(qapp, tmp_path,
     monkeypatch.setattr(QMessageBox, "exec", cliquer_premier)
     assert proposer_echeances(fenetre, fenetre.db, date.today())
     assert ouvert == [True]
-    assert fenetre.tabs.currentWidget() is fenetre.prev_view
+    assert fenetre.ecrans.currentWidget() is fenetre.prev_view
     assert not doit_proposer(fenetre.db, date.today())
     fenetre.close()
 
