@@ -980,8 +980,8 @@ opération</b> sont en haut de chaque écran, à droite de son titre.</p>
   <tr><td>Mes données…</td><td>Ouvre les outils ci-dessous, qui touchent au fichier de vos comptes</td></tr>
   <tr><td>&nbsp;&nbsp;Sauvegarde externe</td><td>Copie vos données sur une clé USB ou un disque externe, dans un dossier daté, et vérifie la copie (§&nbsp;8)</td></tr>
   <tr><td>&nbsp;&nbsp;Mettre au propre</td><td>Ouvre les cinq outils ci-dessous</td></tr>
-  <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Nettoyer les catégories</td><td>Normalise les noms (accents, variantes)</td></tr>
-  <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Suggérer des catégories</td><td>Suggère des catégorisations d'après les libellés</td></tr>
+  <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Nettoyer les catégories</td><td>Corrige l'écriture des noms (majuscules, accents) et propose, sans les cocher, des regroupements</td></tr>
+  <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Suggérer des catégories</td><td>Propose une catégorie aux seules opérations « Non classé », d'après leur libellé</td></tr>
   <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Ranger les sous-catégories</td><td>Renomme, fusionne ou vide les sous-catégories de vos opérations</td></tr>
   <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Harmoniser les libellés</td><td>Regroupe les variantes d'un même commerçant (« LIDL 3193 », « lidl 3852 » → « Lidl »)</td></tr>
   <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Chercher les doublons</td><td>Détecte les doublons potentiels et ouvre une <b>liste de vérification à cocher</b> avant toute suppression</td></tr>

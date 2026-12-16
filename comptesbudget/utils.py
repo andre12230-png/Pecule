@@ -437,6 +437,13 @@ def deaccent(s: str) -> str:
     ).lower().strip()
 
 
+def meme_ecriture(a: str, b: str) -> bool:
+    """Vrai si deux noms ne diffèrent que par les majuscules, les accents ou
+    les espaces : « SANTE » et « Santé ». « Banque » et « Banque et
+    assurances » sont deux noms différents."""
+    return " ".join(deaccent(a).split()) == " ".join(deaccent(b).split())
+
+
 def canonical_cat(name: str) -> Optional[str]:
     if not name:
         return None

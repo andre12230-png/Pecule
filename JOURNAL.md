@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 16-12-2026 — Les deux outils de catégories ne défont plus un classement choisi
+
+**Fait.** « Suggérer des catégories » ne propose plus que pour les opérations « Non classé » ou sans catégorie, jamais une catégorie masquée. « Nettoyer les catégories » montre une liste à cocher : seules les différences d'écriture (et les rubriques « à catégoriser » d'un relevé) sont cochées, les regroupements non. Dans les deux fenêtres, Entrée annule. Tests écrits d'abord (7, vus en échec), puis 1624 tests sur 1624. Notice mise à jour. Pas d'exe.
+**Pourquoi.** Défaut n° 1 du contrôle à la main.
+**Reste.** Voir les deux fenêtres à l'écran ; construire et installer ; l'import d'un CSV regroupe encore « banque » et « assurances » sous « Banque et assurances » ; les quatre autres défauts à corriger avant le gel.
+
 ## 16-12-2026 — Contrôle de la 1.43.2 à la main
 
 **Fait.** Parcours des écrans et des fenêtres sur une copie isolée (programme et données), sans toucher au code. Contrôle avant livraison : 1617 tests sur 1617, analyse du code propre, rien de confidentiel repéré. Import d'un relevé inventé puis réimport (doublons bien ignorés), export puis fusion (rien de repris). Base d'usage inchangée (empreinte comparée).

@@ -17,7 +17,7 @@ from ..constants import (
 from ..accords import accorde, nombre, pluriel
 from ..theme import T
 from ..utils import (
-    fmt_euro, fmt_date_fr, period_label,
+    deaccent, fmt_euro, fmt_date_fr, meme_ecriture, period_label,
 )
 from .models import (
     case_a_cocher, cellule_categorie, cocher_tout, colonnes_sans_coupure,
@@ -29,14 +29,16 @@ class HarmonizeDialog(QDialog):
 
     def __init__(self, parent, suggestions: list[tuple[dict, str]]):
         super().__init__(parent)
-        self.setWindowTitle("Harmoniser les catégories")
-        self.resize(720, 480)
+        self.setWindowTitle("Suggérer des catégories")
+        self.resize(780, 480)
         self.suggestions = suggestions
 
         v = QVBoxLayout(self)
         info = QLabel(
-            "💡 Analyse des libellés. Décochez les lignes que vous ne souhaitez pas modifier, "
-            "puis cliquez « Appliquer »."
+            "💡 Opérations sans catégorie dont le libellé est reconnu ; les "
+            "catégories que vous avez déjà choisies ne sont pas touchées. "
+            "Décochez les lignes que vous ne souhaitez pas modifier, puis "
+            "cliquez « Appliquer »."
         )
         info.setWordWrap(True)
         info.setStyleSheet(f"padding:8px; background:{T['info_fond']}; border:1px solid {T['info_cadre']}")
@@ -78,10 +80,13 @@ class HarmonizeDialog(QDialog):
         self.btn_all.clicked.connect(lambda: self._set_all(True))
         btn_row.addWidget(self.btn_all)
         self.btn_apply = QPushButton("✓ Appliquer")
-        self.btn_apply.setDefault(True)
+        self.btn_apply.setAutoDefault(False)
         self.btn_apply.clicked.connect(self.accept)
         btn_row.addWidget(self.btn_apply)
+        # Entrée annule : le changement porte sur beaucoup de lignes et ne
+        # s'annule pas (charte).
         self.btn_cancel = QPushButton("Annuler")
+        self.btn_cancel.setDefault(True)
         self.btn_cancel.clicked.connect(self.reject)
         btn_row.addWidget(self.btn_cancel)
         v.addLayout(btn_row)
@@ -98,6 +103,91 @@ class HarmonizeDialog(QDialog):
                 out.append((it.data(Qt.UserRole),
                             self.model.item(r, 4).text()))
         return out
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# « Nettoyer les catégories » : un choix par changement de nom
+# ─────────────────────────────────────────────────────────────────────────────
+
+class NettoyageCategoriesDialog(QDialog):
+    """Une ligne à cocher par changement de nom (« ancien → nouveau »).
+
+    Seules les différences d'écriture (majuscules, accents, et les rubriques
+    « à catégoriser » d'un relevé) sont cochées d'avance. Regrouper deux noms
+    différents, « Banque » sous « Banque et assurances » par exemple, peut
+    défaire un classement voulu : c'est à l'utilisateur de le cocher
+    (contrôle du 16-12-2026)."""
+
+    def __init__(self, parent, changements: list[tuple[dict, str, str]]):
+        super().__init__(parent)
+        self.setWindowTitle("Nettoyer les catégories")
+        self.resize(720, 420)
+
+        # Les opérations concernées, rangées par changement de nom.
+        groupes: dict[tuple[str, str], list] = {}
+        for changement in changements:
+            groupes.setdefault(changement[1:], []).append(changement)
+        self.groupes = sorted(groupes.items(), key=lambda g: -len(g[1]))
+
+        v = QVBoxLayout(self)
+        info = QLabel(
+            "💡 Les lignes <b>cochées</b> ne corrigent que l'écriture d'un nom "
+            "(majuscules, accents). Les lignes <b>non cochées</b> rangeraient "
+            "vos opérations sous un autre nom : ne les cochez que si vous le "
+            "voulez."
+        )
+        info.setWordWrap(True)
+        info.setStyleSheet(f"padding:8px; background:{T['info_fond']}; border:1px solid {T['info_cadre']}")
+        v.addWidget(info)
+
+        self.model = QStandardItemModel(0, 4, self)
+        self.model.setHorizontalHeaderLabels(
+            ["✓", "Nom actuel", "→ Nouveau nom", "Lignes"])
+        self.table = QTableView()
+        self.table.setModel(self.model)
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.table.verticalHeader().setVisible(False)
+        for i, w in enumerate([34, 290, 260, 70]):
+            self.table.setColumnWidth(i, w)
+        v.addWidget(self.table)
+
+        for (ancien, nouveau), lignes in self.groupes:
+            it_check = case_a_cocher(
+                meme_ecriture(ancien, nouveau)
+                or deaccent(ancien).startswith("a categoriser"))
+            it_check.setTextAlignment(Qt.AlignCenter)
+            it_check.setForeground(QBrush(QColor(T["credit"])))
+            it_n = QStandardItem(str(len(lignes)))
+            it_n.setTextAlignment(Qt.AlignCenter)
+            self.model.appendRow([it_check, cellule_categorie(ancien),
+                                  cellule_categorie(nouveau), it_n])
+
+        btn_row = QHBoxLayout()
+        btn_row.addStretch()
+        self.btn_apply = QPushButton("✓ Nettoyer")
+        self.btn_apply.setAutoDefault(False)
+        self.btn_apply.clicked.connect(self.accept)
+        btn_row.addWidget(self.btn_apply)
+        self.btn_cancel = QPushButton("Annuler")
+        self.btn_cancel.setDefault(True)
+        self.btn_cancel.clicked.connect(self.reject)
+        btn_row.addWidget(self.btn_cancel)
+        v.addLayout(btn_row)
+
+        self.model.itemChanged.connect(lambda *_: self._maj())
+        self._maj()
+
+    def _maj(self):
+        """Rien de coché : rien à appliquer."""
+        self.btn_apply.setEnabled(bool(self.selected()))
+
+    def selected(self) -> list[tuple[dict, str, str]]:
+        """Les (ligne, ancien nom, nouveau nom) des changements cochés."""
+        choisis = []
+        for r, (_noms, lignes) in enumerate(self.groupes):
+            if est_cochee(self.model.item(r, 0)):
+                choisis.extend(lignes)
+        return choisis
 
 
 # ─────────────────────────────────────────────────────────────────────────────

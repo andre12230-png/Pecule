@@ -46,7 +46,10 @@ from .widgets import PeriodBar, confirmer, demander_montant
 from .habillage import fleches
 from .icones import icone
 from .dialogs import SettingsDialog, ComptesDialog, ArchivesDialog
-from .assistants import HarmonizeDialog, HarmonizeLabelsDialog, DuplicatesDialog
+from .assistants import (
+    DuplicatesDialog, HarmonizeDialog, HarmonizeLabelsDialog,
+    NettoyageCategoriesDialog,
+)
 from .impression import ApercuBilan, ApercuOperations
 from .report import MonthlyReportDialog
 from .search import GlobalSearchDialog
@@ -124,19 +127,27 @@ def changements_de_nettoyage(lignes: list[dict]) -> list[tuple[dict, str, str]]:
 
 
 def suggestions_harmonisation(db) -> list[tuple[dict, str]]:
-    """« Harmoniser » : (opération, catégorie suggérée d'après le libellé).
+    """« Suggérer des catégories » : (opération, catégorie suggérée d'après
+    le libellé).
+
+    Seulement pour les opérations qui n'ont pas de catégorie : une catégorie
+    choisie n'est jamais remise en cause (contrôle du 16-12-2026 : l'outil
+    proposait, tout coché, de défaire des centaines de choix). Une catégorie
+    masquée par l'utilisateur n'est pas proposée non plus.
 
     Les opérations ventilées sont laissées de côté : leurs parts ont été
     réparties à la main, et changer la catégorie de l'opération entière
     n'aurait aucun effet visible."""
     ventilees = db.ids_ventilees()
+    masquees = set(db.categories_masquees())
     suggestions: list[tuple[dict, str]] = []
     for t in (dict(r) for r in db.list_tx()):
-        if t.get("categorie") == "Transaction exclue" or t["id"] in ventilees:
+        if (t.get("categorie") not in (None, "", "Non classé")
+                or t["id"] in ventilees):
             continue
         suggested = suggest_category(t.get("libelle", ""), t.get("sous_cat", ""),
                                      t.get("montant"))
-        if suggested and suggested != t.get("categorie"):
+        if suggested and suggested not in masquees:
             suggestions.append((t, suggested))
     return suggestions
 
@@ -1154,21 +1165,17 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "Catégories déjà en ordre",
                 "Toutes les catégories sont déjà normalisées.")
             return
-        # Récapitulatif
-        groups = {}
-        for _, fr, to in changes:
-            groups[(fr, to)] = groups.get((fr, to), 0) + 1
-        summary = "\n".join(
-            f"  • « {fr} » → « {to} » ({n})"
-            for (fr, to), n in sorted(groups.items(), key=lambda x: -x[1]))
-        msg = f"{pluriel(len(changes), 'catégorie', 'catégories')} à normaliser :\n\n{summary}\n\nAppliquer ?"
-        if not confirmer(self, "Nettoyer les catégories", msg,
-                         action="Nettoyer"):
+        # La personne choisit, regroupement par regroupement.
+        dlg = NettoyageCategoriesDialog(self, changes)
+        if dlg.exec() != QDialog.Accepted:
+            return
+        choisis = dlg.selected()
+        if not choisis:
             return
         with self.db.batch():
-            for ligne, _, to in changes:
+            for ligne, _, to in choisis:
                 self.db.changer_classement(ligne, {"categorie": to})
-        n = len(changes)
+        n = len(choisis)
         QMessageBox.information(self, "Catégories nettoyées",
             f"{pluriel(n, 'catégorie', 'catégories')} "
             f"{accorde(n, 'normalisée', 'normalisées')}.")
@@ -1672,11 +1679,12 @@ class MainWindow(QMainWindow):
         return True
 
     def action_harmonize(self):
-        """Propose des recatégorisations d'après les libellés (HARMONIZE_RULES)."""
+        """Propose une catégorie, d'après le libellé, aux opérations qui n'en
+        ont pas (HARMONIZE_RULES)."""
         suggestions = suggestions_harmonisation(self.db)
         if not suggestions:
-            QMessageBox.information(self, "Catégories déjà cohérentes",
-                "Aucune suggestion : toutes les catégories sont déjà cohérentes.")
+            QMessageBox.information(self, "Aucune suggestion",
+                "Aucune opération sans catégorie n'a un libellé reconnu.")
             return
         dlg = HarmonizeDialog(self, suggestions)
         if dlg.exec() != QDialog.Accepted:
@@ -1686,9 +1694,9 @@ class MainWindow(QMainWindow):
             for tx_id, new_cat in changes:
                 self.db.update_tx(tx_id, {"categorie": new_cat})
         n = len(changes)
-        QMessageBox.information(self, "Catégories harmonisées",
+        QMessageBox.information(self, "Catégories attribuées",
             f"{pluriel(n, 'opération', 'opérations')} "
-            f"{accorde(n, 'recatégorisée', 'recatégorisées')}.")
+            f"{accorde(n, 'classée', 'classées')}.")
         self.refresh_all()
 
     def action_harmonize_labels(self):
