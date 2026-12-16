@@ -214,26 +214,46 @@ def plus_grosses_depenses(txs: list[dict], limite: int = 8) -> list[dict]:
     magasin sur la période ne prennent plus deux places de la liste
     (demande de l'auteur du 10/10/2026). Le classement se fait sur ce total.
 
-    Chaque ligne : libelle et categorie de sa plus grosse opération,
-    montant (total, négatif), nb (nombre d'opérations) et date (celle de la
-    plus grosse opération)."""
+    Chaque ligne : libelle et date de sa plus grosse opération, montant
+    (total, négatif), nb (nombre d'opérations), categories (toutes celles du
+    groupe, de la plus dépensée à la moins dépensée) et categorie (leur nom
+    à afficher : « Shopping » seule, « Shopping, Loisirs » à deux,
+    « Shopping, Loisirs et 2 autres » au-delà). Une ligne regroupée
+    n'affichait que la catégorie de sa plus grosse opération (contrôle du
+    16-12-2026)."""
     groupes: dict[str, dict] = {}
     # De la plus grosse à la plus petite : la première vue de chaque libellé
-    # donne le nom, la catégorie et la date de la ligne.
+    # donne le nom et la date de la ligne.
     for t in sorted((t for t in txs if t["montant"] < 0),
                     key=lambda t: t["montant"]):
         libelle = (t.get("libelle") or "—").strip()
         cle = cle_libelle(t)
         if cle not in groupes:
             groupes[cle] = {"libelle": libelle,
-                            "categorie": t.get("categorie", ""),
                             "date": t.get("date", ""),
-                            "montant": 0.0, "nb": 0}
-        groupes[cle]["montant"] += t["montant"]
-        groupes[cle]["nb"] += 1
+                            "montant": 0.0, "nb": 0, "_par_cat": {}}
+        g = groupes[cle]
+        g["montant"] += t["montant"]
+        g["nb"] += 1
+        cat = t.get("categorie", "") or ""
+        g["_par_cat"][cat] = g["_par_cat"].get(cat, 0.0) + t["montant"]
     for g in groupes.values():
         g["montant"] = round(g["montant"], 2)
+        # La plus dépensée d'abord (montants négatifs : le plus petit).
+        cats = sorted(g.pop("_par_cat").items(), key=lambda x: x[1])
+        g["categories"] = [c for c, _m in cats]
+        g["categorie"] = nom_des_categories(g["categories"])
     return sorted(groupes.values(), key=lambda g: g["montant"])[:limite]
+
+
+def nom_des_categories(categories: list[str]) -> str:
+    """Le nom à afficher pour une ou plusieurs catégories : la catégorie
+    seule, les deux séparées d'une virgule, ou les deux premières « et N
+    autres »."""
+    if len(categories) <= 2:
+        return ", ".join(categories)
+    reste = len(categories) - 2
+    return f"{categories[0]}, {categories[1]} et {reste} autre{'s' if reste > 1 else ''}"
 
 
 def suggest_category(libelle: str, sous_cat: str = "",

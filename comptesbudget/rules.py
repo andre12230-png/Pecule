@@ -41,9 +41,10 @@ def matches_rule(tx: dict, rule: dict) -> bool:
     return True
 
 
-def apply_rules_to_tx(tx: dict, rules: list[dict]) -> tuple[bool, dict]:
-    """Retourne (modified, updated_fields)."""
-    # Priorité : règles avec montant > règles plus longues > autres
+def regle_qui_s_applique(tx: dict, rules: list[dict]):
+    """La règle qui classe cette opération, ou None.
+
+    Priorité : règles avec montant > règles au motif plus long > autres."""
     sorted_rules = sorted(
         rules,
         key=lambda r: (r.get("amount") is not None, len(r.get("pattern", ""))),
@@ -51,10 +52,18 @@ def apply_rules_to_tx(tx: dict, rules: list[dict]) -> tuple[bool, dict]:
     )
     for r in sorted_rules:
         if matches_rule(tx, r):
-            if r.get("no_overwrite") and tx.get("categorie") not in ("", "Non classé"):
-                return False, {}
-            return True, {
-                "categorie": r.get("categorie") or tx.get("categorie", "Non classé"),
-                "sous_cat":  r.get("sous_cat")  or tx.get("sous_cat", ""),
-            }
-    return False, {}
+            return r
+    return None
+
+
+def apply_rules_to_tx(tx: dict, rules: list[dict]) -> tuple[bool, dict]:
+    """Retourne (modified, updated_fields)."""
+    r = regle_qui_s_applique(tx, rules)
+    if r is None:
+        return False, {}
+    if r.get("no_overwrite") and tx.get("categorie") not in ("", "Non classé"):
+        return False, {}
+    return True, {
+        "categorie": r.get("categorie") or tx.get("categorie", "Non classé"),
+        "sous_cat":  r.get("sous_cat")  or tx.get("sous_cat", ""),
+    }

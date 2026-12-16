@@ -35,7 +35,7 @@ def _fausse_fenetre(recues, dates, nb_enchainees):
 
     class FausseFenetre:
         def __init__(self, parent, tx, cats, all_tx, modele=None,
-                     date_proposee=None):
+                     date_proposee=None, regles=None):
             recues.append(date_proposee)
             self.enchainer = len(recues) < nb_enchainees
 

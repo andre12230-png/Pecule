@@ -187,12 +187,14 @@ _GRIS_PALE = CLAIR["texte_discret"]
 # séparateurs). Laissés à leur valeur par défaut — claire —, ils
 # formaient des traits blancs sur le fond sombre. Le clair garde les
 # valeurs de Qt, inchangées depuis toujours.
+# Gris neutres de l'allure moderne (16-12-2026) : les bruns d'avant
+# (#45443E…) se voyaient dans les cadres et les menus.
 _RELIEFS_SOMBRES = {
-    QPalette.Light: "#45443E",
-    QPalette.Midlight: "#3A3934",
-    QPalette.Mid: "#2E2D29",
-    QPalette.Dark: "#141310",
-    QPalette.Shadow: "#0A0A08",
+    QPalette.Light: "#4A505A",
+    QPalette.Midlight: "#3A3F48",
+    QPalette.Mid: "#2A2E35",
+    QPalette.Dark: "#0E1013",
+    QPalette.Shadow: "#08090B",
 }
 
 
@@ -200,13 +202,19 @@ def palette_pour(t: dict) -> QPalette:
     """La palette Qt d'un thème, construite de zéro — fonds ET textes.
 
     Ne prend rien à la palette du système : c'est ce qui garantit la même
-    apparence sur un poste réglé en clair et sur un poste réglé en sombre."""
+    apparence sur un poste réglé en clair et sur un poste réglé en sombre.
+
+    Fonds de l'allure moderne (contrôle du 16-12-2026) : tout ce qui n'a pas
+    de style à lui (menus, liste de suggestion, boutons ordinaires, cadres)
+    gardait le crème et le brun de l'ancienne allure. Page au gris pâle,
+    cases, listes et boutons au fond des cartes, une ligne sur deux au fond
+    de page, comme les tableaux des cartes."""
     pal = QPalette()
     for role, cle in (
-            (QPalette.Window, "fond_page"), (QPalette.WindowText, "texte"),
-            (QPalette.Base, "saisie"), (QPalette.Text, "texte"),
-            (QPalette.AlternateBase, "ligne_paire"),
-            (QPalette.Button, "bouton_qt"), (QPalette.ButtonText, "texte"),
+            (QPalette.Window, "moderne_fond"), (QPalette.WindowText, "texte"),
+            (QPalette.Base, "moderne_carte"), (QPalette.Text, "texte"),
+            (QPalette.AlternateBase, "moderne_fond"),
+            (QPalette.Button, "moderne_carte"), (QPalette.ButtonText, "texte"),
             (QPalette.ToolTipBase, "bulle_fond"),
             (QPalette.ToolTipText, "bulle_texte"),
             (QPalette.Highlight, "selection"),

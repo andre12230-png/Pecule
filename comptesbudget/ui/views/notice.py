@@ -325,7 +325,8 @@ avec son montant et sa part), la courbe du solde en fin de mois, et les listes
 « Sources de revenus » et « Plus grosses dépenses ».
 Dans cette dernière, plusieurs dépenses au même libellé tiennent sur une seule
 ligne, avec leur total : elle indique alors « 2 fois » (ou plus) à la place de
-la date.</p>
+la date. Si ces dépenses sont dans des catégories différentes, la pastille de la
+ligne est grise, et le rapport du mois les nomme toutes (« Shopping, Loisirs »).</p>
 <p><b>Voir le détail d'une ligne : clic droit.</b> Un clic droit sur une barre de
 « Répartition des dépenses » ou une ligne de « Sources de revenus » ouvre aussitôt une petite
 fenêtre avec les opérations de cette catégorie sur la période affichée (date,
@@ -1282,8 +1283,9 @@ suivant, à une date fixée par la banque (Pécule la déduit de vos relevés). 
 <dt>Doublon</dt>
 <dd>Opération qui apparaît deux fois dans la base (même date, même montant,
 même libellé). L'outil 🔍 Chercher les doublons les détecte et ouvre une liste de
-vérification à cocher : décochez les « faux doublons » légitimes (deux achats
-identiques le même jour) avant de valider la suppression.</dd>
+vérification à cocher. Rien n'y est coché d'avance : cochez les vrais doublons
+(ou « Tout cocher »), en laissant les achats légitimes (deux achats identiques le
+même jour) avant de valider la suppression.</dd>
 
 <dt>Encours</dt>
 <dd>Ensemble des opérations en attente de débit, typiquement les achats à

@@ -151,6 +151,10 @@ def test_assistants_ont_de_vraies_cases_a_cocher(qapp, db):
         it = dlg.model.item(0, 0)
         assert it.isCheckable(), nom
         assert it.text() != "✔", nom
+        if nom == "Doublons":
+            # Rien n'est coché d'avance (contrôle du 16-12-2026,
+            # tests/test_defauts_moyens_16_12.py) : on coche d'abord.
+            it.setCheckState(Qt.Checked)
         assert it.checkState() == Qt.Checked, nom
         assert dlg.selected(), nom
         # Au clavier : la barre d'espace décoche la ligne courante.

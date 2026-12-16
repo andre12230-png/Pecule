@@ -2226,9 +2226,13 @@ class BilanView(QWidget):
         for d in plus_grosses_depenses(analyse, 8):
             sub = (f"{d['nb']} fois" if d["nb"] > 1
                    else fmt_date_fr(d["date"])[:5])  # "JJ/MM"
+            # Une ligne qui mélange plusieurs catégories a une pastille
+            # neutre : elle prenait la couleur de sa plus grosse opération
+            # (contrôle du 16-12-2026).
+            pastille = (couleur_categorie(d["categorie"])
+                        if len(d["categories"]) <= 1 else T["moderne_discret"])
             # Clic droit seulement sur une ligne regroupée (« N fois »).
-            top_items.append((d["libelle"][:40], d["montant"],
-                              couleur_categorie(d["categorie"]), sub,
+            top_items.append((d["libelle"][:40], d["montant"], pastille, sub,
                               d["libelle"] if d["nb"] > 1 else ""))
         self.list_top.set_items(top_items)
 

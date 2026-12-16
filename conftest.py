@@ -95,7 +95,16 @@ def detruire_les_fenetres():
     app = QApplication.instance()
     if app is None:
         return
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QAbstractItemView
     for fenetre in app.topLevelWidgets():
+        # La liste de suggestion d'une case (QCompleter) est une fenêtre
+        # sans parent, mais c'est son QCompleter qui la détruit : la
+        # détruire ici aussi la libérait deux fois, et Python s'arrêtait
+        # sur « Fatal Python error: Aborted » (16-12-2026).
+        if (isinstance(fenetre, QAbstractItemView)
+                and fenetre.windowFlags() & Qt.Popup == Qt.Popup):
+            continue
         fenetre.close()
         fenetre.deleteLater()
     QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)

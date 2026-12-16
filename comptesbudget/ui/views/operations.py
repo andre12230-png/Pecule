@@ -292,19 +292,31 @@ class OperationsView(QWidget):
         self._compte_suppression = None
         self.bandeau_annuler = QFrame()
         self.bandeau_annuler.setObjectName("bandeauAnnuler")
+        # Bandeau d'alerte de la charte, aux formes de l'allure moderne
+        # (contrôle du 16-12-2026) : coins de 8 px, bouton blanc à trait fin
+        # comme les autres boutons secondaires (il restait crème).
         self.bandeau_annuler.setStyleSheet(
             f"QFrame#bandeauAnnuler {{ background:{T['alerte_fond']}; "
-            f"border:1px solid {T['alerte_cadre']}; border-radius:4px; }}"
-            f"QLabel {{ color:{T['alerte_texte']}; }}")
+            f"border:1px solid {T['alerte_cadre']}; border-radius:8px; }}"
+            f"QLabel {{ color:{T['alerte_texte']}; }}"
+            f"QPushButton#btnAnnulerSuppression {{ background:{T['moderne_carte']}; "
+            f"color:{T['moderne_titre']}; border:1px solid {T['moderne_bord']}; "
+            f"border-radius:7px; padding:4px 12px; }}"
+            f"QPushButton#btnAnnulerSuppression:hover {{ "
+            f"background:{T['moderne_fond']}; }}"
+            f"QPushButton#fermerBandeau {{ background:transparent; border:none; "
+            f"color:{T['alerte_texte']}; padding:2px 6px; }}")
         ligne_annuler = QHBoxLayout(self.bandeau_annuler)
         ligne_annuler.setContentsMargins(10, 4, 6, 4)
         self.lbl_annuler = QLabel()
         ligne_annuler.addWidget(self.lbl_annuler)
         self.btn_annuler = QPushButton("↩ Annuler la suppression")
+        self.btn_annuler.setObjectName("btnAnnulerSuppression")
         self.btn_annuler.clicked.connect(self.annuler_suppression)
         ligne_annuler.addWidget(self.btn_annuler)
         ligne_annuler.addStretch(1)
         fermer = QPushButton("✕")
+        fermer.setObjectName("fermerBandeau")
         fermer.setFlat(True)
         fermer.setToolTip("Fermer ce bandeau (la suppression est gardée)")
         fermer.clicked.connect(self._oublier_suppression)
@@ -772,10 +784,17 @@ class OperationsView(QWidget):
         n = len(ids)
         quoi = "cette opération" if n == 1 else f"ces {n} opérations"
         menu = QMenu(self)
-        menu.addAction(f"\u2714 Pointer {quoi}",
-                       lambda: self.pointer_selection(True))
-        menu.addAction(f"Dépointer {quoi}",
-                       lambda: self.pointer_selection(False))
+        # Seulement ce qui changerait quelque chose : « Pointer » était
+        # proposé sur une opération déjà pointée (contrôle du 16-12-2026).
+        # Une sélection mélangée garde les deux.
+        choisies = [t for t in self.transactions if t["id"] in set(ids)]
+        pointees = sum(1 for t in choisies if t.get("pointee"))
+        if pointees < len(choisies) or not choisies:
+            menu.addAction(f"\u2714 Pointer {quoi}",
+                           lambda: self.pointer_selection(True))
+        if pointees:
+            menu.addAction(f"Dépointer {quoi}",
+                           lambda: self.pointer_selection(False))
         menu.addSeparator()
         if n == 1:
             menu.addAction("\u270f Modifier", self.edit_selected)
@@ -1002,8 +1021,11 @@ class OperationsView(QWidget):
         `modele` : opération à recopier (« Dupliquer… ») ; `date_proposee` :
         date de départ d'une fenêtre vide (enchaînement)."""
         cats = self.db.categories_proposees()
+        # Les règles auto passent avant l'historique pour la catégorie
+        # proposée d'un libellé connu (contrôle du 16-12-2026).
+        regles = [dict(r) for r in self.db.list_rules()]
         dlg = TxDialog(self, None, cats, self.transactions, modele=modele,
-                       date_proposee=date_proposee)
+                       date_proposee=date_proposee, regles=regles)
         saisie = {}
 
         def enregistrer(v):
@@ -1100,7 +1122,8 @@ class OperationsView(QWidget):
         # montant change, on dira comment elles ont suivi.
         parts_avant = self.db.parts_de(tx_id)
         cats = self.db.categories_proposees()
-        dlg = TxDialog(self, tx, cats, self.transactions)
+        dlg = TxDialog(self, tx, cats, self.transactions,
+                       regles=[dict(r) for r in self.db.list_rules()])
         saisie = {}
 
         def enregistrer(v):

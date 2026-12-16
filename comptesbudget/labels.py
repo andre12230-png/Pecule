@@ -133,8 +133,13 @@ def clean_libelle(raw: str) -> str:
 
 def build_libelle_profiles(txs: list[dict], key_fn=None) -> dict[str, dict]:
     """Construit, pour chaque libellé déjà saisi, son profil le plus probable :
-    catégorie, sous-catégorie et type les plus fréquents, montant médian et
-    signe dominant. Sert au pré-remplissage automatique des formulaires.
+    catégorie et type les plus fréquents, montant médian et signe dominant.
+    Sert au pré-remplissage automatique des formulaires.
+
+    La sous-catégorie est la plus RÉCENTE parmi les opérations de la
+    catégorie retenue (date la plus tardive) : la plus fréquente de tout
+    l'historique ramenait un ancien classement abandonné depuis, et pouvait
+    venir d'une autre catégorie (contrôle du 16-12-2026).
 
     `key_fn` permet d'indexer sur une forme normalisée du libellé (ex.
     `clean_libelle`) pour rapprocher des variantes brutes à l'import."""
@@ -148,11 +153,17 @@ def build_libelle_profiles(txs: list[dict], key_fn=None) -> dict[str, dict]:
         if not key:
             continue
         d = data.setdefault(key, {
-            "cat": Counter(), "sub": Counter(), "type": Counter(), "amounts": [],
+            "cat": Counter(), "sub": {}, "type": Counter(), "amounts": [],
         })
         if t.get("categorie"):
             d["cat"][t["categorie"]] += 1
-        d["sub"][(t.get("sous_cat") or "")] += 1
+        # Par catégorie : la sous-catégorie de l'opération la plus récente.
+        # À date égale, la dernière de la liste l'emporte.
+        cat = t.get("categorie") or ""
+        date_op = t.get("date") or ""
+        connue = d["sub"].get(cat)
+        if connue is None or date_op >= connue[0]:
+            d["sub"][cat] = (date_op, t.get("sous_cat") or "")
         if t.get("type"):
             d["type"][t["type"]] += 1
         d["amounts"].append(float(t.get("montant", 0)))
@@ -161,9 +172,10 @@ def build_libelle_profiles(txs: list[dict], key_fn=None) -> dict[str, dict]:
     for lbl, d in data.items():
         amounts = d["amounts"]
         med = round(median(amounts), 2) if amounts else 0.0
+        categorie = d["cat"].most_common(1)[0][0] if d["cat"] else ""
         profiles[lbl] = {
-            "categorie": d["cat"].most_common(1)[0][0] if d["cat"] else "",
-            "sous_cat":  d["sub"].most_common(1)[0][0] if d["sub"] else "",
+            "categorie": categorie,
+            "sous_cat":  d["sub"].get(categorie, ("", ""))[1],
             "type":      d["type"].most_common(1)[0][0] if d["type"] else "",
             "montant":   med,
         }

@@ -177,7 +177,7 @@ def test_appliquer_theme_suit_le_choix(qapp):
     appliquer_theme(qapp)
     try:
         assert qapp.palette().color(QPalette.Window).name().upper() == \
-            SOMBRE["fond_page"]
+            SOMBRE["moderne_fond"]
         assert QToolTip.palette().color(QPalette.ToolTipBase).name().upper() \
             == SOMBRE["bulle_fond"]
     finally:

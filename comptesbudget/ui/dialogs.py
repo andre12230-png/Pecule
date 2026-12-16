@@ -22,7 +22,7 @@ from ..utils import (
     fmt_euro, fmt_date_fr, carte_a_debit_differe, regle_debit_differe,
     numero_cheque, alerte_sens_saisie, deaccent,
 )
-from ..rules import texte_des_regles
+from ..rules import regle_qui_s_applique, texte_des_regles
 from ..database import date_depart_par_defaut
 from ..accords import accorde, nombre, pluriel
 from ..erreurs import erreur_en_clair
@@ -324,7 +324,8 @@ class TxDialog(SaisieProtegee, QDialog):
                  categories: list[str] = None,
                  all_transactions: list[dict] = None,
                  modele: Optional[dict] = None,
-                 date_proposee: Optional[str] = None):
+                 date_proposee: Optional[str] = None,
+                 regles: Optional[list] = None):
         """`modele` (05/11/2026, « Dupliquer… ») : une opération existante
         dont la NOUVELLE opération reprend date, montant, libellé, type,
         catégorie et note. Ni le pointage, ni le numéro de chèque, ni la
@@ -334,11 +335,16 @@ class TxDialog(SaisieProtegee, QDialog):
         `date_proposee` (03-12-2026) : date ISO de départ d'une nouvelle
         opération vide, à la place de la date du jour. « Enregistrer et
         nouvelle » y met la date de l'opération qu'on vient d'enregistrer :
-        on saisit souvent un relevé passé, ligne après ligne."""
+        on saisit souvent un relevé passé, ligne après ligne.
+
+        `regles` (16-12-2026) : les règles auto. Quand un libellé connu est
+        choisi dans la liste, la règle qui le classe passe avant
+        l'historique pour la catégorie et la sous-catégorie proposées."""
         super().__init__(parent)
         self.setWindowTitle("Modifier l'opération" if tx else "Nouvelle opération")
         self.tx = tx
         self.all_tx = all_transactions or []
+        self._regles = [dict(r) for r in (regles or [])]
         self.setMinimumWidth(480)
 
         layout = QFormLayout(self)
@@ -399,6 +405,9 @@ class TxDialog(SaisieProtegee, QDialog):
         self._lib_completer.setFilterMode(Qt.MatchContains)
         self._lib_completer.setCompletionMode(QCompleter.PopupCompletion)
         self._lib_completer.setMaxVisibleItems(12)
+        # Nom de la liste, pour l'habillage commun (ui/habillage.py) : elle
+        # s'ouvre hors de la fenêtre et ne recevait aucune règle.
+        self._lib_completer.popup().setObjectName("listeSuggestion")
         self.libelle.setCompleter(self._lib_completer)
         # Pré-remplissage intelligent : profil habituel par libellé
         self._lib_profiles = build_libelle_profiles(self.all_tx)
@@ -808,18 +817,38 @@ class TxDialog(SaisieProtegee, QDialog):
         prof = self._lib_profiles.get((libelle or "").strip())
         if not prof:
             return
-        if prof["categorie"]:
-            self.cat.setCurrentText(prof["categorie"])   # déclenche le filtre sous-cat
-        if prof["sous_cat"]:
-            self.sous_cat.setCurrentText(prof["sous_cat"])
-        if prof["type"]:
-            idx = self.type_combo.findData(prof["type"])
-            if idx >= 0:
-                self.type_combo.setCurrentIndex(idx)
         # Montant : seulement si l'utilisateur n'a rien saisi (toujours à 0)
         if self.montant.value() == 0 and prof["montant"]:
             self.montant.setValue(abs(prof["montant"]))
             (self.rb_credit if prof["montant"] >= 0 else self.rb_debit).setChecked(True)
+        categorie, sous_cat = prof["categorie"], prof["sous_cat"]
+        # Une règle auto dit le classement voulu aujourd'hui : elle passe
+        # avant l'historique (contrôle du 16-12-2026). Sans sous-catégorie,
+        # elle garde celle de l'historique si la catégorie est la même.
+        regle = self._regle_pour(libelle)
+        if regle is not None and regle.get("categorie"):
+            if regle["categorie"] != categorie:
+                sous_cat = ""
+            categorie = regle["categorie"]
+            sous_cat = regle.get("sous_cat") or sous_cat
+        if categorie:
+            self.cat.setCurrentText(categorie)   # déclenche le filtre sous-cat
+        if sous_cat:
+            self.sous_cat.setCurrentText(sous_cat)
+        if prof["type"]:
+            idx = self.type_combo.findData(prof["type"])
+            if idx >= 0:
+                self.type_combo.setCurrentIndex(idx)
+
+    def _regle_pour(self, libelle: str):
+        """La règle auto qui classerait une opération à ce libellé, dans le
+        sens et au montant déjà saisis, ou None."""
+        if not self._regles:
+            return None
+        montant = self.montant.value()
+        signe = 1 if self.rb_credit.isChecked() else -1
+        tx = {"libelle": libelle, "montant": signe * (montant or 0.01)}
+        return regle_qui_s_applique(tx, self._regles)
 
     def _set_rule_rows_visible(self, visible: bool):
         for lbl, w in self._rule_rows:

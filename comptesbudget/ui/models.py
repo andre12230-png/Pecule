@@ -205,6 +205,7 @@ def colonnes_des_operations(table):
     entete = table.horizontalHeader()
     for col in COLONNES_TEXTE:
         entete.setSectionResizeMode(col, QHeaderView.Interactive)
+    suivre_la_largeur(table)
 
 
 class DelegueCategorieReunie(QStyledItemDelegate):
@@ -322,17 +323,33 @@ PLAFONDS_PAR_COLONNE = {4: 30, 5: PLAFOND_COLONNE_TEXTE, 6: PLAFOND_COLONNE_TEXT
 # colonnes ensemble. À 40, elle coupait « Internet et téléphone » sur grand
 # écran alors que le Libellé avait de la place en trop (11-12-2026).
 PLAFOND_CATEGORIE_REUNIE = PLAFONDS_PAR_COLONNE[4] + PLAFONDS_PAR_COLONNE[5]
+# À l'étroit (demi-écran, texte « Très grande »), le Libellé était écrasé
+# (« Bouygues … ») pendant que la Catégorie gardait toute sa largeur
+# (contrôle du 16-12-2026). Catégorie, Sous-catégorie et Type cèdent alors
+# de la place, jusqu'à PLANCHER_COLONNE_TEXTE caractères, pour que le
+# Libellé ait au moins LIBELLE_PLANCHER caractères (ou tout son texte s'il
+# est plus court). Puis, tant que le Libellé reste coupé, la Catégorie ne
+# prend pas plus de place que lui (vu en image à 1064 px : 30 caractères
+# « moyens » ne montraient que « Opérateur Télécom … »). Comptés en
+# caractères : ils suivent la taille du texte. Le plancher laisse lire une
+# catégorie courte (« Revenus ») après sa pastille.
+LIBELLE_PLANCHER = 30
+PLANCHER_COLONNE_TEXTE = 14
+COL_LIBELLE = 3
 
 
 def ajuster_colonnes_texte(table):
     """Largeur de Catégorie, Sous-catégorie et Type : celle de leur contenu,
-    plafonnée (voir colonnes_des_operations). Sans effet sur un tableau qui
-    n'a pas ces colonnes en mode Interactive."""
+    plafonnée (voir colonnes_des_operations), et réduite à l'étroit pour
+    laisser au Libellé de quoi se lire. Sans effet sur un tableau qui n'a
+    pas ces colonnes en mode Interactive. Rappelée à chaque remplissage et
+    à chaque changement de largeur du tableau."""
     entete = table.horizontalHeader()
     if table.model() is None or table.model().columnCount() <= max(COLONNES_TEXTE):
         return
     caractere = table.fontMetrics().averageCharWidth()
     reunie = table.isColumnHidden(DelegueCategorieReunie.COL_SOUS_CAT)
+    largeurs = {}
     for col in COLONNES_TEXTE:
         if (entete.sectionResizeMode(col) != QHeaderView.Interactive
                 or table.isColumnHidden(col)):
@@ -341,7 +358,71 @@ def ajuster_colonnes_texte(table):
         if col == 4 and reunie:
             plafond = caractere * PLAFOND_CATEGORIE_REUNIE
         voulu = max(table.sizeHintForColumn(col), entete.sectionSizeHint(col))
-        table.setColumnWidth(col, min(voulu, plafond))
+        largeurs[col] = min(voulu, plafond)
+    if largeurs and entete.sectionResizeMode(COL_LIBELLE) == QHeaderView.Stretch:
+        _ceder_au_libelle(table, largeurs, caractere)
+    for col, largeur in largeurs.items():
+        table.setColumnWidth(col, largeur)
+
+
+def _ceder_au_libelle(table, largeurs: dict, caractere: int) -> None:
+    """Réduit `largeurs` (colonnes de texte) quand la place manque au
+    Libellé, en deux temps :
+    1. chaque colonne cède en proportion de ce qu'elle a au-dessus de son
+       plancher, jusqu'à ce que le Libellé ait LIBELLE_PLANCHER caractères ;
+    2. tant que le Libellé reste coupé, la Catégorie ne dépasse pas sa
+       largeur : la place qu'ils se partagent va pour moitié à chacun, ou
+       au Libellé ce qu'il lui faut s'il lui en faut moins."""
+    entete = table.horizontalHeader()
+    dispo = table.viewport().width()
+    if dispo <= 0:
+        return
+    plancher = caractere * PLANCHER_COLONNE_TEXTE
+    autres = sum(entete.sectionSize(c) for c in range(entete.count())
+                 if c != COL_LIBELLE and c not in largeurs
+                 and not table.isColumnHidden(c))
+    tout_le_libelle = max(table.sizeHintForColumn(COL_LIBELLE),
+                          entete.sectionSizeHint(COL_LIBELLE))
+    # 1. Le plancher du Libellé.
+    manque = (min(tout_le_libelle, caractere * LIBELLE_PLANCHER)
+              - (dispo - autres - sum(largeurs.values())))
+    if manque > 0:
+        cedable = {c: max(0, l - plancher) for c, l in largeurs.items()}
+        total = sum(cedable.values())
+        if total > 0:
+            part = min(1.0, manque / total)
+            for c in largeurs:
+                largeurs[c] -= int(round(cedable[c] * part))
+    # 2. La Catégorie ne dépasse pas un Libellé coupé.
+    col_cat = 4
+    if col_cat not in largeurs:
+        return
+    pour_les_deux = (dispo - autres
+                     - sum(l for c, l in largeurs.items() if c != col_cat))
+    libelle = pour_les_deux - largeurs[col_cat]
+    if libelle >= tout_le_libelle or largeurs[col_cat] <= libelle:
+        return
+    cat = max(pour_les_deux - tout_le_libelle, pour_les_deux // 2)
+    largeurs[col_cat] = max(plancher, min(largeurs[col_cat], cat))
+
+
+class _SuitLaLargeur(QObject):
+    """Rappelle ajuster_colonnes_texte quand le tableau change de largeur
+    (fenêtre agrandie ou mise en demi-écran)."""
+
+    def eventFilter(self, objet, evenement):
+        if evenement.type() == QEvent.Resize:
+            ajuster_colonnes_texte(self.parent())
+        return False
+
+
+def suivre_la_largeur(table) -> None:
+    """Pose une seule fois le rappel de _SuitLaLargeur. Sur la zone visible
+    du tableau, et non sur le tableau : elle est redimensionnée après lui,
+    c'est sa nouvelle largeur qu'il faut lire."""
+    if getattr(table, "_suit_la_largeur", None) is None:
+        table._suit_la_largeur = _SuitLaLargeur(table)
+        table.viewport().installEventFilter(table._suit_la_largeur)
 
 
 def charger_en_conservant_le_tri(table, model, transactions: list[dict]):

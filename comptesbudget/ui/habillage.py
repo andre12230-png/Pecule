@@ -148,6 +148,31 @@ def style_fenetres_secondaires() -> str:
     """
 
 
+def style_menus_et_listes() -> str:
+    """Menus (clic droit, listes du bandeau) et liste de suggestion d'un
+    libellé : fond des cartes, trait fin, ligne survolée au bleuté de
+    l'écran ouvert. Ils s'ouvrent hors des fenêtres secondaires, d'où ces
+    règles à part (contrôle du 16-12-2026 : ils gardaient le crème et le
+    brun de l'ancienne allure)."""
+    carte, bord = T["moderne_carte"], T["moderne_bord"]
+    titre, discret = T["moderne_titre"], T["moderne_discret"]
+    choisi_fond, choisi_texte = T["moderne_choisi_fond"], T["moderne_choisi_texte"]
+    return f"""
+    QMenu {{ background: {carte}; color: {titre};
+        border: 1px solid {bord}; padding: 4px; }}
+    QMenu::item {{ background: transparent; padding: 6px 28px 6px 12px;
+        border-radius: 6px; }}
+    QMenu::item:selected {{ background: {choisi_fond}; color: {choisi_texte}; }}
+    QMenu::item:disabled {{ color: {discret}; }}
+    QMenu::separator {{ height: 1px; background: {bord}; margin: 4px 8px; }}
+    QListView#listeSuggestion {{ background: {carte}; color: {titre};
+        border: 1px solid {bord}; outline: 0; }}
+    QListView#listeSuggestion::item {{ padding: 4px 8px; }}
+    QListView#listeSuggestion::item:selected {{
+        background: {choisi_fond}; color: {choisi_texte}; }}
+    """
+
+
 # Au-dessous de cette largeur, un bouton (‹ › du rapport, ✕ d'une part de
 # ventilation) n'a pas la place du rembourrage ordinaire : son texte
 # disparaissait (vu le 12-12-2026).
@@ -192,7 +217,7 @@ def appliquer_habillage(app) -> None:
     """Pose l'habillage sur toute l'application (seules les fenêtres
     secondaires sont visées, voir l'en-tête du module)."""
     global _reperage
-    app.setStyleSheet(style_fenetres_secondaires())
+    app.setStyleSheet(style_fenetres_secondaires() + style_menus_et_listes())
     if _reperage is None:
         _reperage = _Reperage()
         app.installEventFilter(_reperage)

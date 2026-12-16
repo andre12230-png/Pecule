@@ -55,7 +55,13 @@ def test_categorie_et_sous_categorie_dans_une_seule_colonne(vue):
     assert delegue.texte_complet(m.index(_ligne(vue, "c"), 4)) == "Revenus"
 
 
-def test_colonne_reunie_assez_large_pour_les_deux(vue):
+def test_colonne_reunie_assez_large_pour_les_deux(vue, qapp):
+    # Avec de la place : à l'étroit, la colonne cède désormais au Libellé
+    # (contrôle du 16-12-2026, tests/test_defauts_moyens_16_12.py), et les
+    # polices des tests sont presque deux fois plus larges que les vraies.
+    vue.resize(2000, 600)
+    for _ in range(3):
+        qapp.processEvents()
     t = vue.table
     largeur = t.fontMetrics().horizontalAdvance("Logement › Internet")
     assert t.columnWidth(4) >= largeur

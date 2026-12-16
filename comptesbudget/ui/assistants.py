@@ -200,7 +200,9 @@ class DuplicatesDialog(QDialog):
     Chaque ligne est une COPIE détectée (la première occurrence, conservée,
     n'apparaît pas). Attention : deux opérations réellement identiques le
     même jour (ex. deux achats identiques chez le même commerçant) sont
-    aussi détectées — c'est à l'utilisateur de les décocher."""
+    aussi détectées. Rien n'est donc coché d'avance : c'est l'utilisateur
+    qui coche ce qu'il veut supprimer (contrôle du 16-12-2026 ; tout était
+    coché, deux achats légitimes partaient d'un seul clic)."""
 
     def __init__(self, parent, dups: list[dict]):
         super().__init__(parent)
@@ -209,10 +211,10 @@ class DuplicatesDialog(QDialog):
 
         v = QVBoxLayout(self)
         info = QLabel(
-            "⚠️ Les lignes cochées seront <b>supprimées</b>. Même date, même "
+            "⚠️ Cochez les lignes à <b>supprimer</b>. Même date, même "
             "montant et même libellé ne garantissent pas un doublon : deux "
-            "achats identiques le même jour sont légitimes — décochez-les "
-            "avant de valider."
+            "achats identiques le même jour sont légitimes. Rien n'est coché "
+            "d'avance ; « Tout cocher » les coche toutes."
         )
         info.setWordWrap(True)
         info.setStyleSheet(f"padding:8px; background:{T['erreur_fond']}; border:1px solid {T['erreur_cadre']}")
@@ -233,7 +235,7 @@ class DuplicatesDialog(QDialog):
         v.addWidget(self.table)
 
         for t in dups:
-            it_check = case_a_cocher(True)
+            it_check = case_a_cocher(False)
             it_check.setData(t["id"], Qt.UserRole)
             it_check.setTextAlignment(Qt.AlignCenter)
             it_check.setForeground(QBrush(QColor(T["debit"])))
