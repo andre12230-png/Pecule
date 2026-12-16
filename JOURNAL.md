@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 16-12-2026 — Nouveau portrait dans « À propos de l'auteur »
+
+**Fait.** `auteur.png` remplacé (même taille, 220 × 330) : le personnage dessiné travaille, souris et clavier. Aucun changement de code. Fenêtre affichée et tests de la fenêtre passés.
+**Pourquoi.** Portrait choisi par l'auteur, commun aux trois applications.
+**Reste.** Visible dans l'application après la prochaine construction de l'exe.
+
 ## 13-12-2026 — 1.43.0 : la nouvelle allure entre dans la version normale
 
 **Fait.** Décision de l'auteur : la nouvelle allure est installée chez lui tout de suite et sortira le 01-01-2027 (elle devait d'abord rester à part jusqu'après cette sortie). Branche `essai-design-moderne` réunie dans `main` sans conflit (2020457) ; la branche ne touche ni à la base ni au format des fichiers. Version 1.43.0 (7dda716) : titre de la fenêtre sans « (essai moderne) » (test réécrit d'abord et vu en échec) ; Lisez-moi : la nouvelle allure en tête des nouveautés, « écran » et « bandeau de gauche » au lieu de « onglet » et « menu de gauche », clic droit du Bilan sur « Répartition des dépenses » (la liste « Dépenses par catégorie » n'existe plus ; le clic droit y était passé le 10-12). Scénario du pilote à l'écran adapté au nouveau cadre (écrans par leurs boutons, chaque ligne des listes Imprimer…, Mes données…, Mettre au propre et Aide…) : 26 passages sur 26 en clair et en sombre.
