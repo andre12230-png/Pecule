@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 16-12-2026 — 1.43.6 construite et installée
+
+**Fait.** Numéro passé à 1.43.6 (date à soulignés dans le nom des factures).
+**Pourquoi.** Demande de l'auteur, avant le gel du 24-12.
+**Reste.** L'essayer à l'usage.
+
 ## 16-12-2026 — Factures : date lue aussi avec des soulignés
 
 **Fait.** « Rapprocher des factures » lit maintenant une date écrite `2026_03_01` dans le nom du fichier, comme `2026-03-01` (le même séparateur deux fois ; une date impossible reste refusée) ; le magasin, avant la date, est lu lui aussi. Notice mise à jour. Test écrit d'abord et vu en échec (`test_lire_nom_date_avec_soulignes`), puis 1680 tests sur 1680 ; ruff propre. Commit local, pas d'exe.
