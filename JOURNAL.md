@@ -2,7 +2,7 @@
 
 ## 16-12-2026 — 1.43.6 construite et installée
 
-**Fait.** Numéro passé à 1.43.6 (date à soulignés dans le nom des factures).
+**Fait.** Numéro passé à 1.43.6 (date à soulignés dans le nom des factures). Contrôle avant livraison : 1680 tests sur 1680, rien de confidentiel, analyse du code propre ; seul « À VOIR » : le rappel « Échéances du mois » du pilote, normal sur ses données inventées. Nouvelle lecture de la date lue dans le module `pieces` de l'exe construit. Installée ; base inchangée (même empreinte avant et après), titre lu sur une copie d'essai (« v1.43.6 »).
 **Pourquoi.** Demande de l'auteur, avant le gel du 24-12.
 **Reste.** L'essayer à l'usage.
 
