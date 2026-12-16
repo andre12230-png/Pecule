@@ -1,10 +1,10 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
-## 16-12-2026 — Nouveau portrait dans « À propos de l'auteur »
+## 16-12-2026 — Nouveau portrait dans « À propos de l'auteur » (1.43.2)
 
 **Fait.** `auteur.png` remplacé (même taille, 220 × 330) : le personnage dessiné travaille, souris et clavier. Aucun changement de code. Fenêtre affichée et tests de la fenêtre passés.
 **Pourquoi.** Portrait choisi par l'auteur, commun aux trois applications.
-**Reste.** Visible dans l'application après la prochaine construction de l'exe.
+**Reste.** Rien de publié : le portrait sortira avec la prochaine version publique.
 
 ## 13-12-2026 — 1.43.0 : la nouvelle allure entre dans la version normale
 

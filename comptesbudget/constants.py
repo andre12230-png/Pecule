@@ -1154,7 +1154,8 @@ SYNC_VERSION = 3
 #          icones au trait (Lucide), fenetres secondaires habillees.
 # 1.43.1 : Huit messages disaient encore « onglet » ou « menu de gauche »
 #          (dont « Voir l'onglet Budget » au Bilan).
-APP_VERSION = "1.43.1"
+# 1.43.2 : Nouveau portrait dans « À propos de l'auteur ».
+APP_VERSION = "1.43.2"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
