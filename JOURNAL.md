@@ -5,6 +5,7 @@
 **Fait.** `auteur.png` remplacé (même taille, 220 × 330) : le personnage dessiné travaille, souris et clavier. Aucun changement de code. Fenêtre affichée et tests de la fenêtre passés.
 **Pourquoi.** Portrait choisi par l'auteur, commun aux trois applications.
 **Puis.** Version 1.43.2 construite et installée dans le dossier d'usage ; fichiers de données inchangés (empreintes comparées).
+**Puis.** README : lien Instagram passé à `@applis.gratuites` (compte renommé par l'auteur). Exe d'avant la 1.43.1 à la Corbeille.
 **Reste.** Rien de publié : le portrait sortira avec la prochaine version publique.
 
 ## 13-12-2026 — 1.43.0 : la nouvelle allure entre dans la version normale
