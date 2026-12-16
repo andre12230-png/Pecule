@@ -1155,7 +1155,10 @@ SYNC_VERSION = 3
 # 1.43.1 : Huit messages disaient encore « onglet » ou « menu de gauche »
 #          (dont « Voir l'onglet Budget » au Bilan).
 # 1.43.2 : Nouveau portrait dans « À propos de l'auteur ».
-APP_VERSION = "1.43.2"
+# 1.43.3 : Corrections avant la sortie : les outils de catégories ne défont
+#          plus un classement choisi ; « Ventiler » ; le Prévisionnel ne
+#          recompte plus une échéance saisie ; le tri des Opérations est retenu.
+APP_VERSION = "1.43.3"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
