@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 16-12-2026 — 1.43.4 construite et installée
+
+**Fait.** Numéro passé à 1.43.4 (les six défauts moyens du contrôle à la main). 1663 tests sur 1663 ; contrôle avant livraison : rien de confidentiel, analyse du code propre. Les nouvelles fonctions (`_ceder_au_libelle`, `nom_des_categories`, `regle_qui_s_applique`, `style_menus_et_listes`) lues dans l'exe construit. Installée ; base inchangée (même empreinte avant et après), titre lu sur une copie d'essai (« v1.43.4 »).
+**Pourquoi.** Demande de l'auteur, avant le gel du 24-12.
+**Reste.** L'essayer à l'usage, en demi-écran surtout ; pilote à l'écran non lancé ; petits défauts du rapport.
+
 ## 16-12-2026 — Les six défauts moyens du contrôle à la main sont corrigés
 
 **Fait.** Opérations : à l'étroit, Catégorie et Type cèdent la place au Libellé (30 caractères au moins, puis la Catégorie pas plus large qu'un Libellé coupé), recalculé quand la fenêtre change de largeur ; vu en image à 1064 et 820 px, vraies polices : 236 px chacun à 1064 px au lieu de ~135 pour le Libellé. Saisie : la sous-catégorie proposée est la plus récente de la catégorie retenue, et la règle auto du libellé passe avant l'historique. Plus grosses dépenses : une ligne regroupée nomme ses catégories dans le rapport du mois (« Shopping, Loisirs »), pastille grise dans le Bilan. Chercher les doublons : rien n'est coché d'avance. Clic droit : « Pointer » n'est plus proposé sur une opération pointée (ni « Dépointer » sur une non pointée). Allure moderne : palette de Qt aux gris neutres (le crème et le brun restaient dans les menus, la liste de suggestion, les boutons ordinaires), menus et liste de suggestion au fond des cartes, barre « Annuler la suppression » aux coins de 8 px avec un bouton blanc ; vu en clair et en sombre. Notice : doublons et plus grosses dépenses. 24 tests écrits d'abord et vus en échec (`tests/test_defauts_moyens_16_12.py`), cinq anciens tests adaptés au nouveau comportement, puis 1663 tests sur 1663. Contrôle avant livraison (sans exe) : confidentialité et analyse du code propres. Commit local 66785f7, pas d'exe.
