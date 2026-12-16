@@ -1,8 +1,8 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
-## 16-12-2026 — 1.43.3 : construite pour l'installation
+## 16-12-2026 — 1.43.3 construite et installée
 
-**Fait.** Numéro passé à 1.43.3 (corrections du contrôle à la main et tri des Opérations retenu). Contrôle avant livraison : 1639 tests sur 1639, analyse du code propre, rien de confidentiel repéré.
+**Fait.** Numéro passé à 1.43.3 (corrections du contrôle à la main et tri des Opérations retenu). Contrôle avant livraison : 1639 tests sur 1639, analyse du code propre, rien de confidentiel repéré. Installée ; titre lu (« v1.43.3 »), base inchangée.
 **Pourquoi.** Demande de l'auteur, avant le gel du 24-12.
 **Reste.** L'essayer à l'usage ; les défauts moyens du contrôle.
 
