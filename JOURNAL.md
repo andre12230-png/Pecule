@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 16-12-2026 — 1.43.3 : construite pour l'installation
+
+**Fait.** Numéro passé à 1.43.3 (corrections du contrôle à la main et tri des Opérations retenu). Contrôle avant livraison : 1639 tests sur 1639, analyse du code propre, rien de confidentiel repéré.
+**Pourquoi.** Demande de l'auteur, avant le gel du 24-12.
+**Reste.** L'essayer à l'usage ; les défauts moyens du contrôle.
+
 ## 16-12-2026 — Les quatre autres défauts du contrôle à la main sont corrigés
 
 **Fait.** L'erreur à la fermeture d'une saisie (`retablir`) ne se produit plus. « Ventiler » grandit avec les parts et Entrée enregistre. Avant de supprimer une opération, la question la nomme. Le Prévisionnel ne compte plus une échéance déjà saisie ou passée en banque. L'import d'un CSV garde un nom de catégorie déjà employé (« Banque » reste « Banque »). Tests écrits d'abord, puis 1639 tests sur 1639. Fenêtres « Suggérer » et « Ventiler » vues sur des données inventées. Notice mise à jour. Pas d'exe.
