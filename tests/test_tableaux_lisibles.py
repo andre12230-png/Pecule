@@ -159,7 +159,8 @@ def test_noms_de_categorie_lisibles_avec_leur_pastille(qapp, db):
 COLONNES_CHIFFREES = {
     "Opérations": {"Date opér.", "Date valeur", "Débit", "Crédit"},
     "Recherche": {"Date opér.", "Date valeur", "Débit", "Crédit"},
-    "Catégories": {"Nb", "Total", "Date opér.", "Date valeur", "Débit", "Crédit"},
+    # « Date opér. » est masquée dans Catégories depuis le 16-12-2026.
+    "Catégories": {"Nb", "Total", "Date valeur", "Débit", "Crédit"},
     "Pré-remplir": {"Montant", "Fréquence", "Jour", "Nb mois", "Fourchette"},
 }
 

@@ -563,7 +563,7 @@ alors la catégorie, puis le montant.</p>
 <h3>Catégories</h3>
 <p>Vue par catégorie, avec le détail de chacune : à gauche la liste des catégories
 (nombre d'opérations et total), à droite les opérations détaillées de la
-catégorie sélectionnée. Le bouton « 🏷️ Recatégoriser toutes ces opérations… »
+catégorie sélectionnée, avec leur seule date de valeur. Le bouton « 🏷️ Recatégoriser toutes ces opérations… »
 déplace en masse toutes les opérations d'une catégorie vers une autre.</p>
 <p><b>À quelle date ces totaux sont comptés</b> — une ligne sous le tableau le
 rappelle. Cet écran suit le sélecteur « Date » du haut : réglé sur « date de

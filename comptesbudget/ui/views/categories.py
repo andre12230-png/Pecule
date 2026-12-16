@@ -195,6 +195,9 @@ class CategoriesView(QWidget):
         # sortaient du panneau à 1280 px, y tiennent.
         colonnes_des_operations(self.tx_table)
         self.tx_table.setColumnHidden(4, True)
+        # « Date opér. » masquée aussi (demande de l'auteur du 16-12-2026) :
+        # le tableau ne garde que la date de valeur, sur laquelle il est trié.
+        self.tx_table.setColumnHidden(TxTableModel.COL_DATE_OP, True)
         self.tx_table.setSortingEnabled(True)
         self.tx_table.horizontalHeader().setSortIndicatorShown(True)
         self.tx_table.sortByColumn(TxTableModel.COL_DATE_VALEUR, Qt.DescendingOrder)

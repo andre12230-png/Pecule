@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 16-12-2026 — Catégories : la colonne « Date opér. » est masquée
+
+**Fait.** Le tableau de droite de l'écran Catégories ne montre plus que la date de valeur (sur laquelle il est trié) ; « Date opér. » est masquée comme l'était déjà « Catégorie ». Test écrit d'abord et vu en échec (`tests/test_categories_sans_date_operation.py`), test des largeurs adapté, Notice mise à jour ; 1679 tests sur 1679. Vu à l'écran sur une copie de la base. Dans la base de l'auteur, une catégorie saisie en minuscules est renommée avec sa majuscule (copie de la base gardée avant). Pas d'exe.
+**Pourquoi.** Demande de l'auteur ; c'était aussi la piste notée pour donner de la place au panneau de droite à 1280 px.
+**Reste.** Construire et installer ; refaire le même renommage sur l'autre poste, à la main.
+
 ## 16-12-2026 — Les six petits défauts du contrôle à la main sont corrigés
 
 **Fait.** Colonnes de texte : avec de la place de reste (Libellé à 45 caractères ou entier), une sous-catégorie coupée par le plafond retrouve son texte entier (« Boulangeries-… » dans Catégories, même en grand). Aperçu du rapport du mois et Recherche globale ouverts plus grands (920 × 820, 1280 × 700), jamais plus de 90 % de l'écran (`taille_dans_l_ecran`). Bilan, paiements en plusieurs fois : « du 05/01 au 05/04 » au lieu de la suite des dates (Notice mise à jour). « Générer les échéances » : « Créer les opérations » grisé quand rien n'est coché. Messages « PDF enregistré », « Données exportées » et export CSV : chemin avec des antislashs. « Importer un relevé » et « Fusionner un export » rouvrent le dernier dossier choisi, retenu dans les préférences comme le thème (Téléchargements, Documents la première fois). 15 tests écrits d'abord (`tests/test_petits_defauts_16_12.py`, 14 vus en échec, le quinzième garde le plafond à l'étroit), un ancien test adapté au nouveau format des dates ; 1678 tests sur 1678. Captures avant / après, clair et sombre, vraies polices. Contrôle avant livraison : rien de confidentiel, analyse du code propre. Commit local 6f613de, pas d'exe.
