@@ -1158,7 +1158,11 @@ SYNC_VERSION = 3
 # 1.43.3 : Corrections avant la sortie : les outils de catégories ne défont
 #          plus un classement choisi ; « Ventiler » ; le Prévisionnel ne
 #          recompte plus une échéance saisie ; le tri des Opérations est retenu.
-APP_VERSION = "1.43.3"
+# 1.43.4 : Contrôle à la main : la colonne Libellé n'est plus écrasée, la
+#          sous-catégorie proposée est la plus récente (ou celle de la règle),
+#          les doublons ne sont plus cochés d'avance, « Pointer » n'est plus
+#          proposé sur une opération pointée, menus et listes à la nouvelle allure.
+APP_VERSION = "1.43.4"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
