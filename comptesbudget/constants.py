@@ -1162,7 +1162,10 @@ SYNC_VERSION = 3
 #          sous-catégorie proposée est la plus récente (ou celle de la règle),
 #          les doublons ne sont plus cochés d'avance, « Pointer » n'est plus
 #          proposé sur une opération pointée, menus et listes à la nouvelle allure.
-APP_VERSION = "1.43.4"
+# 1.43.5 : Petits défauts du contrôle à la main (sous-catégorie entière,
+#          fenêtres plus grandes, dernier dossier retenu…) ; écran
+#          Catégories sans la colonne « Date opér. ».
+APP_VERSION = "1.43.5"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

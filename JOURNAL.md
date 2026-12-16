@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 16-12-2026 — 1.43.5 construite et installée
+
+**Fait.** Numéro passé à 1.43.5 (petits défauts du contrôle à la main, colonne « Date opér. » retirée de l'écran Catégories).
+**Pourquoi.** Demande de l'auteur, avant le gel du 24-12.
+**Reste.** L'essayer à l'usage.
+
 ## 16-12-2026 — Catégories : la colonne « Date opér. » est masquée
 
 **Fait.** Le tableau de droite de l'écran Catégories ne montre plus que la date de valeur (sur laquelle il est trié) ; « Date opér. » est masquée comme l'était déjà « Catégorie ». Test écrit d'abord et vu en échec (`tests/test_categories_sans_date_operation.py`), test des largeurs adapté, Notice mise à jour ; 1679 tests sur 1679. Vu à l'écran sur une copie de la base. Dans la base de l'auteur, une catégorie saisie en minuscules est renommée avec sa majuscule, puis « Banque et assurances » est séparée en « Banque » et « Assurance » (opérations, règles auto, récurrences et budget), quelques opérations laissées à part pour qu'il les revoie ; nombre et somme des opérations inchangés, copie de la base gardée avant chaque étape. Le code n'est pas touché : la catégorie « Banque et assurances » reste proposée aux autres utilisateurs. Pas d'exe.
