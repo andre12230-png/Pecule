@@ -250,7 +250,7 @@ def photographier(db, dossier):
     for nom, vue in vues:
         w.resize(LARGEUR, HAUTEUR_BILAN if vue is w.bilan_view
                  else HAUTEUR_AUTRES)
-        w.tabs.setCurrentWidget(vue)
+        w.boutons_ecrans[w.ecrans.indexOf(vue)].click()
         for methode in ("refresh", "reload_from_db"):
             if hasattr(vue, methode):
                 getattr(vue, methode)()

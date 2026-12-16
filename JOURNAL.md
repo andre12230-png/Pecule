@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 16-12-2026 — Le script des captures de la vitrine refonctionne
+
+**Fait.** `outils/captures_promo.py` cherchait encore les anciens onglets et s'arrêtait en erreur depuis la nouvelle allure ; il passe par les boutons du menu de gauche. Test ajouté (vu en échec avant), puis 1631 tests sur 1631.
+**Pourquoi.** Il fallait une capture à montrer, et il servira à la vitrine de la sortie.
+**Reste.** Refaire les images de `docs/media/` avant la sortie (elles montrent l'ancienne allure).
+
 ## 16-12-2026 — Le tri des Opérations est retenu d'une ouverture à l'autre
 
 **Fait.** La colonne et le sens du tri choisis dans les Opérations sont repris au lancement suivant ; sans choix, date de valeur, la plus récente en haut, comme avant. Réglage gardé avec les préférences d'affichage (hors de `comptes.db`, donc ni exporté ni fusionné). Tests écrits d'abord (6, dont un par un vrai clic sur l'en-tête ; le tri était bien oublié avant), puis 1630 tests sur 1630. Notice mise à jour. Pas d'exe.
