@@ -1,5 +1,13 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 16-12-2026 — Contrôle de la 1.43.2 à la main
+
+**Fait.** Parcours des écrans et des fenêtres sur une copie isolée (programme et données), sans toucher au code. Contrôle avant livraison : 1617 tests sur 1617, analyse du code propre, rien de confidentiel repéré. Import d'un relevé inventé puis réimport (doublons bien ignorés), export puis fusion (rien de repris). Base d'usage inchangée (empreinte comparée).
+**Défauts à corriger avant le gel du 24-12.** « Nettoyer les catégories » et « Suggérer des catégories » ramènent des catégories choisies vers les catégories d'origine (suggestions toutes cochées, « Appliquer » par défaut, sans annulation) ; erreur `retablir` dans `dialogs.py` (QLineEdit déjà détruit), reproduite à la destruction d'une fenêtre de saisie, chemin exact non établi ; « Ventiler » : lignes écrasées à la troisième part, Entrée qui ajoute une part ; suppression d'une opération : « Supprimer » par défaut ; Prévisionnel : échéances déjà saisies encore comptées.
+**Défauts moyens.** Colonne Libellé écrasée en demi-écran et en texte « Très grande » ; sous-catégorie proposée d'après tout l'historique ; ligne regroupée des plus grosses dépenses à une seule catégorie ; doublons tous cochés d'avance ; « Pointer » proposé sur une opération pointée ; tons de l'ancienne allure dans les menus et encadrés.
+**Pourquoi.** Demande de l'auteur avant la sortie du 01-01-2027.
+**Reste.** Aucun défaut corrigé. Non couvert : sauvegarde externe, impression, import CSV et OFX, factures, application des outils de mise au propre, Linux.
+
 ## 16-12-2026 — Nouveau portrait dans « À propos de l'auteur » (1.43.2)
 
 **Fait.** `auteur.png` remplacé (même taille, 220 × 330) : le personnage dessiné travaille, souris et clavier. Aucun changement de code. Fenêtre affichée et tests de la fenêtre passés.
