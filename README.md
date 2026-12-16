@@ -45,7 +45,7 @@ Le détail est sur la [page de confidentialité](https://andre12230-png.github.i
 
 *▶ Vidéo de présentation (1 min 09), sur la page de présentation.*
 
-*📸 Les nouveautés en vidéo courte sur Instagram : [@applis.bureau](https://www.instagram.com/applis.bureau/).*
+*📸 Les nouveautés en vidéo courte sur Instagram : [@applis.gratuites](https://www.instagram.com/applis.gratuites/).*
 
 | | |
 |:---:|:---:|
