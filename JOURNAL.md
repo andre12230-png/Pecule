@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 16-12-2026 — Les six petits défauts du contrôle à la main sont corrigés
+
+**Fait.** Colonnes de texte : avec de la place de reste (Libellé à 45 caractères ou entier), une sous-catégorie coupée par le plafond retrouve son texte entier (« Boulangeries-… » dans Catégories, même en grand). Aperçu du rapport du mois et Recherche globale ouverts plus grands (920 × 820, 1280 × 700), jamais plus de 90 % de l'écran (`taille_dans_l_ecran`). Bilan, paiements en plusieurs fois : « du 05/01 au 05/04 » au lieu de la suite des dates (Notice mise à jour). « Générer les échéances » : « Créer les opérations » grisé quand rien n'est coché. Messages « PDF enregistré », « Données exportées » et export CSV : chemin avec des antislashs. « Importer un relevé » et « Fusionner un export » rouvrent le dernier dossier choisi, retenu dans les préférences comme le thème (Téléchargements, Documents la première fois). 15 tests écrits d'abord (`tests/test_petits_defauts_16_12.py`, 14 vus en échec, le quinzième garde le plafond à l'étroit), un ancien test adapté au nouveau format des dates ; 1678 tests sur 1678. Captures avant / après, clair et sombre, vraies polices. Contrôle avant livraison : rien de confidentiel, analyse du code propre. Commit local 6f613de, pas d'exe.
+**Pourquoi.** Petits défauts du rapport du 16-12, avant le gel du 24-12.
+**Reste.** Écran Catégories dans une fenêtre de 1280 px : le panneau de droite manque de place pour ses colonnes (Libellé « CB … », Type « Carte … ») ; c'était déjà le cas avant, à proposer (par exemple masquer « Date opér. », l'écran compte à la date de valeur). Construire et installer.
+
 ## 16-12-2026 — 1.43.4 construite et installée
 
 **Fait.** Numéro passé à 1.43.4 (les six défauts moyens du contrôle à la main). 1663 tests sur 1663 ; contrôle avant livraison : rien de confidentiel, analyse du code propre. Les nouvelles fonctions (`_ceder_au_libelle`, `nom_des_categories`, `regle_qui_s_applique`, `style_menus_et_listes`) lues dans l'exe construit. Installée ; base inchangée (même empreinte avant et après), titre lu sur une copie d'essai (« v1.43.4 »).
