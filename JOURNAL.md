@@ -2,7 +2,7 @@
 
 ## 16-12-2026 — 1.43.5 construite et installée
 
-**Fait.** Numéro passé à 1.43.5 (petits défauts du contrôle à la main, colonne « Date opér. » retirée de l'écran Catégories).
+**Fait.** Numéro passé à 1.43.5 (petits défauts du contrôle à la main, colonne « Date opér. » retirée de l'écran Catégories). Contrôle avant livraison : 1679 tests sur 1679, rien de confidentiel, analyse du code propre ; seul « À VOIR » : le rappel « Échéances du mois » au démarrage du pilote, normal sur ses données inventées. `COL_DATE_OP` lu dans le module Catégories de l'exe construit. Installée ; base inchangée (même empreinte avant et après), titre lu sur une copie d'essai (« v1.43.5 »).
 **Pourquoi.** Demande de l'auteur, avant le gel du 24-12.
 **Reste.** L'essayer à l'usage.
 
