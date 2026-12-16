@@ -2,7 +2,7 @@
 
 ## 16-12-2026 — Catégories : la colonne « Date opér. » est masquée
 
-**Fait.** Le tableau de droite de l'écran Catégories ne montre plus que la date de valeur (sur laquelle il est trié) ; « Date opér. » est masquée comme l'était déjà « Catégorie ». Test écrit d'abord et vu en échec (`tests/test_categories_sans_date_operation.py`), test des largeurs adapté, Notice mise à jour ; 1679 tests sur 1679. Vu à l'écran sur une copie de la base. Dans la base de l'auteur, une catégorie saisie en minuscules est renommée avec sa majuscule (copie de la base gardée avant). Pas d'exe.
+**Fait.** Le tableau de droite de l'écran Catégories ne montre plus que la date de valeur (sur laquelle il est trié) ; « Date opér. » est masquée comme l'était déjà « Catégorie ». Test écrit d'abord et vu en échec (`tests/test_categories_sans_date_operation.py`), test des largeurs adapté, Notice mise à jour ; 1679 tests sur 1679. Vu à l'écran sur une copie de la base. Dans la base de l'auteur, une catégorie saisie en minuscules est renommée avec sa majuscule, puis « Banque et assurances » est séparée en « Banque » et « Assurance » (opérations, règles auto, récurrences et budget), quelques opérations laissées à part pour qu'il les revoie ; nombre et somme des opérations inchangés, copie de la base gardée avant chaque étape. Le code n'est pas touché : la catégorie « Banque et assurances » reste proposée aux autres utilisateurs. Pas d'exe.
 **Pourquoi.** Demande de l'auteur ; c'était aussi la piste notée pour donner de la place au panneau de droite à 1280 px.
 **Reste.** Construire et installer ; refaire le même renommage sur l'autre poste, à la main.
 
