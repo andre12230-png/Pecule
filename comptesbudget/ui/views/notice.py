@@ -677,7 +677,10 @@ second clic inverse l'ordre ; une petite flèche indique la colonne active.</p>
 <p>Le tri porte sur les <b>valeurs</b> et non sur le texte : les dates se
 classent dans l'ordre du calendrier et les montants du plus grand au plus
 petit. Cliquer sur « Débit » range donc vos plus grosses dépenses en tête.
-Le tri choisi est conservé quand vous changez de filtre ou de période.</p>
+Le tri choisi est conservé quand vous changez de filtre ou de période.
+Dans l'écran <b>Opérations</b>, il est aussi retenu à la fermeture : si vous
+préférez les opérations les plus récentes en bas, cliquez une fois sur
+« Date valeur » et Pécule s'en souviendra.</p>
 
 <h2>4. Période et mode date</h2>
 <p>La barre <b>Période</b> en haut de la fenêtre filtre tous les écrans, sauf

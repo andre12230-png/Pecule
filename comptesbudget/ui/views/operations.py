@@ -21,6 +21,7 @@ from ...constants import (
 )
 from ...accords import accorde, pluriel
 from ...destinations import avec_extension, destination_refusee
+from ... import theme
 from ...theme import T
 from ...utils import (
     deaccent, fmt_date_fr, fmt_euro, in_period,
@@ -69,6 +70,36 @@ def icone_loupe() -> QIcon:
         pinceau.end()
         icone.addPixmap(image)
     return icone
+
+
+# Le tri choisi dans la liste, gardé d'un lancement à l'autre avec les autres
+# préférences d'affichage (thème, taille du texte) : il ne va pas dans
+# comptes.db et ne voyage donc ni dans les exports ni dans les fusions.
+CLE_TRI_COLONNE = "operations/tri_colonne"
+CLE_TRI_SENS = "operations/tri_sens"
+
+
+def lire_tri(nombre_de_colonnes: int) -> tuple:
+    """(colonne, ordre) enregistrés. Absents ou abîmés : la date de valeur,
+    la plus récente en haut."""
+    reglages = theme.preferences()
+    try:
+        colonne = int(reglages.value(CLE_TRI_COLONNE))
+    except (TypeError, ValueError):
+        colonne = -1
+    if not 0 <= colonne < nombre_de_colonnes:
+        return TxTableModel.COL_DATE_VALEUR, Qt.DescendingOrder
+    croissant = reglages.value(CLE_TRI_SENS) == "croissant"
+    return colonne, Qt.AscendingOrder if croissant else Qt.DescendingOrder
+
+
+def enregistrer_tri(colonne: int, ordre) -> None:
+    """Retient le tri à chaque changement (clic sur un en-tête)."""
+    reglages = theme.preferences()
+    reglages.setValue(CLE_TRI_COLONNE, colonne)
+    reglages.setValue(
+        CLE_TRI_SENS,
+        "croissant" if ordre == Qt.AscendingOrder else "decroissant")
 
 
 class OperationsView(QWidget):
@@ -309,12 +340,15 @@ class OperationsView(QWidget):
         # dans la colonne Catégorie, la colonne Sous-catégorie masquée.
         reunir_categorie_et_sous_categorie(self.table)
 
-        # Tri par clic sur les en-têtes. Départ sur la date qui correspond au
-        # mode d'affichage, de la plus récente à la plus ancienne — l'ordre
-        # habituel du relevé.
+        # Tri par clic sur les en-têtes. Au lancement, on reprend le tri choisi
+        # la dernière fois ; la première fois, la date, de la plus récente à la
+        # plus ancienne — l'ordre habituel du relevé.
         self.table.setSortingEnabled(True)
         h.setSortIndicatorShown(True)
-        self.table.sortByColumn(TxTableModel.COL_DATE_VALEUR, Qt.DescendingOrder)
+        self.table.sortByColumn(*lire_tri(self.model.columnCount()))
+        # Branché APRÈS le tri de départ : seuls les changements suivants
+        # sont enregistrés.
+        h.sortIndicatorChanged.connect(enregistrer_tri)
 
         # Essai de design moderne (11-12-2026) : le tableau et ses totaux
         # sont posés dans une carte blanche aux coins arrondis, sur le fond

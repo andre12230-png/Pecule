@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 16-12-2026 — Le tri des Opérations est retenu d'une ouverture à l'autre
+
+**Fait.** La colonne et le sens du tri choisis dans les Opérations sont repris au lancement suivant ; sans choix, date de valeur, la plus récente en haut, comme avant. Réglage gardé avec les préférences d'affichage (hors de `comptes.db`, donc ni exporté ni fusionné). Tests écrits d'abord (6, dont un par un vrai clic sur l'en-tête ; le tri était bien oublié avant), puis 1630 tests sur 1630. Notice mise à jour. Pas d'exe.
+**Pourquoi.** Demande d'un utilisateur, qui préfère les plus récentes en bas.
+**Reste.** Construire, installer et essayer dans la vraie fenêtre ; les autres écrans ne retiennent pas leur tri.
+
 ## 16-12-2026 — Les deux outils de catégories ne défont plus un classement choisi
 
 **Fait.** « Suggérer des catégories » ne propose plus que pour les opérations « Non classé » ou sans catégorie, jamais une catégorie masquée. « Nettoyer les catégories » montre une liste à cocher : seules les différences d'écriture (et les rubriques « à catégoriser » d'un relevé) sont cochées, les regroupements non. Dans les deux fenêtres, Entrée annule. Tests écrits d'abord (7, vus en échec), puis 1624 tests sur 1624. Notice mise à jour. Pas d'exe.
