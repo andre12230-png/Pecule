@@ -505,7 +505,8 @@ fichier d'origine ; la copie de Pécule est effacée au bout d'environ 13 mois
 <b>« 📎 Rapprocher des factures »</b>, en haut de l'écran Opérations, relie
 d'un coup les factures d'un dossier aux opérations du compte affiché. Pécule
 lit la <b>date</b> et le <b>montant</b> dans le <b>nom</b> de chaque fichier,
-par exemple <code>Boutique_2026-03-01_120,00EUR.pdf</code> (il n'ouvre pas les
+par exemple <code>Boutique_2026-03-01_120,00EUR.pdf</code> (la date peut aussi
+s'écrire <code>2026_03_01</code> ; il n'ouvre pas les
 fichiers), puis cherche une opération de même montant, de quelques jours avant
 la date de la facture jusqu'à un mois après. Le début du nom, avant la date,
 désigne le <b>magasin</b> : seules les opérations dont le libellé (celui

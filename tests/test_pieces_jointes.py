@@ -178,6 +178,20 @@ def test_lire_nom_avec_heure_et_suffixe():
         "Leclerc_2025-03-25_40,00EUR_Drive.pdf") == ("2025-03-25", 40.0)
 
 
+def test_lire_nom_date_avec_soulignes():
+    """Date écrite « 2026_12_16 » (fichier renommé à la main, 16-12-2026) :
+    elle était ignorée sans un mot, et le magasin avec elle."""
+    nom = "Amazon_2026_11_20_300EUR.pdf"
+    assert pieces.lire_nom_facture(nom) == ("2026-11-20", 300.0)
+    assert pieces.lire_magasin(nom) == ["amazon"]
+    # Avec l'heure d'un ticket, comme pour les tirets.
+    assert pieces.lire_nom_facture("Lidl_2026_10_01_10h00_110,00EUR.pdf") == (
+        "2026-10-01", 110.0)
+    # Une date impossible reste refusée ; deux séparateurs mêlés aussi.
+    assert pieces.lire_nom_facture("Amazon_2026_13_45_10,00EUR.pdf") is None
+    assert pieces.lire_nom_facture("Amazon_2026-12_16_10,00EUR.pdf") is None
+
+
 def test_lire_nom_inconnu():
     assert pieces.lire_nom_facture("scan0001.pdf") is None
     assert pieces.lire_nom_facture("Amazon_2026-13-45_10,00EUR.pdf") is None

@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 16-12-2026 — Factures : date lue aussi avec des soulignés
+
+**Fait.** « Rapprocher des factures » lit maintenant une date écrite `2026_03_01` dans le nom du fichier, comme `2026-03-01` (le même séparateur deux fois ; une date impossible reste refusée) ; le magasin, avant la date, est lu lui aussi. Notice mise à jour. Test écrit d'abord et vu en échec (`test_lire_nom_date_avec_soulignes`), puis 1680 tests sur 1680 ; ruff propre. Commit local, pas d'exe.
+**Pourquoi.** Une facture nommée `Amazon_2026_12_…` était ignorée sans un mot, et le magasin avec elle ; le fichier a dû être renommé à la main pour être joint.
+**Reste.** Entrera dans le prochain exe.
+
 ## 16-12-2026 — 1.43.5 construite et installée
 
 **Fait.** Numéro passé à 1.43.5 (petits défauts du contrôle à la main, colonne « Date opér. » retirée de l'écran Catégories). Contrôle avant livraison : 1679 tests sur 1679, rien de confidentiel, analyse du code propre ; seul « À VOIR » : le rappel « Échéances du mois » au démarrage du pilote, normal sur ses données inventées. `COL_DATE_OP` lu dans le module Catégories de l'exe construit. Installée ; base inchangée (même empreinte avant et après), titre lu sur une copie d'essai (« v1.43.5 »).

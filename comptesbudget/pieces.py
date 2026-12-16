@@ -23,8 +23,12 @@ EXTENSIONS = (".pdf", ".png", ".jpg", ".jpeg")
 JOURS_AVANT = 3
 JOURS_APRES = 30
 
+# La date s'écrit avec des tirets (2026-03-01) ou des soulignés (2026_03_01,
+# vu le 16-12-2026 sur un fichier renommé à la main), le même séparateur
+# deux fois : sans cela, le fichier était ignoré sans un mot.
 _NOM = re.compile(
-    r"(?P<date>\d{4}-\d{2}-\d{2})"            # date de la facture
+    r"(?P<an>\d{4})(?P<sep>[-_])(?P<mois>\d{2})(?P=sep)(?P<jour>\d{2})"
+                                               # date de la facture
     r"(?:_\d{1,2}h\d{2})?"                     # heure éventuelle (tickets Lidl)
     r"_(?P<montant>\d+(?:[.,]\d{1,2})?)EUR",   # montant, virgule ou point
     re.IGNORECASE)
@@ -129,11 +133,13 @@ def lire_nom_facture(nom: str):
     m = _NOM.search(str(nom))
     if not m:
         return None
+    # Toujours rendue avec des tirets, quel que soit le séparateur du nom.
+    jour = f"{m['an']}-{m['mois']}-{m['jour']}"
     try:
-        datetime.strptime(m["date"], "%Y-%m-%d")
+        datetime.strptime(jour, "%Y-%m-%d")
     except ValueError:
         return None
-    return m["date"], round(float(m["montant"].replace(",", ".")), 2)
+    return jour, round(float(m["montant"].replace(",", ".")), 2)
 
 
 def _jour(iso: str) -> date:
