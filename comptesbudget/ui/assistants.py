@@ -574,6 +574,9 @@ class GenererEcheancesDialog(QDialog):
             txt += (f"  —  sorties : {fmt_euro(sorties)}"
                     f"  ·  entrées : {fmt_euro(entrees)}")
         self.lbl_summary.setText(txt)
+        # Rien de coché, rien à créer : le bouton se grise (il restait actif
+        # avec 0 opération à créer, contrôle du 16-12-2026).
+        self.btn_apply.setEnabled(bool(choisies))
 
     def selected(self) -> list[dict]:
         """Échéances cochées (dicts issus de echeances_du_mois)."""

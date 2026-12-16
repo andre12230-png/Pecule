@@ -42,7 +42,8 @@ from ..sync import (
     merge_remote_into_db, read_sync_file, verifier_export, write_sync_file,
 )
 
-from .widgets import PeriodBar, confirmer, demander_montant
+from .widgets import (PeriodBar, chemin_lisible, confirmer, demander_montant,
+                      dossier_par_defaut, dossier_retenu, retenir_dossier)
 from .habillage import fleches
 from .icones import icone
 from .dialogs import SettingsDialog, ComptesDialog, ArchivesDialog
@@ -889,10 +890,19 @@ class MainWindow(QMainWindow):
 
     def action_import(self):
         path, _ = QFileDialog.getOpenFileName(
-            self, "Importer un relevé", "", self.FILTRE_RELEVES)
+            self, "Importer un relevé", self._dossier_des_releves(),
+            self.FILTRE_RELEVES)
         if not path:
             return
+        retenir_dossier("releves", path)
         self._import_files([path])
+
+    @staticmethod
+    def _dossier_des_releves() -> str:
+        """Le dossier du dernier relevé importé ; la première fois,
+        Téléchargements, où la banque dépose ses relevés."""
+        return dossier_retenu(
+            "releves", dossier_par_defaut(QStandardPaths.DownloadLocation))
 
     def _importer_quand_meme(self, p: str, alertes: list[str]) -> bool:
         """Un relevé double des saisies à la main : la question est posée une
@@ -1488,9 +1498,11 @@ class MainWindow(QMainWindow):
         Renvoie True si des opérations ont été importées (l'invite du solde
         de départ n'a alors plus lieu d'être)."""
         path, _ = QFileDialog.getOpenFileName(
-            self, "Importer mon premier relevé", "", self.FILTRE_RELEVES)
+            self, "Importer mon premier relevé", self._dossier_des_releves(),
+            self.FILTRE_RELEVES)
         if not path:
             return False
+        retenir_dossier("releves", path)
         # La question du solde est posée par l'import lui-même, puisque le
         # solde de départ n'a pas encore été donné.
         self._import_files([path])
@@ -1822,7 +1834,7 @@ class MainWindow(QMainWindow):
                 f"{erreur_en_clair(e)}")
             return
         QMessageBox.information(self, "Export terminé",
-            f"Données exportées : {path}\n\n"
+            f"Données exportées : {chemin_lisible(path)}\n\n"
             "L'export contient opérations, règles, budgets, récurrences, "
             "réglages et factures jointes. Il se réimporte par « ♻️ "
             "Fusionner un export » "
@@ -1832,10 +1844,16 @@ class MainWindow(QMainWindow):
         """Restaure/fusionne un export JSON : pour chaque enregistrement, la
         version la plus récente gagne (rien de plus récent que le fichier
         n'est écrasé) ; les suppressions plus récentes sont propagées."""
+        # Le dossier du dernier export fusionné ; la première fois,
+        # Documents, où « Exporter vers une autre installation » l'enregistre.
         path, _ = QFileDialog.getOpenFileName(
-            self, "Fusionner un export de Pécule", "", "Export de Pécule (*.json)")
+            self, "Fusionner un export de Pécule",
+            dossier_retenu("exports", dossier_par_defaut(
+                QStandardPaths.DocumentsLocation)),
+            "Export de Pécule (*.json)")
         if not path:
             return
+        retenir_dossier("exports", path)
         data = read_sync_file(path)
         # Vérifié en entier avant d'écrire quoi que ce soit (audit, A02).
         raison = ("Ce fichier n'est pas un export de Pécule." if data is None

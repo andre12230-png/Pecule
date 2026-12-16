@@ -1293,7 +1293,11 @@ class BilanView(QWidget):
     def _texte_plusieurs_fois(plus_tard: list[dict]) -> str:
         """Les paiements en plusieurs fois : les achats carte prélevés après
         le prochain prélèvement, regroupés par libellé, avec leurs dates de
-        prélèvement (JJ/MM). Chaîne vide s'il n'y en a pas."""
+        prélèvement (JJ/MM). Chaîne vide s'il n'y en a pas.
+
+        Les dates se disent « du 05/01 au 05/04 » (« le 05/01 » pour une
+        seule, « le 05/01 et le 05/02 » pour deux) : la suite complète des
+        dates se lisait mal (contrôle du 16-12-2026)."""
         groupes: dict[str, list[dict]] = {}
         for t in sorted((t for t in plus_tard if t["montant"] < 0),
                         key=lambda t: t.get("date_valeur") or t.get("date", "")):
@@ -1309,10 +1313,15 @@ class BilanView(QWidget):
             else:
                 combien = (f"{len(ops)} échéances, "
                            f"{fmt_euro(abs(sum(t['montant'] for t in ops)))}")
-            dates = ", ".join(
-                fmt_date_fr(t.get("date_valeur") or t.get("date", ""))[:5]
-                for t in ops)
-            lignes.append(f"{libelle} — {combien} ({dates})")
+            dates = [fmt_date_fr(t.get("date_valeur") or t.get("date", ""))[:5]
+                     for t in ops]
+            if len(dates) == 1:
+                quand = f"le {dates[0]}"
+            elif len(dates) == 2:
+                quand = f"le {dates[0]} et le {dates[1]}"
+            else:
+                quand = f"du {dates[0]} au {dates[-1]}"
+            lignes.append(f"{libelle} — {combien}, {quand}")
         return "\n".join(lignes)
 
     def _poser_detail_carte(self, principal: str, complet: str,

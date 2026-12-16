@@ -294,7 +294,10 @@ def test_bout_du_bandeau_carte_montre_les_paiements_en_plusieurs_fois(
     assert "plusieurs fois" in texte
     assert "BOUTIQUE EN 3 FOIS" in texte
     assert f"3 × {fmt_euro(30.0)}" in texte
-    assert all(fmt_date_fr(d)[:5] in texte for d in echeances)
+    # « du 04/.. au 04/.. » : la première et la dernière échéance, et non
+    # plus toute la suite (petits défauts du 16-12-2026).
+    assert (f"du {fmt_date_fr(echeances[0])[:5]} "
+            f"au {fmt_date_fr(echeances[-1])[:5]}") in texte
     assert "il manque" not in texte and "il reste" not in texte
 
 

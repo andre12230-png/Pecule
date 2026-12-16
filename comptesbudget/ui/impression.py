@@ -27,6 +27,8 @@ from ..destinations import avec_extension, destination_refusee
 from ..recherche import critere_recherche
 from ..theme import CLAIR
 from ..utils import fmt_date_fr, fmt_euro, fmt_euro_signe, period_label
+from .widgets import (HAUTEUR_APERCU, LARGEUR_APERCU, chemin_lisible,
+                      taille_dans_l_ecran)
 
 ROUGE, VERT, FOND_ENTETE = "#BC3729", "#18733A", "#E8EEF7"
 
@@ -40,7 +42,7 @@ class FenetreApercu(QDialog):
         super().__init__(parent)
         self.db = db
         self.setWindowTitle(titre)
-        self.resize(760, 640)
+        taille_dans_l_ecran(self, LARGEUR_APERCU, HAUTEUR_APERCU)
 
         self.disposition = QVBoxLayout(self)
         self.browser = QTextBrowser()
@@ -99,7 +101,8 @@ class FenetreApercu(QDialog):
         printer.setOutputFormat(QPrinter.PdfFormat)
         printer.setOutputFileName(path)
         self.browser.document().print_(printer)
-        QMessageBox.information(self, titre, f"PDF enregistré :\n{path}")
+        QMessageBox.information(self, titre,
+                                f"PDF enregistré :\n{chemin_lisible(path)}")
 
     def _print(self):
         from PySide6.QtPrintSupport import QPrinter, QPrintDialog

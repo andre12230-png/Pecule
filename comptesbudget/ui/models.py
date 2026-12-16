@@ -336,6 +336,12 @@ PLAFOND_CATEGORIE_REUNIE = PLAFONDS_PAR_COLONNE[4] + PLAFONDS_PAR_COLONNE[5]
 LIBELLE_PLANCHER = 30
 PLANCHER_COLONNE_TEXTE = 14
 COL_LIBELLE = 3
+# Avec de la place, le plafond coupait quand même une sous-catégorie longue
+# (« Boulangeries-… » dans l'écran Catégories, même en grand : contrôle du
+# 16-12-2026). Une fois que le Libellé a LIBELLE_CONFORT caractères (ou tout
+# son texte), la place de reste rend d'abord leur texte entier aux colonnes
+# coupées par le plafond ; le Libellé prend ensuite ce qui reste.
+LIBELLE_CONFORT = 45
 
 
 def ajuster_colonnes_texte(table):
@@ -350,6 +356,7 @@ def ajuster_colonnes_texte(table):
     caractere = table.fontMetrics().averageCharWidth()
     reunie = table.isColumnHidden(DelegueCategorieReunie.COL_SOUS_CAT)
     largeurs = {}
+    voulus = {}
     for col in COLONNES_TEXTE:
         if (entete.sectionResizeMode(col) != QHeaderView.Interactive
                 or table.isColumnHidden(col)):
@@ -358,9 +365,11 @@ def ajuster_colonnes_texte(table):
         if col == 4 and reunie:
             plafond = caractere * PLAFOND_CATEGORIE_REUNIE
         voulu = max(table.sizeHintForColumn(col), entete.sectionSizeHint(col))
+        voulus[col] = voulu
         largeurs[col] = min(voulu, plafond)
     if largeurs and entete.sectionResizeMode(COL_LIBELLE) == QHeaderView.Stretch:
         _ceder_au_libelle(table, largeurs, caractere)
+        _rendre_la_place(table, largeurs, voulus, caractere)
     for col, largeur in largeurs.items():
         table.setColumnWidth(col, largeur)
 
@@ -404,6 +413,30 @@ def _ceder_au_libelle(table, largeurs: dict, caractere: int) -> None:
         return
     cat = max(pour_les_deux - tout_le_libelle, pour_les_deux // 2)
     largeurs[col_cat] = max(plancher, min(largeurs[col_cat], cat))
+
+
+def _rendre_la_place(table, largeurs: dict, voulus: dict,
+                     caractere: int) -> None:
+    """Avec de la place de reste, une fois le Libellé à son aise
+    (LIBELLE_CONFORT caractères, ou tout son texte), les colonnes coupées
+    par leur plafond retrouvent leur texte entier, de gauche à droite."""
+    entete = table.horizontalHeader()
+    dispo = table.viewport().width()
+    if dispo <= 0:
+        return
+    autres = sum(entete.sectionSize(c) for c in range(entete.count())
+                 if c != COL_LIBELLE and c not in largeurs
+                 and not table.isColumnHidden(c))
+    tout_le_libelle = max(table.sizeHintForColumn(COL_LIBELLE),
+                          entete.sectionSizeHint(COL_LIBELLE))
+    reste = (dispo - autres - sum(largeurs.values())
+             - min(tout_le_libelle, caractere * LIBELLE_CONFORT))
+    for col in sorted(largeurs):
+        if reste <= 0:
+            return
+        ajout = min(reste, max(0, voulus[col] - largeurs[col]))
+        largeurs[col] += ajout
+        reste -= ajout
 
 
 class _SuitLaLargeur(QObject):

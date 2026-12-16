@@ -24,6 +24,7 @@ from .models import (
 from .dialogs import TxDialog, signaler_cote_protege, signaler_parts_ajustees
 from .impression import FenetreApercu, html_operations
 from .suites_saisie import appliquer_suites
+from .widgets import HAUTEUR_RECHERCHE, LARGEUR_RECHERCHE, taille_dans_l_ecran
 
 class GlobalSearchDialog(QDialog):
     """Recherche dans TOUT l'historique, sans tenir compte de la période
@@ -41,7 +42,7 @@ class GlobalSearchDialog(QDialog):
         self.db = db
         self.changed = False
         self.setWindowTitle("🔎 Recherche globale")
-        self.resize(1000, 580)
+        taille_dans_l_ecran(self, LARGEUR_RECHERCHE, HAUTEUR_RECHERCHE)
 
         v = QVBoxLayout(self)
         row = QHBoxLayout()

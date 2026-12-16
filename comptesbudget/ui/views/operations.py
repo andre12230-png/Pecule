@@ -44,7 +44,7 @@ from ..dialogs import (
     signaler_cote_protege, signaler_parts_ajustees,
 )
 from ..segments import BoutonsSegmentes
-from ..widgets import confirmer
+from ..widgets import chemin_lisible, confirmer
 from ..dialogs_pieces import RapprocherFacturesDialog
 from ..periode_au_choix import PeriodeAuChoixDialog, erreur_periode
 
@@ -715,7 +715,7 @@ class OperationsView(QWidget):
             return
         boite = QMessageBox(QMessageBox.Information, "Exporter",
             f"{n} opération{'s' if n > 1 else ''} exportée{'s' if n > 1 else ''} "
-            f"dans :\n{chemin}", parent=self)
+            f"dans :\n{chemin_lisible(chemin)}", parent=self)
         ouvrir = boite.addButton("Ouvrir le fichier", QMessageBox.AcceptRole)
         boite.addButton(QMessageBox.Close)
         boite.exec()

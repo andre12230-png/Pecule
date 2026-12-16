@@ -1,9 +1,10 @@
 """Widgets partagés (sélecteur de période, champ de montant)."""
 
+import os
 import re
 from datetime import date
 
-from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtCore import QStandardPaths, Qt, QTimer, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QWidget, QHBoxLayout, QVBoxLayout, QDialog, QDialogButtonBox,
@@ -11,10 +12,75 @@ from PySide6.QtWidgets import (
     QInputDialog,
 )
 
+from .. import theme
 from ..utils import (
     MOIS_TOUS, _mois_des_transactions, annee_de_periode, annees_disponibles,
     mois_disponibles, nom_mois_fr, period_label, periode_voisine,
 )
+
+
+# ─────────────── Taille d'ouverture des grandes fenêtres ───────────────────
+# L'aperçu du rapport du mois (760 × 640) et la Recherche globale (1 000 px)
+# s'ouvraient trop étroits : libellés et catégories coupés, rapport à faire
+# défiler (contrôle du 16-12-2026). Elles s'ouvrent plus grandes, sans
+# jamais dépasser 90 % de l'écran (portable 1366 × 768).
+LARGEUR_APERCU, HAUTEUR_APERCU = 920, 820
+LARGEUR_RECHERCHE, HAUTEUR_RECHERCHE = 1280, 700
+PART_DE_L_ECRAN = 0.9
+
+
+def taille_dans_l_ecran(fenetre, largeur: int, hauteur: int) -> None:
+    """Donne à `fenetre` la taille voulue, réduite s'il le faut à 90 % de
+    l'écran où elle s'ouvre (celui de sa fenêtre parente, sinon l'écran
+    principal)."""
+    from PySide6.QtGui import QGuiApplication
+    parent = fenetre.parentWidget()
+    ecran = (parent.screen() if parent is not None else None) \
+        or QGuiApplication.primaryScreen()
+    if ecran is not None:
+        zone = ecran.availableGeometry()
+        largeur = min(largeur, int(zone.width() * PART_DE_L_ECRAN))
+        hauteur = min(hauteur, int(zone.height() * PART_DE_L_ECRAN))
+    fenetre.resize(largeur, hauteur)
+
+
+# ─────────────── Dernier dossier choisi ────────────────────────────────────
+# « Importer un relevé » et « Fusionner un export » s'ouvraient dans le
+# dossier de lancement du programme (contrôle du 16-12-2026). Le dossier du
+# dernier fichier choisi est retenu dans les préférences de Pécule (comme le
+# thème, hors de comptes.db) et reproposé, même après un redémarrage.
+CLE_DOSSIERS = "dossiers/"
+
+
+def dossier_par_defaut(emplacement) -> str:
+    """Un dossier de Windows (Documents, Téléchargements…), par
+    QStandardPaths ; le dossier personnel s'il n'existe pas."""
+    dossier = QStandardPaths.writableLocation(emplacement)
+    return dossier if dossier and os.path.isdir(dossier) \
+        else os.path.expanduser("~")
+
+
+def dossier_retenu(cle: str, secours: str) -> str:
+    """Le dossier retenu sous `cle`, s'il existe encore ; sinon `secours`."""
+    valeur = theme.preferences().value(CLE_DOSSIERS + cle)
+    if isinstance(valeur, str) and valeur and os.path.isdir(valeur):
+        return os.path.normpath(valeur)
+    return secours
+
+
+def retenir_dossier(cle: str, chemin_fichier: str) -> None:
+    """Retient le dossier du fichier choisi, pour la prochaine fois."""
+    if chemin_fichier:
+        reglages = theme.preferences()
+        reglages.setValue(CLE_DOSSIERS + cle,
+                          os.path.dirname(os.path.normpath(chemin_fichier)))
+        reglages.sync()
+
+
+def chemin_lisible(chemin: str) -> str:
+    """Un chemin écrit comme Windows l'écrit (« C:\\Users\\… ») : les
+    fenêtres de Qt rendent des « / » (contrôle du 16-12-2026)."""
+    return os.path.normpath(chemin) if chemin else chemin
 
 
 class MontantSpinBox(QDoubleSpinBox):

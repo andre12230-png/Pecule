@@ -139,7 +139,9 @@ Cette notice vous guide à travers les principales fonctionnalités.</p>
       fenêtre des paramètres.</li>
   <li><b>Importer vos relevés bancaires</b> en CSV (voir l'OFX juste après) : trois moyens possibles
       <ul>
-        <li>Bouton <code>Importer un relevé</code>, en haut à droite de chaque écran</li>
+        <li>Bouton <code>Importer un relevé</code>, en haut à droite de chaque écran ; la
+            fenêtre s'ouvre dans le dossier de votre dernier relevé (la première fois,
+            dans Téléchargements)</li>
         <li><b>Glisser-déposer</b> un ou plusieurs fichiers directement sur la fenêtre</li>
         <li>Saisie manuelle via <code>Nouvelle opération</code>, juste à côté</li>
       </ul>
@@ -789,7 +791,7 @@ chiffres de votre espace bancaire, pour pouvoir les comparer directement :</p>
 <p>Le <b>titre du bandeau</b> donne en grand le montant prévu au prochain
 prélèvement de la carte. <b>Au bout du bandeau</b> ne figurent que les
 <b>paiements en plusieurs fois</b>, avec leurs échéances (« Boutique — 3 ×
-50,00 € (04/01, 04/02, 04/03) ») ; s'il n'y en a pas, rien ne s'y affiche.</p>
+50,00 €, du 04/01 au 04/03 ») ; s'il n'y en a pas, rien ne s'y affiche.</p>
 <p><b>Ce que le mois laisse, au survol du bandeau.</b> Une phrase dit ce que
 votre compte aura en fin de mois une fois tout payé, moins les achats déjà
 passés à la carte : « Solde prévu fin de mois 250,00 € moins 200,00 € déjà
