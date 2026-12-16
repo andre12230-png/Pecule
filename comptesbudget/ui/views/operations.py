@@ -1127,6 +1127,13 @@ class OperationsView(QWidget):
             return
         question = ("Supprimer cette opération ?" if len(ids) == 1
                     else f"Supprimer ces {len(ids)} opérations ?")
+        # Une seule : la nommer, pour qu'on voie si c'est la bonne.
+        if len(ids) == 1:
+            for t in self.transactions:
+                if t["id"] == ids[0]:
+                    question += (f"\n\n« {t['libelle']} » — "
+                                 f"{fmt_date_fr(t['date'])} — "
+                                 f"{fmt_euro(t['montant'])}")
         # Virements : l'autre côté part aussi, sauf s'il est déjà pointé, car
         # il correspond alors au relevé de son compte.
         liees = [l for l in map(self.db.operation_liee, ids)

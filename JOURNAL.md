@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 16-12-2026 — Les quatre autres défauts du contrôle à la main sont corrigés
+
+**Fait.** L'erreur à la fermeture d'une saisie (`retablir`) ne se produit plus. « Ventiler » grandit avec les parts et Entrée enregistre. Avant de supprimer une opération, la question la nomme. Le Prévisionnel ne compte plus une échéance déjà saisie ou passée en banque. L'import d'un CSV garde un nom de catégorie déjà employé (« Banque » reste « Banque »). Tests écrits d'abord, puis 1639 tests sur 1639. Fenêtres « Suggérer » et « Ventiler » vues sur des données inventées. Notice mise à jour. Pas d'exe.
+**Pourquoi.** Avant le gel du 24-12. « Supprimer » reste le bouton par défaut pour une opération : la suppression s'annule d'un clic (choix déjà en place, gardé par un test).
+**Reste.** Construire, installer et essayer dans la vraie fenêtre ; les défauts moyens du contrôle.
+
 ## 16-12-2026 — Le script des captures de la vitrine refonctionne
 
 **Fait.** `outils/captures_promo.py` cherchait encore les anciens onglets et s'arrêtait en erreur depuis la nouvelle allure ; il passe par les boutons du menu de gauche. Test ajouté (vu en échec avant), puis 1631 tests sur 1631.

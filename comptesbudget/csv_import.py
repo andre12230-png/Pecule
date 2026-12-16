@@ -1059,6 +1059,10 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
         and not est_paiement_carte(t.get("type"))
         and t.get("compte_id", db.compte_id) == db.compte_id]
     reserver_echeances_exactes(prevues, lignes_du_releve)
+    # Noms de catégorie que la base emploie déjà : un fichier qui les porte
+    # les garde tels quels (« Banque » ne devient pas « Banque et
+    # assurances » pour qui s'en sert, contrôle du 16-12-2026).
+    mes_categories = db.categories_utilisees_partout()
     # Profils habituels par libellé (indexés sur la forme nettoyée), pour
     # hériter de la catégorie/sous-catégorie d'un libellé déjà connu.
     profiles = build_libelle_profiles(existing_tx, key_fn=clean_libelle)
@@ -1130,7 +1134,8 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
                           and cols[iPtg].strip().lower() == "x"))
 
         # Normalisation catégorie
-        cat = canonical_cat(cat) or cat or "Non classé"
+        if cat not in mes_categories:
+            cat = canonical_cat(cat) or cat or "Non classé"
 
         # Le montant a déjà été lu par _date_et_montant (colonne unique, ou
         # débit/crédit séparés).

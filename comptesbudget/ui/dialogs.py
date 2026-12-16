@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QListWidget, QListWidgetItem, QPushButton, QScrollArea,
     QButtonGroup,
 )
+from shiboken6 import isValid
 
 from ..constants import (
     CATEGORIES_DEFAUT, CATEGORIES_NON_MASQUABLES, TYPES_OPERATION, FREQUENCIES,
@@ -118,6 +119,10 @@ def garder_la_frappe(combo: QComboBox):
         frappe["texte"] = texte
 
     def retablir(texte: str):
+        # Quand la fenêtre est détruite, Qt signale un dernier changement de
+        # texte alors que la case n'existe plus : rien à rétablir.
+        if not isValid(edition):
+            return
         # On compare avec la frappe NON rognée : une espace tapée en fin de
         # mot (« Petits ») doit rester, sinon elle est effacée aussitôt.
         tape = frappe["texte"]
@@ -1046,6 +1051,7 @@ class _LignePart:
         self.montant.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.montant.setMinimumWidth(120)
         self.btn_retirer = QPushButton("✕")
+        self.btn_retirer.setAutoDefault(False)      # Entrée enregistre
         self.btn_retirer.setFixedWidth(32)
         self.btn_retirer.setToolTip("Retirer cette part")
         # Caché sur la première ligne, il garde sa place : les colonnes des
@@ -1109,6 +1115,9 @@ class VentilationDialog(SaisieProtegee, QDialog):
         self.btn_ajouter = QPushButton("➕ Ajouter une part")
         self.btn_ajouter.setToolTip("Ajoute une ligne pour une catégorie de plus.")
         self.btn_ajouter.clicked.connect(lambda: self._ajouter_ligne())
+        # Entrée enregistre, même quand le curseur est arrivé sur ce bouton
+        # en quittant un montant ; la barre d'espace ajoute une part.
+        self.btn_ajouter.setAutoDefault(False)
         ligne_ajout = QHBoxLayout()
         ligne_ajout.addWidget(self.btn_ajouter)
         ligne_ajout.addStretch(1)
@@ -1127,6 +1136,7 @@ class VentilationDialog(SaisieProtegee, QDialog):
         self.btn_ne_plus_ventiler.setToolTip(
             "Efface les parts : l'opération retrouve sa seule catégorie.")
         self.btn_ne_plus_ventiler.clicked.connect(self._ne_plus_ventiler)
+        self.btn_ne_plus_ventiler.setAutoDefault(False)
         self.btn_ne_plus_ventiler.setVisible(bool(parts))
         layout.addWidget(self.btns)
 
@@ -1172,6 +1182,20 @@ class VentilationDialog(SaisieProtegee, QDialog):
         if not premiere and getattr(self, "_saisie_initiale", None) is not None:
             ligne.cat.setFocus()
         self._maj()
+        if self.isVisible():
+            ligne.widget.show()
+            self._agrandir()
+
+    def _agrandir(self):
+        """Grandit la fenêtre quand une part de plus n'y tient pas : sans
+        cela les lignes s'écrasaient les unes sur les autres."""
+        mise_en_page = self.layout()
+        mise_en_page.activate()
+        besoin = mise_en_page.totalMinimumSize().height()
+        if mise_en_page.hasHeightForWidth():
+            besoin = max(besoin, mise_en_page.totalHeightForWidth(self.width()))
+        if besoin > self.height():
+            self.resize(self.width(), besoin)
 
     def _retirer(self, ligne: _LignePart):
         if ligne is self.lignes[0] or len(self.lignes) <= 2:

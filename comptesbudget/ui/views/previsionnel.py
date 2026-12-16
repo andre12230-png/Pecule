@@ -253,11 +253,23 @@ class PrevisionnelView(QWidget):
         # "sautee" (« pas cette fois-ci », 20-10-2026). Les deux derniers
         # apparaissent ici pour pouvoir être sautés ou rétablis d'un clic.
         events: list[tuple[date, dict, str]] = []
+        # Une échéance déjà saisie ou déjà passée en banque n'est plus une
+        # prévision : la compter encore la comptait deux fois (contrôle du
+        # 16-12-2026). Même rapprochement que « Générer les échéances »,
+        # mois par mois sur toute la période affichée.
+        txs = [dict(t) for t in self.db.list_tx()]
+        deja = set()
+        an, mois = auj.year, auj.month
+        while (an, mois) <= (until.year, until.month):
+            deja |= {(e["rec_id"], e["date"])
+                     for e in echeances_du_mois(recs, txs, an, mois)
+                     if e["_deja"]}
+            an, mois = (an + 1, 1) if mois == 12 else (an, mois + 1)
         for r in recs:
             if not r["actif"]:
                 continue
             for d in generate_occurrences(r, until):
-                if d >= auj:
+                if d >= auj and (r["id"], d.isoformat()) not in deja:
                     events.append((d, r, ""))
             debut_mois = auj.replace(day=1).isoformat()
             for s in dates_sautees(r):
@@ -267,7 +279,6 @@ class PrevisionnelView(QWidget):
                     except ValueError:
                         pass          # date abîmée : ignorée, comme au calcul
         par_id = {r["id"]: r for r in recs}
-        txs = [dict(t) for t in self.db.list_tx()]
         for e in echeances_du_mois(recs, txs, auj.year, auj.month):
             if not e["_deja"] and e["_passee"] and e["rec_id"] in par_id:
                 events.append((date.fromisoformat(e["date"]),

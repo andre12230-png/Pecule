@@ -173,6 +173,7 @@ Cette notice vous guide à travers les principales fonctionnalités.</p>
       libellé</b> : « CARREFOUR » part en Alimentation, « EDF » en Logement… Ce que vous avez
       décidé passe d'abord — catégorie fournie par la banque, vos règles, vos habitudes — et
       ce classement automatique ne comble que ce qui resterait « Non classé ».
+      Un nom de catégorie du relevé que vous employez déjà est gardé tel quel.
       Un envoi <b>Wero</b> (« ENVOI WERO JEAN EXEMPLE ») s'affiche sous le seul nom du
       destinataire (« JEAN EXEMPLE ») ; le libellé complet de la banque reste le libellé
       d'origine, que lisent vos règles et la recherche.
@@ -591,7 +592,8 @@ précisant la fréquence (hebdomadaire, toutes les deux semaines, mensuelle,
 trimestrielle ou annuelle) et la date de début. Une <b>date de fin</b> est
 facultative : laissée à « (aucune) », la récurrence continue ; sa flèche ouvre un
 calendrier sur le mois en cours. Pécule calcule automatiquement les <b>12 prochains mois</b> de
-prévisions avec totaux recettes / dépenses / net.</p>
+prévisions avec totaux recettes / dépenses / net. Une échéance <b>déjà saisie
+ou passée en banque</b> quitte la liste : elle n'est pas comptée deux fois.</p>
 <p>Une échéance qui <b>ne passera pas cette fois-ci</b> (un péage sans
 passage ce mois-là, un abonnement suspendu) se saute : choisissez-la dans la
 liste des prévisions, puis <b>⏭ Sauter cette échéance</b>. Elle sort des
@@ -928,7 +930,8 @@ prendre à la carte, <kbd>Ctrl+A</kbd> pour toutes — puis appuyez sur la
 « Pointer ces N opérations » et « Dépointer ». La barre d'espace bascule :
 elle pointe la sélection, ou la dépointe si tout est déjà pointé. La touche
 <kbd>Suppr</kbd> supprime, elle aussi, toute la sélection — le nombre est
-rappelé dans la question posée.</p>
+rappelé dans la question posée ; pour une seule opération, la question la
+nomme (libellé, date, montant).</p>
 
 <p><b>Dupliquer une opération.</b> Deux achats le même jour au même endroit ?
 Clic droit sur la première, puis « 📋 Dupliquer… » : la fenêtre « Nouvelle
