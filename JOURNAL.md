@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 17-12-2026 — Barre de défilement visible, en clair comme en sombre
+
+**Fait.** La poignée de la barre de défilement (« ascenseur ») prend la couleur du contour des cases à cocher : `#8A919C` en sombre, `#6F7885` en clair, le gris discret au survol. Gouttière transparente, 14 px de large comme avant, plus de flèches aux deux bouts. Une règle `QScrollBar` dans `ui/habillage.py` (`style_ascenseurs()`), la même dans toutes les applis. Test `tests/test_theme_ascenseur.py` écrit d'abord et vu en échec (1,30 pour 1 sur la page en sombre, 1,09 en clair).
+**Pourquoi.** L'auteur ne voyait pratiquement plus la barre en mode sombre. Fusion peignait la poignée de la couleur des cartes, un peu plus foncée que sa gouttière. La charte des applis veut 3 pour 1 pour ce qu'on clique.
+**Reste.** Rien de déployé : la correction entrera dans le prochain exe.
+
 ## 16-12-2026 — 1.43.6 construite et installée
 
 **Fait.** Numéro passé à 1.43.6 (date à soulignés dans le nom des factures). Contrôle avant livraison : 1680 tests sur 1680, rien de confidentiel, analyse du code propre ; seul « À VOIR » : le rappel « Échéances du mois » du pilote, normal sur ses données inventées. Nouvelle lecture de la date lue dans le module `pieces` de l'exe construit. Installée ; base inchangée (même empreinte avant et après), titre lu sur une copie d'essai (« v1.43.6 »).

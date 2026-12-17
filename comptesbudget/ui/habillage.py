@@ -173,6 +173,34 @@ def style_menus_et_listes() -> str:
     """
 
 
+def style_ascenseurs() -> str:
+    """Barres de défilement (« ascenseurs ») de toute l'application.
+
+    Signalé le 17-12-2026 : en sombre, la poignée ne se voyait pratiquement
+    pas. Fusion la peignait de la couleur des cartes, un peu plus foncée que
+    sa gouttière (1,09 pour 1 ; 1,11 en clair). La poignée prend la couleur
+    du contour des cases à cocher, celle de « ce qu'on clique » (3 pour 1 au
+    moins sur la page et sur une carte), et le gris discret au survol. La
+    gouttière est transparente : la poignée se pose sur la page.
+    Même largeur que Fusion (14 px), pour que rien ne se décale ; plus de
+    petites flèches aux deux bouts (la molette et le glisser suffisent).
+    Gardé par tests/test_theme_ascenseur.py."""
+    poignee, survol = T["contour"], T["moderne_discret"]
+    return f"""
+    QScrollBar:vertical {{ background: transparent; width: 14px; margin: 0; }}
+    QScrollBar:horizontal {{ background: transparent; height: 14px; margin: 0; }}
+    QScrollBar::handle:vertical {{ background: {poignee}; min-height: 30px;
+        border-radius: 5px; margin: 2px; }}
+    QScrollBar::handle:horizontal {{ background: {poignee}; min-width: 30px;
+        border-radius: 5px; margin: 2px; }}
+    QScrollBar::handle:hover, QScrollBar::handle:pressed {{
+        background: {survol}; }}
+    QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0;
+        border: none; background: transparent; }}
+    QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
+    """
+
+
 # Au-dessous de cette largeur, un bouton (‹ › du rapport, ✕ d'une part de
 # ventilation) n'a pas la place du rembourrage ordinaire : son texte
 # disparaissait (vu le 12-12-2026).
@@ -217,7 +245,8 @@ def appliquer_habillage(app) -> None:
     """Pose l'habillage sur toute l'application (seules les fenêtres
     secondaires sont visées, voir l'en-tête du module)."""
     global _reperage
-    app.setStyleSheet(style_fenetres_secondaires() + style_menus_et_listes())
+    app.setStyleSheet(style_fenetres_secondaires() + style_menus_et_listes()
+                      + style_ascenseurs())
     if _reperage is None:
         _reperage = _Reperage()
         app.installEventFilter(_reperage)
