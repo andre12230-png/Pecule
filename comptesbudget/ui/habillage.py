@@ -17,7 +17,7 @@ import tempfile
 
 from PySide6.QtCore import QEvent, QObject, QPointF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPen
-from PySide6.QtWidgets import QDialog, QLabel, QPushButton
+from PySide6.QtWidgets import QDialog, QFormLayout, QLabel, QPushButton
 
 from ..theme import T
 
@@ -207,12 +207,32 @@ def style_ascenseurs() -> str:
 LARGEUR_BOUTON_ETROIT = 40
 
 
+def _etiquette_de_formulaire(etiquette: QLabel) -> bool:
+    """Vrai si l'étiquette occupe la place « étiquette » d'une ligne de
+    formulaire (QFormLayout) : « Date : » devant la case de la date.
+
+    On ne demande PAS à l'étiquette son « copain » (buddy()) : cet appel, fait
+    pendant l'affichage, rendait inutilisable pour Python la case de saisie
+    d'une liste modifiable voisine, et la garde des majuscules d'une catégorie
+    tapée ne marchait plus (vu le 17-12-2026). Le résultat est le même : dans
+    Pécule, seuls les formulaires relient une étiquette à sa case."""
+    parent = etiquette.parentWidget()
+    if parent is None:
+        return False
+    for formulaire in parent.findChildren(QFormLayout):
+        for ligne in range(formulaire.rowCount()):
+            place = formulaire.itemAt(ligne, QFormLayout.LabelRole)
+            if place is not None and place.widget() is etiquette:
+                return True
+    return False
+
+
 class _Reperage(QObject):
     """Marque, au moment où il s'affiche dans une fenêtre secondaire :
-    - l'étiquette d'un formulaire (« Date : »…), à mettre en gris. Qt la
-      reconnaît à son « copain » : QFormLayout relie chaque étiquette au
-      champ qu'elle nomme. Les titres et les explications n'en ont pas et
-      restent foncés ;
+    - l'étiquette d'un formulaire (« Date : »…), à mettre en gris. On la
+      reconnaît à sa place dans le formulaire (QFormLayout), devant le champ
+      qu'elle nomme (voir _etiquette_de_formulaire). Les titres et les
+      explications n'y sont pas et restent foncés ;
     - un bouton étroit, à moins rembourrer.
     Au moment de l'affichage, et non de la création : une fenêtre ajoute
     parfois des lignes en cours de route (parts d'une ventilation)."""
@@ -221,7 +241,7 @@ class _Reperage(QObject):
         if evenement.type() == QEvent.Show and objet.isWidgetType() \
                 and objet.window() is not None \
                 and isinstance(objet.window(), QDialog):
-            if isinstance(objet, QLabel) and objet.buddy() is not None:
+            if isinstance(objet, QLabel) and _etiquette_de_formulaire(objet):
                 self._marquer(objet, "etiquette")
             elif isinstance(objet, QPushButton) \
                     and objet.maximumWidth() < LARGEUR_BOUTON_ETROIT:

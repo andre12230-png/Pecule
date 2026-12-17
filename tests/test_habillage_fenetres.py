@@ -222,3 +222,36 @@ def test_rendu_de_la_saisie_d_une_operation(qapp):
         assert image.pixelColor(*point).name().upper() == CLAIR["moderne_principal"].upper()
     finally:
         qapp.setStyleSheet("")
+
+
+# ── Défaut vu le 17-12-2026, écrit avant correction ──
+def test_case_de_saisie_reste_utilisable_apres_l_affichage(habille):
+    """Repérer l'étiquette « Catégorie : » ne doit pas abîmer la case voisine.
+    Le repérage demandait à l'étiquette son « copain » (buddy()) : cet appel,
+    fait pendant l'affichage, rendait inutilisable pour Python la case de
+    saisie d'une liste modifiable (« Internal C++ object already deleted »).
+    La garde des majuscules d'une catégorie tapée, qui garde cette case,
+    ne marchait plus : « Alimentation » redevenait « ALIMENTATION »."""
+    from PySide6.QtWidgets import QComboBox, QDialog, QFormLayout, QLabel
+    from shiboken6 import isValid
+    fenetre = QDialog()
+    formulaire = QFormLayout(fenetre)
+    liste = QComboBox()
+    liste.setEditable(True)
+    liste.addItems(["ALIMENTATION"])
+    formulaire.addRow("Catégorie :", liste)
+    formulaire.addRow(QLabel("Un titre sans case"))
+    case = liste.lineEdit()          # gardée avant l'affichage
+    _montrer(habille, fenetre)
+    assert isValid(case)
+    assert case.text() == "ALIMENTATION"
+    # Le repérage marche toujours : l'étiquette est grise, le titre non.
+    assert formulaire.labelForField(liste).property("etiquette") is True
+    titre = formulaire.itemAt(1, QFormLayout.SpanningRole).widget()
+    assert titre.property("etiquette") is not True
+    # Une ligne ajoutée après l'ouverture (part de ventilation) est repérée.
+    autre = QComboBox()
+    autre.setEditable(True)
+    formulaire.addRow("Ajoutée ensuite :", autre)
+    habille.processEvents()
+    assert formulaire.labelForField(autre).property("etiquette") is True

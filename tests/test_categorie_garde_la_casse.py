@@ -104,3 +104,25 @@ def test_choisir_dans_la_liste_deroulante(qapp):
     dlg = _ouvrir("regle")
     dlg.cat.setCurrentIndex(dlg.cat.findText("Loisirs"))
     assert dlg.cat.currentText() == "Loisirs"
+
+
+@pytest.fixture
+def habillage_pose(qapp):
+    """Le thème et l'habillage posés comme au vrai démarrage de Pécule
+    (app.main appelle appliquer_theme)."""
+    from comptesbudget.app import appliquer_theme
+    appliquer_theme(qapp)
+    yield qapp
+    qapp.setStyleSheet("")
+
+
+@pytest.mark.parametrize("nom", ["operation", "reclassement", "regle", "recurrence"])
+def test_categorie_garde_sa_casse_avec_l_habillage(habillage_pose, nom):
+    """Le cas réel (défaut vu le 17-12-2026) : avec l'habillage des fenêtres
+    secondaires, la frappe était de nouveau remplacée par « ALIMENTATION ».
+    Ce test ne dépend pas de l'ordre : il pose l'habillage lui-même."""
+    dlg = _ouvrir(nom)
+    dlg.show()
+    _taper_puis_entree(habillage_pose, dlg.cat, "Alimentation")
+    assert dlg.cat.currentText() == "Alimentation"
+    dlg.hide()

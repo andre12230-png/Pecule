@@ -121,14 +121,21 @@ def garder_la_frappe(combo: QComboBox):
     def retablir(texte: str):
         # Quand la fenêtre est détruite, Qt signale un dernier changement de
         # texte alors que la case n'existe plus : rien à rétablir.
-        if not isValid(edition):
+        if not isValid(combo):
+            return
+        # La case est relue à chaque fois, et non gardée depuis le départ :
+        # PySide peut déclarer « morte » une référence ancienne alors que la
+        # case existe toujours (vu le 17-12-2026 avec l'habillage moderne :
+        # la frappe n'était plus rétablie).
+        case = combo.lineEdit()
+        if case is None or not isValid(case):
             return
         # On compare avec la frappe NON rognée : une espace tapée en fin de
         # mot (« Petits ») doit rester, sinon elle est effacée aussitôt.
         tape = frappe["texte"]
         mot = tape.strip()
         if mot and texte != tape and texte.strip().casefold() == mot.casefold():
-            edition.setText(tape)
+            case.setText(tape)
 
     edition.textEdited.connect(noter)       # seulement ce que tape la personne
     edition.textChanged.connect(retablir)   # tout changement, Qt compris
