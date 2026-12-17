@@ -2,9 +2,10 @@
 
 ## 17-12-2026 — 1.43.7 construite et installée
 
-**Fait.** Numéro passé à 1.43.7 : barre de défilement visible en clair comme en sombre, et catégorie tapée qui garde de nouveau sa casse.
+**Fait.** Numéro passé à 1.43.7 : barre de défilement visible en clair comme en sombre, et catégorie tapée qui garde de nouveau sa casse. Contrôle avant livraison : 1688 tests sur 1688, rien de confidentiel, analyse du code propre, notice relue (rien à y changer) ; seul « À VOIR » : le rappel « Échéances du mois » du pilote, normal sur ses données inventées. `_etiquette_de_formulaire` lu dans le module `habillage` de l'exe construit, `buddy` absent. Installée ; base inchangée (même empreinte avant et après), titre lu sur une copie d'essai (« v1.43.7 »).
+Le pilote à l'écran a fait échouer trois contrôles sur quatre : Python plante parfois en se fermant, après la fin du scénario (`ucrtbase.dll`, 0xc0000409, toutes pages et fenêtres ouvertes sans erreur). Ce plantage n'est pas nouveau : déjà vu le 13-12 et le 16-12 dans le journal de Windows, et sur 12 passages chacun, le code de la 1.43.6 plante 3 fois, celui de la barre de défilement 2 fois, la 1.43.7 aucune. Le quatrième contrôle est passé.
 **Pourquoi.** Demande de l'auteur (« déploie juste chez moi »).
-**Reste.** L'essayer à l'usage.
+**Reste.** L'essayer à l'usage. Le plantage de fin du pilote reste à comprendre : il rend le contrôle avant livraison peu fiable.
 
 ## 17-12-2026 — Catégorie tapée : la casse est de nouveau gardée
 
