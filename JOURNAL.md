@@ -1,5 +1,17 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 17-12-2026 — 1.43.7 construite et installée
+
+**Fait.** Numéro passé à 1.43.7 : barre de défilement visible en clair comme en sombre, et catégorie tapée qui garde de nouveau sa casse.
+**Pourquoi.** Demande de l'auteur (« déploie juste chez moi »).
+**Reste.** L'essayer à l'usage.
+
+## 17-12-2026 — Catégorie tapée : la casse est de nouveau gardée
+
+**Fait.** Depuis l'habillage moderne (1.43.x), taper « Alimentation » puis Entrée dans les fenêtres Opération, Reclasser, Règle et Récurrence redonnait « ALIMENTATION » quand ce nom existait déjà en capitales. Cause : le repérage des étiquettes de formulaire (`_Reperage`, `ui/habillage.py`) demandait à chaque étiquette son « copain » (`buddy()`) pendant l'affichage ; cet appel rendait inutilisable pour Python la case de saisie de la liste voisine, et `garder_la_frappe` se croyait sur une fenêtre détruite. L'étiquette est maintenant reconnue à sa place dans le formulaire (`QFormLayout`, rôle étiquette), et `garder_la_frappe` relit la case à chaque changement. Cinq tests écrits d'abord et vus en échec (`test_case_de_saisie_reste_utilisable_apres_l_affichage`, `test_categorie_garde_sa_casse_avec_l_habillage`) ; puis 1688 tests sur 1688. Saisie rejouée sur le vrai écran avec l'habillage : la casse est gardée.
+**Pourquoi.** `tests/test_categorie_garde_la_casse.py` passait seul et échouait après un test qui posait le thème : ce n'était pas un effet de test, l'appli avait le défaut au vrai démarrage.
+**Reste.** Rien.
+
 ## 17-12-2026 — Barre de défilement visible, en clair comme en sombre
 
 **Fait.** La poignée de la barre de défilement (« ascenseur ») prend la couleur du contour des cases à cocher : `#8A919C` en sombre, `#6F7885` en clair, le gris discret au survol. Gouttière transparente, 14 px de large comme avant, plus de flèches aux deux bouts. Une règle `QScrollBar` dans `ui/habillage.py` (`style_ascenseurs()`), la même dans toutes les applis. Test `tests/test_theme_ascenseur.py` écrit d'abord et vu en échec (1,30 pour 1 sur la page en sombre, 1,09 en clair).

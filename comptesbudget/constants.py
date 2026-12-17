@@ -1167,7 +1167,9 @@ SYNC_VERSION = 3
 #          Catégories sans la colonne « Date opér. ».
 # 1.43.6 : « Rapprocher des factures » lit aussi une date écrite avec des
 #          soulignés dans le nom du fichier (2026_03_01).
-APP_VERSION = "1.43.6"
+# 1.43.7 : Barre de défilement visible en clair comme en sombre ; une
+#          catégorie tapée garde de nouveau ses majuscules et minuscules.
+APP_VERSION = "1.43.7"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
