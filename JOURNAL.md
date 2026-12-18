@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 18-12-2026 — 1.43.9 : bouton « Nouvelle » en doublon retiré de l'écran Opérations
+
+**Fait.** Le bouton « ➕ Nouvelle » de la ligne d'actions de l'écran Opérations est supprimé : « Nouvelle opération » existe déjà en haut de la fenêtre (cadre moderne). Le message du tableau vide et la notice renvoient désormais à ce bouton du haut ; le raccourci Insert est gardé. « Virement », « Exporter », « Rapprocher des factures » et « Du … au … » restent. Test écrit d'abord et vu en échec (`tests/test_pas_de_doublon_nouvelle.py`, 4 tests) ; puis 1695 tests sur 1695.
+**Pourquoi.** Remarque de Joseph : deux boutons pour la même chose.
+**Reste.** Numéro passé à 1.43.9 ; exe à construire et installer chez l'auteur (voir la suite de l'entrée une fois fait). Prévenir Joseph à la sortie du 01-01-2027.
+
 ## 18-12-2026 — 1.43.8 : portrait en photo et fermeture propre
 
 **Fait.** `auteur.png` remplacé (même taille, 220 × 330) : une photo de l'auteur à son bureau, recadrée en 2/3 sur sa hauteur pour garder le visage centré. Même fichier dans les trois applis. Numéro passé à 1.43.8 ; la correction de fermeture du 17-12 (`fermer_proprement()`, `tests/test_fermeture_propre.py`) entre dans cet exe. Contrôle avant livraison : 1691 tests sur 1691, rien de confidentiel, ruff propre ; seul « À VOIR » de fond : le rappel « Échéances du mois » du pilote, normal sur ses données inventées. Tests de la fenêtre passés ; fenêtre dessinée hors écran, image bien affichée (le texte y apparaît en carrés : défaut connu du mode hors écran, sans rapport).

@@ -135,9 +135,9 @@ class OperationsView(QWidget):
         # Écart de 10 px (14 avant) : à 1280 px de large, les quatre filtres
         # tiennent ainsi sur une seule ligne (11-12-2026).
         filtres = FlowLayout(espacement=10)
-        self.btn_new = QPushButton("➕ Nouvelle")
-        self.btn_new.clicked.connect(self.add_tx)
-        toolbar.addWidget(self.btn_new)
+        # Pas de bouton « Nouvelle » ici (18-12-2026) : « Nouvelle opération »
+        # est déjà en haut de la fenêtre, à côté du titre de l'écran. Le
+        # raccourci Insert reste (voir plus bas).
 
         # Sans objet avec un seul compte : masqué par reload_from_db.
         self.btn_virement = QPushButton("🔁 Virement")
@@ -609,7 +609,8 @@ class OperationsView(QWidget):
         if not self.transactions:
             vide = ("Aucune opération pour l'instant.\nImportez le relevé "
                     "téléchargé chez votre banque (Importer un relevé, en haut "
-                    "de l'écran), ou saisissez une opération (➕ Nouvelle).")
+                    "de l'écran), ou saisissez une opération (Nouvelle opération, en haut "
+                    "de l'écran).")
         elif filtres:
             vide = ("Aucune opération ne correspond aux filtres choisis.\n"
                     "Remettez « Toutes » ou « Tous » dans les menus, ou "
@@ -993,7 +994,7 @@ class OperationsView(QWidget):
         # Date de l'opération précédente de l'enchaînement : la fenêtre
         # suivante part de là (signalé le 03-12-2026 : on saisit souvent un
         # relevé passé, et la date revenait chaque fois au jour même). Un
-        # nouveau clic sur « Nouvelle » repart de la date du jour.
+        # nouveau clic sur « Nouvelle opération » repart de la date du jour.
         self._enchainer_saisies(None)
 
     def _enchainer_saisies(self, date_depart):

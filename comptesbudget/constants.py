@@ -1171,7 +1171,9 @@ SYNC_VERSION = 3
 #          catégorie tapée garde de nouveau ses majuscules et minuscules.
 # 1.43.8 : Fermeture propre (plus de plantage rare à la sortie) ; nouveau
 #          portrait dans « À propos de l'auteur ».
-APP_VERSION = "1.43.8"
+# 1.43.9 : Écran Opérations : le bouton « Nouvelle » en double est retiré
+#          (« Nouvelle opération » reste en haut de l'écran, et Insert).
+APP_VERSION = "1.43.9"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

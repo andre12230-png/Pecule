@@ -434,7 +434,7 @@ ensuite. Vous restez libre de répondre oui.</p>
 par exemple), le formulaire d'une <b>nouvelle</b> opération propose un bouton
 <b>« Enregistrer et nouvelle »</b> : il enregistre, puis rouvre une fenêtre
 vide, déjà placée à la date de l'opération que vous venez d'enregistrer
-(un nouveau clic sur « Nouvelle » repart de la date du jour). La liste se met
+(un nouveau clic sur « Nouvelle opération » repart de la date du jour). La liste se met
 à jour au fur et à mesure.</p>
 
 <h3>✂ Ventiler une opération entre plusieurs catégories</h3>

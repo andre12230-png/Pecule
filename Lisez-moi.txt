@@ -1,10 +1,11 @@
-PECULE - version 1.43.8
+PECULE - version 1.43.9
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.42.29
 - « Rapprocher des factures » reconnaît aussi une date écrite avec des soulignés dans le nom du fichier (Boutique_2026_03_01_120,00EUR.pdf).
 - Écran Catégories : la colonne « Date opér. » est retirée, seule la date de valeur reste. Les sous-catégories ne sont plus coupées quand il y a de la place ; le rapport du mois et la Recherche s'ouvrent plus grands ; l'import d'un relevé rouvre le dernier dossier choisi.
 - Écran Opérations : la colonne Libellé n'est plus écrasée quand la fenêtre est étroite ; le clic droit ne propose plus « Pointer » sur une opération déjà pointée. « Chercher les doublons » ne coche plus rien d'avance. À la saisie, la sous-catégorie proposée est la dernière employée (ou celle de la règle auto). « Plus grosses dépenses » nomme toutes les catégories d'une ligne regroupée.
 - Catégories : « Suggérer » ne propose plus que pour les opérations sans catégorie, « Nettoyer » montre les changements à cocher ; un classement choisi n'est plus modifié. L'import d'un CSV garde un nom de catégorie déjà employé.
+- Écran Opérations : le bouton « Nouvelle » en double est retiré de la ligne d'actions ; « Nouvelle opération » reste en haut de l'écran (et la touche Insert).
 - Le Prévisionnel ne compte plus une échéance déjà saisie ; la question avant de supprimer une opération la nomme ; les Opérations retiennent le tri choisi.
 - Nouvelle allure : les écrans (Bilan, Opérations, Budget, Catégories, Prévisionnel) se choisissent dans le bandeau de gauche ; chacun a son titre en haut, avec « Importer un relevé » et « Nouvelle opération » à portée de main. Les informations sont posées sur des cartes blanches, les icônes sont dessinées au trait, et les outils rangés dans « Imprimer… », « Mes données… » et « Aide… ». Le Bilan montre la répartition des dépenses en barres. Thème clair et sombre.
 - Ventilation : une opération (un ticket de supermarché, par exemple) se répartit entre plusieurs catégories, par clic droit « ✂ Ventiler entre plusieurs catégories… ». Le montant total, la date et le pointage ne changent pas ; budgets, Bilan et Catégories comptent chaque part dans sa catégorie. Un double-clic sur une part rouvre la ventilation.
