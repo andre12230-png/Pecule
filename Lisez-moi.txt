@@ -1,4 +1,4 @@
-PECULE - version 1.43.7
+PECULE - version 1.43.8
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.42.29
 - « Rapprocher des factures » reconnaît aussi une date écrite avec des soulignés dans le nom du fichier (Boutique_2026_03_01_120,00EUR.pdf).
@@ -15,6 +15,7 @@ NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.42.29
 - Prévisionnel : le calendrier de la date de fin d'une récurrence s'ouvre sur le mois en cours (et non plus en 1900).
 - « Enregistrer et nouvelle » : la fenêtre suivante reprend la date de l'opération qu'on vient d'enregistrer. Changer de compte garde la période choisie en haut.
 - La fenêtre « À propos de l'auteur » montre un nouveau portrait.
+- À la fermeture, Pécule libère proprement ses fenêtres : fin d'un plantage rare qui pouvait survenir juste après avoir quitté.
 - Envois Wero : seul le nom du destinataire s'affiche ; le libellé complet de la banque reste le libellé d'origine, que lisent les règles et la recherche.
 - Débit différé : un frais de la banque qui cite le débit différé (« FRAIS … DEBIT DIFFERE ») est désormais importé ; seule la ligne récapitulative reste écartée.
 - Import QIF : la dernière opération d'un fichier qui ne se termine pas par « ^ » est gardée ; un montant écrit « 1,250 » est lu comme 1 250 € et signalé dans le compte rendu.

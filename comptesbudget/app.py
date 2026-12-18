@@ -6,7 +6,8 @@ import traceback
 from datetime import datetime
 
 from PySide6.QtCore import (
-    QLibraryInfo, QLocale, QLockFile, QRectF, Qt, QTranslator, QUrl,
+    QCoreApplication, QEvent, QLibraryInfo, QLocale, QLockFile, QRectF, Qt,
+    QTranslator, QUrl,
 )
 from PySide6.QtGui import QColor, QDesktopServices, QIcon, QPalette, QPen
 from PySide6.QtWidgets import (
@@ -394,6 +395,26 @@ def imposer_format_francais():
     QLocale.setDefault(QLocale(QLocale.French, QLocale.France))
 
 
+def fermer_proprement(fenetre) -> None:
+    """Détruit la fenêtre principale, et avec elle ses fenêtres secondaires,
+    tant que Python fonctionne encore normalement.
+
+    Sans cela, elles étaient laissées au ménage de fin de PySide6, et Python
+    s'arrêtait parfois brutalement après la fermeture de la fenêtre (« Fatal
+    Python error: Aborted », 17-12-2026) : une fenêtre secondaire ouverte par
+    exec() passe sous la propriété de Python tout en gardant la fenêtre
+    principale pour parent, et ce ménage détruisait parfois la fenêtre
+    principale deux fois. Environ 1 fermeture sur 20 après avoir ouvert des
+    fenêtres secondaires ; aucune sur 300 essais avec cette fonction.
+    La sauvegarde du jour, faite au démarrage, n'était pas en cause.
+
+    deleteLater puis sendPostedEvents(DeferredDelete) : la destruction a lieu
+    tout de suite, sans faire tourner d'autre événement (même geste que la
+    fixture detruire_les_fenetres de conftest.py)."""
+    fenetre.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
 def main():
     # Le thème se lit avant tout le reste : la première boîte de message
     # (verrou, sauvegarde) doit déjà avoir les bonnes couleurs.
@@ -480,7 +501,11 @@ def main():
         w.statusBar().showMessage(
             f"Base : {db.path}   —   💾 Sauvegarde du jour : {bak}")
     w.show()
-    sys.exit(app.exec())
+    code = app.exec()
+    # La fenêtre est fermée : on la détruit nous-mêmes avant de quitter
+    # (voir fermer_proprement).
+    fermer_proprement(w)
+    sys.exit(code)
 
 
 if __name__ == "__main__":

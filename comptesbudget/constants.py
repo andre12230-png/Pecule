@@ -1169,7 +1169,9 @@ SYNC_VERSION = 3
 #          soulignés dans le nom du fichier (2026_03_01).
 # 1.43.7 : Barre de défilement visible en clair comme en sombre ; une
 #          catégorie tapée garde de nouveau ses majuscules et minuscules.
-APP_VERSION = "1.43.7"
+# 1.43.8 : Fermeture propre (plus de plantage rare à la sortie) ; nouveau
+#          portrait dans « À propos de l'auteur ».
+APP_VERSION = "1.43.8"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

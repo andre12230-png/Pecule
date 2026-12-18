@@ -1,5 +1,17 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 18-12-2026 — 1.43.8 : portrait en photo et fermeture propre
+
+**Fait.** `auteur.png` remplacé (même taille, 220 × 330) : une photo de l'auteur à son bureau, recadrée en 2/3 sur sa hauteur pour garder le visage centré. Même fichier dans les trois applis. Numéro passé à 1.43.8 ; la correction de fermeture du 17-12 (`fermer_proprement()`, `tests/test_fermeture_propre.py`) entre dans cet exe. Contrôle avant livraison : 1691 tests sur 1691, rien de confidentiel, ruff propre ; seul « À VOIR » de fond : le rappel « Échéances du mois » du pilote, normal sur ses données inventées. Tests de la fenêtre passés ; fenêtre dessinée hors écran, image bien affichée (le texte y apparaît en carrés : défaut connu du mode hors écran, sans rapport).
+**Pourquoi.** Demande de l'auteur.
+**Reste.** Entrera dans le prochain exe. L'ancien portrait dessiné est gardé dans `F:\Projets\livrables\ancien-portrait-auteur\`.
+
+## 17-12-2026 — Plantage à la fermeture : cause trouvée et corrigée
+
+**Fait.** Le plantage du pilote à l'écran en fin de passage (« Fatal Python error: Aborted », `ucrtbase.dll`, 0xc0000409) touchait aussi Pécule lui-même : sur une sortie imitée de l'exe, 7 fermetures sur 150 plantaient quand des fenêtres secondaires avaient été ouvertes (0 sur 150 sinon). Cause, établie par la pile native capturée au moment de l'arrêt (26 fois la même) : le vrai `QDialog.exec()` de PySide6 6.11 fait passer la fenêtre secondaire sous la propriété de Python alors qu'elle garde la fenêtre principale pour parent ; laissées au ménage de fin de PySide6, la fenêtre principale était parfois détruite deux fois. Le filtre `_Reperage` de l'habillage n'y est pour rien (sans lui : 13 plantages sur 300). Correction : `fermer_proprement()` dans `app.py`, appelée après `app.exec()`, détruit la fenêtre principale et ses fenêtres filles tant que Python fonctionne normalement. Trois tests (`tests/test_fermeture_propre.py`), dont deux écrits d'abord et vus en échec ; puis 1691 tests sur 1691. Vérifié : 0 plantage sur 300 sorties imitées avec la correction. Le pilote corrigé de même : 96 passages sur 96.
+**Pourquoi.** Le contrôle avant livraison affichait un BLOQUANT à tort, et l'exe pouvait planter après la fermeture de sa fenêtre. La sauvegarde du jour (faite au démarrage) et les saisies (enregistrées au fil de l'eau) n'étaient pas en danger.
+**Reste.** Pas encore d'exe ni de commit. Le détail exact du mécanisme dans PySide6 n'est pas établi (défaut probable de PySide6, non signalé). Photovoltaïque et Recharges VE ferment de la même façon : à mesurer.
+
 ## 17-12-2026 — 1.43.7 construite et installée
 
 **Fait.** Numéro passé à 1.43.7 : barre de défilement visible en clair comme en sombre, et catégorie tapée qui garde de nouveau sa casse. Contrôle avant livraison : 1688 tests sur 1688, rien de confidentiel, analyse du code propre, notice relue (rien à y changer) ; seul « À VOIR » : le rappel « Échéances du mois » du pilote, normal sur ses données inventées. `_etiquette_de_formulaire` lu dans le module `habillage` de l'exe construit, `buddy` absent. Installée ; base inchangée (même empreinte avant et après), titre lu sur une copie d'essai (« v1.43.7 »).
