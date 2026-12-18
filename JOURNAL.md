@@ -4,7 +4,7 @@
 
 **Fait.** `auteur.png` remplacé (même taille, 220 × 330) : une photo de l'auteur à son bureau, recadrée en 2/3 sur sa hauteur pour garder le visage centré. Même fichier dans les trois applis. Numéro passé à 1.43.8 ; la correction de fermeture du 17-12 (`fermer_proprement()`, `tests/test_fermeture_propre.py`) entre dans cet exe. Contrôle avant livraison : 1691 tests sur 1691, rien de confidentiel, ruff propre ; seul « À VOIR » de fond : le rappel « Échéances du mois » du pilote, normal sur ses données inventées. Tests de la fenêtre passés ; fenêtre dessinée hors écran, image bien affichée (le texte y apparaît en carrés : défaut connu du mode hors écran, sans rapport).
 **Pourquoi.** Demande de l'auteur.
-**Reste.** Entrera dans le prochain exe. L'ancien portrait dessiné est gardé dans `F:\Projets\livrables\ancien-portrait-auteur\`.
+**Reste.** Installée chez l'auteur le 18-12-2026 : version de l'exe lue (1.43.8), `comptes.db` inchangée (empreinte identique), portrait vérifié dans `_internal`, réserve `Pecule.exe.avant-1.43.8`. Le titre de la fenêtre n'a pas été lu (le rappel « Échéances du mois » bloque la fermeture sur les vraies données). L'ancien portrait dessiné est gardé dans `F:\Projets\livrables\ancien-portrait-auteur\`.
 
 ## 17-12-2026 — Plantage à la fermeture : cause trouvée et corrigée
 
