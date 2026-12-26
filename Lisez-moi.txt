@@ -13,6 +13,7 @@ NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.42.29
 - L'export vers une autre installation emporte aussi les factures jointes, les correspondances de libellés, les catégories masquées et l'encours carte annoncé, sans rien écraser sur l'autre poste.
 - Écran Opérations : le bouton « 📅 Du … au … » affiche une période au choix (du 1er octobre à aujourd'hui, par exemple), avec des raccourcis : 30 derniers jours, 3 derniers mois, trimestre précédent, depuis le début de l'année. L'export CSV et l'impression suivent cette période ; « ✕ Revenir à la barre du haut » retrouve la période habituelle.
 - Bilan : un clic droit sur une barre de « Répartition des dépenses » (sauf « Autres », dont le survol de la souris détaille le contenu), sur une ligne de « Sources de revenus », sur une ligne regroupée de « Plus grosses dépenses » (« 2 fois » ou plus : une ligne à une seule opération est déjà dans les Opérations), ou sur le bandeau « Encours carte bancaire », affiche les opérations qui la composent.
+- Barre d'espace : elle fonctionne de nouveau dans les cases Catégorie et Sous-catégorie ; on peut taper un nom de plusieurs mots.
 - Prévisionnel : le calendrier de la date de fin d'une récurrence s'ouvre sur le mois en cours (et non plus en 1900).
 - « Enregistrer et nouvelle » : la fenêtre suivante reprend la date de l'opération qu'on vient d'enregistrer. Changer de compte garde la période choisie en haut.
 - La fenêtre « À propos de l'auteur » montre un nouveau portrait.
