@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 26-12-2026 — 1.43.10 : un ticket ventilé compte pour un seul achat
+
+**Fait.** Dans « Plus grosses dépenses » (Bilan et rapport du mois), un ticket réparti en trois parts affichait « 3 fois », comme trois passages au magasin ; il compte maintenant pour un achat et montre sa date. Total et catégories inchangés. Trois tests écrits d'abord et vus en échec (`tests/test_plus_grosses_depenses.py`), puis 1698 tests sur 1698. Notice : « Soldes des comptes » est sous la liste des comptes (elle disait à droite), et une phrase sur les tickets ventilés. Notes de version renommées `notes-version-1.43.10.md`.
+**Pourquoi.** Défaut vu en préparant les écrans de la vidéo ; gel levé par l'auteur pour ces deux points, avant la sortie du 01-01-2027.
+**Reste.** Installée chez l'auteur le 26-12-2026 : version lue sur l'exe (1.43.10), base inchangée (empreinte identique), correction retrouvée dans l'exe et lue dans sa fenêtre sur une base inventée. L'exe n'a pas été ouvert sur la vraie base. Contrôle avant livraison : rien de bloquant. Réserves : `Pecule.exe.avant-1.43.10` et `.avant-1.43.9`. Un ticket ventilé seul n'a plus de détail au clic droit dans cette liste (réservé aux lignes « 2 fois » ou plus). Rien publié.
+
 ## 26-12-2026 — Vitrine à la nouvelle allure : captures, README et site
 
 **Fait.** Les quatre captures de `docs/media/` refaites en 1.43.9 sur la base inventée ; hauteur du Bilan portée à 1520 dans `outils/captures_promo.py` (la liste du bas était coupée). README : les onglets deviennent les cinq écrans du menu de gauche, les outils sont cités à leur place (« Mes données… », « Aide… », saisie et import en haut de l'écran). Site : mêmes corrections sur l'accueil, la confidentialité (français et anglais) et les cinq pages d'import ; deux cartes ajoutées, « Ventilation » et « Factures jointes ».
