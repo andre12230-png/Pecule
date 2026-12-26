@@ -1,4 +1,4 @@
-# Pécule 1.43.9
+# Pécule 1.43.10
 
 Pécule change d’allure. Vos comptes, vos règles et vos budgets, eux, ne changent pas : la mise à jour les reprend tels quels.
 

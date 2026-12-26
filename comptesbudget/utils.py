@@ -215,7 +215,8 @@ def plus_grosses_depenses(txs: list[dict], limite: int = 8) -> list[dict]:
     (demande de l'auteur du 10/10/2026). Le classement se fait sur ce total.
 
     Chaque ligne : libelle et date de sa plus grosse opération, montant
-    (total, négatif), nb (nombre d'opérations), categories (toutes celles du
+    (total, négatif), nb (nombre d'opérations ; un ticket ventilé en compte
+    une seule, quel que soit son nombre de parts), categories (toutes celles du
     groupe, de la plus dépensée à la moins dépensée) et categorie (leur nom
     à afficher : « Shopping » seule, « Shopping, Loisirs » à deux,
     « Shopping, Loisirs et 2 autres » au-delà). Une ligne regroupée
@@ -231,13 +232,21 @@ def plus_grosses_depenses(txs: list[dict], limite: int = 8) -> list[dict]:
         if cle not in groupes:
             groupes[cle] = {"libelle": libelle,
                             "date": t.get("date", ""),
-                            "montant": 0.0, "nb": 0, "_par_cat": {}}
+                            "montant": 0.0, "nb": 0, "_par_cat": {},
+                            "_ventilees": set()}
         g = groupes[cle]
         g["montant"] += t["montant"]
-        g["nb"] += 1
+        # Les parts d'une même opération ne sont pas autant d'achats : un ticket
+        # réparti en trois affichait « 3 fois » (défaut vu le 26/12/2026).
+        mere = t.get("part_de")
+        if mere is None or mere not in g["_ventilees"]:
+            g["nb"] += 1
+        if mere is not None:
+            g["_ventilees"].add(mere)
         cat = t.get("categorie", "") or ""
         g["_par_cat"][cat] = g["_par_cat"].get(cat, 0.0) + t["montant"]
     for g in groupes.values():
+        del g["_ventilees"]
         g["montant"] = round(g["montant"], 2)
         # La plus dépensée d'abord (montants négatifs : le plus petit).
         cats = sorted(g.pop("_par_cat").items(), key=lambda x: x[1])

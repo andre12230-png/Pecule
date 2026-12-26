@@ -68,3 +68,49 @@ def test_rapport_regroupe_aussi(tmp_path):
     partie = html.split("Plus grosses dépenses")[1]
     assert partie.count("MAGASIN A") == 1
     assert "2 fois" in partie
+
+
+# ── Ticket ventilé : un seul achat, même réparti en plusieurs parts ─
+# Défaut vu le 26/12/2026 : un ticket réparti en trois parts affichait
+# « 3 fois », comme trois passages au magasin.
+
+def _base_avec_ticket_ventile(tmp_path, autre_achat=False):
+    db = Database(str(tmp_path / "t.db"))
+    db.insert_tx(_tx("a", -100.0, "MAGASIN A"))
+    if autre_achat:
+        db.insert_tx(_tx("b", -40.0, "MAGASIN A"))
+    db.enregistrer_parts("a", [
+        {"categorie": "Alimentation", "sous_cat": "", "montant": -70.0},
+        {"categorie": "Logement", "sous_cat": "", "montant": -20.0},
+        {"categorie": "Santé", "sous_cat": "", "montant": -10.0}])
+    return db
+
+
+def test_ticket_ventile_compte_pour_un_seul_achat(tmp_path):
+    db = _base_avec_ticket_ventile(tmp_path)
+    ligne, = plus_grosses_depenses(db.list_tx_deplie())
+    assert (ligne["nb"], ligne["montant"], ligne["date"]) == (1, -100.0, JOUR)
+    # Les trois catégories restent connues de la ligne.
+    assert ligne["categories"] == ["Alimentation", "Logement", "Santé"]
+
+
+def test_ticket_ventile_et_un_autre_achat_font_2_fois(tmp_path):
+    db = _base_avec_ticket_ventile(tmp_path, autre_achat=True)
+    ligne, = plus_grosses_depenses(db.list_tx_deplie())
+    assert (ligne["nb"], ligne["montant"]) == (2, -140.0)
+
+
+def test_bilan_et_rapport_montrent_la_date_du_ticket_ventile(qapp, tmp_path):
+    from PySide6.QtWidgets import QLabel
+    from comptesbudget.ui.report import build_monthly_report_html
+    from comptesbudget.ui.views.bilan import BilanView
+    from comptesbudget.utils import fmt_date_fr
+    db = _base_avec_ticket_ventile(tmp_path)
+    v = BilanView(db)
+    v.period = MOIS
+    v.refresh()
+    textes = [w.text() for w in v.list_top.findChildren(QLabel)]
+    assert "3 fois" not in textes
+    assert fmt_date_fr(JOUR)[:5] in textes
+    partie = build_monthly_report_html(db, MOIS).split("Plus grosses dépenses")[1]
+    assert "3 fois" not in partie and fmt_date_fr(JOUR) in partie

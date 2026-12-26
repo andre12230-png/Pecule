@@ -1173,7 +1173,10 @@ SYNC_VERSION = 3
 #          portrait dans « À propos de l'auteur ».
 # 1.43.9 : Écran Opérations : le bouton « Nouvelle » en double est retiré
 #          (« Nouvelle opération » reste en haut de l'écran, et Insert).
-APP_VERSION = "1.43.9"
+# 1.43.10 : Bilan et rapport du mois : dans « Plus grosses dépenses », un ticket
+#   ventilé compte pour un seul achat (il affichait « 3 fois » pour trois parts).
+#   Notice : « Soldes des comptes » est sous la liste des comptes.
+APP_VERSION = "1.43.10"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

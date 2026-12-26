@@ -277,7 +277,7 @@ Tant que vous n'en avez qu'un, rien ne change à l'écran.</p>
       comparer un même mois sur deux comptes) ; sinon, Pécule revient au mois
       en cours.</li>
   <li><b>Les soldes de tous les comptes</b> : bouton
-      <code>📊 Soldes des comptes</code>, juste à droite de la liste. Il donne, pour
+      <code>📊 Soldes des comptes</code>, juste sous la liste. Il donne, pour
       chaque compte, le solde <b>en banque</b> (opérations pointées, comme le
       Bilan), ce qui n'est <b>pas encore pointé</b>, et le <b>solde
       comptable</b> qui réunit les deux — puis le <b>total</b> de tous les
@@ -327,7 +327,8 @@ avec son montant et sa part), la courbe du solde en fin de mois, et les listes
 « Sources de revenus » et « Plus grosses dépenses ».
 Dans cette dernière, plusieurs dépenses au même libellé tiennent sur une seule
 ligne, avec leur total : elle indique alors « 2 fois » (ou plus) à la place de
-la date. Si ces dépenses sont dans des catégories différentes, la pastille de la
+la date. Une opération ventilée ne compte que pour un achat, quel que soit son
+nombre de parts. Si ces dépenses sont dans des catégories différentes, la pastille de la
 ligne est grise, et le rapport du mois les nomme toutes (« Shopping, Loisirs »).</p>
 <p><b>Voir le détail d'une ligne : clic droit.</b> Un clic droit sur une barre de
 « Répartition des dépenses » ou une ligne de « Sources de revenus » ouvre aussitôt une petite
