@@ -29,9 +29,10 @@ from datetime import date
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RACINE)
 
-from PySide6.QtCore import QEvent, Qt                     # noqa: E402
+from PySide6.QtCore import QEvent, QSettings, Qt          # noqa: E402
 from PySide6.QtWidgets import QApplication                # noqa: E402
 
+from comptesbudget import theme                           # noqa: E402
 from comptesbudget.app import (                           # noqa: E402
     appliquer_theme_clair, installer_traduction_qt,
 )
@@ -215,7 +216,20 @@ def _laisser_dessiner(app, secondes):
 
 
 def photographier(db, dossier):
-    """Ouvre la fenêtre et enregistre un PNG par onglet de la vitrine."""
+    """Enregistre un PNG par écran de la vitrine, avec les préférences d'une
+    installation neuve : celles du PC (le tri des Opérations, par exemple)
+    se voyaient sur les captures (26/12/2026). Elles sont rendues ensuite."""
+    du_pc = theme.preferences
+    with tempfile.TemporaryDirectory(prefix="captures-prefs-") as neuf:
+        fichier = os.path.join(neuf, "preferences.ini")
+        theme.preferences = lambda: QSettings(fichier, QSettings.IniFormat)
+        try:
+            _photographier(db, dossier)
+        finally:
+            theme.preferences = du_pc
+
+
+def _photographier(db, dossier):
     app = QApplication.instance() or QApplication(sys.argv)
     # Le thème et la traduction de l'application elle-même (comptesbudget/
     # app.py). Partir de app.palette(), comme avant le 01/10/2026, prenait
