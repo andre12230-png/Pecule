@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 26-12-2026 — Vitrine à la nouvelle allure : captures, README et site
+
+**Fait.** Les quatre captures de `docs/media/` refaites en 1.43.9 sur la base inventée ; hauteur du Bilan portée à 1520 dans `outils/captures_promo.py` (la liste du bas était coupée). README : les onglets deviennent les cinq écrans du menu de gauche, les outils sont cités à leur place (« Mes données… », « Aide… », saisie et import en haut de l'écran). Site : mêmes corrections sur l'accueil, la confidentialité (français et anglais) et les cinq pages d'import ; deux cartes ajoutées, « Ventilation » et « Factures jointes ».
+**Pourquoi.** La vitrine montrait encore l'allure de la 1.42.29, à six jours de la sortie du 01-01-2027.
+**Reste.** Vidéo laissée telle quelle (ancienne allure). Le jour de la sortie : numéro de version dans le README et le site, manifeste Scoop. Notes de version à écrire. Vus en passant, non corrigés : `DEVELOPPEMENT.md` parle encore d'onglets, et la notice place « Soldes des comptes » à droite de la liste des comptes (il est dessous). Rien publié.
+
 ## 18-12-2026 — 1.43.9 : bouton « Nouvelle » en doublon retiré de l'écran Opérations
 
 **Fait.** Le bouton « ➕ Nouvelle » de la ligne d'actions de l'écran Opérations est supprimé : « Nouvelle opération » existe déjà en haut de la fenêtre (cadre moderne). Le message du tableau vide et la notice renvoient désormais à ce bouton du haut ; le raccourci Insert est gardé. « Virement », « Exporter », « Rapprocher des factures » et « Du … au … » restent. Test écrit d'abord et vu en échec (`tests/test_pas_de_doublon_nouvelle.py`, 4 tests) ; puis 1695 tests sur 1695.

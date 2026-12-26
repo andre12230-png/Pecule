@@ -25,14 +25,14 @@ Gratuit et open source.
 
 ## Vos données restent chez vous
 
-- **Pécule ne se connecte jamais à Internet.** Les boutons « 💬 Votre avis » et
-  « 🔄 Mise à jour » se contentent d'ouvrir une page dans votre navigateur,
+- **Pécule ne se connecte jamais à Internet.** Dans le menu **Aide…**, « Votre avis »
+  et « Mise à jour » se contentent d'ouvrir une page dans votre navigateur,
   quand vous le demandez.
 - **Aucun compte à créer**, ni chez l'auteur ni ailleurs. Aucune statistique,
   aucune publicité.
 - **Tout reste sur votre disque**, dans un seul dossier. Pécule copie vos
-  comptes chaque jour, et le bouton « 💾 Sauvegarde externe » les copie sur une
-  clé USB ou un disque externe.
+  comptes chaque jour, et « Sauvegarde externe » (menu **Mes données…**) les
+  copie sur une clé USB ou un disque externe.
 - **Le code est public** : chacun peut vérifier ce que fait le programme.
 
 Le détail est sur la [page de confidentialité](https://andre12230-png.github.io/Pecule/confidentialite.html).
@@ -54,7 +54,7 @@ Le détail est sur la [page de confidentialité](https://andre12230-png.github.i
 
 *Vidéo et captures réalisées avec des données d'exemple.*
 
-**Envie d'essayer sans utiliser vos vrais comptes ?** Importez le [relevé d'exemple](docs/exemples/releve-exemple.csv) (60 opérations fictives sur trois mois) avec la fonction d'import de Pécule. Pour passer ensuite à vos vrais comptes : créez votre compte dans « 🏦 Mes comptes », puis supprimez celui de l'essai, ses opérations partent avec lui.
+**Envie d'essayer sans utiliser vos vrais comptes ?** Importez le [relevé d'exemple](docs/exemples/releve-exemple.csv) (60 opérations fictives sur trois mois) avec la fonction d'import de Pécule. Pour passer ensuite à vos vrais comptes : créez votre compte dans « Mes comptes », puis supprimez celui de l'essai, ses opérations partent avec lui.
 
 ---
 
@@ -145,30 +145,35 @@ Every change goes through more than a thousand automated tests.
 
 ## Fonctionnalités
 
-L'application s'organise en onglets :
+Le menu de gauche donne accès aux cinq écrans :
 
-| Onglet | Rôle |
+| Écran | Rôle |
 |---|---|
-| 🏠 **Bilan** | Tableau de bord : soldes, indicateurs, alertes budget, graphiques, plus grosses dépenses |
-| 📋 **Opérations** | Liste filtrable des transactions avec le solde après chaque ligne et un récapitulatif en bas, pointage, édition, doublons |
-| 🎯 **Budget** | Budgets par catégorie avec barres de progression |
-| 🏷️ **Catégories** | Exploration par catégorie, avec le détail de chacune, recatégorisation en masse |
-| 🔮 **Prévisionnel** | Opérations récurrentes, projection des prochains mois et **génération des échéances du mois** |
+| **Bilan** | Tableau de bord : soldes, indicateurs, alertes budget, graphiques, plus grosses dépenses |
+| **Opérations** | Liste filtrable des transactions avec le solde après chaque ligne et un récapitulatif en bas, pointage, édition, doublons |
+| **Budget** | Budgets par catégorie avec barres de progression |
+| **Catégories** | Exploration par catégorie, avec le détail de chacune, recatégorisation en masse |
+| **Prévisionnel** | Opérations récurrentes, projection des prochains mois et **génération des échéances du mois** |
 
-Trois outils ne sont pas des onglets mais des boutons du menu de gauche, qui
-les ouvrent dans une fenêtre à part : les **🧠 Règles auto** (catégorisation
-automatique, motif → catégorie), dans la section Réglages ; la **📖 Notice**
-(mode d'emploi et glossaire), dans la section Aide ; et **🔖 Ranger
-sous-catégories** (tri, fusion, renommage), dans le menu **🧹 Mettre au
-propre…**.
+**Importer un relevé** et **Nouvelle opération** sont en haut de chaque écran, à
+droite de son titre.
 
-Autres outils : **import CSV, OFX et QIF** des relevés bancaires (BPCE / CM / CA / LCL,
+Sous les écrans, le menu de gauche range les outils en deux groupes :
+
+- **Outils** : **Rechercher** (Ctrl+F) ; **Imprimer…** ; **Mes données…**, qui
+  réunit la sauvegarde externe, l'archivage et **Mettre au propre** (catégories,
+  sous-catégories, libellés, doublons).
+- **Réglages** : **Règles auto** (catégorisation automatique, motif →
+  catégorie) ; **Mes comptes** ; **Paramètres** ; **Aide…**, avec la **Notice**
+  (mode d'emploi et glossaire).
+
+En détail : **import CSV, OFX et QIF** des relevés bancaires (BPCE / CM / CA / LCL,
 encodage windows-1252), **harmonisation** des catégories et libellés,
-**recherche globale** (Ctrl+F), **🖨 Imprimer…** (rapport du mois, opérations
+**recherche globale** (Ctrl+F), **Imprimer…** (rapport du mois, opérations
 affichées, Bilan avec ses graphiques ; aperçu et PDF),
 **export CSV** des opérations affichées (pour Excel),
 **export de toutes vos données vers une autre installation**, et **sauvegarde
-quotidienne automatique** de la base, plus la **💾 Sauvegarde externe** sur
+quotidienne automatique** de la base, plus la **Sauvegarde externe** sur
 clé USB ou disque externe, avec un rappel quand la dernière date.
 
 ### Dès le premier relevé
@@ -206,7 +211,7 @@ Un nouvel utilisateur n'a ni règle ni historique : l'import s'en charge seul.
   → « Changer la catégorie de ces N opérations… ».
 - **Annuler une suppression** : après une suppression, un bandeau propose
   « ↩ Annuler la suppression » et remet les lignes telles qu'elles étaient.
-- **Exporter vers Excel** : le bouton 📤 Exporter de l'onglet Opérations
+- **Exporter vers Excel** : le bouton 📤 Exporter de l'écran Opérations
   enregistre les lignes affichées (filtres et tri compris) dans un CSV qui
   s'ouvre d'un double-clic dans Excel ou LibreOffice.
 - **Ventiler une opération** entre plusieurs catégories (un ticket de
@@ -216,12 +221,12 @@ Un nouvel utilisateur n'a ni règle ni historique : l'import s'en charge seul.
 - **Joindre une facture** à une opération : clic droit → « 📎 Joindre une
   facture… », ou **📎 Rapprocher des factures** pour relier tout un dossier
   d'après la date, le montant et le magasin écrits dans le nom des fichiers.
-- **Période au choix** dans l'onglet Opérations : « 📅 Du … au … », avec des
+- **Période au choix** dans l'écran Opérations : « 📅 Du … au … », avec des
   raccourcis (30 derniers jours, trimestre précédent…) ; l'export et
   l'impression suivent.
 - **Détail d'une ligne du Bilan** : un clic droit sur une catégorie, une source
-  de revenus, une grosse dépense ou le bandeau de l'encours carte affiche les
-  opérations qui la composent.
+  de revenus, une grosse dépense qui regroupe plusieurs opérations ou le bandeau
+  de l'encours carte affiche les opérations qui la composent.
 - **Courbe du solde** : sur le Bilan, le solde en fin de mois sur douze mois,
   en trait plein pour ce qui est constaté, en pointillés pour ce qui est prévu.
 - **Vos propres catégories** : le champ Catégorie s'écrit librement — tapez
@@ -256,7 +261,7 @@ votre fichier de données et ouvre celui de `%LOCALAPPDATA%\Pecule`, vide.
 Rien n'est perdu — Pécule indique alors où il range ses données et propose de
 **reprendre** le `comptes.db` de votre ancienne installation, qui est copié
 sans être touché.
-La reprise reste accessible par le bouton **📂 Reprendre un fichier** tant que
+La reprise reste accessible par **Mes données… › Reprendre un fichier** tant que
 l'installation est vide.
 
 Une version plus ancienne peut relire une base récente sans l'abîmer : ce
@@ -266,11 +271,11 @@ retrouve à la réouverture.
 ### Plusieurs comptes
 
 Depuis la 1.24.0, Pécule suit **plusieurs comptes bancaires** dans un même
-fichier. Une liste **Compte** apparaît au début de la rangée d'onglets dès
+fichier. Une liste **Compte** apparaît en haut du menu de gauche dès
 qu'il existe au moins deux comptes ; le compte choisi commande tout l'écran
 (bilan, opérations, budget, prévisionnel, rapport, recherche). Le bouton
-**🏦 Mes comptes** permet d'en ajouter, d'en renommer et d'en supprimer. Le
-bouton **📊 Soldes des comptes**, à côté, donne, compte par compte, le solde en banque, le
+**Mes comptes** permet d'en ajouter, d'en renommer et d'en supprimer. Le lien
+**Soldes des comptes**, sous la liste, donne, compte par compte, le solde en banque, le
 non pointé, le solde comptable et la date du dernier pointage, puis le total.
 
 | | Propre à chaque compte | Commun à tous les comptes |
@@ -284,7 +289,7 @@ changement — la liste reste cachée.
 
 ### Archiver les opérations anciennes
 
-Le bouton **📦 Archiver** met de côté les opérations antérieures à une date, sur
+L'outil **Archiver** (menu **Mes données…**) met de côté les opérations antérieures à une date, sur
 un compte ou sur tous à la fois. **Rien n'est supprimé** : les opérations
 archivées restent dans la base, mais sortent des listes, des graphiques, des
 périodes proposées et des outils. Une case **Voir les archives** les réaffiche,
@@ -298,7 +303,7 @@ restent entières et comparables.
 
 ### Saisir d'avance les échéances du mois
 
-Le bouton **📅 Générer les échéances du mois** (onglet Prévisionnel) crée en une
+Le bouton **📅 Générer les échéances du mois** (écran Prévisionnel) crée en une
 fois les opérations attendues du mois d'après vos récurrences. Elles sont
 enregistrées **non pointées** et marquées ⏳ : elles apparaissent dans la liste
 et dans « ce qui est prévu », mais ne pèsent pas sur le solde en banque.
@@ -315,10 +320,10 @@ encore à venir.
 
 ### Transférer vos données vers une autre installation
 
-Deux boutons de **⚙️ Paramètres**, partie « Avancé », servent à transférer
+Deux boutons de **Paramètres**, partie « Avancé », servent à transférer
 toutes vos données vers une autre installation de Pécule, ou à fusionner deux
-installations. Pour une simple sauvegarde, préférez **💾 Sauvegarde externe**
-(menu de gauche), qui copie vos données sur une clé USB ou un disque externe et
+installations. Pour une simple sauvegarde, préférez **Sauvegarde externe**
+(menu **Mes données…**), qui copie vos données sur une clé USB ou un disque externe et
 vérifie la copie :
 
 - **📤 Exporter vers une autre installation…** écrit dans le fichier de votre choix la **totalité**

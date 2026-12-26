@@ -52,7 +52,8 @@ LARGEUR = 1668
 # listes du bas (dépenses, revenus, plus grosses dépenses) étaient coupées.
 # 1400 depuis le 02/12/2026 : à 1200, ces trois listes étaient encore coupées
 # sous le bord de la capture.
-HAUTEUR_BILAN = 1400
+# 1520 depuis le 26/12/2026 : avec la nouvelle allure, elles l'étaient de nouveau.
+HAUTEUR_BILAN = 1520
 HAUTEUR_AUTRES = 984
 GRAINE = 20260809                     # captures reproductibles
 
