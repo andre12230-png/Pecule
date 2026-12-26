@@ -4,7 +4,7 @@
 
 **Fait.** Les quatre captures de `docs/media/` refaites en 1.43.9 sur la base inventée ; hauteur du Bilan portée à 1520 dans `outils/captures_promo.py` (la liste du bas était coupée). README : les onglets deviennent les cinq écrans du menu de gauche, les outils sont cités à leur place (« Mes données… », « Aide… », saisie et import en haut de l'écran). Site : mêmes corrections sur l'accueil, la confidentialité (français et anglais) et les cinq pages d'import ; deux cartes ajoutées, « Ventilation » et « Factures jointes ».
 **Pourquoi.** La vitrine montrait encore l'allure de la 1.42.29, à six jours de la sortie du 01-01-2027.
-**Reste.** Vidéo laissée telle quelle (ancienne allure). Le jour de la sortie : numéro de version dans le README et le site, manifeste Scoop. Notes de version à écrire. Vus en passant, non corrigés : `DEVELOPPEMENT.md` parle encore d'onglets, et la notice place « Soldes des comptes » à droite de la liste des comptes (il est dessous). Rien publié.
+**Reste.** Vidéo laissée telle quelle (ancienne allure). Le jour de la sortie : numéro de version dans le README et le site, manifeste Scoop. Notes de version écrites le même jour (`notes-version-1.43.9.md`), à relire par l'auteur ; le fichier changera de nom si le numéro change. La correction de la barre d'espace (4dad22c) y figure, mais manque dans `Lisez-moi.txt`. Vus en passant, non corrigés : `DEVELOPPEMENT.md` parle encore d'onglets, et la notice place « Soldes des comptes » à droite de la liste des comptes (il est dessous). Rien publié.
 
 ## 18-12-2026 — 1.43.9 : bouton « Nouvelle » en doublon retiré de l'écran Opérations
 
