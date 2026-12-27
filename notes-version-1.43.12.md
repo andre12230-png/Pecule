@@ -1,4 +1,4 @@
-# Pécule 1.43.11
+# Pécule 1.43.12
 
 Pécule change d’allure. Vos comptes, vos règles et vos budgets, eux, ne changent pas : la mise à jour les reprend tels quels.
 
@@ -9,7 +9,7 @@ Pécule change d’allure. Vos comptes, vos règles et vos budgets, eux, ne chan
 - **Joindre une facture** à une opération (PDF ou image) : clic droit, puis « 📎 Joindre une facture… ». Pécule en garde sa propre copie. « 📎 Rapprocher des factures » relie tout un dossier d’après la date, le montant et le magasin écrits dans le nom des fichiers ; rien n’est joint sans votre accord.
 - **Période au choix** dans les Opérations : le bouton « 📅 Du … au … » affiche les opérations entre deux dates, avec des raccourcis (30 derniers jours, trimestre précédent, depuis le début de l’année…). L’export CSV et l’impression suivent.
 - **Détail d’une ligne du Bilan** : un clic droit sur une catégorie, une source de revenus, une grosse dépense qui regroupe plusieurs opérations ou l’encours carte affiche les opérations qui la composent.
-- **Ouverture plus rapide** de Pécule, surtout avec plusieurs années d’opérations.
+- **Pécule plus rapide**, à l’ouverture comme à chaque changement, surtout avec plusieurs années d’opérations.
 - **Tri des Opérations** retenu d’une ouverture à l’autre.
 - **« Enregistrer et nouvelle »** reprend la date de l’opération que vous venez d’enregistrer. Changer de compte garde la période affichée, si l’autre compte a des opérations à cette date.
 - **Envois Wero** : seul le nom du destinataire s’affiche ; le libellé complet de la banque reste lu par les règles et la recherche.
@@ -17,6 +17,10 @@ Pécule change d’allure. Vos comptes, vos règles et vos budgets, eux, ne chan
 
 ## Corrections
 
+- **Solde après un archivage** : une opération saisie ou importée plus tard, à une date déjà archivée, compte désormais dans le solde.
+- **Fausse alerte « fichier abîmé »** : après une coupure de courant pendant un enregistrement, Pécule revient seul à l’état d’avant. Si un autre programme occupe vos comptes, il le dit, et vous conseille de ne rien remplacer.
+- **Relevé CSV avec un guillemet jamais fermé** : les lignes suivantes ne sont plus perdues.
+- **Fusionner un export** : les noms d’enseignes reçus servent tout de suite, sans redémarrer.
 - **Barre d’espace** : elle fonctionne de nouveau dans les cases Catégorie et Sous-catégorie. On peut taper un nom de plusieurs mots.
 - **Prévisionnel** : une échéance déjà saisie n’est plus comptée deux fois ; le calendrier de la date de fin s’ouvre sur le mois en cours, et non plus en 1900.
 - **Import** : un frais de la banque qui cite le « débit différé » n’est plus écarté ; la dernière opération d’un fichier QIF incomplet est gardée ; un montant écrit « 1,250 » est lu comme 1 250 € et signalé dans le compte rendu ; un nom de catégorie que vous employez déjà est gardé tel quel.

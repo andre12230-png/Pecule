@@ -1179,7 +1179,11 @@ SYNC_VERSION = 3
 # 1.43.11 : Démarrage plus court : seul le Bilan est rempli au lancement, les
 #          autres écrans le sont quand on les ouvre ; calculs d'échéances
 #          allégés. Rien ne change à l'écran.
-APP_VERSION = "1.43.11"
+# 1.43.12 : Cinq défauts de l'audit du 27/12/2026 : solde après un archivage,
+#          base interrompue ou occupée prise pour une base abîmée, un seul
+#          écran recalculé à chaque changement, libellés reçus par fusion,
+#          guillemet jamais fermé dans un CSV.
+APP_VERSION = "1.43.12"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
