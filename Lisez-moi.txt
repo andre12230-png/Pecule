@@ -1,7 +1,8 @@
 PECULE - version 1.43.12
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.42.29
-- Pécule s'ouvre plus vite, surtout avec plusieurs années d'opérations.
+- Pécule est plus rapide, à l'ouverture comme à chaque changement, surtout avec plusieurs années d'opérations.
+- Le solde compte aussi une opération ajoutée après un archivage à une date déjà archivée. Après une coupure de courant, Pécule revient seul à l'état d'avant au lieu d'annoncer un fichier abîmé. Un guillemet jamais fermé dans un relevé CSV ne fait plus perdre les lignes suivantes.
 - « Rapprocher des factures » reconnaît aussi une date écrite avec des soulignés dans le nom du fichier (Boutique_2026_03_01_120,00EUR.pdf).
 - Écran Catégories : la colonne « Date opér. » est retirée, seule la date de valeur reste. Les sous-catégories ne sont plus coupées quand il y a de la place ; le rapport du mois et la Recherche s'ouvrent plus grands ; l'import d'un relevé rouvre le dernier dossier choisi.
 - Écran Opérations : la colonne Libellé n'est plus écrasée quand la fenêtre est étroite ; le clic droit ne propose plus « Pointer » sur une opération déjà pointée. « Chercher les doublons » ne coche plus rien d'avance. À la saisie, la sous-catégorie proposée est la dernière employée (ou celle de la règle auto). « Plus grosses dépenses » nomme toutes les catégories d'une ligne regroupée.
