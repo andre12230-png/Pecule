@@ -9,7 +9,7 @@
 Suite complète : 1757 tests sur 1757. Feuille imprimée en PDF, regardée avant et après, sur une base inventée, écran clair et écran sombre.
 **Pourquoi.** L'impression abîmée serait partie avec la sortie du 01-01-2027.
 **Puis.** 1.43.13 construite et installée chez l'auteur. Contrôle avant livraison sans point bloquant, 1757 tests sur 1757 ; corrections retrouvées dans l'exe ; essai sur une copie, puis installation : 210 fichiers identiques à `dist`, titre « v1.43.13 », fermeture code 0, 747 fichiers de données inchangés. Réserve : `Pecule.exe.avant-1.43.13` seule, la précédente est à la Corbeille. Rien poussé.
-**Reste.** La feuille d'un mois avec encours carte tient maintenant sur deux pages. Clé pleine simulée, pas essayée sur une vraie clé. Module `sauvegarde_externe.py` à reporter dans les deux autres applis, qui ont leur propre copie.
+**Reste.** La feuille d'un mois avec encours carte tient maintenant sur deux pages. Clé pleine simulée, pas essayée sur une vraie clé. Rien à reporter dans les deux autres applis : elles traitaient déjà la clé pleine depuis le 16-10-2026.
 
 ## 27-12-2026 — Vérifications laissées de côté par l'audit : trois défauts trouvés, rien corrigé
 
