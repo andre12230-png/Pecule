@@ -8,7 +8,8 @@
 - **Sauvegarde externe** : le dossier porte « (incomplète) » jusqu'à la fin de la vérification, et il est effacé en cas d'échec ; s'il ne peut pas l'être (clé retirée), le message le nomme et dit de le supprimer. Une clé pleine pendant la copie des factures ne montre plus une liste technique en anglais.
 Suite complète : 1757 tests sur 1757. Feuille imprimée en PDF, regardée avant et après, sur une base inventée, écran clair et écran sombre.
 **Pourquoi.** L'impression abîmée serait partie avec la sortie du 01-01-2027.
-**Reste.** Construire l'exe et l'installer sous un nouveau numéro. La feuille d'un mois avec encours carte tient maintenant sur deux pages. Clé pleine simulée, pas essayée sur une vraie clé. Module `sauvegarde_externe.py` à reporter dans les deux autres applis, qui ont leur propre copie.
+**Version.** 1.43.13.
+**Reste.** La feuille d'un mois avec encours carte tient maintenant sur deux pages. Clé pleine simulée, pas essayée sur une vraie clé. Module `sauvegarde_externe.py` à reporter dans les deux autres applis, qui ont leur propre copie.
 
 ## 27-12-2026 — Vérifications laissées de côté par l'audit : trois défauts trouvés, rien corrigé
 
