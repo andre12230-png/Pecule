@@ -154,9 +154,14 @@ def suggestions_harmonisation(db) -> list[tuple[dict, str]]:
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, db: Database):
+    def __init__(self, db: Database, ecrans_a_la_demande: bool = False):
+        """`ecrans_a_la_demande` : au lancement de Pécule, seul le Bilan, qui
+        est à l'écran, est rempli ; les autres le sont quand on les ouvre
+        (refresh_current le faisait déjà à chaque ouverture : les remplir
+        aussi d'avance était du travail perdu). Voir refresh_all."""
         super().__init__()
         self.db = db
+        self._liste_operations_vide = False
         # Entretien des factures jointes, à l'ouverture, dans cet ordre :
         # 1. une base remise depuis une sauvegarde reprend ses copies rangées
         #    dans la réserve ;
@@ -704,7 +709,7 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"Base : {self.db.path}")
 
         # Premier chargement
-        self.refresh_all()
+        self.refresh_all(bilan_seul=ecrans_a_la_demande)
 
         # Départ du compte à rebours de l'invitation « Votre avis ».
         noter_premiere_utilisation(self.db, date.today())
@@ -729,10 +734,12 @@ class MainWindow(QMainWindow):
                 w.date_mode = mode
         self.refresh_all()
 
-    def refresh_all(self, deja_a_jour=None):
+    def refresh_all(self, deja_a_jour=None, bilan_seul=False):
         """Remet tous les écrans à jour. `deja_a_jour` : la vue qui vient
         de se recharger elle-même ; elle n'est pas rechargée de nouveau,
-        sauf si la période ou le mode de date affichés changent ici."""
+        sauf si la période ou le mode de date affichés changent ici.
+        `bilan_seul` : au lancement, les écrans cachés attendent d'être
+        ouverts (27-12-2026, démarrage plus court)."""
         # Liste des comptes (et visibilité du sélecteur)
         self._fill_comptes()
         # « Reprendre un fichier » ne sert qu'à une installation encore vide :
@@ -755,6 +762,9 @@ class MainWindow(QMainWindow):
                 w.date_mode = m
         # Refresh
         self.bilan_view.refresh()
+        self._liste_operations_vide = bilan_seul
+        if bilan_seul:
+            return
         if not ops_inchangee:
             self.ops_view.reload_from_db()
         self.budget_view.refresh()
@@ -1907,6 +1917,11 @@ class MainWindow(QMainWindow):
 
     def action_imprimer_operations(self):
         """Aperçu de la liste de l'onglet Opérations, avec ses filtres."""
+        # Seule action qui lit cet écran sans l'ouvrir : le remplir d'abord
+        # s'il ne l'a pas encore été depuis le lancement.
+        if self._liste_operations_vide:
+            self.ops_view.reload_from_db()
+            self._liste_operations_vide = False
         if not self.ops_view.filtered:
             QMessageBox.information(
                 self, "Imprimer les opérations",

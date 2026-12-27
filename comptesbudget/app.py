@@ -23,6 +23,7 @@ from . import premier_theme
 from .constants import APP_VERSION, DB_PATH, fichier_livre
 from .theme import (CLAIR, SOMBRE, T, TAILLE_NORMALE, TAILLES, choisir_theme,
                     enregistrer_taille, est_sombre, lire_taille, lire_theme)
+from .ui.habillage import reperage_suspendu
 from .ui.main_window import MainWindow
 
 def installer_traduction_qt(app) -> bool:
@@ -495,12 +496,14 @@ def main():
     # Correspondances de libellés propres à cette base (« raison sociale du
     # relevé » → « enseigne »), utilisées par tout le nettoyage de libellés.
     charger_alias(db.get_alias_libelles())
-    w = MainWindow(db)
+    with reperage_suspendu(app):
+        w = MainWindow(db, ecrans_a_la_demande=True)
     _verifier_taille_ecran(w, taille)
     if bak:
         w.statusBar().showMessage(
             f"Base : {db.path}   —   💾 Sauvegarde du jour : {bak}")
-    w.show()
+    with reperage_suspendu(app):
+        w.show()
     code = app.exec()
     # La fenêtre est fermée : on la détruit nous-mêmes avant de quitter
     # (voir fermer_proprement).

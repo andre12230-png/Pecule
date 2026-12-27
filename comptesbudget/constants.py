@@ -1176,7 +1176,10 @@ SYNC_VERSION = 3
 # 1.43.10 : Bilan et rapport du mois : dans « Plus grosses dépenses », un ticket
 #   ventilé compte pour un seul achat (il affichait « 3 fois » pour trois parts).
 #   Notice : « Soldes des comptes » est sous la liste des comptes.
-APP_VERSION = "1.43.10"
+# 1.43.11 : Démarrage plus court : seul le Bilan est rempli au lancement, les
+#          autres écrans le sont quand on les ouvre ; calculs d'échéances
+#          allégés. Rien ne change à l'écran.
+APP_VERSION = "1.43.11"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

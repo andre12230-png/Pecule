@@ -14,6 +14,7 @@ toujours le style d'un widget à celui de l'application.
 
 import os
 import tempfile
+from contextlib import contextmanager
 
 from PySide6.QtCore import QEvent, QObject, QPointF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPen
@@ -270,3 +271,21 @@ def appliquer_habillage(app) -> None:
     if _reperage is None:
         _reperage = _Reperage()
         app.installEventFilter(_reperage)
+
+
+@contextmanager
+def reperage_suspendu(app):
+    """Met le repérage en pause, le temps de construire la fenêtre principale.
+
+    Le repérage est appelé pour CHAQUE événement de l'application, et la
+    construction des écrans en produit environ 25 000 (mesuré le 27-12-2026).
+    Aucun ne le concerne : il ne marque que ce qui s'affiche dans une fenêtre
+    secondaire, et aucune ne s'ouvre à ce moment-là. Il reprend toujours,
+    même si la construction échoue."""
+    if _reperage is not None:
+        app.removeEventFilter(_reperage)
+    try:
+        yield
+    finally:
+        if _reperage is not None:
+            app.installEventFilter(_reperage)

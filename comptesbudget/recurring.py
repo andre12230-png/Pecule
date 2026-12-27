@@ -3,6 +3,7 @@ import re
 from calendar import monthrange
 from collections import Counter, defaultdict
 from datetime import date, timedelta
+from functools import lru_cache
 from statistics import median
 
 from .labels import clean_libelle
@@ -174,6 +175,11 @@ def echeances_du_mois(recs: list[dict], txs: list[dict], annee: int, mois: int,
     for t in txs:
         d_op = t.get("date", "") or ""
         d_val = t.get("date_valeur") or d_op
+        # Ni l'une ni l'autre près du mois demandé : rien à regarder. Ce tri
+        # passe en premier parce que le calcul est refait une trentaine de
+        # fois à l'ouverture, sur des années d'opérations (27-12-2026).
+        if not (debut <= d_op <= fin or debut <= d_val <= fin):
+            continue
         # Une carte à DÉBIT DIFFÉRÉ fausse ce raisonnement : sa date de valeur
         # est celle du prélèvement groupé du mois suivant, pas le décalage de
         # quelques jours d'un prélèvement présenté en fin de mois. Elle ne dit
@@ -297,6 +303,8 @@ def echeances_decouvertes(recs: list[dict], avant: list[dict],
     return out
 
 
+# Gardé en mémoire : les mêmes libellés reviennent à chaque mois calculé.
+@lru_cache(maxsize=10_000)
 def _recurring_norm_label(libelle: str) -> str:
     """Normalise un libellé pour regrouper les occurrences d'une même
     opération récurrente : sans accents, sans dates ni numéros de référence,

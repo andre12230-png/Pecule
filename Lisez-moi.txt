@@ -1,4 +1,4 @@
-PECULE - version 1.43.10
+PECULE - version 1.43.11
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.42.29
 - « Rapprocher des factures » reconnaît aussi une date écrite avec des soulignés dans le nom du fichier (Boutique_2026_03_01_120,00EUR.pdf).
