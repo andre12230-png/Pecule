@@ -12,7 +12,7 @@ import os
 from datetime import date
 from html import escape as _esc   # « B&C » → « B&amp;C » : sinon le & casse le HTML
 
-from PySide6.QtCore import QPoint, QStandardPaths, Qt, QUrl
+from PySide6.QtCore import QPoint, QRect, QStandardPaths, Qt, QUrl
 from PySide6.QtGui import (
     QColor, QImage, QPalette, QPixmap, QRegion, QTextDocument,
 )
@@ -311,6 +311,7 @@ def photos_du_bilan(db, periode: str, date_mode: str) -> list:
                                    (vue.cb_detail, vue.cb_detail_complet)):
             if complet.strip():
                 etiquette.setText(complet)
+                etiquette.setVisible(True)
         app.processEvents()
         contenu = vue.scroll.widget()
         # Le crème de la fenêtre vient d'une règle de style posée sur la zone
@@ -328,9 +329,14 @@ def photos_du_bilan(db, periode: str, date_mode: str) -> list:
             visibles = [w for w in widgets if w.isVisible()]
             if not visibles:
                 return None
-            r = visibles[0].geometry()
-            for w in visibles[1:]:
-                r = r.united(w.geometry())
+            # La place de chaque bloc DANS LA PAGE : geometry() la donne dans
+            # son parent, et un bloc posé dans une carte était photographié
+            # en haut de la page, sur les tuiles (vu le 27-12-2026).
+            places = [QRect(w.mapTo(contenu, QPoint(0, 0)), w.size())
+                      for w in visibles]
+            r = places[0]
+            for place in places[1:]:
+                r = r.united(place)
             # Un peu d'air autour du bloc, au fond de la page.
             return r.adjusted(-6, -6, 6, 6)
 
@@ -338,8 +344,8 @@ def photos_du_bilan(db, periode: str, date_mode: str) -> list:
         # opérations antérieures) n'ont rien à faire sur le papier.
         blocs = [
             zone(*vue.kpis.values()),
-            zone(vue.mois_banner),
-            zone(vue.cb_banner),
+            # « Ce mois-ci » et « Encours carte » partagent une seule carte.
+            zone(vue.carte_mois),
             zone(vue.budget_alert),
             zone(vue.bar_panel, vue.repartition_panel),
             zone(vue.solde_panel),

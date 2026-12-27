@@ -13,11 +13,17 @@ n'effectue aucun accès réseau.
 """
 from __future__ import annotations
 
+import errno
 import hashlib
+import os
 import shutil
 import sqlite3
+import stat
+import time
 from datetime import date, datetime
 from pathlib import Path
+
+from .erreurs import erreur_en_clair
 
 
 class SauvegardeImpossible(Exception):
@@ -81,6 +87,102 @@ def texte_lisezmoi(nom_appli: str, version: str, quand: datetime,
     )
 
 
+# Suffixe du dossier tant que la copie n'est pas finie ET vérifiée.
+EN_COURS = " (incomplète)"
+
+
+def _echec_de_copie(e: OSError) -> "SauvegardeImpossible":
+    """L'erreur à annoncer quand la copie s'est arrêtée en route."""
+    if e.errno == errno.ENOSPC or getattr(e, "winerror", None) in (39, 112):
+        return SauvegardeImpossible(
+            "La copie a échoué : la clé (ou le disque) est pleine. Libérez de "
+            "la place, ou choisissez un autre support, puis réessayez.")
+    return SauvegardeImpossible(
+        f"La copie a échoué. {_raison(e)}\n\nLa clé est-elle pleine, "
+        "retirée ou protégée en écriture ?")
+
+
+def _raison(e: OSError) -> str:
+    """La raison d'un échec de copie, en français. Pour un dossier entier,
+    Python réunit ses erreurs dans une liste de (source, copie, texte
+    anglais) : elle ne se montre pas."""
+    if isinstance(e, shutil.Error):
+        return "Tous les fichiers n'ont pas pu être copiés."
+    return erreur_en_clair(e)
+
+
+def _effacer(dossier: Path) -> None:
+    """Efface la copie ratée que `sauvegarder` vient de créer, si la clé le
+    permet encore. Ne lève jamais : l'échec à annoncer est celui de la copie."""
+    # Les copies gardent l'attribut « lecture seule » de l'original, et
+    # Windows refuse d'effacer un tel fichier : on le lève d'abord.
+    try:
+        for f in dossier.rglob("*"):
+            if f.is_file():
+                os.chmod(f, stat.S_IREAD | stat.S_IWRITE)
+    except OSError:
+        pass
+    shutil.rmtree(dossier, ignore_errors=True)
+
+
+def _donner_son_nom(en_cours: Path, cible: Path) -> None:
+    """Donne à la sauvegarde vérifiée son nom définitif. Un antivirus qui
+    lit les copies peut retenir le dossier un instant : on insiste un peu."""
+    for essai in range(10):
+        try:
+            en_cours.rename(cible)
+            return
+        except OSError as e:
+            if essai == 9:
+                raise SauvegardeImpossible(
+                    "La copie n'a pas pu être terminée. "
+                    f"{_raison(e)} Réessayez.") from e
+            time.sleep(0.3)
+
+
+def _copier_et_verifier(presents: list[Path], a_copier: list[Path],
+                        dossier: Path, lisezmoi: str) -> None:
+    """Copie tout dans `dossier`, puis compare chaque copie à l'original."""
+    try:
+        for f in presents:
+            shutil.copy2(f, dossier / f.name)
+        for d in a_copier:
+            shutil.copytree(d, dossier / d.name)
+        (dossier / "LISEZMOI.txt").write_text(lisezmoi, encoding="utf-8")
+    except OSError as e:
+        raise _echec_de_copie(e) from e
+
+    # Une copie n'est une sauvegarde que si elle est identique à l'original.
+    for f in presents:
+        try:
+            identique = _empreinte(f) == _empreinte(dossier / f.name)
+        except OSError as e:
+            raise SauvegardeImpossible(
+                f"La copie de {f.name} n'a pas pu être vérifiée. "
+                f"{_raison(e)} La clé a-t-elle été retirée ? Ne "
+                "comptez pas sur cette sauvegarde, et réessayez.") from e
+        if not identique:
+            raise SauvegardeImpossible(
+                f"La copie de {f.name} ne correspond pas à l'original : ne "
+                "comptez pas sur cette sauvegarde, et réessayez sur un autre "
+                "support.")
+    for d in a_copier:
+        for f in (x for x in d.rglob("*") if x.is_file()):
+            copie = dossier / d.name / f.relative_to(d)
+            try:
+                identique = _empreinte(f) == _empreinte(copie)
+            except OSError as e:
+                raise SauvegardeImpossible(
+                    f"La copie de {f.name} n'a pas pu être vérifiée. "
+                    f"{_raison(e)} Ne comptez pas sur cette "
+                    "sauvegarde, et réessayez.") from e
+            if not identique:
+                raise SauvegardeImpossible(
+                    f"La copie de {f.name} ne correspond pas à l'original : "
+                    "ne comptez pas sur cette sauvegarde, et réessayez sur un "
+                    "autre support.")
+
+
 def sauvegarder(fichiers: list[Path | None], destination: Path,
                 dossier_donnees: Path, nom_appli: str, version: str,
                 maintenant: datetime | None = None,
@@ -96,6 +198,10 @@ def sauvegarder(fichiers: list[Path | None], destination: Path,
     `dossiers` (facultatif) : dossiers recopiés en entier, dans le même
     sous-dossier daté, avec la même vérification fichier par fichier. Un
     dossier absent ou vide est ignoré.
+
+    Tant que tout n'est pas copié et vérifié, le dossier porte la mention
+    « (incomplète) » ; en cas d'échec, il est effacé. Une clé pleine laissait
+    sinon un dossier qui ressemblait à une bonne sauvegarde (27-12-2026).
     """
     quand = maintenant or datetime.now()
     destination = Path(destination)
@@ -118,59 +224,38 @@ def sauvegarder(fichiers: list[Path | None], destination: Path,
     base = f"Sauvegarde {nom_appli} {quand:%Y-%m-%d %Hh%M}"
     cible = destination / base
     n = 2
-    while cible.exists():            # deux sauvegardes dans la même minute
+    # Deux sauvegardes dans la même minute, ou un reste jamais effacé.
+    while cible.exists() or cible.with_name(cible.name + EN_COURS).exists():
         cible = destination / f"{base} ({n})"
         n += 1
+    en_cours = cible.with_name(cible.name + EN_COURS)
 
     noms = [f.name for f in presents]
     # Dossiers à recopier : seulement ceux qui existent et contiennent des fichiers.
     a_copier = [Path(d) for d in (dossiers or [])
                 if d and Path(d).is_dir()
                 and any(x.is_file() for x in Path(d).rglob("*"))]
+    # Créé à part : en cas d'échec, on n'efface que le dossier qu'on vient
+    # soi-même de créer.
     try:
-        cible.mkdir(parents=True)
-        for f in presents:
-            shutil.copy2(f, cible / f.name)
-        for d in a_copier:
-            shutil.copytree(d, cible / d.name)
-        (cible / "LISEZMOI.txt").write_text(
-            texte_lisezmoi(nom_appli, version, quand, noms, dossier_donnees,
-                           [d.name for d in a_copier]),
-            encoding="utf-8")
+        en_cours.mkdir()
     except OSError as e:
-        raise SauvegardeImpossible(
-            f"La copie a échoué ({e.strerror or e}). La clé est-elle pleine, "
-            "retirée ou protégée en écriture ?") from e
-
-    # Une copie n'est une sauvegarde que si elle est identique à l'original.
-    for f in presents:
-        try:
-            identique = _empreinte(f) == _empreinte(cible / f.name)
-        except OSError as e:
+        raise _echec_de_copie(e) from e
+    try:
+        _copier_et_verifier(presents, a_copier, en_cours, texte_lisezmoi(
+            nom_appli, version, quand, noms, dossier_donnees,
+            [d.name for d in a_copier]))
+        _donner_son_nom(en_cours, cible)
+    except BaseException as e:
+        _effacer(en_cours)
+        # Clé retirée ou bloquée : rien n'a pu être effacé, ou on ne peut
+        # plus le savoir. Le dire, pour que ce reste ne trompe personne.
+        if (isinstance(e, SauvegardeImpossible)
+                and (en_cours.exists() or not destination.is_dir())):
             raise SauvegardeImpossible(
-                f"La copie de {f.name} n'a pas pu être vérifiée "
-                f"({e.strerror or e}). La clé a-t-elle été retirée ? Ne "
-                "comptez pas sur cette sauvegarde, et réessayez.") from e
-        if not identique:
-            raise SauvegardeImpossible(
-                f"La copie de {f.name} ne correspond pas à l'original : ne "
-                "comptez pas sur cette sauvegarde, et réessayez sur un autre "
-                "support.")
-    for d in a_copier:
-        for f in (x for x in d.rglob("*") if x.is_file()):
-            copie = cible / d.name / f.relative_to(d)
-            try:
-                identique = _empreinte(f) == _empreinte(copie)
-            except OSError as e:
-                raise SauvegardeImpossible(
-                    f"La copie de {f.name} n'a pas pu être vérifiée "
-                    f"({e.strerror or e}). Ne comptez pas sur cette "
-                    "sauvegarde, et réessayez.") from e
-            if not identique:
-                raise SauvegardeImpossible(
-                    f"La copie de {f.name} ne correspond pas à l'original : "
-                    "ne comptez pas sur cette sauvegarde, et réessayez sur un "
-                    "autre support.")
+                f"{e}\n\nSi un dossier « {en_cours.name} » est resté sur "
+                "la clé, supprimez-le : ce n'est pas une sauvegarde.") from e
+        raise
     return cible, noms
 
 

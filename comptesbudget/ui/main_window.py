@@ -563,8 +563,10 @@ class MainWindow(QMainWindow):
         self.entete.setStyleSheet(f"""
             QWidget#enteteEcran {{ background: {fond}; }}
             QWidget#enteteEcran QLabel {{ color: {discret}; }}
-            QLabel#titreEcran {{ color: {titre_c}; font-size: 15pt;
-                font-weight: 600; }}
+            /* Même nom de parent que la règle du dessus : sans lui, elle
+               l'emportait et le titre restait gris (vu le 27-12-2026). */
+            QWidget#enteteEcran QLabel#titreEcran {{ color: {titre_c};
+                font-size: 15pt; font-weight: 600; }}
             QWidget#enteteEcran QPushButton {{
                 background: {carte}; color: {titre_c}; border: 1px solid {bord};
                 border-radius: 7px; padding: 5px 10px; }}

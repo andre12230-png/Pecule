@@ -28,6 +28,7 @@ Pécule change d’allure. Vos comptes, vos règles et vos budgets, eux, ne chan
 - **« Chercher les doublons »** ne coche plus rien d’avance, et la question posée avant de supprimer une opération la nomme.
 - **Saisie** : la sous-catégorie proposée est la dernière employée, ou celle de votre règle automatique.
 - **Petits écrans** : la colonne Libellé n’est plus écrasée quand la fenêtre est étroite, et le menu de gauche n’est plus rogné quand sa barre de défilement apparaît.
+- **Sauvegarde externe** : si la clé est pleine ou retirée pendant la copie, Pécule efface la copie incomplète, qui pouvait passer pour une bonne sauvegarde ; le message dit pourquoi elle a échoué.
 - **Fermeture** : fin d’un plantage rare qui pouvait survenir juste après avoir quitté Pécule.
 - L’import rouvre le dernier dossier choisi ; l’export vers une autre installation et l’enregistrement en PDF proposent votre dossier Documents.
 - Un compte sans aucune opération invite à importer un relevé, au lieu de conseiller de changer de période.

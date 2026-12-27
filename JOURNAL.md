@@ -1,5 +1,15 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 27-12-2026 — Les trois défauts des vérifications corrigés
+
+**Fait.** Gel du code levé par l'auteur pour ces trois corrections. Tests d'abord (13, dans `tests/test_verifications_2026_12_27.py`, 12 vus en échec sur l'ancien code).
+- **Impression du Bilan** : la place de chaque bloc est prise dans la page (`mapTo`) et non dans son parent ; « Ce mois-ci » et « Encours carte » s'impriment dans leur carte commune, une seule fois ; le détail de l'encours, réservé au survol à l'écran, est écrit sur le papier comme prévu.
+- **Titre de l'écran** : couleur des titres, dans les deux thèmes.
+- **Sauvegarde externe** : le dossier porte « (incomplète) » jusqu'à la fin de la vérification, et il est effacé en cas d'échec ; s'il ne peut pas l'être (clé retirée), le message le nomme et dit de le supprimer. Une clé pleine pendant la copie des factures ne montre plus une liste technique en anglais.
+Suite complète : 1757 tests sur 1757. Feuille imprimée en PDF, regardée avant et après, sur une base inventée, écran clair et écran sombre.
+**Pourquoi.** L'impression abîmée serait partie avec la sortie du 01-01-2027.
+**Reste.** Construire l'exe et l'installer sous un nouveau numéro. La feuille d'un mois avec encours carte tient maintenant sur deux pages. Clé pleine simulée, pas essayée sur une vraie clé. Module `sauvegarde_externe.py` à reporter dans les deux autres applis, qui ont leur propre copie.
+
 ## 27-12-2026 — Vérifications laissées de côté par l'audit : trois défauts trouvés, rien corrigé
 
 **Fait.** Écrans, fenêtres et infobulles relus en clair et en sombre ; 4 056 échéances de fin de mois ; débit différé sur trois calendriers de banque ; 116 sauvegardes et des bases de huit anciennes versions (1.10.0 à 1.41.28) rouvertes, contenu inchangé ; QIF, pièces jointes, période au choix ; base pleine simulée. Tout tient, sauf : (1) **impression du Bilan** : les tuiles sortent deux fois et les bandeaux « Ce mois-ci » et « Encours carte » sont tronqués ou absents, car `photos_du_bilan` prend leur position dans leur carte et non dans la page (depuis `9cf42d7`) ; (2) le titre des écrans est gris, la règle `QWidget#enteteEcran QLabel` l'emportant sur `QLabel#titreEcran` ; (3) une sauvegarde externe sur une clé pleine annonce bien l'échec, mais laisse un dossier incomplet.
