@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 27-12-2026 — Vérifications laissées de côté par l'audit : trois défauts trouvés, rien corrigé
+
+**Fait.** Écrans, fenêtres et infobulles relus en clair et en sombre ; 4 056 échéances de fin de mois ; débit différé sur trois calendriers de banque ; 116 sauvegardes et des bases de huit anciennes versions (1.10.0 à 1.41.28) rouvertes, contenu inchangé ; QIF, pièces jointes, période au choix ; base pleine simulée. Tout tient, sauf : (1) **impression du Bilan** : les tuiles sortent deux fois et les bandeaux « Ce mois-ci » et « Encours carte » sont tronqués ou absents, car `photos_du_bilan` prend leur position dans leur carte et non dans la page (depuis `9cf42d7`) ; (2) le titre des écrans est gris, la règle `QWidget#enteteEcran QLabel` l'emportant sur `QLabel#titreEcran` ; (3) une sauvegarde externe sur une clé pleine annonce bien l'échec, mais laisse un dossier incomplet.
+**Pourquoi.** Demande de l'auteur : faire ce que l'audit n'avait pas vérifié.
+**Reste.** Corriger (1) avant la sortie du 01-01-2027 : absent de la version publique, il partirait avec elle. Non vérifié : Linux, un vrai disque plein, l'installeur.
+
 ## 27-12-2026 — 1.43.12 : les cinq défauts de l'audit corrigés
 
 **Fait.** Sur la branche `correctifs-audit-27-12-2026`, tests en échec d'abord (24). E1 : une opération saisie ou importée après un archivage, à une date déjà archivée, compte dans le solde, et le Bilan ne dit plus le contraire. E2 : une écriture coupée net ou une base occupée n'est plus annoncée « abîmée » ; Pécule revient à l'état d'avant, ou dit de ne rien remplacer. E3 : un changement ne recalcule que l'écran affiché (3 000 opérations : 0,06 à 0,12 s au lieu de 0,27 ; 20 000 : 0,35 à 0,75 s au lieu de 1,85). E4 : les libellés reçus par une fusion servent tout de suite. E5 : un guillemet jamais fermé dans un CSV n'avale plus les lignes suivantes. Notice complétée (§ 7). 1 744 tests sur 1 744 ; vrai démarrage essayé sur des bases inventées, interrompue puis occupée.
