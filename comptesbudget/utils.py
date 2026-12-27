@@ -41,19 +41,34 @@ class BaseAbimee(Exception):
     (audit du 08/10/2026)."""
 
 
-def base_saine(path: str) -> bool:
-    """Vrai si la base s'ouvre et passe la vérification rapide de SQLite.
+class BaseInaccessible(Exception):
+    """La base n'a pas pu être lue, sans que rien la dise abîmée : occupée par
+    un autre programme, disque en erreur… Le message porte la cause en clair.
+    Confondue avec une base abîmée, elle faisait conseiller de la remplacer
+    par une sauvegarde (audit du 27/12/2026, E2)."""
 
-    Ouverte en lecture seule : la vérifier ne la modifie jamais."""
+
+def base_saine(path: str) -> bool:
+    """Vrai si la base s'ouvre et passe la vérification rapide de SQLite,
+    faux si elle est abîmée ; lève BaseInaccessible si on ne peut pas le dire.
+
+    Ouverte en lecture seule : la vérifier ne la modifie pas. Une exception :
+    un fichier « -journal » resté à côté est la trace d'une écriture
+    interrompue (coupure de courant). SQLite s'en sert pour revenir à l'état
+    d'avant, ce qu'il ne peut pas faire en lecture seule : la base saine
+    passait pour abîmée."""
     import pathlib
     import sqlite3
+    mode = "rw" if os.path.exists(f"{path}-journal") else "ro"
     try:
-        uri = pathlib.Path(path).resolve().as_uri() + "?mode=ro"
+        uri = pathlib.Path(path).resolve().as_uri() + f"?mode={mode}"
         con = sqlite3.connect(uri, uri=True)
         try:
             return con.execute("PRAGMA quick_check").fetchone()[0] == "ok"
         finally:
             con.close()
+    except sqlite3.OperationalError as e:
+        raise BaseInaccessible(erreur_en_clair(e)) from e
     except sqlite3.DatabaseError:
         return False
 
@@ -97,7 +112,8 @@ def backup_db(path: str = DB_PATH, keep: int = 10, dossier: str = None,
     relances du même jour ne réécrivent pas), rotation selon
     `sauvegardes_a_garder`. Retourne le chemin de la sauvegarde du jour, ou
     None s'il n'y a pas encore de base ; lève SauvegardeImpossible si la copie
-    échoue — l'échec était muet (audit du 23/09/2026).
+    échoue — l'échec était muet (audit du 23/09/2026) —, BaseAbimee ou
+    BaseInaccessible si la base elle-même ne se lit pas.
 
     `dossier` : celui qui reçoit « sauvegardes/ », par défaut _data_dir().
     `remplacer` : refait la copie du jour même si elle existe. Sert après la

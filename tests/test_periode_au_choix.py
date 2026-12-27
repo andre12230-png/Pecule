@@ -47,7 +47,8 @@ def fenetre(qapp, tmp_path):
     db.set_solde_initial(1000.0, "2026-01-01")
     for op in OPERATIONS:
         db.insert_tx(op)
-    w = MainWindow(db)
+    w = MainWindow(db, ecrans_a_la_demande=True)
+    w.ecrans.setCurrentWidget(w.ops_view)
     _barre(w, "2026-11")
     return w
 

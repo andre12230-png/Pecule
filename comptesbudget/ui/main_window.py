@@ -24,7 +24,7 @@ from ..utils import (
     canonical_cat, fmt_euro, fmt_date_fr,
     suggest_category,
 )
-from ..utils import (BaseAbimee, backup_db,
+from ..utils import (BaseAbimee, BaseInaccessible, backup_db,
                      SauvegardeImpossible as SauvegardeDuJourImpossible)
 from ..database import Database
 from ..erreurs import erreur_en_clair
@@ -155,13 +155,15 @@ def suggestions_harmonisation(db) -> list[tuple[dict, str]]:
 
 class MainWindow(QMainWindow):
     def __init__(self, db: Database, ecrans_a_la_demande: bool = False):
-        """`ecrans_a_la_demande` : au lancement de Pécule, seul le Bilan, qui
-        est à l'écran, est rempli ; les autres le sont quand on les ouvre
-        (refresh_current le faisait déjà à chaque ouverture : les remplir
-        aussi d'avance était du travail perdu). Voir refresh_all."""
+        """`ecrans_a_la_demande` : seul l'écran affiché est rempli, au
+        lancement comme après chaque changement ; les autres le sont quand on
+        les ouvre (refresh_current). Voir refresh_all. Pécule démarre ainsi ;
+        sans l'option, tout est rempli d'avance (tests, captures)."""
         super().__init__()
         self.db = db
-        self._liste_operations_vide = False
+        self._ecrans_a_la_demande = ecrans_a_la_demande
+        # Les écrans cachés dont le contenu n'est plus à jour.
+        self._perimes = set()
         # Entretien des factures jointes, à l'ouverture, dans cet ordre :
         # 1. une base remise depuis une sauvegarde reprend ses copies rangées
         #    dans la réserve ;
@@ -709,7 +711,7 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"Base : {self.db.path}")
 
         # Premier chargement
-        self.refresh_all(bilan_seul=ecrans_a_la_demande)
+        self.refresh_all()
 
         # Départ du compte à rebours de l'invitation « Votre avis ».
         noter_premiere_utilisation(self.db, date.today())
@@ -734,12 +736,32 @@ class MainWindow(QMainWindow):
                 w.date_mode = mode
         self.refresh_all()
 
-    def refresh_all(self, deja_a_jour=None, bilan_seul=False):
-        """Remet tous les écrans à jour. `deja_a_jour` : la vue qui vient
+    def _remplir(self, vue):
+        """Recalcule un écran, et retient qu'il est à jour."""
+        if vue is self.ops_view:
+            vue.reload_from_db()
+        else:
+            vue.refresh()
+        self._perimes.discard(vue)
+
+    def _se_voit(self, vue) -> bool:
+        """L'écran est-il sous les yeux ? Les sous-catégories et les règles
+        vivent dans leur propre fenêtre, ouverte depuis le bandeau."""
+        fenetre = {self.subs_view: self.fenetre_sous_cats,
+                   self.rules_view: self.fenetre_regles}.get(vue)
+        if fenetre is not None:
+            return fenetre.isVisible()
+        return self.ecrans.currentWidget() is vue
+
+    def refresh_all(self, deja_a_jour=None):
+        """Remet les écrans à jour. `deja_a_jour` : la vue qui vient
         de se recharger elle-même ; elle n'est pas rechargée de nouveau,
         sauf si la période ou le mode de date affichés changent ici.
-        `bilan_seul` : au lancement, les écrans cachés attendent d'être
-        ouverts (27-12-2026, démarrage plus court)."""
+
+        Avec `ecrans_a_la_demande`, seul ce qui se voit est recalculé : les
+        autres écrans le sont de toute façon à leur ouverture
+        (refresh_current), les calculer aussi à chaque clic était du travail
+        perdu (audit du 27/12/2026, E3)."""
         # Liste des comptes (et visibilité du sélecteur)
         self._fill_comptes()
         # « Reprendre un fichier » ne sert qu'à une installation encore vide :
@@ -760,18 +782,15 @@ class MainWindow(QMainWindow):
             w.period = p
             if hasattr(w, "date_mode"):
                 w.date_mode = m
-        # Refresh
-        self.bilan_view.refresh()
-        self._liste_operations_vide = bilan_seul
-        if bilan_seul:
-            return
-        if not ops_inchangee:
-            self.ops_view.reload_from_db()
-        self.budget_view.refresh()
-        self.cats_view.refresh()
-        self.subs_view.refresh()
-        self.rules_view.refresh()
-        self.prev_view.refresh()
+        for vue in (self.bilan_view, self.ops_view, self.budget_view,
+                    self.cats_view, self.subs_view, self.rules_view,
+                    self.prev_view):
+            if vue is self.ops_view and ops_inchangee:
+                self._perimes.discard(vue)
+            elif self._ecrans_a_la_demande and not self._se_voit(vue):
+                self._perimes.add(vue)
+            else:
+                self._remplir(vue)
 
     # ── Comptes ─────────────────────────────────────────────────────
     def _fill_comptes(self):
@@ -883,10 +902,7 @@ class MainWindow(QMainWindow):
     def refresh_current(self, idx: int):
         w = self.ecrans.widget(idx)
         self.period_bar.griser(*self._raisons_du_selecteur(w))
-        if hasattr(w, "refresh"):
-            w.refresh()
-        if hasattr(w, "reload_from_db"):
-            w.reload_from_db()
+        self._remplir(w)
 
     # ── Actions ─────────────────────────────────────────────────────
     def action_new_tx(self):
@@ -1600,7 +1616,7 @@ class MainWindow(QMainWindow):
                       remplacer=True)
             suite = ("La sauvegarde du jour vient d'être refaite avec ces "
                      "données.")
-        except (SauvegardeDuJourImpossible, BaseAbimee):
+        except (SauvegardeDuJourImpossible, BaseAbimee, BaseInaccessible):
             suite = ("⚠ La sauvegarde du jour n'a pas pu être refaite : "
                      "faites une « Sauvegarde externe » dès maintenant "
                      "(dans « Mes données… »).")
@@ -1906,6 +1922,9 @@ class MainWindow(QMainWindow):
                        else "Comptes rétablis avec leurs opérations : ")
                     + ", ".join(f"« {n} »" for n in stats["comptes_retablis"])
                     + ".")
+        # Les correspondances de libellés reçues servent dès maintenant, et
+        # non au prochain démarrage (audit du 27/12/2026, E4).
+        charger_alias(self.db.get_alias_libelles())
         QMessageBox.information(self, "Fusion terminée", msg)
         self._fill_comptes()
         self.refresh_all()
@@ -1917,11 +1936,10 @@ class MainWindow(QMainWindow):
 
     def action_imprimer_operations(self):
         """Aperçu de la liste de l'onglet Opérations, avec ses filtres."""
-        # Seule action qui lit cet écran sans l'ouvrir : le remplir d'abord
-        # s'il ne l'a pas encore été depuis le lancement.
-        if self._liste_operations_vide:
-            self.ops_view.reload_from_db()
-            self._liste_operations_vide = False
+        # Cette action lit l'écran sans l'ouvrir : le remplir d'abord s'il
+        # attendait de l'être.
+        if self.ops_view in self._perimes:
+            self._remplir(self.ops_view)
         if not self.ops_view.filtered:
             QMessageBox.information(
                 self, "Imprimer les opérations",
@@ -1939,6 +1957,8 @@ class MainWindow(QMainWindow):
 
     def action_imprimer_bilan(self):
         """Aperçu du Bilan de la période choisie, avec ses graphiques."""
+        if self.bilan_view in self._perimes:
+            self._remplir(self.bilan_view)
         ApercuBilan(self, self.db, self.bilan_view).exec()
 
     def action_search(self):
@@ -1960,11 +1980,11 @@ class MainWindow(QMainWindow):
         return dlg
 
     def action_sous_categories(self):
-        self.subs_view.refresh()
+        self._remplir(self.subs_view)
         self.fenetre_sous_cats.exec()
 
     def action_regles(self):
-        self.rules_view.refresh()
+        self._remplir(self.rules_view)
         self.fenetre_regles.exec()
 
     def action_notice(self):

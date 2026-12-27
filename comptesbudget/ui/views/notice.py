@@ -1122,6 +1122,8 @@ de côté les opérations les plus anciennes.</p>
       Vous pouvez la changer.</li>
   <li><b>Plusieurs comptes à la fois</b> : cochez ceux que vous voulez
       archiver, la fenêtre annonce combien d'opérations sont concernées.</li>
+  <li><b>Une opération saisie ou importée plus tard, à une date déjà
+      archivée</b>, reste visible et compte normalement dans le solde.</li>
   <li><b>Pour les revoir</b> : la case <b>Voir les archives</b>, en haut de la
       fenêtre, apparaît dès qu'il y en a. Elle les réaffiche toutes, avec le
       solde de départ d'origine.</li>

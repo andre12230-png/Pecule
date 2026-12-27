@@ -592,6 +592,9 @@ class OperationsView(QWidget):
             depart = float(depart)
         except ValueError:
             depart = 0.0
+        # Les non pointées comptent dans ce solde-ci, celles d'avant la
+        # coupure d'un archivage comprises.
+        depart += self.db.attente_avant_coupure()[1]
         date_depart = self.db.get_setting("initial_date", "2025-01-01")
         soldes = calculer_soldes_courants(
             self.transactions, depart, date_depart, self.date_mode)

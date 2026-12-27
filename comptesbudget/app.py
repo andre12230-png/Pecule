@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 
 from .erreurs import erreur_en_clair
 from .utils import (_app_dir, _data_dir, backup_db, BaseAbimee,
+                    BaseInaccessible,
                     SauvegardeImpossible)
 from .database import Database
 from .labels import charger_alias
@@ -352,6 +353,13 @@ def message_base_abimee(dossier: str) -> str:
     """Ce que dit Pécule quand sa base ne se lit pas (audit du 08/10/2026 :
     l'appli s'arrêtait sur un message technique en anglais)."""
     sauvegardes = os.path.join(dossier, "sauvegardes")
+    # Un journal oublié serait appliqué à la sauvegarde remise en place, et
+    # l'abîmerait à son tour (audit du 27/12/2026, E2).
+    journal = ("\n\nIMPORTANT : déplacez aussi ailleurs le fichier "
+               "« comptes.db-journal » de ce dossier, sinon il abîmerait la "
+               "sauvegarde remise en place."
+               if os.path.exists(os.path.join(dossier, "comptes.db-journal"))
+               else "")
     return (
         "Le fichier de vos comptes (comptes.db) est abîmé : Pécule ne peut "
         "pas l'ouvrir. Rien n'a été modifié.\n\n"
@@ -361,7 +369,7 @@ def message_base_abimee(dossier: str) -> str:
         "dernier fichier « comptes-AAAA-MM-JJ.db » dans le dossier\n"
         f"{dossier},\n"
         "puis renommez-le « comptes.db » (gardez l'ancien sous un autre nom, "
-        "au cas où) et relancez Pécule.")
+        f"au cas où) et relancez Pécule.{journal}")
 
 
 def _prevenir_base_abimee() -> None:
@@ -378,10 +386,30 @@ def _prevenir_base_abimee() -> None:
             os.path.join(dossier, "sauvegardes")))
 
 
+def message_base_inaccessible(raison: str) -> str:
+    """Ce que dit Pécule quand sa base ne s'ouvre pas pour une autre raison
+    qu'un fichier défectueux (audit du 27/12/2026, E2)."""
+    return (
+        f"Pécule n'arrive pas à ouvrir vos comptes pour l'instant.\n\n{raison}"
+        "\n\nNe remplacez aucun fichier : rien n'indique que vos comptes "
+        "soient en cause. Fermez les programmes qui peuvent les utiliser "
+        "(sauvegarde, synchronisation), ou redémarrez l'ordinateur, puis "
+        "relancez Pécule.")
+
+
+def _prevenir_base_inaccessible(raison: str) -> None:
+    QMessageBox.warning(None, "Comptes indisponibles",
+                        message_base_inaccessible(raison))
+
+
 def _ouvrir_base():
-    """La base, ou None après avoir prévenu si elle est abîmée."""
+    """La base, ou None après avoir prévenu si elle ne s'ouvre pas."""
     try:
         return Database()
+    except sqlite3.OperationalError as e:
+        # Occupée, disque en erreur… : pas une base abîmée.
+        _prevenir_base_inaccessible(erreur_en_clair(e))
+        return None
     except sqlite3.DatabaseError:
         _prevenir_base_abimee()
         return None
@@ -479,6 +507,9 @@ def main():
         bak = backup_db()
     except BaseAbimee:
         _prevenir_base_abimee()
+        return
+    except BaseInaccessible as e:
+        _prevenir_base_inaccessible(erreur_en_clair(e))
         return
     except SauvegardeImpossible as e:
         bak = None

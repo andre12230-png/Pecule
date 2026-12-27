@@ -207,13 +207,6 @@ def test_imprimer_les_operations_sans_ouvrir_leur_ecran(qapp, base,
     assert vus == [3]
 
 
-def test_un_changement_remplit_tous_les_ecrans(qapp, base):
-    w = _fenetre(base, ecrans_a_la_demande=True)
-    w.refresh_all()
-    assert len(w.ops_view.transactions) == 3
-    assert w.prev_view.model.rowCount() == 1
-
-
 def test_la_fenetre_garde_la_meme_largeur_minimale(qapp, base):
     """Le contrôle « taille du texte trop grande » s'appuie dessus."""
     assert (_fenetre(base, ecrans_a_la_demande=True).minimumSizeHint().width()

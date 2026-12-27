@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 27-12-2026 — Les cinq défauts de l'audit corrigés (branche à part, non installés)
+
+**Fait.** Sur la branche `correctifs-audit-27-12-2026`, tests en échec d'abord (24). E1 : une opération saisie ou importée après un archivage, à une date déjà archivée, compte dans le solde, et le Bilan ne dit plus le contraire. E2 : une écriture coupée net ou une base occupée n'est plus annoncée « abîmée » ; Pécule revient à l'état d'avant, ou dit de ne rien remplacer. E3 : un changement ne recalcule que l'écran affiché (3 000 opérations : 0,06 à 0,12 s au lieu de 0,27 ; 20 000 : 0,35 à 0,75 s au lieu de 1,85). E4 : les libellés reçus par une fusion servent tout de suite. E5 : un guillemet jamais fermé dans un CSV n'avale plus les lignes suivantes. Notice complétée (§ 7). 1 744 tests sur 1 744 ; vrai démarrage essayé sur des bases inventées, interrompue puis occupée.
+**Pourquoi.** Demande de l'auteur. Branche à part : `main` est gelée depuis le 24-12 pour la sortie du 01-01-2027.
+**Reste.** Choisir quand réunir la branche dans `main` ; alors seulement, nouveau numéro, exe et installation. L'exe n'a pas été construit. « Restaurer une sauvegarde » depuis Pécule reste une idée.
+
 ## 27-12-2026 — 1.43.11 : démarrage plus court, 1,75 s au lieu de 2,44 s
 
 **Fait.** Trois causes corrigées. (1) Au lancement, seul le Bilan est rempli (`MainWindow(db, ecrans_a_la_demande=True)`, demandé par `main()` seulement) : les six autres vues l'étaient d'avance, alors que `refresh_current` les recharge à chaque ouverture ; « Opérations affichées » (Imprimer), seule action qui lit un écran sans l'ouvrir, le remplit d'abord. (2) Le repérage des étiquettes de `habillage.py`, appelé pour chacun des 25 000 événements de la construction, est en pause pendant celle-ci (`reperage_suspendu`). (3) `echeances_du_mois` écarte d'abord les opérations loin du mois demandé, et les libellés normalisés sont gardés en mémoire.

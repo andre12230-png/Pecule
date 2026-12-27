@@ -676,8 +676,7 @@ class Database:
             self.compte_id = avant
 
         banque = depart
-        attente = 0.0
-        nb_attente = 0
+        nb_attente, attente = self.attente_avant_coupure(compte_id)
         derniere_pointee = ""
         for t in operations:
             if t["categorie"] == "Transaction exclue":
@@ -820,7 +819,11 @@ class Database:
             (compte_id or self.compte_id,)).fetchone()[0]
 
     def total_archivees(self, compte_id: str = None) -> float:
-        """Somme des opérations archivées qui comptent dans le solde.
+        """Ce que le solde de départ reporte quand les archives sont masquées :
+        les opérations archivées qui comptent dans le solde, et celles
+        saisies ou importées APRÈS l'archivage à une date antérieure à la
+        coupure. Ces dernières restent visibles, mais précèdent le départ
+        reporté : le solde les ignorait (audit du 27/12/2026, E1).
         Le filtre est celui du Bilan : pointées, hors « Transaction exclue »,
         et datées (date de valeur) à partir de la date de départ du compte.
         Sans cette dernière condition, archiver une opération antérieure au
@@ -828,12 +831,34 @@ class Database:
         cid = compte_id or self.compte_id
         r = self.conn.execute(
             "SELECT COALESCE(SUM(montant), 0) FROM transactions "
-            "WHERE compte_id = ? AND archivee = 1 AND pointee = 1 "
+            "WHERE compte_id = ? AND pointee = 1 "
+            "AND (archivee = 1 "
+            "     OR COALESCE(NULLIF(date_valeur, ''), date) <= ?) "
             "AND categorie <> 'Transaction exclue' "
             "AND COALESCE(NULLIF(date_valeur, ''), date) >= "
             "    (SELECT date_initiale FROM comptes WHERE id = ?)",
-            (cid, cid)).fetchone()
+            (cid, self.archive_jusqua(cid), cid)).fetchone()
         return round(float(r[0]), 2)
+
+    def attente_avant_coupure(self, compte_id: str = None) -> tuple[int, float]:
+        """(nombre, total) des opérations NON pointées, visibles, datées
+        d'avant la coupure d'un archivage : saisies après lui, elles restent
+        « en attente » comme les autres (audit du 27/12/2026, E1). (0, 0.0)
+        sans archives, ou quand on les montre : elles suivent alors le
+        calcul ordinaire."""
+        cid = compte_id or self.compte_id
+        coupure = self.archive_jusqua(cid)
+        if not coupure or self.voir_archives:
+            return 0, 0.0
+        n, total = self.conn.execute(
+            "SELECT COUNT(*), COALESCE(SUM(montant), 0) FROM transactions "
+            "WHERE compte_id = ? AND archivee = 0 AND pointee = 0 "
+            "AND categorie <> 'Transaction exclue' "
+            "AND COALESCE(NULLIF(date_valeur, ''), date) <= ? "
+            "AND COALESCE(NULLIF(date_valeur, ''), date) >= "
+            "    (SELECT date_initiale FROM comptes WHERE id = ?)",
+            (cid, coupure, cid)).fetchone()
+        return n, round(float(total), 2)
 
     def a_archiver(self, jusqua: str, compte_id: str = None) -> int:
         """Combien d'opérations seraient archivées par une coupure à cette

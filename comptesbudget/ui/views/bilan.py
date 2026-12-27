@@ -2020,7 +2020,9 @@ class BilanView(QWidget):
         On compare la DATE DE VALEUR, celle qu'utilise le calcul du solde :
         un achat par carte de décembre débité le 4 janvier compte bien dans
         un solde qui part du 1er janvier, il ne faut pas le signaler."""
-        depart = self.db.get_setting("initial_date", "")
+        # La vraie date de départ, pas le lendemain d'un archivage : une
+        # opération saisie entre les deux compte (Database.total_archivees).
+        depart = self.db.date_initiale() or ""
         avant = [t for t in txs
                  if t.get("categorie") != "Transaction exclue"
                  and self._date_banque(t) < depart]
@@ -2117,7 +2119,8 @@ class BilanView(QWidget):
         non_pointees_up = [t for t in up_to_end if not t.get("pointee")]
         solde_compte = initial_balance + sum(t["montant"] for t in pointees_up)
         # Solde engagé (informatif) = réel + opérations non pointées
-        montant_en_attente = sum(t["montant"] for t in non_pointees_up)
+        montant_en_attente = (sum(t["montant"] for t in non_pointees_up)
+                              + self.db.attente_avant_coupure()[1])
         solde_engage = solde_compte + montant_en_attente
 
         # ── Bandeaux (indépendants de la période) ────────────────────

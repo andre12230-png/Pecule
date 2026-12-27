@@ -668,7 +668,7 @@ def releve_sans_entete_vers_csv(texte: str) -> Optional[str]:
     lignes = [ln for ln in texte.splitlines() if ln.strip()]
     if not lignes:
         return None
-    rangees = list(csv.reader(io.StringIO("\n".join(lignes)), delimiter=";"))
+    rangees = lire_rangees(lignes, ";")
     if not all(_forme_sans_entete(r) for r in rangees):
         return None
 
@@ -783,8 +783,7 @@ def releve_qonto_vers_csv(texte: str) -> Optional[str]:
     # Le séparateur est celui qui fait apparaître les colonnes de Qonto dans
     # la première ligne.
     for sep in (";", ",", "\t"):
-        rangees = list(csv.reader(io.StringIO("\n".join(lignes)),
-                                  delimiter=sep))
+        rangees = lire_rangees(lignes, sep)
         pos = _colonnes_qonto(rangees[0])
         if pos is not None:
             break
@@ -817,6 +816,75 @@ def releve_qonto_vers_csv(texte: str) -> Optional[str]:
                            case(r, "libelle"), case(r, "montant"),
                            methode, info, "x" if passee else ""])
     return tampon.getvalue()
+
+
+# ──────────── Découpage des lignes en cases ────────────
+# Une case qui n'est qu'une date, avec ou sans l'heure.
+_RE_CASE_DATE = re.compile(
+    r"^(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[/.-]\d{1,2}[/.-](\d{4}|\d{2}))"
+    r"([ T]\d{1,2}:\d{2}(:\d{2})?)?$")
+
+
+def _guillemet_ouvert(ligne: str, dedans: bool, separateur: str) -> bool:
+    """Vrai si, à la fin de cette ligne, on est encore à l'intérieur d'une
+    case entre guillemets. `dedans` : l'était-on déjà à son début ? Mêmes
+    règles que le module csv : un guillemet n'ouvre une case qu'à son début,
+    et un guillemet doublé est un caractère comme un autre."""
+    debut_de_case = True
+    i = 0
+    while i < len(ligne):
+        c = ligne[i]
+        if dedans:
+            if c == '"':
+                if ligne[i + 1:i + 2] == '"':
+                    i += 1
+                else:
+                    dedans = False
+            debut_de_case = False
+        else:
+            if c == '"' and debut_de_case:
+                dedans = True
+            debut_de_case = c == separateur
+        i += 1
+    return dedans
+
+
+def lire_rangees(lignes: list[str], separateur: str) -> list[list[str]]:
+    """Les lignes d'un relevé, découpées en cases.
+
+    Un libellé écrit sur plusieurs lignes entre guillemets — le cas du Crédit
+    Agricole — reste une seule case, avec ses retours à la ligne. Mais un
+    guillemet jamais fermé avalait toutes les opérations suivantes dans cette
+    case (audit du 27/12/2026, E5). On le reconnaît à ce qu'une nouvelle
+    opération, avec sa date à sa place, commence à l'intérieur de la case, ou
+    à ce que le fichier s'y termine : la ligne fautive est alors lue seule,
+    sans tenir compte de ses guillemets."""
+    rangees: list[list[str]] = []
+    colonne_date = 0
+    i = 0
+    while i < len(lignes):
+        fin = i + 1
+        ouvert = _guillemet_ouvert(lignes[i], False, separateur)
+        while ouvert and fin < len(lignes):
+            cases = lignes[fin].split(separateur)
+            if (rangees and len(cases) > colonne_date + 1
+                    and _RE_CASE_DATE.match(
+                        cases[colonne_date].strip().strip('"'))):
+                break
+            ouvert = _guillemet_ouvert(lignes[fin], True, separateur)
+            fin += 1
+        if ouvert:
+            rangees.append([c.strip().strip('"')
+                            for c in lignes[i].split(separateur)])
+            i += 1
+        else:
+            rangees.append(next(csv.reader(
+                io.StringIO("\n".join(lignes[i:fin])), delimiter=separateur)))
+            i = fin
+        if len(rangees) == 1:
+            colonne_date = next((k for k, titre in enumerate(rangees[0])
+                                 if "date" in deaccent(titre)), 0)
+    return rangees
 
 
 def import_csv(path: str, db: Database) -> ResultatImport:
@@ -856,13 +924,9 @@ def import_csv_text(text: str, db: Database) -> ResultatImport:
         raise ValueError(diagnostiquer_releve(text)
                          or ("En-tête introuvable." + "\n\n" + AIDE_ENTETE))
 
-    # Le lecteur reçoit un TEXTE, et non la liste des lignes : ainsi un libellé
-    # écrit sur plusieurs lignes entre guillemets — le cas du Crédit Agricole —
-    # garde ses retours à la ligne, au lieu d'être recollé bout à bout en un
-    # seul mot (« PrelevementSFR - SFR - SFR Prlvt… »).
-    reader = csv.reader(io.StringIO("\n".join(lines[header_idx:])),
-                        delimiter=";")
-    rows = list(reader)
+    # Un libellé écrit sur plusieurs lignes garde ses retours à la ligne, au
+    # lieu d'être recollé bout à bout en un seul mot (« PrelevementSFR - SFR »).
+    rows = lire_rangees(lines[header_idx:], ";")
     headers = [deaccent(_aplatir(h)) for h in rows[0]]
 
     def find_col(keywords: list[str]) -> int:
