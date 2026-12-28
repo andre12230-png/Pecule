@@ -1,5 +1,16 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 28-12-2026 — 1.43.14 : les parts restent en vue quand on déplie en bas de liste
+
+**Fait.** Gel du code levé par l'auteur pour ce défaut, vu à l'essai ci-dessous. Tests d'abord (5, dans `tests/test_depli_en_bas_de_liste.py`, 3 vus en échec sur l'ancien code). La liste défile juste ce qu'il faut après un dépliage, dans Opérations et dans la Recherche ; rien ne bouge si les parts sont déjà visibles ni quand on replie. Suite complète : 1762 tests sur 1762.
+**Pourquoi.** Sinon le défaut partait avec la sortie du 01-01-2027, où la ventilation est une nouveauté.
+
+## 28-12-2026 — Ventilation essayée à la main sur la vraie base
+
+**Fait.** 1.43.13 installée, un achat ventilé en deux parts d'après son ticket, puis « Ne plus ventiler ». Vérifié à l'écran : reste calculé, ajout et retrait d'une part, parts dépliées, double-clic sur une part, Bilan et Budget, confirmation du retrait, soldes et totaux inchangés. Base comparée avant et après : seule la date de modification de l'opération diffère.
+**Pourquoi.** Demande de l'auteur avant la sortie du 01-01-2027.
+**Reste.** Déplier une opération située en bas de la liste laisse des parts hors de vue (il faut faire défiler). Menu du clic droit : dernière entrée vue une fois sous la barre des tâches, à confirmer à la main. Non essayé : trois parts enregistrées, montant modifié, export, impression, annulation d'une suppression.
+
 ## 28-12-2026 — Préparation de la sortie : historique local nettoyé, captures refaites
 
 **Fait.** Contrôle `--publication` : 1757 tests sur 1757. Une recherche à part, commit par commit, a trouvé le prénom de l'auteur dans trois commits pas encore publiés (deux lignes de ce journal, un commentaire), texte retiré depuis. Sur l'accord de l'auteur : dépôt entier sauvegardé (lot git vérifié), puis historique non publié réécrit, deux phrases changées ; arbres des branches identiques avant et après, 202 commits, auteurs, dates et messages inchangés ; nouvelle recherche : rien. Les identifiants des commits pas encore publiés ont changé depuis le 03-12-2026 : ceux cités plus bas sont les anciens. Quatre captures du site refaites avec la 1.43.13 (jeu inventé), regardées une par une.

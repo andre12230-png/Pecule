@@ -1,4 +1,4 @@
-PECULE - version 1.43.13
+PECULE - version 1.43.14
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.42.29
 - Pécule est plus rapide, à l'ouverture comme à chaque changement, surtout avec plusieurs années d'opérations.

@@ -1186,7 +1186,9 @@ SYNC_VERSION = 3
 # 1.43.13 : Impression du Bilan : chaque bloc une seule fois, carte du mois
 #          entière ; titre des écrans dans sa couleur ; une sauvegarde externe
 #          ratée (clé pleine, retirée) ne laisse plus de dossier trompeur.
-APP_VERSION = "1.43.13"
+# 1.43.14 : Déplier une opération ventilée en bas de la liste montre ses
+#          parts : la liste défile juste ce qu'il faut.
+APP_VERSION = "1.43.14"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

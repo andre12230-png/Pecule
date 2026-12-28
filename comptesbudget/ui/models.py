@@ -496,8 +496,23 @@ def clic_deplie(table, model, index, lignes: list[dict]) -> bool:
         it = model.item(r, 0)
         if it.data(Qt.UserRole) == tx_id and not it.data(PART_ROLE):
             table.selectRow(r)
+            if tx_id in model.deplies:
+                _montrer_les_parts(table, model, r)
             break
     return True
+
+
+def _montrer_les_parts(table, model, ligne_mere: int) -> None:
+    """Fait défiler juste ce qu'il faut pour voir les parts qu'on vient
+    d'ouvrir : en bas de la liste, elles restaient hors de vue. Rien ne bouge
+    si elles sont déjà visibles, et l'opération reste toujours à l'écran."""
+    derniere = ligne_mere
+    while (derniere + 1 < model.rowCount()
+           and model.item(derniere + 1, 0).data(PART_ROLE)):
+        derniere += 1
+    table.scrollTo(model.index(derniere, 4))
+    # Très petite fenêtre : l'opération elle-même prime sur sa dernière part.
+    table.scrollTo(model.index(ligne_mere, 4))
 
 
 class TxTableModel(QStandardItemModel):
