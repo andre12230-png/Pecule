@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 28-12-2026 — Demande d'un utilisateur : nombre d'opérations par compte
+
+**Fait.** Demande notée (une colonne dans « Soldes des comptes ») et réponse envoyée par l'auteur. Aucun code touché.
+**Pourquoi.** Le contenu de la sortie du 01-01-2027 est arrêté.
+**Reste.** La colonne, pour la version suivante.
+
 ## 28-12-2026 — 1.43.16 : les listes déroulantes non plus
 
 **Fait.** Le filtre de `ui/menus.py` vaut aussi pour la fenêtre des listes déroulantes (même version que dans les deux autres applications). Tests d'abord (4 cas de plus, vus en échec avant). Suggestions à la frappe et calendrier des dates essayés près du bas : ils restaient déjà au-dessus. Suite complète : 1772 tests sur 1772.
