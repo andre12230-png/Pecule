@@ -70,6 +70,9 @@ telemetry — your financial data never leaves your computer.
 **What it does**
 
 - **Transactions** — filterable ledger with reconciliation (cleared/uncleared), inline editing and duplicate detection; multi-row selection lets you clear, unclear, recategorize or delete a whole batch at once (space bar or right-click), with an Undo banner after a deletion; the displayed rows export to a CSV file that opens in Excel
+- **Split transactions** — share one purchase between several categories (a supermarket receipt, for instance); budgets, dashboard and category views count each part in its own category, while the amount, date and cleared status of the transaction stay unchanged
+- **Attached invoices** — attach a PDF or an image to a transaction (Pécule keeps its own copy), or match a whole folder at once from the date, amount and shop name written in the file names; nothing is attached without your approval
+- **Custom date range** — list the transactions between any two dates, with shortcuts (last 30 days, previous quarter, since the start of the year…); CSV export and printing follow the selection
 - **Budgets** — monthly per-category budgets with progress bars and overspend alerts
 - **Auto-categorisation** — user-defined rules (pattern → category) applied on import, backed by built-in patterns (CARREFOUR → Groceries, EDF → Home…) so the very first statement lands categorised; anything explicit — the bank's own category, your rules, your habits — always wins over the guess
 - **Recurring & forecast** — model recurring transactions, project the coming months, and pre-generate the current month's expected entries; each one is later *completed* by the real bank line at import time instead of creating a duplicate
