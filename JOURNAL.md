@@ -4,6 +4,8 @@
 
 **Fait.** Gel du code levé par l'auteur pour ce défaut, vu à l'essai ci-dessous. Tests d'abord (5, dans `tests/test_depli_en_bas_de_liste.py`, 3 vus en échec sur l'ancien code). La liste défile juste ce qu'il faut après un dépliage, dans Opérations et dans la Recherche ; rien ne bouge si les parts sont déjà visibles ni quand on replie. Suite complète : 1762 tests sur 1762.
 **Pourquoi.** Sinon le défaut partait avec la sortie du 01-01-2027, où la ventilation est une nouveauté.
+**Puis.** 1.43.14 construite et installée chez l'auteur, base inchangée. Vue dans le programme, sur une copie : les parts d'une opération tout en bas de la liste s'affichent. Contrôle avant livraison sans point bloquant. Rien poussé.
+**Reste.** Fenêtre agrandie, un clic droit sur une ligne du bas : la dernière entrée du menu passe sous la barre des tâches (vu deux fois en capture), non corrigé.
 
 ## 28-12-2026 — Ventilation essayée à la main sur la vraie base
 
