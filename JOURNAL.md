@@ -4,6 +4,7 @@
 
 **Fait.** Gel du code levé par l'auteur. Qt plaçait les menus d'après l'écran entier. Un filtre unique posé sur l'application (`ui/menus.py`) les ramène dans la zone utile : clic droit, bandeau, champs de saisie. Tests d'abord (5, dans `tests/test_menus_sur_l_ecran.py`, 3 vus en échec avant), défaut reproduit puis disparu avec Qt seul sur le vrai écran. Suite complète : 1768 tests sur 1768.
 **Pourquoi.** « Supprimer cette opération » était cachée quand on ouvrait le menu près du bas.
+**Puis.** 1.43.15 construite et installée chez l'auteur, base inchangée. Vu dans le programme, sur une copie, fenêtre agrandie : le menu du bas s'affiche en entier. Contrôle avant livraison sans point bloquant. Rien poussé.
 
 ## 28-12-2026 — 1.43.14 : les parts restent en vue quand on déplie en bas de liste
 
