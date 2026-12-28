@@ -4,6 +4,7 @@
 
 **Fait.** Contrôle `--publication` : 1757 tests sur 1757. Une recherche à part, commit par commit, a trouvé le prénom de l'auteur dans trois commits pas encore publiés (deux lignes de ce journal, un commentaire), texte retiré depuis. Sur l'accord de l'auteur : dépôt entier sauvegardé (lot git vérifié), puis historique non publié réécrit, deux phrases changées ; arbres des branches identiques avant et après, 202 commits, auteurs, dates et messages inchangés ; nouvelle recherche : rien. Les identifiants des commits pas encore publiés ont changé depuis le 03-12-2026 : ceux cités plus bas sont les anciens. Quatre captures du site refaites avec la 1.43.13 (jeu inventé), regardées une par une.
 **Pourquoi.** Un envoi sur GitHub aurait publié tout l'historique. Les captures montraient la 1.43.10 et le titre d'écran gris.
+**Puis.** Notes de version validées par l'auteur. Partie anglaise du README complétée (ventilation, factures jointes, période au choix).
 **Reste.** À la sortie : numéro dans le README, le site et Scoop. Rien poussé.
 
 ## 27-12-2026 — Les trois défauts des vérifications corrigés
