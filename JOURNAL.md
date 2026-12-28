@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 28-12-2026 — Préparation de la sortie : historique local nettoyé, captures refaites
+
+**Fait.** Contrôle `--publication` : 1757 tests sur 1757. Une recherche à part, commit par commit, a trouvé le prénom de l'auteur dans trois commits pas encore publiés (deux lignes de ce journal, un commentaire), texte retiré depuis. Sur l'accord de l'auteur : dépôt entier sauvegardé (lot git vérifié), puis historique non publié réécrit, deux phrases changées ; arbres des branches identiques avant et après, 202 commits, auteurs, dates et messages inchangés ; nouvelle recherche : rien. Les identifiants des commits pas encore publiés ont changé depuis le 03-12-2026 : ceux cités plus bas sont les anciens. Quatre captures du site refaites avec la 1.43.13 (jeu inventé), regardées une par une.
+**Pourquoi.** Un envoi sur GitHub aurait publié tout l'historique. Les captures montraient la 1.43.10 et le titre d'écran gris.
+**Reste.** À la sortie : numéro dans le README, le site et Scoop. Rien poussé.
+
 ## 27-12-2026 — Les trois défauts des vérifications corrigés
 
 **Fait.** Gel du code levé par l'auteur pour ces trois corrections. Tests d'abord (13, dans `tests/test_verifications_2026_12_27.py`, 12 vus en échec sur l'ancien code).
