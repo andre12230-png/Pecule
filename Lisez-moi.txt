@@ -1,7 +1,8 @@
-PECULE - version 1.43.14
+PECULE - version 1.43.15
 
 NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.42.29
 - Pécule est plus rapide, à l'ouverture comme à chaque changement, surtout avec plusieurs années d'opérations.
+- Un menu ouvert près du bas de l'écran (clic droit, bandeau) ne passe plus sous la barre des tâches.
 - Le solde compte aussi une opération ajoutée après un archivage à une date déjà archivée. Après une coupure de courant, Pécule revient seul à l'état d'avant au lieu d'annoncer un fichier abîmé. Un guillemet jamais fermé dans un relevé CSV ne fait plus perdre les lignes suivantes.
 - Sauvegarde externe : si la clé est pleine ou retirée pendant la copie, Pécule efface la copie incomplète, qui pouvait passer pour une bonne sauvegarde ; le message dit pourquoi elle a échoué.
 - « Rapprocher des factures » reconnaît aussi une date écrite avec des soulignés dans le nom du fichier (Boutique_2026_03_01_120,00EUR.pdf).

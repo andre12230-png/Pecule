@@ -1188,7 +1188,9 @@ SYNC_VERSION = 3
 #          ratée (clé pleine, retirée) ne laisse plus de dossier trompeur.
 # 1.43.14 : Déplier une opération ventilée en bas de la liste montre ses
 #          parts : la liste défile juste ce qu'il faut.
-APP_VERSION = "1.43.14"
+# 1.43.15 : Un menu ouvert près du bas de l'écran ne passe plus sous la
+#          barre des tâches.
+APP_VERSION = "1.43.15"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement

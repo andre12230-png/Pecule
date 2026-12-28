@@ -1,5 +1,10 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 28-12-2026 — 1.43.15 : les menus ne passent plus sous la barre des tâches
+
+**Fait.** Gel du code levé par l'auteur. Qt plaçait les menus d'après l'écran entier. Un filtre unique posé sur l'application (`ui/menus.py`) les ramène dans la zone utile : clic droit, bandeau, champs de saisie. Tests d'abord (5, dans `tests/test_menus_sur_l_ecran.py`, 3 vus en échec avant), défaut reproduit puis disparu avec Qt seul sur le vrai écran. Suite complète : 1768 tests sur 1768.
+**Pourquoi.** « Supprimer cette opération » était cachée quand on ouvrait le menu près du bas.
+
 ## 28-12-2026 — 1.43.14 : les parts restent en vue quand on déplie en bas de liste
 
 **Fait.** Gel du code levé par l'auteur pour ce défaut, vu à l'essai ci-dessous. Tests d'abord (5, dans `tests/test_depli_en_bas_de_liste.py`, 3 vus en échec sur l'ancien code). La liste défile juste ce qu'il faut après un dépliage, dans Opérations et dans la Recherche ; rien ne bouge si les parts sont déjà visibles ni quand on replie. Suite complète : 1762 tests sur 1762.

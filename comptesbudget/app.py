@@ -26,6 +26,7 @@ from .theme import (CLAIR, SOMBRE, T, TAILLE_NORMALE, TAILLES, choisir_theme,
                     enregistrer_taille, est_sombre, lire_taille, lire_theme)
 from .ui.habillage import reperage_suspendu
 from .ui.main_window import MainWindow
+from .ui.menus import garder_les_menus_a_l_ecran
 
 def installer_traduction_qt(app) -> bool:
     """Passe en français les boutons et messages fournis par Qt lui-même.
@@ -455,6 +456,8 @@ def main():
     sys.excepthook = filet_erreurs
     appliquer_theme(app)
     installer_traduction_qt(app)
+    # Sans quoi un menu ouvert près du bas passait sous la barre des tâches.
+    garder_les_menus_a_l_ecran(app)
 
     # Icône d'application (visible dans la barre des tâches Windows)
     ico_path = fichier_livre("Budget.ico")
