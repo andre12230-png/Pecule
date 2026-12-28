@@ -1,5 +1,10 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 28-12-2026 — 1.43.16 : les listes déroulantes non plus
+
+**Fait.** Le filtre de `ui/menus.py` vaut aussi pour la fenêtre des listes déroulantes (même version que dans les deux autres applications). Tests d'abord (4 cas de plus, vus en échec avant). Suggestions à la frappe et calendrier des dates essayés près du bas : ils restaient déjà au-dessus. Suite complète : 1772 tests sur 1772.
+**Pourquoi.** La 1.43.15 ne retenait que les menus.
+
 ## 28-12-2026 — 1.43.15 : les menus ne passent plus sous la barre des tâches
 
 **Fait.** Gel du code levé par l'auteur. Qt plaçait les menus d'après l'écran entier. Un filtre unique posé sur l'application (`ui/menus.py`) les ramène dans la zone utile : clic droit, bandeau, champs de saisie. Tests d'abord (5, dans `tests/test_menus_sur_l_ecran.py`, 3 vus en échec avant), défaut reproduit puis disparu avec Qt seul sur le vrai écran. Suite complète : 1768 tests sur 1768.

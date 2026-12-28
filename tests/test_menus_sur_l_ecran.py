@@ -6,7 +6,7 @@ import inspect
 
 import pytest
 from PySide6.QtCore import QEvent, QPoint, QRect
-from PySide6.QtWidgets import QMenu
+from PySide6.QtWidgets import QComboBox, QMenu, QWidget
 
 from comptesbudget import app as application
 from comptesbudget.ui import menus
@@ -52,6 +52,33 @@ def test_un_menu_qui_tient_ne_bouge_pas(qapp, zone):
     m = _ouvrir(qapp, QPoint(zone.left() + 50, zone.top() + 40))
     assert m.pos() == QPoint(zone.left() + 50, zone.top() + 40)
     m.close()
+
+
+def _ouvrir_une_liste(qapp, zone, au_dessus_du_bas, choix, saisie=False):
+    """Une liste déroulante posée à `au_dessus_du_bas` points du bas de la
+    zone utile, ouverte. Renvoie la fenêtre et la liste."""
+    fenetre = QWidget()
+    fenetre.setGeometry(zone.left(), zone.top(), 400, zone.height())
+    case = QComboBox(fenetre)
+    case.setEditable(saisie)
+    case.addItems([f"Choix {i}" for i in range(choix)])
+    case.move(20, zone.height() - au_dessus_du_bas)
+    fenetre.show()
+    qapp.processEvents()
+    case.showPopup()
+    qapp.processEvents()
+    return fenetre, case
+
+
+@pytest.mark.parametrize("au_dessus_du_bas, choix, saisie", [
+    (40, 3, False), (40, 25, False), (120, 10, False), (40, 3, True)])
+def test_la_liste_deroulante_reste_au_dessus_de_la_barre(
+        qapp, zone, au_dessus_du_bas, choix, saisie):
+    fenetre, case = _ouvrir_une_liste(qapp, zone, au_dessus_du_bas, choix,
+                                      saisie)
+    assert case.view().window().geometry().bottom() <= zone.bottom()
+    case.hidePopup()
+    fenetre.close()
 
 
 def test_le_filtre_laisse_passer_les_evenements(qapp, zone):

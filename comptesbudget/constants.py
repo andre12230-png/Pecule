@@ -1190,7 +1190,9 @@ SYNC_VERSION = 3
 #          parts : la liste défile juste ce qu'il faut.
 # 1.43.15 : Un menu ouvert près du bas de l'écran ne passe plus sous la
 #          barre des tâches.
-APP_VERSION = "1.43.15"
+# 1.43.16 : Une liste déroulante ouverte près du bas de l'écran ne passe
+#          plus sous la barre des tâches.
+APP_VERSION = "1.43.16"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale
 # un problème. Pécule se contente de l'ouvrir dans le navigateur, et seulement
