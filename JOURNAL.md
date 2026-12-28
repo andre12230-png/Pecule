@@ -4,6 +4,7 @@
 
 **Fait.** Le filtre de `ui/menus.py` vaut aussi pour la fenêtre des listes déroulantes (même version que dans les deux autres applications). Tests d'abord (4 cas de plus, vus en échec avant). Suggestions à la frappe et calendrier des dates essayés près du bas : ils restaient déjà au-dessus. Suite complète : 1772 tests sur 1772.
 **Pourquoi.** La 1.43.15 ne retenait que les menus.
+**Puis.** 1.43.16 construite et installée chez l'auteur, base inchangée. Vu dans le programme, sur une copie placée en bas de l'écran : la liste des mois s'ouvre entière au-dessus de la barre des tâches. Contrôle avant livraison sans point bloquant. Rien poussé.
 
 ## 28-12-2026 — 1.43.15 : les menus ne passent plus sous la barre des tâches
 
