@@ -157,17 +157,19 @@
     (<code>2026-01-05</code>) est refusée ; chaque ligne concernée est écartée, et
     comptée dans le bilan de l'import.</p>
     <div class="sol"><strong>La solution :</strong> dans les deux cas, un passage par
-    le tableau. Réenregistrez en CSV point-virgule, et forcez le format des dates en
+    le tableur. Réenregistrez en CSV point-virgule, et forcez le format des dates en
     <em>JJ/MM/AAAA</em> avant d'enregistrer.</div>
   </div>
 
   <div class="cas">
     <h3>Le compte rendu annonce des lignes « illisibles »</h3>
-    <p class="quoi">Des opérations manquent, et le chiffre « illisibles » n'est pas à zéro.</p>
-    <p>Pécule a bien lu ces lignes, mais n'a pas su interpréter leur montant. Plutôt
-    que de les enregistrer à 0 € sans rien dire — ce qui fausserait vos soldes en
-    silence — il les écarte et vous le signale.</p>
-    <p>En cause, presque toujours : un texte à la place d'un nombre (« néant »,
+    <p class="quoi">Des opérations manquent, et le compte rendu parle de lignes « non
+    importées : date ou montant illisible ».</p>
+    <p>Pécule a bien vu ces lignes, mais n'a pas su interpréter leur date ou leur
+    montant. Plutôt que de les enregistrer à 0 € sans rien dire — ce qui fausserait vos
+    soldes en silence — il les écarte et vous le signale.</p>
+    <p>Pour la date, voyez le cas précédent. Pour le montant, en cause presque toujours :
+    un texte à la place d'un nombre (« néant »,
     « — »), ou une colonne « Débit » qui contient autre chose que des nombres.</p>
     <div class="sol"><strong>La solution :</strong> dans le tableur, mettez la colonne
     des montants au format nombre et retirez ce qui n'en est pas. Les espaces, la

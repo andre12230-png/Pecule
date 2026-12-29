@@ -3,6 +3,7 @@
 ## 29-12-2026 — README, site et Scoop : les factures jointes prises en compte
 
 **Fait.** Relecture du README et du site face au code, puis cinq corrections : Scoop conserve aussi le dossier `pieces` (test d'abord, vu en échec), page de confidentialité (données traitées, emplacement, comment tout effacer, en français et en anglais), page d'accueil et README (usage portable). Suite complète : 1773 tests sur 1773. Mise à jour Scoop rejouée avec des liens de même nature, sans Scoop : la facture suit. Pages modifiées regardées en local.
+**Puis.** Petits défauts du site corrigés : page d'import (exceptions LCL et Qonto, montants « 1,250 », phrases du compte rendu), page des problèmes, carte « Période au choix » et logo sur l'accueil, captures refaites en 1.43.16 (données inventées). Suite complète : 1773 tests sur 1773.
 **Pourquoi.** Les factures jointes vivent dans `pieces`, à côté de la base ; une mise à jour par Scoop les aurait laissées dans l'ancien dossier.
 **Reste.** Même conseil à corriger dans la notice et le Lisez-moi, et « Reprendre un fichier » qui ne recopie que la base : au prochain exe. Le jour de la sortie : numéro de version et date de relecture de la page de confidentialité. Rien poussé.
 
