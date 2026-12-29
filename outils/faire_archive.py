@@ -76,6 +76,18 @@ A_LA_RACINE = {"Pecule.exe", "Lisez-moi.txt", "Budget.ico"}
 #   .gz   : les dictionnaires du correcteur (spellchecker/resources/*.json.gz).
 # Aucun export, relevé ni base n'a ces extensions.
 DANS_INTERNAL = {".dll", ".pyd", ".qm", ".zip", ".ico", ".png", ".typed", ".gz"}
+# Les icônes au trait de la nouvelle allure (1.43.0) et leur licence, qui doit
+# les accompagner. Acceptées dans ce seul dossier : un .svg ou un .txt posé
+# ailleurs reste refusé.
+DOSSIER_ICONES = "_internal/icones"
+LICENCE_ICONES = "LICENCE-Lucide.txt"
+
+
+def est_une_icone(chemin):
+    """Vrai pour une icône du programme, ou pour leur fichier de licence."""
+    dossier, _, nom = chemin.rpartition("/")
+    return dossier == DOSSIER_ICONES and (
+        nom.lower().endswith(".svg") or nom == LICENCE_ICONES)
 
 
 def fichiers_inattendus(chemins):
@@ -83,6 +95,8 @@ def fichiers_inattendus(chemins):
     qui ne sont pas des fichiers du programme."""
     inattendus = []
     for chemin in chemins:
+        if est_une_icone(chemin):
+            continue
         morceaux = chemin.split("/")
         if len(morceaux) == 1:
             if chemin not in A_LA_RACINE:

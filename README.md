@@ -21,7 +21,7 @@ votre banque, classe les opérations tout seul, suit vos budgets du mois, prévo
 les échéances à venir et vous aide à pointer chaque ligne avec la banque.
 Gratuit et open source.
 
-> Version publiée : **1.42.29**. Les nouveautés de chaque version sont dans les [notes de version](https://github.com/andre12230-png/Pecule/releases).
+> Version publiée : **1.43.16**. Les nouveautés de chaque version sont dans les [notes de version](https://github.com/andre12230-png/Pecule/releases).
 
 ## Vos données restent chez vous
 
