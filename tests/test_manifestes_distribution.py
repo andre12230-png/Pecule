@@ -31,3 +31,22 @@ def test_manifestes_winget_correspondent_a_scoop():
             assert champ(texte, "InstallerUrl") == archive["url"]
             assert champ(texte, "InstallerSha256").lower() == archive["hash"].lower()
     assert sorted(types) == ["defaultLocale", "installer", "locale", "version"]
+
+
+def test_scoop_conserve_les_factures_jointes(tmp_path):
+    """Une mise à jour par Scoop remplace le dossier du programme et ne garde
+    que ce que cite `persist`. Le dossier des factures jointes doit y figurer,
+    sinon elles restent dans l'ancienne version et deviennent introuvables
+    (relecture du 29-12-2026)."""
+    from comptesbudget.database import Database
+
+    racine = Path(__file__).resolve().parents[1]
+    scoop = json.loads((racine / "bucket" / "pecule.json").read_text(encoding="utf-8"))
+    db = Database(str(tmp_path / "comptes.db"))
+    try:
+        # Le nom est lu dans le code : s'il change un jour, ce test le dira.
+        dossier = db.dossier_pieces().name
+    finally:
+        db.conn.close()
+    assert dossier in scoop["persist"]
+    assert {"comptes.db", "sauvegardes"} <= set(scoop["persist"])

@@ -230,7 +230,8 @@
     (rubrique « Assets » de la page) : décompressez-le où vous voulez (gardez tout le dossier ensemble), puis
     double-cliquez sur <code>Pecule.exe</code>. Vos données vont au même endroit qu'avec l'installeur,
     dans votre dossier personnel. Pour un usage <b>portable</b> (sur une clé USB), fermez Pécule et
-    copiez votre <code>comptes.db</code> à côté de <code>Pecule.exe</code> : c'est alors celui-là qui sert.</p>
+    copiez à côté de <code>Pecule.exe</code> votre <code>comptes.db</code> et, s'il existe, le dossier
+    <code>pieces</code> (vos factures jointes) : ce sont alors ceux-là qui servent.</p>
     <p>Vous connaissez <b>Winget</b>, le gestionnaire d'applications intégré à Windows&nbsp;10 et&nbsp;11 ?
     Une seule commande suffit, dans le Terminal :
     <code>winget install --id andre12230-png.Pecule</code>. Pour mettre à jour ensuite :
@@ -338,9 +339,10 @@
 
   <section>
     <h2>Confidentialité</h2>
-    <p>Toutes vos données restent <b>sur votre ordinateur</b>, dans un seul fichier
-    <code>comptes.db</code> — rangé dans votre dossier personnel, ou à côté de l'application
-    en usage portable. <b>Rien n'est envoyé en ligne :</b> l'application ne fait aucun accès
+    <p>Toutes vos données restent <b>sur votre ordinateur</b>, dans un seul dossier
+    — rangé dans votre dossier personnel, ou à côté de l'application en usage portable. Vos
+    comptes sont dans le fichier <code>comptes.db</code>, vos factures jointes dans le
+    sous-dossier <code>pieces/</code>. <b>Rien n'est envoyé en ligne :</b> l'application ne fait aucun accès
     réseau, ne crée aucun compte et ne se connecte jamais à votre banque. Une sauvegarde
     quotidienne automatique est créée dans un sous-dossier <code>sauvegardes/</code>.</p>
     <p><a href="confidentialite.html"><b>Politique de confidentialité complète</b></a> —

@@ -22,7 +22,8 @@
     ],
     "persist": [
         "comptes.db",
-        "sauvegardes"
+        "sauvegardes",
+        "pieces"
     ],
     "shortcuts": [
         [

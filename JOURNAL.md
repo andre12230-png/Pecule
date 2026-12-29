@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 29-12-2026 — README, site et Scoop : les factures jointes prises en compte
+
+**Fait.** Relecture du README et du site face au code, puis cinq corrections : Scoop conserve aussi le dossier `pieces` (test d'abord, vu en échec), page de confidentialité (données traitées, emplacement, comment tout effacer, en français et en anglais), page d'accueil et README (usage portable). Suite complète : 1773 tests sur 1773. Mise à jour Scoop rejouée avec des liens de même nature, sans Scoop : la facture suit. Pages modifiées regardées en local.
+**Pourquoi.** Les factures jointes vivent dans `pieces`, à côté de la base ; une mise à jour par Scoop les aurait laissées dans l'ancien dossier.
+**Reste.** Même conseil à corriger dans la notice et le Lisez-moi, et « Reprendre un fichier » qui ne recopie que la base : au prochain exe. Le jour de la sortie : numéro de version et date de relecture de la page de confidentialité. Rien poussé.
+
 ## 28-12-2026 — Demande d'un utilisateur : nombre d'opérations par compte
 
 **Fait.** Demande notée (une colonne dans « Soldes des comptes ») et réponse envoyée par l'auteur. Aucun code touché.

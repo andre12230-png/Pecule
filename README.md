@@ -104,7 +104,8 @@ Prefer not to install anything? Take the `.zip` from the
 [latest release](https://github.com/andre12230-png/Pecule/releases/latest),
 unzip it anywhere and run `Pecule.exe`. Either way your data lives in
 `%LOCALAPPDATA%\Pecule`; for a truly portable copy (USB stick), close Pécule
-and copy your `comptes.db` next to `Pecule.exe`. Or install via [Scoop](https://scoop.sh):
+and copy your `comptes.db`, along with the `pieces` folder (attached invoices)
+if there is one, next to `Pecule.exe`. Or install via [Scoop](https://scoop.sh):
 
 ```bash
 scoop install https://raw.githubusercontent.com/andre12230-png/Pecule/main/bucket/pecule.json
