@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 29-12-2026 — Sortie du 01-01-2027 préparée en 1.43.16
+
+**Fait.** Numéro 1.43.16 dans le README, le site, Scoop et Winget (manifestes validés par `winget validate`) ; page de confidentialité datée de la relecture du jour ; notes de version renommées et complétées (menus sous la barre des tâches, case Montant). Archive et installeur fabriqués à partir de l'exe déjà installé, sans le reconstruire. L'outil d'archive refusait les icônes de la nouvelle allure et leur licence : corrigé, test d'abord. Essais sur une base inventée : 1.42.29 posée puis mise à jour par le nouvel installeur (60 opérations intactes), désinstallation, archive lancée, Scoop réel avec une facture jointe retrouvée après une nouvelle pose. Contrôle de publication : 1775 tests sur 1775 ; seul point signalé, quatre anciens messages de commit déjà publics.
+**Pourquoi.** Le jour de la sortie, il ne reste que les gestes de publication.
+**Reste.** Publier le 01-01-2027. Pas essayé : un Windows neuf, l'avertissement au premier lancement, le téléchargement depuis GitHub. Rien poussé.
+
 ## 29-12-2026 — README, site et Scoop : les factures jointes prises en compte
 
 **Fait.** Relecture du README et du site face au code, puis cinq corrections : Scoop conserve aussi le dossier `pieces` (test d'abord, vu en échec), page de confidentialité (données traitées, emplacement, comment tout effacer, en français et en anglais), page d'accueil et README (usage portable). Suite complète : 1773 tests sur 1773. Mise à jour Scoop rejouée avec des liens de même nature, sans Scoop : la facture suit. Pages modifiées regardées en local.
