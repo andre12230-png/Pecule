@@ -1,5 +1,12 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 29-12-2026 — Mise à jour depuis septembre essayée, deux points pour la version suivante
+
+**Fait.** Version publique 1.37.0 posée à part avec une base inventée, fabriquée par le code du 16-09, puis mise à jour par l'installeur 1.43.16 : 46 opérations, 2 comptes, budgets, règles, réglages et archives sans aucun écart, soldes identiques, aucun doublon en réimportant le même relevé.
+**Puis.** Sur la branche `prochaine-version`, tests d'abord : les titres répétés du relevé CSV du Crédit Agricole ne sont plus annoncés comme une « ligne illisible » (aucune opération ne manquait) ; colonne « Opérations » dans « Soldes des comptes », demandée par un utilisateur, avec le même nombre que « Mes comptes ». Suite complète de la branche : 1780 tests sur 1780. Fenêtre regardée en image, en clair et en sombre.
+**Pourquoi.** Un utilisateur a peut-être encore une version de septembre. Le code de la sortie est gelé : rien de cela n'entre dans la 1.43.16.
+**Reste.** Fusionner `prochaine-version` après la publication, jamais avant ; Lisez-moi (nouveautés) et nouvel exe ; prévenir l'utilisateur qui a demandé la colonne. L'installeur envoyé le 16-09 n'a pas été gardé : non essayé lui-même. Rien poussé.
+
 ## 29-12-2026 — Sortie du 01-01-2027 préparée en 1.43.16
 
 **Fait.** Numéro 1.43.16 dans le README, le site, Scoop et Winget (manifestes validés par `winget validate`) ; page de confidentialité datée de la relecture du jour ; notes de version renommées et complétées (menus sous la barre des tâches, case Montant). Archive et installeur fabriqués à partir de l'exe déjà installé, sans le reconstruire. L'outil d'archive refusait les icônes de la nouvelle allure et leur licence : corrigé, test d'abord. Essais sur une base inventée : 1.42.29 posée puis mise à jour par le nouvel installeur (60 opérations intactes), désinstallation, archive lancée, Scoop réel avec une facture jointe retrouvée après une nouvelle pose. Contrôle de publication : 1775 tests sur 1775 ; seul point signalé, quatre anciens messages de commit déjà publics.
