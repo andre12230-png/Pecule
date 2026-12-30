@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 30-12-2026 — Un utilisateur trouve son solde faux après une saisie
+
+**Fait.** Question étudiée dans le code publié (1.42.29) : aucune erreur de calcul trouvée. Sur une base inventée, l'écart décrit apparaît quand on compare « Solde en banque » (opérations pointées) et « Solde final » (toutes les opérations) alors que des dépenses ne sont pas pointées. Explication et marche à suivre envoyées par mail. Aucun code touché.
+**Pourquoi.** C'est l'explication la plus probable, pas une certitude : son écran n'a pas été vu, et la saisie n'a pas été rejouée dans la vraie fenêtre.
+**Reste.** Attendre sa réponse. Si c'est bien cela, voir comment rendre la différence entre les deux soldes plus claire, dans une version suivante.
+
 ## 29-12-2026 — Mise à jour depuis septembre essayée, deux points pour la version suivante
 
 **Fait.** Version publique 1.37.0 posée à part avec une base inventée, fabriquée par le code du 16-09, puis mise à jour par l'installeur 1.43.16 : 46 opérations, 2 comptes, budgets, règles, réglages et archives sans aucun écart, soldes identiques, aucun doublon en réimportant le même relevé.
