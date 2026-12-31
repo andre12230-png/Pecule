@@ -5,8 +5,8 @@
 **Fait.** La correction des documents PDF (icône du titre énorme, coche « pointée » disparue), faite le jour même sur `prochaine-version`, est reprise seule dans `main` ; rien d'autre de cette branche n'entre dans la sortie. Lisez-moi, historique et notes de version complétés ; la notice promettait encore une coche sur la liste imprimée, corrigée et gardée par un test. Programme, archive et installeur reconstruits, empreinte reportée dans Scoop et Winget. Contrôle de publication : 1780 tests sur 1780, 10 pages et 42 fenêtres ouvertes ; seul point bloquant, les quatre anciens messages de commit déjà publics.
 **Essayé.** 1.42.29 posée puis mise à jour par le nouvel installeur (60 opérations intactes), désinstallation, archive comparée fichier par fichier, installation Scoop depuis le PC. Installée chez l'auteur : titre vérifié, données identiques.
 **Pourquoi.** Décision de l'auteur : le défaut existe aussi dans la 1.42.29 publique, autant le corriger tout de suite. Le numéro 1.43.16 est gardé par exception : il n'a jamais été publié et les annonces déjà prêtes le citent.
-**VirusTotal.** Nouvel installeur : 1 moteur sur 67, Microsoft (`Trojan:Win32/Wacatac.B!ml`, détection automatique déjà vue le 02-10-2026) ; Defender local, à jour : rien.
-**Reste.** Décision de l'auteur sur cette alerte avant toute mise en ligne (prévue le 01-01-2027). Rien poussé.
+**VirusTotal.** Nouvel installeur : 1 moteur sur 67, Microsoft (`Trojan:Win32/Wacatac.B!ml`, détection automatique déjà vue le 02-10-2026) ; Defender local, à jour : rien. Signalé à Microsoft le jour même comme détecté à tort.
+**Reste.** Relancer l'analyse le 01-01-2027 ; si l'alerte est toujours là, l'auteur décide de repousser ou non la sortie. Rien poussé.
 
 ## 31-12-2026 — Version suivante : Bilan plus clair et plus court, saisie guidée
 
