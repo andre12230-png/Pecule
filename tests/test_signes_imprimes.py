@@ -55,3 +55,13 @@ def test_une_operation_pointee_se_lit_en_toutes_lettres(fenetre):
     # Une opération pointée, une prévue ; la troisième n'est ni l'une ni l'autre.
     assert lignes.count("pointée") == 1
     assert lignes.count("prévue") == 1
+
+
+def test_la_notice_decrit_la_feuille_telle_qu_elle_sort():
+    """Elle promettait encore une coche sur le papier."""
+    from pathlib import Path
+    from comptesbudget.ui.views import notice
+    texte = Path(notice.__file__).read_text(encoding="utf-8")
+    passage = texte.split("<h3>Imprimer</h3>")[1].split("</p>")[0]
+    assert "✔" not in passage
+    assert "« pointée »" in passage

@@ -1076,7 +1076,7 @@ impressions. Chacune s'ouvre sur un <b>aperçu</b>, d'où vous pouvez
 <b>imprimer</b> ou enregistrer en <b>PDF</b> (le fichier est proposé dans votre
 dossier Documents). La feuille reste sur fond blanc,
 même en mode sombre, et se lit aussi en noir et blanc : les débits gardent leur
-signe « - », les opérations pointées leur coche ✔.</p>
+signe « - », et « pointée » est écrit en toutes lettres.</p>
 <p><b>📋 Opérations affichées</b> imprime la liste de l'écran Opérations
 <b>telle qu'elle est affichée</b>, dans le même ordre. Pour choisir quoi
 imprimer, réglez d'abord l'écran :</p>
