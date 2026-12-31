@@ -6,7 +6,7 @@
     "architecture": {
         "64bit": {
             "url": "https://github.com/andre12230-png/Pecule/releases/download/v1.43.16/Pecule-1.43.16-win64.zip",
-            "hash": "ff7c267749017c49480daa78ae5e2a737f4c2e4dfd51a250111a70f25b7eae22"
+            "hash": "5580952bcee8378421ddb2cafafa5766b3366bdbdf310ca1c452f5676c85cce0"
         }
     },
     "extract_dir": "Pecule",
