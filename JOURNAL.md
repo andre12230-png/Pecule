@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 31-12-2026 (4) — Version suivante : « Reprendre un fichier » emporte les factures jointes
+
+**Fait.** Sur la branche `prochaine-version`. La reprise recopie aussi les factures citées par la base, y compris depuis une copie du dossier `sauvegardes`. Chaque copie est comparée à son original ; une facture déjà en place n'est pas écrasée, l'ancienne installation n'est pas touchée. S'il en manque, les comptes sont repris quand même et le message dit combien, et où copier `pieces`. Notice (dont « Changer d'ordinateur »), Lisez-moi et message de bienvenue complétés. Tests d'abord : 8 vus en échec ; suite 1881 sur 1881, dont 9 nouveaux. Les deux messages regardés en image, en clair.
+**Pourquoi.** Seule la base était recopiée : après un changement d'ordinateur, les opérations citaient des factures introuvables.
+**Reste.** Pas essayé dans un exe. Rien installé, rien poussé.
+
 ## 31-12-2026 (3) — Version suivante : mot de passe facultatif
 
 **Fait.** Sur la branche `prochaine-version`. « Mes données… » › « Mot de passe » chiffre la base et ses sauvegardes automatiques (SQLCipher, module `sqlcipher3`), change le mot de passe ou le retire. Avertissement à cocher, puis clé de secours à imprimer ou à enregistrer, dont on recopie un groupe avant que rien ne soit modifié. Au lancement, le mot de passe est demandé ; la clé de secours ouvre aussi et fait choisir un nouveau mot de passe. Toutes les ouvertures de la base passent par `coffre.py` ; `protection.py` convertit à côté, relit tout, compare, puis remplace d'un coup ; l'ancien fichier lisible part à la Corbeille. Notice, README, Lisez-moi, page de confidentialité, licence de SQLCipher et scripts de construction suivent.
