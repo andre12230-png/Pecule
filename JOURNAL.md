@@ -1,5 +1,12 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 31-12-2026 — Version suivante : Bilan plus clair et plus court, saisie guidée
+
+**Fait.** Sur la branche `prochaine-version`, tests d'abord. **Indicateurs** : le Bilan sépare « Aujourd'hui » de la période choisie et dit quelle date il emploie ; « Solde en banque » porte le même nom partout ; l'écran Opérations montre « Pas encore en banque » entre ce solde et le « Solde final » ; le taux d'épargne montre son calcul et la part des virements internes. **Bilan** : textes raccourcis, détail de la période avant les douze mois, les deux graphiques côte à côte. **Saisie** : l'indispensable d'abord, le reste derrière « Plus d'options », montant et libellé cerclés tant qu'ils sont vides. Notice et impression suivent.
+**Vérifié.** Suite complète de la branche : 1819 tests sur 1819. Ancien et nouveau Bilan comparés sur la copie d'une base réelle : 102 vues, mêmes chiffres, sauf le taux d'épargne qui affiche « — » quand la période n'a aucun revenu. Écrans regardés en image, en clair et en sombre.
+**Pourquoi.** Un utilisateur a confondu « Solde en banque » et « Solde final » (30-12-2026). Les virements internes restent comptés dans le taux d'épargne (décision du 23-09-2026) : l'écran le dit, le calcul ne change pas.
+**Reste.** Fusionner après la publication du 01-01-2027, jamais avant ; Lisez-moi, numéro et exe. Trouvé en passant, déjà dans la 1.43.16 : dans le PDF du Bilan, l'icône du titre sort énorme et couvre le nom ; même titre dans l'impression des opérations et le rapport du mois, non essayés. Trois plantages d'un script d'essai coupé net, cause non trouvée ; aucun en 30 fermetures normales. Rien poussé.
+
 ## 30-12-2026 — Un utilisateur trouve son solde faux après une saisie
 
 **Fait.** Question étudiée dans le code publié (1.42.29) : aucune erreur de calcul trouvée. Sur une base inventée, l'écart décrit apparaît quand on compare « Solde en banque » (opérations pointées) et « Solde final » (toutes les opérations) alors que des dépenses ne sont pas pointées. Explication et marche à suivre envoyées par mail. Aucun code touché.
