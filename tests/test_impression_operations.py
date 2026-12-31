@@ -89,7 +89,7 @@ def test_ordre_de_l_ecran_et_signes(fenetre):
     # L'aperçu rend les espaces insécables en espaces ordinaires.
     texte = _texte(fenetre).replace("\xa0", " ")
     assert "-60,00" in texte
-    assert "✔" in texte
+    assert "pointée" in texte
     # Totaux du bas : débits, crédits et mouvement.
     assert "-140,00" in texte          # 40 + 25 + 60 + 15
     assert "+1 000,00" in texte

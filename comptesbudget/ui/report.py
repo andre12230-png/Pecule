@@ -75,7 +75,7 @@ def build_monthly_report_html(db: "Database", month: str) -> str:
     suffixe = ""
     if len(db.list_comptes()) > 1:
         suffixe = f" — {db.nom_compte()}"
-    H.append(f"<h1>📒 Pécule — Rapport {MOIS_FR[m]} {y}{suffixe}</h1>")
+    H.append(f"<h1>Pécule — Rapport {MOIS_FR[m]} {y}{suffixe}</h1>")
     # La date utilisée est dite : le Bilan compte par défaut à la date de
     # valeur, et ses chiffres du même mois diffèrent (relecture du 30/09/2026).
     H.append(f"<p><i>Généré le {fmt_date_fr(date.today().isoformat())} — "

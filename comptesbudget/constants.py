@@ -1191,7 +1191,8 @@ SYNC_VERSION = 3
 # 1.43.15 : Un menu ouvert près du bas de l'écran ne passe plus sous la
 #          barre des tâches.
 # 1.43.16 : Une liste déroulante ouverte près du bas de l'écran ne passe
-#          plus sous la barre des tâches.
+#          plus sous la barre des tâches. Dans les PDF, l'icône du titre
+#          ne couvre plus le nom, et « pointée » est écrit en toutes lettres.
 APP_VERSION = "1.43.16"
 
 # Questionnaire en ligne (Microsoft Forms) où l'on donne son avis ou signale

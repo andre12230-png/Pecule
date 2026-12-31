@@ -4,7 +4,7 @@ des opérations, puis le Bilan avec ses graphiques.
 Plan retenu le 15/10/2026 et avancé à la sortie du 01/11/2026 : une entrée
 « 🖨 Imprimer… » au menu de gauche, qui demande quoi imprimer puis montre un
 aperçu. Toujours sur fond clair, comme le papier, même en mode sombre ; rien
-ne repose sur la couleur seule (signe « - », coche ✔ écrite), pour les
+ne repose sur la couleur seule (signe « - », « pointée » en toutes lettres), pour les
 imprimantes noir et blanc.
 """
 
@@ -182,16 +182,18 @@ def html_operations(lignes: list[dict], criteres: list[str], date_mode: str,
     avec_solde = any("solde_courant" in t for t in lignes)
 
     suffixe = f" — {_esc(compte)}" if compte else ""
-    H = [f"<h1>📒 Pécule — Opérations{suffixe}</h1>"]
+    # Ni émoji ni coche dans un document imprimé : en PDF, l'icône du titre
+    # sortait énorme et la coche « pointée » disparaissait (31-12-2026).
+    H = [f"<h1>Pécule — Opérations{suffixe}</h1>"]
     H.append("<p>" + "<br>".join(_esc(c) for c in criteres) + "</p>")
     quelle_date = "date de valeur" if en_valeur else "date d'opération"
     H.append(f"<p><i>{pluriel(len(lignes), 'opération', 'opérations')}, "
-             f"datées à la {quelle_date}. ✔ = opération pointée.</i></p>")
+             f"datées à la {quelle_date}.</i></p>")
 
     # <thead> : Qt répète la ligne de titres en haut de chaque page.
     H.append('<table cellpadding="4" cellspacing="0" width="100%" border="0">'
              f'<thead><tr bgcolor="{FOND_ENTETE}">'
-             '<td><b>P</b></td><td><b>Date</b></td><td><b>Libellé</b></td>'
+             '<td><b>Pointage</b></td><td><b>Date</b></td><td><b>Libellé</b></td>'
              '<td><b>Catégorie</b></td><td align="right"><b>Débit</b></td>'
              '<td align="right"><b>Crédit</b></td>'
              + ('<td align="right"><b>Solde</b></td>' if avec_solde else "")
@@ -199,7 +201,7 @@ def html_operations(lignes: list[dict], criteres: list[str], date_mode: str,
     for t in lignes:
         m = t.get("montant", 0) or 0
         if t.get("pointee"):
-            p = "✔"
+            p = "pointée"
         elif t.get("prevue"):
             p = "prévue"
         else:
@@ -375,7 +377,7 @@ class ApercuBilan(FenetreApercu):
         suffixe = f" — {_esc(compte)}" if compte else ""
         quelle_date = ("date de valeur" if vue_bilan.date_mode == "valeur"
                        else "date d'opération")
-        H = [f"<h1>📒 Pécule — Bilan{suffixe}</h1>",
+        H = [f"<h1>Pécule — Bilan{suffixe}</h1>",
              f"<p>Période : {_esc(period_label(self.periode))}<br>"
              f"<i>Opérations datées à la {quelle_date}. Généré le "
              f"{fmt_date_fr(date.today().isoformat())}.</i></p>"]

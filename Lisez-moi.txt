@@ -28,6 +28,7 @@ NOUVEAUTÉS DEPUIS LA VERSION PUBLIÉE 1.42.29
 - Le lien sous la liste « Compte » s'appelle « Soldes des comptes », comme la fenêtre qu'il ouvre.
 - Un compte sans aucune opération invite à importer un relevé (bouton « Importer un relevé », en haut de l'écran), dans le Bilan, le Budget et les Catégories.
 - L'export vers une autre installation et « Enregistrer en PDF » proposent votre dossier Documents.
+- Documents enregistrés en PDF : l'icône du titre ne couvre plus le nom « Pécule » (Bilan, rapport du mois), et la liste des opérations écrit « pointée » en toutes lettres, à la place d'une coche qui disparaissait.
 - Le bandeau de gauche n'est plus rogné quand sa barre de défilement apparaît (petit écran, grande taille de texte).
 
 Application Windows GRATUITE et open source (licence MIT) de gestion de
