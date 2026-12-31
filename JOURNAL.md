@@ -1,5 +1,12 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 31-12-2026 (2) — Sortie 1.43.16 refaite avec la correction des PDF
+
+**Fait.** La correction des documents PDF (icône du titre énorme, coche « pointée » disparue), faite le jour même sur `prochaine-version`, est reprise seule dans `main` ; rien d'autre de cette branche n'entre dans la sortie. Lisez-moi, historique et notes de version complétés. Programme, archive et installeur reconstruits, empreinte reportée dans Scoop et Winget. Contrôle de publication : 1779 tests sur 1779, 10 pages et 42 fenêtres ouvertes ; seul point bloquant, les quatre anciens messages de commit déjà publics.
+**Essayé.** 1.42.29 posée puis mise à jour par le nouvel installeur (60 opérations intactes), désinstallation, archive comparée fichier par fichier, installation Scoop depuis le PC. Installée chez l'auteur : titre vérifié, données identiques.
+**Pourquoi.** Décision de l'auteur : le défaut existe aussi dans la 1.42.29 publique, autant le corriger tout de suite. Le numéro 1.43.16 est gardé par exception : il n'a jamais été publié et les annonces déjà prêtes le citent.
+**Reste.** Nouvel installeur à déposer sur VirusTotal avant la mise en ligne (l'analyse du 29-12 portait sur l'ancien fichier). Publier le 01-01-2027. Rien poussé.
+
 ## 31-12-2026 — Version suivante : Bilan plus clair et plus court, saisie guidée
 
 **Fait.** Sur la branche `prochaine-version`, tests d'abord. **Indicateurs** : le Bilan sépare « Aujourd'hui » de la période choisie et dit quelle date il emploie ; « Solde en banque » porte le même nom partout ; l'écran Opérations montre « Pas encore en banque » entre ce solde et le « Solde final » ; le taux d'épargne montre son calcul et la part des virements internes. **Bilan** : textes raccourcis, détail de la période avant les douze mois, les deux graphiques côte à côte. **Saisie** : l'indispensable d'abord, le reste derrière « Plus d'options », montant et libellé cerclés tant qu'ils sont vides. Notice et impression suivent.
