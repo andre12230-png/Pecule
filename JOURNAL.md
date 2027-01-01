@@ -4,6 +4,7 @@
 
 **Fait.** À partir du code public (1.43.16) : page `docs/signature.html`, textes du README et du site, liens « Signature » ; recette `.github/workflows/fabrication.yml`, lancée à la main seulement, sans droit d'écriture ; nouvelle icône dessinée par `outils/dessiner_icone.py`. Le programme lui-même n'est pas modifié.
 **Pourquoi.** SignPath Foundation demande une page publique sur la signature, une fabrication vérifiable et des composants sous licence libre. L'icône précédente venait d'une banque d'icônes à la licence inconnue.
+**Vérifié.** 1793 tests sur 1793, sur le PC et sur les machines de GitHub (essai dans un dépôt privé). Programme, installeur et archive fabriqués, programme ouvert une fois ; installeur non essayé.
 **Reste.** La demande n'est pas envoyée et aucune version n'est signée. La 1.42.29 reste la version proposée. À la réunion avec la version suivante, ajouter à la recette les licences et le module de chiffrement (un test le rappelle). Captures et vidéo du site : elles montrent encore l'ancienne icône.
 
 ## 31-12-2026 (5) — Version suivante : reconnaître le compte à l'import
