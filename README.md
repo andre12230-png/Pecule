@@ -111,7 +111,8 @@ winget install --id andre12230-png.Pecule
 
 **Code signing policy**
 
-No release is signed yet; an application is being prepared. Free code signing
+No release is signed yet; an application was submitted on 1 January 2027 and is
+awaiting a reply. Free code signing
 provided by [SignPath.io](https://signpath.io/), certificate by
 [SignPath Foundation](https://signpath.org/). Author, reviewer and approver:
 [andre12230-png](https://github.com/andre12230-png). This program will not
@@ -634,8 +635,8 @@ vous les enregistrez, sous le nom que vous choisissez.
 
 ## Signature du programme
 
-Aucune version de Pécule n'est encore signée. Une demande auprès de SignPath
-Foundation est en préparation : signature gratuite fournie par
+Aucune version de Pécule n'est encore signée. Une demande a été envoyée à SignPath
+Foundation le 1er janvier 2027, réponse attendue : signature gratuite fournie par
 [SignPath.io](https://signpath.io/), certificat de
 [SignPath Foundation](https://signpath.org/). Rôles, fabrication et vérification :
 [Signature du programme](https://andre12230-png.github.io/Pecule/signature.html).
