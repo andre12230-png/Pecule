@@ -1,0 +1,78 @@
+# GitHub fabrique Pécule (programme, archive, installeur) et lance les tests.
+#
+# Se lance à la main seulement : onglet Actions, « Fabrication », bouton
+# « Run workflow ». Ne publie rien et ne signe rien : les fichiers produits
+# restent attachés à l'exécution, puis disparaissent au bout de 14 jours.
+name: Fabrication
+
+on:
+  workflow_dispatch:
+
+# Lecture seule : cette recette ne peut rien modifier dans le dépôt.
+permissions:
+  contents: read
+
+env:
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  fabriquer:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.11"
+      - name: Installer les outils aux versions exactes
+        run: python -m pip install --disable-pip-version-check -r outils/versions-fabrication.txt
+      - name: Fabriquer le programme
+        run: python outils/fabriquer_github.py
+      - name: Fabriquer l'installeur et l'archive
+        run: |
+          python outils/faire_installeur.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python outils/faire_archive.py
+      - name: Ouvrir le programme une fois, dossier de données à part
+        timeout-minutes: 3
+        run: |
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP "donnees-essai"
+          New-Item -ItemType Directory -Force $env:LOCALAPPDATA | Out-Null
+          $copie = Join-Path $env:RUNNER_TEMP "copie-essai"
+          Copy-Item -Recurse dist\Pecule $copie
+          $p = Start-Process (Join-Path $copie "Pecule.exe") -PassThru
+          Start-Sleep 25
+          $p.Refresh()
+          if ($p.HasExited) { Write-Host "Fermé tout seul, code $($p.ExitCode)"; exit 1 }
+          Write-Host "Titre de la fenêtre : $($p.MainWindowTitle)"
+          Stop-Process -Id $p.Id
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pecule-essai-non-signe
+          path: |
+            dist/Pecule-Setup.exe
+            dist/Pecule-*-win64.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  tests:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.11"
+      - run: python -m pip install --disable-pip-version-check -r outils/versions-fabrication.txt
+      - name: Lancer toute la suite de tests
+        run: python -m pytest -q --durations=5 --junitxml=resultats-tests.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: resultats-tests
+          path: resultats-tests.xml
+          retention-days: 14

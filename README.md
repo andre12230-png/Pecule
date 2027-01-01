@@ -109,6 +109,19 @@ version may lag a few days behind the latest release):
 winget install --id andre12230-png.Pecule
 ```
 
+**Code signing policy**
+
+No release is signed yet; an application is being prepared. Free code signing
+provided by [SignPath.io](https://signpath.io/), certificate by
+[SignPath Foundation](https://signpath.org/). Author, reviewer and approver:
+[andre12230-png](https://github.com/andre12230-png). This program will not
+transfer any information to other networked systems unless specifically requested
+by the user or the person installing or operating it. Details:
+[code signing policy](https://andre12230-png.github.io/Pecule/signature.html#english),
+[privacy policy](https://andre12230-png.github.io/Pecule/confidentialite.html).
+
+**Requirements and licence**
+
 Requires Python ≥ 3.9 (developed and tested on 3.13 / 3.14). Licensed under
 **MIT**. Windows 10/11 is the primary target, but the code is pure Python + Qt
 and runs on Linux and macOS.
@@ -362,6 +375,12 @@ depuis le `--specpath` et non depuis le dossier courant.
 Le point d'entrée reste `pecule.py` : PyInstaller suit l'import du package
 et embarque automatiquement tout `comptesbudget/`.
 
+GitHub peut aussi fabriquer le programme, l'installeur et l'archive sur ses
+propres machines, à partir de ce code et de versions d'outils fixées
+([`versions-fabrication.txt`](outils/versions-fabrication.txt)). Cette
+[fabrication](.github/workflows/fabrication.yml) se lance à la main et ne publie
+rien. Les versions publiées jusqu'ici ont été fabriquées sur le PC de l'auteur.
+
 ---
 
 ## Architecture du projet
@@ -458,11 +477,15 @@ outils/
 ├── captures_promo.py       Refabrique les captures de docs/media/ à partir
 │                           d'une base de démonstration inventée
 ├── couverture.py           Refabrique les images de couverture de docs/media/
+├── dessiner_icone.py       Dessine l'icône (Budget.ico) et le logo du site
+├── fabriquer_github.py     Fabrique le programme sur les machines de GitHub
 ├── faire_archive.py        Fabrique le .zip de la release et son empreinte
 ├── faire_installeur.py     Fabrique l'installeur Pecule-Setup.exe
-├── nettoyer_icone.py       Retire le damier presque invisible de l'icône
 ├── pecule.iss              Recette de l'installeur (Inno Setup 6)
-└── version_exe.py          Écrit les informations de version de l'exécutable
+├── version_exe.py          Écrit les informations de version de l'exécutable
+└── versions-fabrication.txt  Versions exactes des outils, pour GitHub
+
+.github/workflows/         Fabrication par GitHub, lancée à la main
 
 tests/                     Suite pytest : couche métier et smoke tests de l'UI
 docs/                      Site de présentation, publié par GitHub Pages
@@ -470,6 +493,7 @@ docs/                      Site de présentation, publié par GitHub Pages
 ├── import-csv.html        Aide à l'import, plus une page par banque
 ├── import-csv-problemes.html
 ├── confidentialite.html
+├── signature.html         Signature du programme (Code signing policy)
 ├── sitemap.xml
 └── media/                 Logo et captures d'écran
 
@@ -605,6 +629,17 @@ vous les enregistrez, sous le nom que vous choisissez.
   ```bash
   ruff check --select F comptesbudget
   ```
+
+---
+
+## Signature du programme
+
+Aucune version de Pécule n'est encore signée. Une demande auprès de SignPath
+Foundation est en préparation : signature gratuite fournie par
+[SignPath.io](https://signpath.io/), certificat de
+[SignPath Foundation](https://signpath.org/). Rôles, fabrication et vérification :
+[Signature du programme](https://andre12230-png.github.io/Pecule/signature.html).
+Données : [politique de confidentialité](https://andre12230-png.github.io/Pecule/confidentialite.html).
 
 ---
 

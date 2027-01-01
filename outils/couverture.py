@@ -37,10 +37,7 @@ from PySide6.QtGui import (QColor, QFont, QImage, QLinearGradient,  # noqa: E402
 from PySide6.QtWidgets import QApplication                          # noqa: E402
 
 # Le fond : un bleu marine profond, volontairement plus sombre que le logo.
-# Le lien du sac est un #2d4fb3 presque identique au #2B4EAE utilisé ici
-# auparavant — 1,03 de rapport de contraste, autant dire invisible : le haut du
-# sac se fondait dans le fond. Ces deux bleus-ci le détachent nettement (2,15 et
-# 2,38) sans toucher au logo, et font mieux ressortir le texte blanc.
+# Le sac et le jeton s'en détachent, et le texte blanc y ressort bien.
 BLEU_FONCE = QColor("#0A1740")
 BLEU_MOYEN = QColor("#0F2050")
 BLANC = QColor("#FFFFFF")
@@ -65,37 +62,6 @@ FORMATS = [
 ]
 
 
-# Les trois couleurs franches du logo (bleu foncé du jeton, bleu clair du sac,
-# lavande des reflets). Le fichier logo.png porte un damier presque invisible,
-# reste du fond « transparent » de l'outil qui l'a dessiné : sur la page
-# blanche du site il ne se voit pas, sur le fond bleu nuit de ces images si
-# (constat du 02/10/2026).
-COULEURS_LOGO = [QColor("#2d4fb3"), QColor("#85aeff"), QColor("#dfe4f9")]
-# En dessous de cette opacité (sur 255), un pixel fait partie du damier.
-SEUIL_DAMIER = 40
-
-
-def nettoyer_logo(logo: QImage) -> QImage:
-    """Retire le damier du logo, sans toucher au fichier lui-même.
-
-    Les pixels presque transparents deviennent transparents ; les autres
-    reprennent la plus proche des trois couleurs du logo, en gardant leur
-    opacité (les bords restent lisses)."""
-    img = logo.convertToFormat(QImage.Format_ARGB32)
-    for y in range(img.height()):
-        for x in range(img.width()):
-            c = img.pixelColor(x, y)
-            if c.alpha() <= SEUIL_DAMIER:
-                img.setPixelColor(x, y, QColor(0, 0, 0, 0))
-                continue
-            proche = min(COULEURS_LOGO, key=lambda r: (
-                (r.red() - c.red()) ** 2 + (r.green() - c.green()) ** 2
-                + (r.blue() - c.blue()) ** 2))
-            img.setPixelColor(x, y, QColor(proche.red(), proche.green(),
-                                           proche.blue(), c.alpha()))
-    return img
-
-
 def dessiner(fmt: dict, chemin_logo: str) -> QImage:
     largeur, hauteur = fmt["l"], fmt["h"]
     img = QImage(largeur, hauteur, QImage.Format_ARGB32)
@@ -110,12 +76,11 @@ def dessiner(fmt: dict, chemin_logo: str) -> QImage:
     degrade.setColorAt(1.0, BLEU_FONCE)
     p.fillRect(0, 0, largeur, hauteur, degrade)
 
-    # Le logo du projet — un sac d'argent frappé d'un €.
+    # Le logo du projet, dessiné par outils/dessiner_icone.py.
     logo = QImage(chemin_logo)
     if logo.isNull():
         p.end()
         raise SystemExit(f"Logo introuvable ou illisible : {chemin_logo}")
-    logo = nettoyer_logo(logo)
     cote = fmt["logo"]
     logo = logo.scaled(cote, cote, Qt.KeepAspectRatio, Qt.SmoothTransformation)
     p.drawImage((largeur - logo.width()) // 2, fmt["logo_y"], logo)

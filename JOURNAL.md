@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 01-01-2027 — Code public : préparation de la signature
+
+**Fait.** À partir du code public (1.43.16) : page `docs/signature.html`, textes du README et du site, liens « Signature » ; recette `.github/workflows/fabrication.yml`, lancée à la main seulement, sans droit d'écriture ; nouvelle icône dessinée par `outils/dessiner_icone.py`. Le programme lui-même n'est pas modifié.
+**Pourquoi.** SignPath Foundation demande une page publique sur la signature, une fabrication vérifiable et des composants sous licence libre. L'icône précédente venait d'une banque d'icônes à la licence inconnue.
+**Reste.** La demande n'est pas envoyée et aucune version n'est signée. La 1.42.29 reste la version proposée. À la réunion avec la version suivante, ajouter à la recette les licences et le module de chiffrement (un test le rappelle). Captures et vidéo du site : elles montrent encore l'ancienne icône.
+
 ## 31-12-2026 (5) — Version suivante : reconnaître le compte à l'import
 
 **Fait.** Sur la branche `prochaine-version`, tests d'abord. Pécule lit le numéro du compte dans le relevé (OFX, QIF, CSV sans titres), sinon dans le nom du fichier, et le retient (`reconnaissance_compte.py`). Relevé d'un autre compte : il prévient avant d'importer ; numéro jamais vu : il demande une fois à quel compte il appartient, et peut créer ce compte (`ui/compte_du_releve.py`) ; pas de numéro : il prévient si au moins trois opérations sont déjà dans un autre compte. « Ne pas importer » est le bouton par défaut. Le compte rendu nomme le compte rempli, chaque fichier d'un lot va dans le sien. « Mes comptes » montre les numéros et sait les oublier. Notice et README complétés.

@@ -160,11 +160,15 @@ outils/
 ├── captures_promo.py       Refabrique les captures de docs/media/ à partir
 │                           d'une base de démonstration inventée
 ├── couverture.py           Refabrique les images de couverture de docs/media/
+├── dessiner_icone.py       Dessine l'icône (Budget.ico) et le logo du site
+├── fabriquer_github.py     Fabrique le programme sur les machines de GitHub
 ├── faire_archive.py        Fabrique le .zip de la release et son empreinte
 ├── faire_installeur.py     Fabrique l'installeur Pecule-Setup.exe
-├── nettoyer_icone.py       Retire le damier presque invisible de l'icône
 ├── pecule.iss              Recette de l'installeur (Inno Setup 6)
-└── version_exe.py          Écrit les informations de version de l'exécutable
+├── version_exe.py          Écrit les informations de version de l'exécutable
+└── versions-fabrication.txt  Versions exactes des outils, pour GitHub
+
+.github/workflows/         Fabrication par GitHub, lancée à la main
 
 tests/                     Suite pytest : couche métier et smoke tests de l'UI
 docs/                      Site de présentation, publié par GitHub Pages
@@ -172,6 +176,7 @@ docs/                      Site de présentation, publié par GitHub Pages
 ├── import-csv.html        Aide à l'import, plus une page par banque
 ├── import-csv-problemes.html
 ├── confidentialite.html
+├── signature.html         Signature du programme (Code signing policy)
 ├── sitemap.xml
 └── media/                 Logo et captures d'écran
 
