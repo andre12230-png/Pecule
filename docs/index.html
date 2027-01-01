@@ -52,7 +52,7 @@
   "applicationCategory": "FinanceApplication",
   "applicationSubCategory": "Logiciel de comptabilité personnelle",
   "operatingSystem": "Windows 10, Windows 11",
-  "softwareVersion": "1.43.16",
+  "softwareVersion": "1.42.29",
   "inLanguage": "fr-FR",
   "datePublished": "2026-08-27",
   "isAccessibleForFree": true,
@@ -79,11 +79,8 @@
   ],
   "featureList": [
     "Suivi des opérations bancaires et pointage",
-    "Affichage des opérations sur une période au choix",
     "Budgets mensuels par catégorie avec alertes",
     "Catégorisation automatique par règles",
-    "Ventilation d'une opération entre plusieurs catégories",
-    "Factures jointes aux opérations",
     "Prévisionnel des opérations récurrentes",
     "Import des relevés bancaires français aux formats CSV, OFX et QIF",
     "Plusieurs comptes bancaires dans la même application",
@@ -109,9 +106,6 @@
   header{background:linear-gradient(135deg,#1F3A6B,#2E5C9E);color:#fff;
          padding:54px 0 46px;text-align:center}
   header h1{margin:0;font-size:2.5rem;letter-spacing:.5px}
-  /* Le logo est bleu : posé sur une pastille blanche pour se détacher du bandeau. */
-  header .logo{width:58px;height:58px;padding:6px;margin-right:14px;background:#fff;
-               border-radius:14px;vertical-align:middle}
   header .sub{font-size:1.15rem;opacity:.95;margin:10px auto 0;max-width:620px}
   .badges{margin:18px 0 26px}
   .badges img{height:20px;margin:0 3px;vertical-align:middle}
@@ -152,9 +146,9 @@
 
 <header>
   <div class="wrap">
-    <h1><img class="logo" src="media/logo.png" alt="" width="58" height="58">Pécule</h1>
-    <p class="sub">Un logiciel gratuit pour tenir vos comptes et votre budget sur votre PC Windows.
-    <b>Hors ligne, sans compte, sans abonnement.</b></p>
+    <h1>💰 Pécule</h1>
+    <p class="sub">Un logiciel gratuit pour tenir vos comptes personnels et préparer votre budget
+    sur Windows, sans abonnement ni compte en ligne.</p>
     <div class="badges">
       <img src="https://badgen.net/github/assets-dl/andre12230-png/Pecule?label=t%C3%A9l%C3%A9chargements&color=green" alt="Téléchargements">
       <img src="https://badgen.net/github/release/andre12230-png/Pecule/stable?label=version&amp;color=blue" alt="Version">
@@ -173,6 +167,19 @@
 
 <div class="wrap">
 
+  <!-- Avis provisoire (01-01-2027) : à retirer quand Microsoft aura levé l'alerte. -->
+  <div class="warn" id="avis-1-43-16" style="margin-top:34px">
+    <p style="margin-top:0"><b>La version proposée ici est la 1.42.29.</b> La version 1.43.16, parue le
+    1<sup>er</sup> janvier 2027, n'est plus conseillée pour l'instant : Microsoft Defender la prend pour un
+    virus et peut supprimer le programme. C'est très probablement une fausse alerte ; elle est signalée à
+    Microsoft, et nous attendons sa réponse.</p>
+    <ul style="margin:0;padding-left:22px">
+      <li><b>Votre 1.43.16 fonctionne ?</b> Ne changez rien et ne réinstallez pas Pécule.</li>
+      <li><b>Pécule ne s'ouvre plus après la mise à jour ?</b> Installez la 1.42.29 avec le bouton
+      ci-dessus. Vos comptes sont rangés à part : ils restent en place.</li>
+    </ul>
+  </div>
+
   <div class="chips">
     <span class="chip">💶 100 % gratuit</span>
     <span class="chip">🇫🇷 En français uniquement</span>
@@ -183,7 +190,7 @@
 
   <section>
     <h2>Aperçu</h2>
-    <!-- Vidéo de présentation (1 min 23) : rien ne se lance tout seul, l'affiche s'affiche d'abord -->
+    <!-- Vidéo de présentation (1 min 09) : rien ne se lance tout seul, l'affiche s'affiche d'abord -->
     <video id="video" controls preload="metadata" poster="media/video-affiche.jpg"
            style="width:100%;border:1px solid var(--bord);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.10);margin-bottom:16px">
       <source src="media/pecule-presentation.mp4" type="video/mp4">
@@ -196,7 +203,7 @@
       <img src="media/promo_2_operations.png" alt="Liste des opérations" style="width:100%;border:1px solid var(--bord);border-radius:8px">
       <img src="media/promo_4_previsionnel.png" alt="Prévisionnel des opérations récurrentes" style="width:100%;border:1px solid var(--bord);border-radius:8px">
     </div>
-    <p style="text-align:center;color:var(--gris);font-size:.85rem;margin-top:8px">Vidéo et captures avec des données d'exemple. La vidéo est aussi <a href="https://youtu.be/2Uxu9LOY1nc">sur YouTube</a>.</p>
+    <p style="text-align:center;color:var(--gris);font-size:.85rem;margin-top:8px">Vidéo et captures avec des données d'exemple.</p>
   </section>
 
   <section>
@@ -206,14 +213,11 @@
     donnée ne quitte votre ordinateur.</p>
     <div class="grid">
       <div class="card"><h3>📋 Suivi des opérations</h3><p>Saisie manuelle ou import de vos <a href="import-csv.html">relevés bancaires — CSV, OFX ou QIF</a>. Les colonnes sont reconnues par leur nom, quelle que soit la banque.</p></div>
-      <div class="card"><h3>🗓 Période au choix</h3><p>Affichez vos opérations entre deux dates, ou d'un clic : 30 derniers jours, trimestre précédent… L'export et l'impression suivent.</p></div>
-      <div class="card"><h3>✂ Ventilation</h3><p>Un ticket de supermarché mêle alimentation, hygiène et maison ? Répartissez-le entre plusieurs catégories : chaque budget compte sa part.</p></div>
-      <div class="card"><h3>📎 Factures jointes</h3><p>Attachez une facture à une opération, ou reliez tout un dossier d'un coup d'après la date, le montant et le magasin écrits dans le nom des fichiers.</p></div>
       <div class="card"><h3>🧠 Catégorisation automatique</h3><p>Des règles classent vos opérations toutes seules au fil des imports.</p></div>
       <div class="card"><h3>🎯 Budgets mensuels</h3><p>Un budget par catégorie, avec barres de progression vertes / oranges / rouges.</p></div>
       <div class="card"><h3>🔮 Prévisionnel</h3><p>Déclarez vos opérations récurrentes (loyer, salaire, abonnements) et anticipez les mois à venir.</p></div>
       <div class="card"><h3>📅 Échéances du mois</h3><p>Créez d'un clic tout ce qui doit être débité ou encaissé dans le mois. L'import les complète ensuite avec la vraie ligne du relevé, sans doublon.</p></div>
-      <div class="card"><h3>🖨 Rapports mensuels</h3><p>Une synthèse imprimable ou exportable en PDF, mois par mois. La liste des opérations et le Bilan s'impriment aussi.</p></div>
+      <div class="card"><h3>🖨 Rapports mensuels</h3><p>Une synthèse imprimable ou exportable en PDF, mois par mois.</p></div>
       <div class="card"><h3>✔ Rapprochement bancaire</h3><p>Pointez vos opérations pour retrouver à l'euro près le solde de votre relevé.</p></div>
       <div class="card"><h3>💳 Débit différé</h3><p>L'encours de la carte est suivi à part : il n'entre dans votre solde bancaire qu'au jour du prélèvement, comme à la banque. Une phrase dit ce que le mois vous laisse une fois tout payé, achats carte compris — ou ce qu'il manque.</p></div>
       <div class="card"><h3>🏦 Plusieurs comptes</h3><p>Compte courant, livret, compte joint : chacun garde ses opérations, ses budgets et son solde de départ. Vos règles et vos catégories, elles, servent partout. Un récapitulatif les rassemble d'un coup d'œil.</p></div>
@@ -235,8 +239,7 @@
     (rubrique « Assets » de la page) : décompressez-le où vous voulez (gardez tout le dossier ensemble), puis
     double-cliquez sur <code>Pecule.exe</code>. Vos données vont au même endroit qu'avec l'installeur,
     dans votre dossier personnel. Pour un usage <b>portable</b> (sur une clé USB), fermez Pécule et
-    copiez à côté de <code>Pecule.exe</code> votre <code>comptes.db</code> et, s'il existe, le dossier
-    <code>pieces</code> (vos factures jointes) : ce sont alors ceux-là qui servent.</p>
+    copiez votre <code>comptes.db</code> à côté de <code>Pecule.exe</code> : c'est alors celui-là qui sert.</p>
     <p>Vous connaissez <b>Winget</b>, le gestionnaire d'applications intégré à Windows&nbsp;10 et&nbsp;11 ?
     Une seule commande suffit, dans le Terminal :
     <code>winget install --id andre12230-png.Pecule</code>. Pour mettre à jour ensuite :
@@ -247,7 +250,7 @@
     <a href="exemples/releve-exemple.csv" download>relevé d'exemple</a> : trois mois
     d'opérations inventées, pour voir les budgets, les graphiques et le prévisionnel sans
     toucher à vos vrais comptes. Quand vous passez à vos vrais comptes, créez votre compte
-    dans <code>Mes comptes</code>, puis supprimez celui de l'essai depuis le même bouton :
+    dans <code>🏦 Mes comptes</code>, puis supprimez celui de l'essai depuis le même bouton :
     ses opérations partent avec lui.</p>
     <p>Un souci à l'installation ? <a href="#avis">Dites-le en deux minutes</a> : c'est ainsi que Pécule s'améliore.</p>
     <p><b>Configuration requise :</b> Windows 10 ou 11 (64 bits).</p>
@@ -344,26 +347,13 @@
 
   <section>
     <h2>Confidentialité</h2>
-    <p>Toutes vos données restent <b>sur votre ordinateur</b>, dans un seul dossier
-    — rangé dans votre dossier personnel, ou à côté de l'application en usage portable. Vos
-    comptes sont dans le fichier <code>comptes.db</code>, vos factures jointes dans le
-    sous-dossier <code>pieces/</code>. <b>Rien n'est envoyé en ligne :</b> l'application ne fait aucun accès
+    <p>Toutes vos données restent <b>sur votre ordinateur</b>, dans un seul fichier
+    <code>comptes.db</code> — rangé dans votre dossier personnel, ou à côté de l'application
+    en usage portable. <b>Rien n'est envoyé en ligne :</b> l'application ne fait aucun accès
     réseau, ne crée aucun compte et ne se connecte jamais à votre banque. Une sauvegarde
     quotidienne automatique est créée dans un sous-dossier <code>sauvegardes/</code>.</p>
     <p><a href="confidentialite.html"><b>Politique de confidentialité complète</b></a> —
     quelles données sont traitées, où elles sont stockées, et comment tout effacer.</p>
-  </section>
-
-  <section id="comment-pecule-est-fait">
-    <h2>Comment Pécule est fait</h2>
-    <p>Pécule est le projet d'une seule personne, qui n'écrit pas le code elle-même :
-    <b>le code est écrit par <a href="https://claude.com/claude-code">Claude Code</a></b>,
-    l'assistant de programmation de la société Anthropic, sous la direction de l'auteur.
-    L'auteur décide de ce qui est construit, essaie chaque version sur ses propres comptes
-    avant de la publier, et répond lui-même aux messages des utilisateurs. Chaque
-    modification passe par plus d'un millier de tests automatiques.</p>
-    <p>Le code est public : chacun peut le lire sur
-    <a href="https://github.com/andre12230-png/Pecule">GitHub</a>.</p>
   </section>
 
 </div>

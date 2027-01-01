@@ -69,7 +69,7 @@
   colonnes par leur nom, quel que soit l'établissement, du moment que le fichier
   respecte les trois règles ci-dessous.</p>
 
-  <p>Pour importer : bouton <code>Importer un relevé</code>, en haut à droite,
+  <p>Pour importer : bouton <code>📥 Importer un relevé</code> dans le menu de gauche,
   ou simplement <strong>glisser-déposer</strong> un ou plusieurs fichiers sur la
   fenêtre.</p>
 
@@ -112,10 +112,6 @@
   <strong>date</strong> et le mot <strong>libellé</strong>, et considère que c'est
   l'en-tête. Tout ce qui précède — nom de l'agence, numéro de compte, solde,
   lignes vides — est ignoré sans que vous ayez à le supprimer.</p>
-  <p>Deux exceptions, reconnues telles quelles : le relevé CSV de <strong>LCL</strong>,
-  qui n'a pas de ligne de titres
-  (<a href="import-csv-problemes.html">voir la page des problèmes</a>), et l'export de
-  <strong>Qonto</strong>, dont les colonnes portent d'autres noms. N'y changez rien.</p>
 
   <pre>Numero de compte;12345678901
 Solde au 31/01/2026;1 234,56
@@ -162,10 +158,6 @@ Date;Libelle;Montant;Pointage operation
   espaces insécables sont retirés, et un <code>+</code> en tête est toléré. Ainsi
   <code>-1 234,56</code>, <code>-1234.56</code> et <code>+2 150,00</code> sont tous
   compris.</p>
-
-  <p>Un cas à surveiller : trois chiffres après une seule virgule ou un seul point.
-  <code>1,250</code> est lu comme 1 250 €, pas comme 1,25 €. L'opération est importée,
-  et le compte rendu vous demande de la vérifier.</p>
 
   <p>Une case vide vaut zéro. En revanche, un montant <strong>impossible à lire</strong>
   n'est jamais enregistré à 0 € en silence : la ligne est écartée et comptée à part
@@ -223,20 +215,18 @@ Date;Libelle;Montant;Pointage operation
 <section>
   <h2>Le compte rendu d'import</h2>
 
-  <p>À la fin, Pécule écrit ce qu'il a fait, en quelques phrases. Les deux premières
-  sont toujours là ; les autres n'apparaissent que si elles servent. Elles méritent un
-  coup d'œil : c'est là qu'on repère un fichier mal exporté.</p>
+  <p>À la fin, Pécule affiche six chiffres. Ils méritent un coup d'œil : c'est là
+  qu'on repère un fichier mal exporté.</p>
 
   <div class="tableau">
   <table>
-    <tr><th>Ce que dit le compte rendu</th><th>Ce que cela signifie</th></tr>
-    <tr><td><strong>Opérations importées</strong></td><td>Nouvelles opérations enregistrées.</td></tr>
-    <tr><td><strong>Doublons ignorés</strong></td><td>Lignes du relevé déjà présentes, ignorées. Un gros chiffre est normal quand deux relevés se chevauchent.</td></tr>
-    <tr><td><strong>Lignes non importées</strong></td><td>Lignes écartées, faute de date ou de montant lisible. <strong>Si cette phrase apparaît, regardez votre fichier</strong> : il manque de vraies opérations.</td></tr>
-    <tr><td><strong>Opérations pointées automatiquement</strong></td><td>Opérations déjà en base que le relevé a confirmées comme passées en banque.</td></tr>
-    <tr><td><strong>Récapitulatifs de débit différé écartés</strong></td><td>Lignes de total de débit différé écartées.</td></tr>
-    <tr><td><strong>Opérations saisies d'avance rattachées</strong></td><td>Échéances prévues, ou opérations saisies à la main, que la ligne réelle est venue compléter.</td></tr>
-    <tr><td><strong>Montants à trois chiffres après la virgule</strong></td><td>Montants lus comme des milliers (<code>1,250</code> compte pour 1 250 €), à vérifier dans le relevé.</td></tr>
+    <tr><th>Chiffre</th><th>Ce qu'il signifie</th></tr>
+    <tr><td><strong>Importées</strong></td><td>Nouvelles opérations enregistrées.</td></tr>
+    <tr><td><strong>Doublons</strong></td><td>Lignes du relevé déjà présentes, ignorées. Un gros chiffre est normal quand deux relevés se chevauchent.</td></tr>
+    <tr><td><strong>Illisibles</strong></td><td>Lignes écartées faute de montant lisible. <strong>Si ce nombre n'est pas nul, regardez votre fichier</strong> : il manque de vraies opérations.</td></tr>
+    <tr><td><strong>Pointées</strong></td><td>Opérations déjà en base que le relevé a confirmées comme passées en banque.</td></tr>
+    <tr><td><strong>Récapitulatifs</strong></td><td>Lignes de total de débit différé écartées.</td></tr>
+    <tr><td><strong>Rapprochées</strong></td><td>Échéances que vous aviez prévues et que la ligne réelle est venue compléter.</td></tr>
   </table>
   </div>
 

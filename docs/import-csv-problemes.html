@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mon relevé bancaire CSV ne s'importe pas — causes et solutions | Pécule</title>
-<meta name="description" content="En-tête CSV introuvable, relevé LCL refusé, dates refusées, montants illisibles, accents cassés, fichier Excel au lieu d'un CSV : les causes fréquentes d'un import de relevé bancaire qui échoue, et comment les corriger.">
+<meta name="description" content="En-tête CSV introuvable, dates refusées, montants illisibles, accents cassés, fichier Excel au lieu d'un CSV : les causes fréquentes d'un import de relevé bancaire qui échoue, et comment les corriger.">
 <link rel="canonical" href="https://andre12230-png.github.io/Pecule/import-csv-problemes.html">
 
 <meta property="og:type" content="article">
@@ -90,27 +90,6 @@
     <pre>Date;Libelle;Montant</pre>
     Les accents et les majuscules n'ont aucune importance, et vous pouvez conserver
     les autres colonnes.</div>
-    <p>Une exception : le relevé CSV de <strong>LCL</strong>, qui n'a jamais de
-    ligne de titres, est reconnu tel quel. N'y ajoutez rien (voir le cas suivant).</p>
-  </div>
-
-  <div class="cas">
-    <h3>Relevé LCL : le fichier « T_cpte_… » est refusé</h3>
-    <p class="quoi">Le relevé CSV téléchargé chez LCL (son nom commence par
-    <code>T_cpte_</code>) est refusé avec un message qui commence par « Aucune
-    ligne de ce fichier ne nomme les colonnes ».</p>
-    <p>Ce relevé n'a pas de ligne de titres : ses colonnes sont toujours dans le même
-    ordre, et sa première et sa dernière ligne donnent le solde du compte au début et
-    à la fin de la période. Pécule le reconnaît à cette forme : il prend le libellé
-    dans la colonne des débits ou dans celle des crédits, garde le type d'opération
-    et la catégorie donnés par la banque, et écarte les deux lignes de solde, qui ne
-    sont pas des opérations.</p>
-    <p>Les versions <strong>antérieures à la 1.41.28</strong> refusaient ce fichier.
-    Avant la <strong>1.42.29</strong>, il l'était encore quand ses lignes de solde
-    sont plus courtes que les autres, ce que LCL fait parfois.</p>
-    <div class="sol"><strong>La solution :</strong> mettez Pécule à jour (1.42.29 ou
-    plus récente), puis importez le fichier <strong>tel que téléchargé</strong>, sans
-    le retoucher dans un tableur ni lui ajouter de ligne de titres.</div>
   </div>
 
   <div class="cas">
@@ -157,19 +136,17 @@
     (<code>2026-01-05</code>) est refusée ; chaque ligne concernée est écartée, et
     comptée dans le bilan de l'import.</p>
     <div class="sol"><strong>La solution :</strong> dans les deux cas, un passage par
-    le tableur. Réenregistrez en CSV point-virgule, et forcez le format des dates en
+    le tableau. Réenregistrez en CSV point-virgule, et forcez le format des dates en
     <em>JJ/MM/AAAA</em> avant d'enregistrer.</div>
   </div>
 
   <div class="cas">
     <h3>Le compte rendu annonce des lignes « illisibles »</h3>
-    <p class="quoi">Des opérations manquent, et le compte rendu parle de lignes « non
-    importées : date ou montant illisible ».</p>
-    <p>Pécule a bien vu ces lignes, mais n'a pas su interpréter leur date ou leur
-    montant. Plutôt que de les enregistrer à 0 € sans rien dire — ce qui fausserait vos
-    soldes en silence — il les écarte et vous le signale.</p>
-    <p>Pour la date, voyez le cas précédent. Pour le montant, en cause presque toujours :
-    un texte à la place d'un nombre (« néant »,
+    <p class="quoi">Des opérations manquent, et le chiffre « illisibles » n'est pas à zéro.</p>
+    <p>Pécule a bien lu ces lignes, mais n'a pas su interpréter leur montant. Plutôt
+    que de les enregistrer à 0 € sans rien dire — ce qui fausserait vos soldes en
+    silence — il les écarte et vous le signale.</p>
+    <p>En cause, presque toujours : un texte à la place d'un nombre (« néant »,
     « — »), ou une colonne « Débit » qui contient autre chose que des nombres.</p>
     <div class="sol"><strong>La solution :</strong> dans le tableur, mettez la colonne
     des montants au format nombre et retirez ce qui n'en est pas. Les espaces, la
@@ -231,7 +208,7 @@
   vaut la peine d'être signalé : c'est peut-être une particularité de votre banque
   qui mérite d'être prise en charge.
   Signalez-le dans le <a href="https://forms.cloud.microsoft/r/gBQcGGD33d">questionnaire
-  en ligne</a> (aussi par « Votre avis », dans le menu « Aide… » de Pécule) : deux minutes, sans
+  en ligne</a> (aussi par le bouton « 💬 Votre avis » de Pécule) : deux minutes, sans
   compte à créer. Indiquez votre banque et le format du fichier (CSV, OFX ou QIF).
   Pour un CSV, recopiez aussi <strong>la ligne des titres des colonnes</strong>, la
   première ligne du tableau (par exemple <code>Date;Libellé;Débit;Crédit</code>) :

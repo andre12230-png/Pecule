@@ -58,7 +58,7 @@
     <p class="sub">Pécule traite des données financières. Voici lesquelles, où elles
       sont conservées, et pourquoi elles ne quittent jamais votre ordinateur.</p>
     <p class="date">En vigueur depuis le 22 août 2026 · s'applique à la version 1.23.0 et aux suivantes
-      · relue le 29 décembre 2026 pour la version 1.43.16</p>
+      · relue le 10 septembre 2026 pour la version 1.34.0</p>
   </div>
 </header>
 
@@ -90,10 +90,6 @@
     <tr><td>Budgets mensuels par catégorie</td><td>Saisie</td></tr>
     <tr><td>Opérations récurrentes (loyer, abonnements…)</td><td>Saisie</td></tr>
     <tr><td>Règles de catégorisation automatique</td><td>Saisie</td></tr>
-    <tr><td>Factures jointes aux opérations (PDF ou images), à partir de la
-        version 1.43</td>
-        <td>Copie des fichiers que <em>vous</em> choisissez de joindre ; les
-            originaux ne sont pas touchés</td></tr>
   </table>
   </div>
 
@@ -109,10 +105,9 @@
 <section>
   <h2>2. Où ces données sont conservées</h2>
 
-  <p>Dans <strong>un seul dossier</strong>, sur le disque de votre ordinateur. Vos
-  comptes sont dans un fichier nommé <code>comptes.db</code>, au format SQLite ; les
-  copies de vos factures jointes, dans le sous-dossier <code>pieces</code>.
-  L'emplacement de ce dossier dépend de votre installation :</p>
+  <p>Dans <strong>un seul fichier</strong>, nommé <code>comptes.db</code>, au format
+  SQLite, sur le disque de votre ordinateur. Son emplacement dépend de votre
+  installation :</p>
 
   <ul>
     <li><strong>Installation normale</strong> (installeur ou archive <code>.zip</code>) : dans votre dossier personnel,
@@ -129,11 +124,6 @@
   touche que les copies datées faites par l'application : un fichier que vous auriez
   vous-même déposé dans ce dossier n'est jamais supprimé. Ce sont des fichiers
   ordinaires, sur votre disque.</p>
-
-  <p>Cette copie du jour ne contient pas les factures jointes ; la
-  <code>Sauvegarde externe</code> (menu <code>Mes données…</code>), elle, les emporte.
-  Une facture que vous retirez n'est pas effacée tout de suite : sa copie attend
-  environ treize mois dans <code>pieces\retirees</code>, puis elle est supprimée.</p>
 
   <p>Ces fichiers ne sont ni chiffrés ni protégés par mot de passe : ils sont protégés
   par votre session Windows, comme vos autres documents. Si votre ordinateur est
@@ -160,13 +150,13 @@
   <p>Vos données ne partent donc nulle part. Elles ne peuvent pas être vendues,
   analysées, ni consultées par un tiers, puisqu'elles ne quittent pas votre machine.</p>
 
-  <p>Deux entrées du menu <code>Aide…</code> donnent sur l'extérieur, et c'est vous qui les ouvrez. Dans les deux
+  <p>Deux boutons donnent sur l'extérieur, et c'est vous qui les ouvrez. Dans les deux
   cas, Pécule ne fait qu'ouvrir une page dans <strong>votre navigateur</strong> et ne
   lui transmet rien — ni vos opérations, ni votre solde, ni aucun identifiant :</p>
   <ul>
-    <li><code>Mise à jour</code> ouvre la page des versions publiées, ou le
+    <li><code>🔄 Mise à jour</code> ouvre la page des versions publiées, ou le
     téléchargement de l'installeur. Pécule ne télécharge rien lui-même ;</li>
-    <li><code>Votre avis</code> (depuis la version 1.34.0) ouvre un questionnaire.
+    <li><code>💬 Votre avis</code> (depuis la version 1.34.0) ouvre un questionnaire.
     Il copie dans le presse-papiers le numéro de version de Pécule et celui de
     Windows, que vous collez ou non. Deux semaines après la première utilisation,
     Pécule vous propose ce questionnaire une seule et unique fois. Ce que vous y
@@ -187,17 +177,12 @@
     <li><strong>Tout consulter et tout modifier</strong> : chaque opération, budget,
         récurrence ou règle est visible et modifiable dans l'application.</li>
     <li><strong>Supprimer</strong> : une opération à la fois, ou plusieurs d'un coup.</li>
-    <li><strong>Tout exporter</strong> : le bouton <code>Exporter vers une autre installation…</code> (Paramètres, partie « Avancé ») écrit
+    <li><strong>Tout exporter</strong> : le bouton <code>Exporter vers une autre installation…</code> (⚙️ Paramètres, partie « Avancé ») écrit
         l'intégralité de vos données dans un fichier lisible, à l'endroit que vous
         choisissez. Rien n'est envoyé nulle part.</li>
-    <li><strong>Tout effacer définitivement</strong> : fermez l'application, puis
-        supprimez le dossier <code>%LOCALAPPDATA%\Pecule</code> en entier. En usage
-        portable, supprimez à côté de <code>Pecule.exe</code> le fichier
-        <code>comptes.db</code>, les dossiers <code>pieces</code> et
-        <code>sauvegardes</code>, et, s'ils existent, <code>mots-perso.txt</code> et
-        <code>pecule-erreurs.log</code>. Il ne reste que des préférences d'affichage dans Windows (thème, taille du texte,
-        tri, derniers dossiers ouverts), et les copies que vous auriez faites
-        vous-même ailleurs, par exemple sur une clé USB.</li>
+    <li><strong>Tout effacer définitivement</strong> : fermez l'application, supprimez
+        le fichier <code>comptes.db</code> et le dossier <code>sauvegardes</code>.
+        Il ne reste alors plus aucune donnée, nulle part.</li>
   </ul>
 
   <p>Aucune de ces opérations ne nécessite de demande auprès de qui que ce soit : vous
@@ -254,9 +239,8 @@
   <p>Pécule stores only what you put into it: bank entries (date, label, amount,
   category and sub-category, note, transaction reference, reconciliation status),
   the accounts you create (the name you give them, their starting balance and start
-  date), monthly budgets per category, recurring entries, automatic categorisation
-  rules and, from version 1.43, copies of the invoices (PDF or images) you choose to
-  attach.</p>
+  date), monthly budgets per category, recurring entries, and automatic
+  categorisation rules.</p>
   <p>Entries are either typed in by hand or imported from a CSV, OFX or QIF bank
   statement that <em>you</em> export yourself from your bank or from your previous
   accounting software. The application never connects to a bank.</p>
@@ -264,10 +248,9 @@
   has no field in which to enter them.</p>
 
   <h3>2. Where the data is stored</h3>
-  <p>In a single folder on your own computer: your accounts are in an SQLite file named
-  <code>comptes.db</code>, and the copies of your attached invoices in the
-  <code>pieces</code> sub-folder. For a normal installation this folder lives in your user profile, under
-  <code>%LOCALAPPDATA%\Pecule</code>; in portable use the data sits next to the program if a
+  <p>In a single SQLite file named <code>comptes.db</code>, on your own computer.
+  For a normal installation it lives in your user profile, under
+  <code>%LOCALAPPDATA%\Pecule</code>; in portable use it sits next to the program if a
   <code>comptes.db</code> file already exists there. The application displays the exact
   path at the bottom of its window.</p>
   <p>On the first launch of each day, a backup copy is written to a
@@ -275,10 +258,6 @@
   kept, along with the first one of each of the last twelve months; the others are
   deleted automatically; this rotation only ever touches the
   dated copies the application itself made, never a file you put there yourself.</p>
-  <p>This daily copy does not include attached invoices; the external backup
-  (<code>Sauvegarde externe</code>) does. An invoice you remove is not erased at once:
-  its copy waits for about thirteen months in <code>pieces\retirees</code>, then it is
-  deleted.</p>
   <p>These files are not encrypted and not password-protected: they are protected by
   your Windows session, like your other documents.</p>
 
@@ -291,13 +270,13 @@
   any bank or account aggregator, and no account or sign-in of any kind.</p>
   <p>Your data therefore goes nowhere. It cannot be sold, analysed or read by a third
   party, because it never leaves your machine.</p>
-  <p>Two entries in the <code>Aide…</code> (Help) menu lead outside, and you are the one who opens them. In both cases,
+  <p>Two buttons lead outside, and you are the one who opens them. In both cases,
   Pécule only opens a page in <strong>your web browser</strong> and passes nothing to
   it — no transactions, no balance, no identifier of any kind:</p>
   <ul>
-    <li><code>Mise à jour</code> opens the page of published versions, or the
+    <li><code>🔄 Mise à jour</code> opens the page of published versions, or the
     installer download. Pécule downloads nothing itself;</li>
-    <li><code>Votre avis</code> (from version 1.34.0) opens a questionnaire. It
+    <li><code>💬 Votre avis</code> (from version 1.34.0) opens a questionnaire. It
     copies the Pécule and Windows version numbers to the clipboard, for you to paste
     or not. Two weeks after first use, Pécule suggests the questionnaire once and only
     once. What you write there is covered by section 6.</li>
@@ -311,12 +290,8 @@
   <p>You can view and edit every entry, budget, recurring item and rule; delete entries
   one at a time or several at once; export everything to a readable JSON file at a
   location of your choosing, with nothing sent anywhere; and erase everything
-  permanently by closing the application and deleting the whole
-  <code>%LOCALAPPDATA%\Pecule</code> folder (in portable use, delete
-  <code>comptes.db</code>, the <code>pieces</code> and <code>sauvegardes</code> folders
-  and, if present, <code>mots-perso.txt</code> and <code>pecule-erreurs.log</code>, next
-  to <code>Pecule.exe</code>). Only display preferences remain in Windows (theme, text
-  size, sorting, last folders opened), plus any copy you made elsewhere yourself. None of this requires a request to anyone:
+  permanently by closing the application and deleting <code>comptes.db</code> together
+  with the <code>sauvegardes</code> folder. None of this requires a request to anyone:
   you are the sole holder of your files.</p>
 
   <h3>5. This website — not to be confused with the application</h3>
