@@ -109,16 +109,11 @@ version may lag a few days behind the latest release):
 winget install --id andre12230-png.Pecule
 ```
 
-**Code signing policy**
+**Code signing and privacy**
 
-No release is signed yet; an application was submitted on 1 January 2027 and is
-awaiting a reply. Free code signing
-provided by [SignPath.io](https://signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/). Author, reviewer and approver:
-[andre12230-png](https://github.com/andre12230-png). This program will not
-transfer any information to other networked systems unless specifically requested
-by the user or the person installing or operating it. Details:
-[code signing policy](https://andre12230-png.github.io/Pecule/signature.html#english),
+Pécule is not code-signed: Windows may show a warning on first launch. This
+program will not transfer any information to other networked systems unless
+specifically requested by the user or the person installing or operating it:
 [privacy policy](https://andre12230-png.github.io/Pecule/confidentialite.html).
 
 **Requirements and licence**
@@ -494,7 +489,6 @@ docs/                      Site de présentation, publié par GitHub Pages
 ├── import-csv.html        Aide à l'import, plus une page par banque
 ├── import-csv-problemes.html
 ├── confidentialite.html
-├── signature.html         Signature du programme (Code signing policy)
 ├── sitemap.xml
 └── media/                 Logo et captures d'écran
 
@@ -635,11 +629,7 @@ vous les enregistrez, sous le nom que vous choisissez.
 
 ## Signature du programme
 
-Aucune version de Pécule n'est encore signée. Une demande a été envoyée à SignPath
-Foundation le 1er janvier 2027, réponse attendue : signature gratuite fournie par
-[SignPath.io](https://signpath.io/), certificat de
-[SignPath Foundation](https://signpath.org/). Rôles, fabrication et vérification :
-[Signature du programme](https://andre12230-png.github.io/Pecule/signature.html).
+Pécule n'est pas signé : Windows peut afficher un avertissement au premier lancement.
 Données : [politique de confidentialité](https://andre12230-png.github.io/Pecule/confidentialite.html).
 
 ---

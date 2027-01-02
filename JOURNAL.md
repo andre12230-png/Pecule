@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 02-01-2027 — Site et README : mention de la signature retirée
+
+**Fait.** Page `docs/signature.html` retirée, ainsi que ses liens (accueil, six pages, plan du site) ; README en français et en anglais : « Pécule n'est pas signé ».
+**Pourquoi.** SignPath Foundation n'a pas retenu la demande : projet pas encore assez connu du public. Une nouvelle demande reste possible plus tard ; la page est dans l'historique.
+**Reste.** Aucune version n'est signée. La 1.42.29 reste la version proposée, aucun fichier à télécharger n'a changé. La fabrication par GitHub est gardée, lancée à la main seulement.
+
 ## 01-01-2027 — Code public : préparation de la signature
 
 **Fait.** À partir du code public (1.43.16) : page `docs/signature.html`, textes du README et du site, liens « Signature » ; recette `.github/workflows/fabrication.yml`, lancée à la main seulement, sans droit d'écriture ; nouvelle icône dessinée par `outils/dessiner_icone.py`. Le programme lui-même n'est pas modifié.

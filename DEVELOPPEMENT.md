@@ -176,7 +176,6 @@ docs/                      Site de présentation, publié par GitHub Pages
 ├── import-csv.html        Aide à l'import, plus une page par banque
 ├── import-csv-problemes.html
 ├── confidentialite.html
-├── signature.html         Signature du programme (Code signing policy)
 ├── sitemap.xml
 └── media/                 Logo et captures d'écran
 
