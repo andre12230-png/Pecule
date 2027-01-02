@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 02-01-2027 (2) — Essai : un démarreur compilé exprès, contre la fausse alerte
+
+**Fait.** La fabrication par GitHub produit deux variantes de la 1.43.16 : A, avec le démarreur livré par PyInstaller, comme aujourd'hui ; B, avec le même démarreur compilé sur place depuis son code source (`outils/versions-demarreur.txt`, version et empreinte fixées). La recette s'arrête si le démarreur n'a pas changé. Le programme lui-même n'est pas modifié.
+**Pourquoi.** L'installeur 1.43.16 est toujours signalé par Microsoft sur VirusTotal ce matin, et Microsoft n'a pas répondu. Le démarreur livré est commun à tous les programmes faits avec PyInstaller : c'est une cause possible, pas prouvée.
+**Reste.** Passer les deux installeurs sur VirusTotal et comparer ; y passer aussi la 1.42.29, version proposée. Rien publié : la 1.42.29 reste la version proposée.
+
 ## 02-01-2027 — Site et README : mention de la signature retirée
 
 **Fait.** Page `docs/signature.html` retirée, ainsi que ses liens (accueil, six pages, plan du site) ; README en français et en anglais : « Pécule n'est pas signé ».

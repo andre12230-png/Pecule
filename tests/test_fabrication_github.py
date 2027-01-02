@@ -55,3 +55,11 @@ def test_les_versions_des_outils_sont_exactes():
     lignes = [x for x in _lire("outils", "versions-fabrication.txt").splitlines()
               if x and not x.startswith("#")]
     assert lignes and all("==" in x for x in lignes)
+
+
+def test_le_demarreur_compile_vient_de_la_meme_version():
+    """Variantes A et B : seul le démarreur doit différer."""
+    def version(nom):
+        return re.search(r"^pyinstaller==(\S+)", _lire("outils", nom), re.M)[1]
+    assert version("versions-demarreur.txt") == version("versions-fabrication.txt")
+    assert "--hash=sha256:" in _lire("outils", "versions-demarreur.txt")

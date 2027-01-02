@@ -479,6 +479,7 @@ outils/
 ├── faire_installeur.py     Fabrique l'installeur Pecule-Setup.exe
 ├── pecule.iss              Recette de l'installeur (Inno Setup 6)
 ├── version_exe.py          Écrit les informations de version de l'exécutable
+├── versions-demarreur.txt    PyInstaller en code source, pour compiler son démarreur
 └── versions-fabrication.txt  Versions exactes des outils, pour GitHub
 
 .github/workflows/         Fabrication par GitHub, lancée à la main
