@@ -1,5 +1,11 @@
 > Entrées d'avant le 01-10-2026 : `JOURNAL-archive-jusqu-au-30-09-2026.md`, dans le même dossier (déplacées le 05-11-2026, sans être réécrites ; seul le prénom de l'auteur y a été remplacé par « l'auteur » le 20-11-2026).
 
+## 02-01-2027 (2) — Retour d'un utilisateur sur la 1.43.16 : périodes et couleurs
+
+**Fait.** Retour reçu par mail et réponse envoyée. Le menu de gauche rend la navigation plus claire. « 30 derniers jours » et « Trimestre précédent » (bouton « Du … au … » des Opérations) font doublon avec la période de la barre du haut : il demande de les rassembler. Il préférait les anciennes couleurs du thème clair. Aucun code touché.
+**Pourquoi.** La remarque sur les périodes est juste : la barre du haut commande tous les écrans, « Du … au … » seulement les Opérations. Pour les couleurs, un seul avis, sans précision : rien n'est changé.
+**Reste.** Étudier le regroupement des deux choix de période, pour une version suivante, sans date promise ; décider d'abord ce que montre le Budget, prévu par mois, sur « 30 derniers jours ». Attendre ses précisions sur les couleurs.
+
 ## 02-01-2027 — Site et README : mention de la signature retirée
 
 **Fait.** Page `docs/signature.html` retirée, ainsi que ses liens (accueil, six pages, plan du site) ; README en français et en anglais : « Pécule n'est pas signé ».
